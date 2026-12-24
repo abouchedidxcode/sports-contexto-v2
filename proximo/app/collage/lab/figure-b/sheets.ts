@@ -20,7 +20,7 @@ const sizes:Record<string,readonly [number,number]>={
 };
 const moves=createMoves();
 const choices:Partial<Record<MoveName,readonly [step:number,yaw:number]>>={
-  dunk:[17,-46],hook:[10,-8],jumper:[13,52],windmill:[14,-6],tomahawk:[14,8],block:[8,24],slam:[10,12],
+  dunk:[17,-46],hook:[10,-8],jumper:[13,-20],windmill:[14,-6],tomahawk:[14,8],block:[10,-24],slam:[10,12],
 };
 
 
@@ -29,7 +29,7 @@ function action(name:MoveName,bones:Bones,strip:number|null):{rig:Rig;rise:numbe
   const study=keyDrawing(name,bones,angle);
   if(study) return {rig:study,rise:0};
   const move=name==="windmill"?windmill:moves.move(name,{seed:.43});
-  const stop=move.beats.release??move.beats.contact??step;
+  const stop=move.beats.release!==undefined?move.beats.release+1:move.beats.contact??step;
   const at=strip===null?stop:stripSteps[strip]!;
   return {rig:viewpoint(move.pose(at,bones),angle),rise:move.travel(at,bones)[1]};
 }

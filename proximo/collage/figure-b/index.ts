@@ -42,7 +42,7 @@ export const createFigureFactory: CreateFigureFactory = ({renderer}) => {
   const model = new Mesh(loft.geometry,new RawShaderMaterial({
     glslVersion:GLSL3, side:DoubleSide, blending:NoBlending,
     vertexShader:vertex,fragmentShader:lighting,
-    uniforms:{ wear:{value:wear}, typeMask:{value:null}, shadowMap:{value:map.depthTexture}, drape:{value:loft.drape},tension:{value:0}, box:{value:bounds}, skin:{value:skin}, jersey:{value:jersey}, trim:{value:trim}, piping:{value:piping} },
+    uniforms:{ wear:{value:wear}, pinstripe:{value:false}, typeMask:{value:null}, shadowMap:{value:map.depthTexture}, drape:{value:loft.drape},tension:{value:0}, box:{value:bounds}, skin:{value:skin}, jersey:{value:jersey}, trim:{value:trim}, piping:{value:piping} },
   }));
   const quad = new Mesh(new PlaneGeometry(2,2),new RawShaderMaterial({
     glslVersion:GLSL3,depthTest:false,depthWrite:false,blending:NoBlending,
@@ -67,6 +67,7 @@ export const createFigureFactory: CreateFigureFactory = ({renderer}) => {
       jersey.setStyle(paint.jersey).convertLinearToSRGB();
       trim.setStyle(paint.trim).convertLinearToSRGB();
       piping.setStyle(paint.piping).convertLinearToSRGB();
+      model.material.uniforms.pinstripe!.value=paint.code==="ORL";
       model.material.uniforms.tension!.value=loft.tension;
       renderer.setRenderTarget(map);
       renderer.clear(false,true,false);
@@ -94,7 +95,7 @@ export const createFigureFactory: CreateFigureFactory = ({renderer}) => {
       const [width,height]=sizes[detail];
       if(!negatives.has(detail)) negatives.set(detail,new WebGLRenderTarget(width,height,{count:2,depthTexture:new DepthTexture(width,height)}));
       const target = new WebGLRenderTarget(width,height,{count:2,depthBuffer:false,generateMipmaps:true,minFilter:LinearMipmapLinearFilter});
-      const type=lettering(paint.code);
+      const type=lettering(paint);
       const last=openRig(undefined,bones);
       let printed=false;
       const figure: Figure = {

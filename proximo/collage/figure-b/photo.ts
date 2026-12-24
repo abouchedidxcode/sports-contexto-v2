@@ -26,7 +26,7 @@ void main(){
   float mid=light(colour(textureLod(image,vec2(.5,.48),5.).rgb));
   float broad=light(colour(textureLod(image,st,2.18).rgb));
   // Local contrast compensates for the ink spread on the paper stock.
-  float exposure=clamp((luma+.61*(luma-broad))*.5/max(.18,mid),0.,1.);
+  float exposure=clamp((luma+.61*(luma-broad))*.5/clamp(mid,.18,.516),0.,1.);
   float relief=1.-smoothstep(.11,.93,exposure);
   vec3 grain=fract(gl_FragCoord.xyx*vec3(.1031,.103,.0973));
   grain+=dot(grain,grain.yzx+33.33);

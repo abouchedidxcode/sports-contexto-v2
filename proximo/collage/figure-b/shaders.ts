@@ -37,6 +37,7 @@ layout(location=0) out vec4 flats;
 layout(location=1) out vec4 photo;
 uniform vec3 skin, jersey, trim, piping;
 uniform float tension;
+uniform bool pinstripe;
 uniform vec2 drape;
 uniform vec4 wear;
 uniform sampler2D typeMask, shadowMap;
@@ -73,16 +74,15 @@ void main(){
       area=.2;
       colour=edge<.042 ? piping : edge<.121 ? trim : jersey;
       if(abs(side-1.57)<(vintage?.16:.37) && t>.414) colour=abs(side-1.57)<(vintage?.082:.233)?trim:piping;
-      if(period==3&&edge>.19){
+      if(period==3&&pinstripe&&edge>.19){
         float pin=abs(fract(a*8.75)-.5);
         colour=mix(colour,piping,.43*(1.-smoothstep(.012,.019+.5*fwidth(a)*8.75,pin)));
       }
       line=1.-smoothstep(.009,.024,edge);
-      vec2 uv=vec2(.5+.692*a,.5-(t-.416-.125*a*a)*4.68);
+      vec2 uv=vec2(.5+.682*a,.5-(t-.403-.037*a*a)*4.215);
       vec4 word=texture(typeMask,uv);
-      vec3 emblem=mix(black,trim,min(1.,word.r*2.15));
-      emblem=mix(emblem,bone,smoothstep(.48,.94,word.r));
-      colour=mix(colour,emblem,word.a);
+      word.a*=float(all(lessThan(abs(uv-.5),vec2(.5))));
+      colour=mix(colour,word.rgb,word.a);
       applique=word.a;
     }
   }
