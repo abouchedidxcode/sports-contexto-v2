@@ -6,9 +6,11 @@ import {
 import { slap, SLAP_CONTACT, unfold } from "../../engine/ease";
 import { AMBIENT } from "../../engine/motions";
 import { randomOf } from "../../engine/random";
+import type { Telling as HeroTelling } from "../hero";
 import type { Heard, Moment } from "../moments";
+import type { Finish } from "../path";
 import { greetFor, TIMING } from "../timing";
-import { createDoll, learnLooks, secondsAt, type Doll } from "./doll";
+import { createDoll, heightOf, learnLooks, secondsAt, type Doll } from "./doll";
 
 /** Bare cards that keep the times and tell the moments of the real world and cast. For tuning the camera and for tests. */
 interface Telling { listen(heard: Heard): () => void }
@@ -62,8 +64,7 @@ export const createCardWorld = ((stage: StageContext): World & Telling & { shotF
 
 interface Card { piece: Piece; id: string; state: "cut" | "air" | "down" }
 
-interface CardHero { feet: Vector3; tall: number; ball: Vector3 | null; scoresIn: number | null }
-export const createCardCast = ((stage: StageContext): Cast & Telling & { hero: CardHero | null } => {
+export const createCardCast = ((stage: StageContext): Cast & Telling & HeroTelling => {
   const { paper, motions, clock } = stage;
   const root = new Group();
   const { listen, tell } = createTeller();
@@ -75,8 +76,7 @@ export const createCardCast = ((stage: StageContext): Cast & Telling & { hero: C
   let player: Piece | null = null;
   let doll: Doll | null = null;
   let flight: Cast["flight"] = null;
-  const hero: CardHero = { feet: spot.clone(), tall: FIGURE_HEIGHT, ball: null, scoresIn: null };
-  let told = false;
+  let hero: { tall: number; finish: Finish | null; step: number } | null = null;
   void learnLooks(stage);
 
   const cardOf = (id: string, tint: string): Card => {
@@ -110,40 +110,34 @@ export const createCardCast = ((stage: StageContext): Cast & Telling & { hero: C
     player = paper.piece({ width: 1, height: tall, print: { paper: tint } });
     player.object.position.copy(spot);
     root.add(player.object);
-    hero.tall = tall;
-    hero.feet.copy(spot);
-    told = true;
   };
-  const cover = (): void => { player?.object.removeFromParent(); player?.dispose(); doll?.dispose(); [player, doll] = [null, null]; told = false; mystery.object.visible = true; };
+  const cover = (): void => { player?.object.removeFromParent(); player?.dispose(); doll?.dispose(); [player, doll, hero] = [null, null, null]; mystery.object.visible = true; };
   /** The real move of this player from the first step on, with a word at every contact. */
   const perform = async (body: Doll): Promise<void> => {
-    const { finish, after, scores } = body;
-    const { leave = 4, land = finish.steps - 4 } = finish.beats;
+    const { finish: { move }, after, marks: { leave, top, points, land } } = body;
     const step = (from: number, to: number): Promise<void> => motions.run(secondsAt(to - from), (share) => {
       const at = from + (to - from) * share;
-      body.show(finish, at);
-      hero.feet.copy(body.feet);
-      hero.ball = body.ball.y > -5 ? body.ball : null;
-      hero.scoresIn = Math.max(secondsAt(scores - at), 0);
+      body.show(move, at);
+      if (hero) hero.step = at;
     }).done;
     tell("crouch", body.feet);
     await step(0, leave);
     tell("takeoff", body.feet);
-    const top = leave + (Math.min(scores, land) - leave) * 0.45;
     await step(leave, top);
     tell("hang", body.feet);
-    const order = [["slam", scores], ["land", land]] as const;
+    const order = [["slam", points], ["land", land]] as const;
     let at = top;
     for (const [moment, when] of [...order].sort((one, two) => one[1] - two[1])) { await step(at, when); at = when; clock.strike(); tell(moment, moment === "slam" ? new Vector3(0, RIM_HEIGHT, 0) : body.feet, moment === "land" ? body.weight : 1); }
     tell("celebrate", body.feet);
-    [hero.ball, hero.scoresIn] = [null, null];
-    void motions.run(secondsAt(after.steps), (share) => body.show(after, share * after.steps), { group: AMBIENT });
+    /* The joy happens where they came down. */
+    const [x, , z] = move.travel(move.steps - 1, body.finish.bones);
+    void motions.run(secondsAt(after.steps), (share) => body.show(after, share * after.steps, [x, 0, z]), { group: AMBIENT });
   };
 
   return {
     root, listen, count: 0,
     get flight() { return flight; },
-    get hero() { return told ? hero : null; },
+    get hero() { return hero; },
     update() { if (clock.stepped) mystery.object.rotation.z = Math.sin(clock.pose * 1.3) * 0.006; },
     dispose() { for (const id of [...cards.keys()]) drop(id); mystery.dispose(); player?.dispose(); },
     cut(pick) {
@@ -169,11 +163,16 @@ export const createCardCast = ((stage: StageContext): Cast & Telling & { hero: C
     clear() { cover(); for (const id of [...cards.keys()]) drop(id); },
     reveal(answer) {
       const { solve, pass } = TIMING;
-      const tall = 1.75 + randomOf(answer.id, 9) * 1.2;
+      const tall = heightOf(stage, answer);
+      hero = { tall, finish: null, step: 0 };
       if (answer.how === "passed") {
         const shown = motions.wait(pass.peel).done.then(() => { uncover("#ddd0b4", tall); tell("peel", spot); });
         return { shown, done: shown.then(() => motions.wait(pass.rest).done) };
       }
+      const body = createDoll(stage, answer, stage.palette.spot1);
+      doll?.dispose();
+      doll = body;
+      hero.finish = body.finish;
       const shown = (async (): Promise<void> => {
         const card = cards.get(answer.id);
         if (card) await fly(card, new Vector3(0, 1, MYSTERY_Z + 0.2), solve.fly, 0.8);
@@ -189,12 +188,9 @@ export const createCardCast = ((stage: StageContext): Cast & Telling & { hero: C
       })();
       const done = shown.then(async () => {
         player?.object.removeFromParent();
-        doll?.dispose();
-        doll = createDoll(stage, answer, stage.palette.spot1);
-        root.add(doll.root);
-        hero.tall = doll.tall;
-        await motions.wait(greetFor(secondsAt(doll.finish.beats.leave ?? 4))).done;
-        await perform(doll);
+        root.add(body.root);
+        await motions.wait(greetFor(secondsAt(body.marks.leave))).done;
+        await perform(body);
       });
       return { shown, done };
     },

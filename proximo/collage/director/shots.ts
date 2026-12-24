@@ -1,8 +1,10 @@
 import { Vector3 } from "three";
 import type { Zone } from "@/lib/shared/types";
-import { BOARD_Z, MYSTERY_Z, RIM_HEIGHT, type Angle, type Shot, type StageFrame } from "../contract";
+import { BOARD_Z, MYSTERY_Z, RIM_HEIGHT, statureFor, type Angle, type Shot, type StageFrame } from "../contract";
 import { clamp01, mix } from "../engine/ease";
-import { fitShot, freeHeight, freeWidth } from "../engine/framing";
+import { fitShot, freeHeight, freeWidth, viewFor, type View } from "../engine/framing";
+import type { Box, Path } from "./path";
+import type { Picture } from "./staging";
 
 /**
  * Every picture of the game, as plain functions of the window. Measured on the approved pictures: on a phone the rim hangs a ninth of the way
@@ -13,8 +15,8 @@ import { fitShot, freeHeight, freeWidth } from "../engine/framing";
 /** How much of the board has to be seen above the rim, and half its width. The strip at the top may cover the rest. */
 const BOARD_SEEN = RIM_HEIGHT + 0.9;
 const BOARD_HALF = 0.95;
-/** From the floor to the hair of a tall player, and half the width of a figure with its tag. */
-const TALL = 2.5;
+/** From the floor to the hair of the tallest player there is, and half the width of a figure with its tag. */
+const TALL = statureFor(231);
 const PERSON = 0.62;
 
 /** 0 on a phone held upright, 1 on a wide screen or with a phone keyboard open. */
@@ -41,11 +43,15 @@ export interface CourtView {
 }
 const EMPTY_COURT: CourtView = { guess: null, focus: null, front: 0, nearness: 0, heat: 0 };
 
-const pool: Vector3[] = Array.from({ length: 16 }, () => new Vector3());
+const RADIANS = Math.PI / 180;
+/** Half the width of the rim with its bracket. */
+const RING = 0.36;
+const pool: Vector3[] = Array.from({ length: 24 }, () => new Vector3());
 const chosen: Vector3[] = [];
 const take = (x: number, y: number, z: number): void => { const point = pool[chosen.length]; if (point) chosen.push(point.set(x, y, z)); };
 const person = (feet: Vector3): void => { take(feet.x - PERSON, feet.y, feet.z); take(feet.x + PERSON, feet.y + TALL, feet.z); };
 const hoop = (): void => { take(-BOARD_HALF, BOARD_SEEN, BOARD_Z); take(BOARD_HALF, BOARD_SEEN, BOARD_Z); };
+const around = ({ left, right, low, high, near, far }: Box): void => { for (const z of [near, far]) { take(left, low, z); take(right, low, z); take(left, high, z); take(right, high, z); } };
 
 /** The picture to play in. */
 export function courtShot(frame: StageFrame, view: CourtView): Shot {
@@ -85,35 +91,32 @@ export function portraitShot(frame: StageFrame, feet: Vector3, tall: number, ang
   return fitShot(chosen, angle, frame, room);
 }
 
-/** A figure and the hoop together, for the finish: from the shoes to the top of the board, and the ball wherever it is. */
-export function finishShot(frame: StageFrame, feet: Vector3, tall: number, angle: Angle, room = 0.06, ball: Vector3 | null = null): Shot {
-  chosen.length = 0;
-  hoop();
-  take(-0.5, RIM_HEIGHT - 0.7, 0);
-  take(feet.x - 0.7, feet.y, feet.z);
-  take(feet.x + 0.7, feet.y + tall, feet.z);
-  if (ball && ball.y > 0) take(ball.x, Math.min(ball.y, HIGHEST_BALL) + 0.3, ball.z);
-  return fitShot(chosen, angle, frame, room);
-}
-/** Higher than this a ball may leave the picture for a moment. Following it would make everybody else tiny. */
-const HIGHEST_BALL = 5.2;
+/** The camera never goes lower than a photographer lying on the floor. */
+const LOWEST = 0.4;
+const view: View = { distance: 0, shiftX: 0, shiftY: 0 };
 
-/** Up at the rim with whoever gets there: board, net, hands and face. */
-export function rimShot(frame: StageFrame, feet: Vector3, tall: number, angle: Angle, room = 0.04): Shot {
+/**
+ * A stretch of a finish, with as much of body, ball and hoop as the picture asks for. Looks up as steeply as asked, or as the floor allows.
+ * `step` is where the finish is, for a camera that runs along.
+ */
+export function actionShot(frame: StageFrame, path: Path, { crop, during, hoop: seen, ball, room }: Picture, angle: Angle, step = 0): Shot {
   chosen.length = 0;
-  hoop();
-  take(-0.6, RIM_HEIGHT - 1.05, 0);
-  take(feet.x - 0.55, feet.y + tall * 0.42, feet.z);
-  take(feet.x + 0.55, feet.y + tall, feet.z);
-  return fitShot(chosen, angle, frame, room);
-}
-
-/** Face, shoulders and what the hands are doing. */
-export function bustShot(frame: StageFrame, feet: Vector3, tall: number, angle: Angle, room = 0.06): Shot {
-  chosen.length = 0;
-  take(feet.x - 0.72, feet.y + tall * 0.34, feet.z);
-  take(feet.x + 0.72, feet.y + tall + 0.16, feet.z);
-  return fitShot(chosen, angle, frame, room);
+  if (during === "now") around(path.runner(step));
+  else {
+    around(path.body(...during, crop));
+    const flight = ball ? path.ball(...during) : null;
+    if (flight) around(flight);
+  }
+  if (seen !== "none") { take(-RING, RIM_HEIGHT - 0.55, 0); take(RING, RIM_HEIGHT + 0.12, 0); }
+  if (seen === "board") hoop();
+  let shot = fitShot(chosen, angle, frame, room);
+  for (let i = 0; i < 5; i++) {
+    const { distance } = viewFor(shot, frame, view);
+    if (shot.pitch >= 0 || shot.target[1] + Math.sin(shot.pitch * RADIANS) * distance >= LOWEST) break;
+    const pitch = Math.min(-Math.asin(clamp01((shot.target[1] - LOWEST) / distance)) / RADIANS + 0.2, 0);
+    shot = fitShot(chosen, { ...angle, pitch }, frame, room);
+  }
+  return shot;
 }
 
 /**

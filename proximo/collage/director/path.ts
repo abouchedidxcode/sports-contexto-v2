@@ -1,0 +1,122 @@
+import type { Vector3 } from "three";
+import { RIM_HEIGHT, type Bones, type Joint, type Move, type Rig, type Vec3 } from "../contract";
+
+/** A finish the way the cast is going to play it: the move, the body, and the place its first step stands on. */
+export interface Finish { move: Move; bones: Bones; place: Vector3 }
+
+/** The moments of a finish: first step, off the floor, highest (or the ball leaves the hand), points, back on the floor, last pose. */
+export type Mark = "start" | "leave" | "top" | "points" | "land" | "end";
+export type Marks = Readonly<Record<Mark, number>>;
+
+/** How much of a body a picture shows: down to the shoes, the knees or the belt. */
+export type Crop = "whole" | "knees" | "belt";
+
+/** A piece of the world that has to be in the picture. */
+export interface Box { left: number; right: number; low: number; high: number; near: number; far: number }
+
+export interface Path {
+  readonly marks: Marks;
+  /** Everything a body takes up between two marks. */
+  body(from: Mark, to: Mark, crop: Crop): Box;
+  /** The same for the ball. Null when there is none. */
+  ball(from: Mark, to: Mark): Box | null;
+  /** A runner on this step and where they will be a moment later. Hands may leave the picture, faces and feet may not. */
+  runner(step: number): Box;
+}
+
+/** From the chin to the hair, as a share of the photo. */
+const HAIR = 0.8;
+/** Flesh, shoes and cut edge around the joints. */
+const FLESH = 0.14;
+const BALL = 0.26;
+/** Higher than this a ball may leave the picture for a moment. Following it would make everybody else tiny. */
+const HIGHEST_BALL = 4.9;
+/** Half the width of a runner without their arms, and how many steps a camera next to them looks ahead. */
+const SHOULDERS = 0.62;
+const AHEAD = 3;
+/** Nobody is framed tighter than this to either side, there has to be room for arms that go up in joy. */
+const ELBOWS = 0.78;
+const OUTER: readonly Joint[] = ["shoulderL", "shoulderR", "elbowL", "elbowR", "wristL", "wristR", "kneeL", "kneeR", "ankleL", "ankleR", "toeL", "toeR"];
+
+interface Held { x: number; left: number; right: number; feet: number; hips: number; high: number; z: number; ball: Vec3 | null }
+
+function hold({ move, bones, place }: Finish, step: number, rig: Rig | undefined): { held: Held; rig: Rig } {
+  const pose = move.pose(step, bones, rig);
+  const [x, y, z] = move.travel(step, bones);
+  const at = [place.x + x, place.y + y, place.z + z] as const;
+  const held: Held = { x: at[0] + pose.at.hips[0], left: Infinity, right: -Infinity, feet: Infinity, hips: at[1] + pose.at.hips[1], high: at[1] + pose.at.head[1] + bones.head * HAIR, z: at[2], ball: null };
+  for (const joint of OUTER) {
+    const spot = pose.at[joint];
+    held.left = Math.min(held.left, at[0] + spot[0] - FLESH);
+    held.right = Math.max(held.right, at[0] + spot[0] + FLESH);
+    held.feet = Math.min(held.feet, at[1] + spot[1] - FLESH * 0.5);
+    held.high = Math.max(held.high, at[1] + spot[1] + FLESH);
+  }
+  if (pose.ball) held.ball = [at[0] + pose.ball.at[0], at[1] + pose.ball.at[1], at[2] + pose.ball.at[2]];
+  return { held, rig: pose };
+}
+
+/** On which steps of this finish something happens. For a shot, `points` is the first drawing in which the ball has come down through the rim. */
+function marksFrom({ move: { beats, steps } }: Finish, poses: readonly Held[]): Marks {
+  const { leave = Math.min(4, steps - 1), release, slam, contact, land = Math.max(steps - 4, 0) } = beats;
+  let points = slam ?? contact ?? -1;
+  if (points < 0 && release !== undefined) {
+    const above = (step: number): boolean => (poses[step]?.ball?.[1] ?? 0) >= RIM_HEIGHT;
+    for (let step = release + 1; step < poses.length && points < 0; step++) if (above(step - 1) && !above(step)) points = step;
+  }
+  if (points < 0) points = Math.min(land + 1, steps - 1);
+  let top = release ?? leave;
+  if (release === undefined) for (let step = leave; step < points; step++) if ((poses[step]?.hips ?? 0) > (poses[top]?.hips ?? 0) + 0.01) top = step;
+  return { start: 0, leave, top, points, land, end: steps - 1 };
+}
+
+/** Reads a whole finish before it happens. Costs a few thousandths of a second, so do it once, when the answer is on the table. */
+export function pathOf(finish: Finish): Path {
+  const poses: Held[] = [];
+  let rig: Rig | undefined;
+  for (let step = 0; step < finish.move.steps; step++) { const next = hold(finish, step, rig); poses.push(next.held); rig = next.rig; }
+  const marks = marksFrom(finish, poses);
+  const { thigh } = finish.bones;
+  const between = (from: Mark, to: Mark): Held[] => poses.slice(marks[from], Math.max(marks[to], marks[from]) + 1);
+  return {
+    marks,
+    body(from, to, crop) {
+      const box: Box = { left: Infinity, right: -Infinity, low: Infinity, high: -Infinity, near: -Infinity, far: Infinity };
+      for (const { x, left, right, feet, hips, high, z } of between(from, to)) {
+        box.left = Math.min(box.left, left, x - ELBOWS);
+        box.right = Math.max(box.right, right, x + ELBOWS);
+        box.low = Math.min(box.low, crop === "whole" ? feet : crop === "knees" ? hips - thigh : hips - thigh * 0.2);
+        box.high = Math.max(box.high, high);
+        box.near = Math.max(box.near, z);
+        box.far = Math.min(box.far, z);
+      }
+      return box;
+    },
+    ball(from, to) {
+      const balls = between(from, to).flatMap(({ ball }) => (ball && ball[1] > 0 ? [ball] : []));
+      if (balls.length === 0) return null;
+      const reach = (axis: 0 | 1 | 2): [number, number] => [Math.min(...balls.map((ball) => ball[axis])), Math.max(...balls.map((ball) => ball[axis]))];
+      const [[left, right], [low, high], [far, near]] = [reach(0), reach(1), reach(2)];
+      return { left: left - BALL, right: right + BALL, low: low - BALL, high: Math.min(high, HIGHEST_BALL) + BALL, near, far };
+    },
+    runner(step) {
+      const now = Math.min(Math.max(Math.floor(step), 0), poses.length - 1);
+      const soon = poses.slice(now, now + AHEAD + 1);
+      const reach = (read: (held: Held) => number): number[] => soon.map(read);
+      return {
+        left: Math.min(...reach(({ x }) => x)) - SHOULDERS, right: Math.max(...reach(({ x }) => x)) + SHOULDERS, low: Math.min(...reach(({ feet }) => feet)),
+        high: Math.max(...reach(({ high }) => high)), near: Math.max(...reach(({ z }) => z)), far: Math.min(...reach(({ z }) => z)),
+      };
+    },
+  };
+}
+
+/** The steps on which the cast tells `crouch`, `takeoff`, `hang`, `slam`, `land` and `celebrate`, so camera, clock and actors mean the same drawing. */
+export const marksOf = (finish: Finish): Marks => pathOf(finish).marks;
+
+/** Somebody who only stands there, for a cast that does not say what is coming. */
+export function standing(feet: Vector3, tall: number): Path {
+  const marks: Marks = { start: 0, leave: 9, top: 13, points: 19, land: 26, end: 33 };
+  const box = (crop: Crop): Box => ({ left: feet.x - ELBOWS, right: feet.x + ELBOWS, low: crop === "whole" ? 0 : tall * (crop === "knees" ? 0.26 : 0.46), high: tall, near: feet.z, far: feet.z });
+  return { marks, ball: () => null, body: (_from, _to, crop) => box(crop), runner: () => box("whole") };
+}

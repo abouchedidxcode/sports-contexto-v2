@@ -1,7 +1,8 @@
 import { CircleGeometry, Color, DoubleSide, Group, Mesh, MeshBasicMaterial, PlaneGeometry, Vector3, type BufferGeometry } from "three";
-import { HEAD_HEIGHT, MYSTERY_Z, RIM_HEIGHT, type Joint, type Look, type Move, type MoveName, type PickView, type Rig, type StageContext } from "../../contract";
+import { HEAD_HEIGHT, MYSTERY_Z, RIM_HEIGHT, type Bones, type Joint, type Look, type Move, type MoveName, type PickView, type Rig, type StageContext, type Vec3 } from "../../contract";
 import { readLooks } from "../../looks";
 import { costumeOf } from "../../set/costumes";
+import { marksOf, type Finish, type Marks } from "../path";
 
 const LIMBS: readonly (readonly [from: Joint, to: Joint, width: number])[] = [
   ["hips", "waist", 0.34], ["waist", "chest", 0.4], ["chest", "neck", 0.36], ["neck", "head", 0.14], ["shoulderL", "shoulderR", 0.16], ["hipL", "hipR", 0.24],
@@ -18,15 +19,13 @@ const STEPS = 12;
 export interface Doll {
   readonly root: Group;
   readonly feet: Vector3;
-  readonly ball: Vector3;
-  readonly tall: number;
   /** 0 to 1, how heavy for their height. */
   readonly weight: number;
-  readonly finish: Move;
+  readonly finish: Finish;
+  readonly marks: Marks;
   readonly after: Move;
-  /** The step on which the points are made: the slam, the block, or the ball falling through the net. */
-  readonly scores: number;
-  show(move: Move, step: number): void;
+  /** `from` is where the move begins, seen from the place of the player. */
+  show(move: Move, step: number, from?: Vec3): void;
   dispose(): void;
 }
 
@@ -34,18 +33,24 @@ let looks: ReturnType<typeof readLooks> | null = null;
 /** Reads the real heights and weights once. Without them everybody has the average body of their position. */
 export async function learnLooks(stage: StageContext): Promise<void> { looks ??= readLooks(await stage.assets.json("looks.json")); }
 
+const lookOf = (pick: PickView): Look => (looks ?? readLooks([])).of(pick);
+const heightWith = ({ body, head }: Bones): number => body + head * 0.78;
+/** From the floor to the hair. */
+export const heightOf = ({ moves }: StageContext, pick: PickView): number => heightWith(moves.bonesFor(lookOf(pick)));
+
 const spot = new Vector3(0, 0, MYSTERY_Z);
+const HERE: Vec3 = [0, 0, 0];
 
 export function createDoll(stage: StageContext, pick: PickView, tint: string): Doll {
   const { moves } = stage;
-  const look: Look = (looks ?? readLooks([])).of(pick);
+  const look = lookOf(pick);
   const bones = moves.bonesFor(look);
   const { finish: finishName, after: afterName } = costumeOf(pick.id) ?? { finish: "dunk" as MoveName, after: "fist" as MoveName };
   const options = { hand: look.hand, rim: [-spot.x, RIM_HEIGHT - spot.y, -spot.z] as const, seed: 0.37 };
-  const [finish, after] = [moves.move(finishName, options), moves.move(afterName, options)];
+  const finish: Finish = { move: moves.move(finishName, options), bones, place: spot };
+  const after = moves.move(afterName, options);
   const root = new Group();
   const feet = spot.clone();
-  const ball = new Vector3(0, -9, 0);
   const strip = new PlaneGeometry(1, 1);
   const round = new CircleGeometry(0.5, 24);
   const paint = (colour: string): MeshBasicMaterial => new MeshBasicMaterial({ color: new Color(colour), side: DoubleSide });
@@ -56,11 +61,11 @@ export function createDoll(stage: StageContext, pick: PickView, tint: string): D
   const [one, two] = [new Vector3(), new Vector3()];
   let rig: Rig | undefined;
 
-  const show = (move: Move, step: number): void => {
+  const show = (move: Move, step: number, [fromX, fromY, fromZ]: Vec3 = HERE): void => {
     const at = Math.min(Math.max(step, 0), move.steps - 0.001);
     rig = move.pose(at, bones, rig);
     const [x, y, z] = move.travel(at, bones);
-    feet.set(spot.x + x, spot.y + y, spot.z + z);
+    feet.set(spot.x + fromX + x, spot.y + fromY + y, spot.z + fromZ + z);
     root.position.copy(feet);
     const pose = rig;
     LIMBS.forEach(([from, to, wide], i) => {
@@ -75,20 +80,11 @@ export function createDoll(stage: StageContext, pick: PickView, tint: string): D
     head.position.set(one.x, one.y + HEAD_HEIGHT * 0.42, one.z + 0.06);
     head.scale.set(HEAD_HEIGHT * 0.78, HEAD_HEIGHT, 1);
     orb.visible = pose.ball !== null;
-    if (pose.ball) { orb.position.set(...pose.ball.at); orb.scale.setScalar(BALL * 2); ball.set(...pose.ball.at).add(feet); } else ball.set(0, -9, 0);
+    if (pose.ball) { orb.position.set(...pose.ball.at); orb.scale.setScalar(BALL * 2); }
   };
-  const scoring = (): number => {
-    const { slam, contact, release } = finish.beats;
-    if (slam !== undefined || contact !== undefined || release === undefined) return slam ?? contact ?? finish.steps - 8;
-    /* A shot goes in when the ball comes down through the rim. */
-    let last = Infinity;
-    for (let step = release; step < finish.steps; step += 0.5) { show(finish, step); if (last >= RIM_HEIGHT && ball.y < RIM_HEIGHT) return step; last = ball.y; }
-    return finish.steps - 4;
-  };
-  const scores = scoring();
-  show(finish, 0);
+  show(finish.move, 0);
   return {
-    root, feet, ball, finish, after, scores, show, weight: bones.mass, tall: bones.body + bones.head * 0.78,
+    root, feet, finish, marks: marksOf(finish), after, show, weight: bones.mass,
     dispose() { root.removeFromParent(); strip.dispose(); round.dispose(); for (const material of [cloth, skin, orange]) material.dispose(); },
   };
 }

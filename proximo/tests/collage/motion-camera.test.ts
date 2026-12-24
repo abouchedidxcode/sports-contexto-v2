@@ -1,7 +1,7 @@
 import { Vector3 } from "three";
 import { describe, expect, it } from "vitest";
 import type { Zone } from "@/lib/shared/types";
-import { BOARD_Z, FIGURE_HEIGHT, MYSTERY_Z, RIM_HEIGHT, ZONE_BAND, type Shot, type StageFrame } from "@/collage/contract";
+import { BOARD_Z, FIGURE_HEIGHT, MYSTERY_Z, RIM_HEIGHT, statureFor, ZONE_BAND, type Shot, type StageFrame } from "@/collage/contract";
 import { ACCENTS, courtShot, landingShot, mixShot, restShot, type CourtView } from "@/collage/director/shots";
 import { DrivenClock } from "@/collage/engine/clock";
 import { freeHeight, freeWidth } from "@/collage/engine/framing";
@@ -28,7 +28,9 @@ function placeIn(frame: StageFrame, shot: Shot, points: readonly Vector3[]): { x
 const inside = (places: readonly { x: number; y: number }[], slack = 0.012): boolean => places.every(({ x, y }) => x >= -slack && x <= 1 + slack && y >= -slack && y <= 1 + slack);
 
 const HOOP = [new Vector3(-0.6, RIM_HEIGHT, 0), new Vector3(0.6, RIM_HEIGHT, 0), new Vector3(0, RIM_HEIGHT + 0.8, BOARD_Z)];
-const personAt = (x: number, z: number): Vector3[] => [new Vector3(x, 0, z), new Vector3(x, FIGURE_HEIGHT, z), new Vector3(x - 0.45, FIGURE_HEIGHT / 2, z), new Vector3(x + 0.45, FIGURE_HEIGHT / 2, z)];
+/** As tall as anybody gets. Whoever fits, everybody shorter fits too. */
+const GIANT = statureFor(231);
+const personAt = (x: number, z: number): Vector3[] => [new Vector3(x, 0, z), new Vector3(x, GIANT, z), new Vector3(x - 0.45, GIANT / 2, z), new Vector3(x + 0.45, GIANT / 2, z)];
 const MYSTERY = personAt(0, MYSTERY_Z);
 const viewWith = (guess: Vector3 | null, nearness: number, front: number): CourtView => ({ guess, focus: null, front, nearness, heat: 0 });
 /** Places all over a zone that a guess may land on. */

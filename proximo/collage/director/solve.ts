@@ -3,15 +3,16 @@ import type { AnswerView, Shot } from "../contract";
 import { freeHeight, freeWidth } from "../engine/framing";
 import { followHero, HERO_SPOT, type Hero } from "./hero";
 import type { Trail } from "./moments";
-import { angleFor, bustShot, finishShot, openness, portraitShot, rimShot, scaleShot } from "./shots";
+import { actionShot, angleFor, openness, portraitShot, scaleShot } from "./shots";
 import type { Show } from "./show";
 import { stagingFor, type Picture, type Staging } from "./staging";
 import type { Take } from "./take";
-import { TIMING } from "./timing";
+import { greetFor, TIMING } from "./timing";
 import { createWord, wordSeconds, type Word } from "./word";
 
 const { solve: LENGTH } = TIMING;
 const ROUNDS = 7;
+const STEPS = 12;
 /** The fastest time runs after slow motion, on the way down to the points. */
 const SNAP = 1.4;
 
@@ -29,29 +30,27 @@ const planFor = (answer: AnswerView): Plan => {
   return { side: answer.round % 2 ? 1 : -1, size, confetti: 2 + Math.round(size * 4), last: answer.round >= ROUNDS, staging: stagingFor(answer) };
 };
 
-/** Paper cannons at the edges of the picture, as shares of the open part of the window: two from below, one from above, and again. Few, big bursts, one after the other. */
-const CANNONS: readonly { x: number; y: number; falling: boolean }[] = [
-  { x: 0.04, y: 0.92, falling: false }, { x: 0.96, y: 0.92, falling: false }, { x: 0.5, y: -0.06, falling: true },
-  { x: 0.02, y: 0.7, falling: false }, { x: 0.98, y: 0.7, falling: false }, { x: 0.3, y: -0.06, falling: true },
+/**
+ * Paper cannons at the edges of the picture, as shares of the open part of the window. Few, big bursts, one after the other. Only the ones low at the
+ * sides fire in front of the player, everything else comes down behind them: this is the one moment to look at a face.
+ */
+const CANNONS: readonly { x: number; y: number; falling: boolean; behind: number }[] = [
+  { x: 0.02, y: 0.95, falling: false, behind: -1.2 }, { x: 0.98, y: 0.95, falling: false, behind: -1.2 }, { x: 0.5, y: -0.06, falling: true, behind: 0.7 },
+  { x: 0.1, y: 0.6, falling: false, behind: 0.6 }, { x: 0.9, y: 0.6, falling: false, behind: 0.6 }, { x: 0.3, y: -0.06, falling: true, behind: 0.7 },
 ];
 
 /** The paper kit may be able to take the colour out of everything but the player. */
 interface Hushing { hush?(amount: number): void }
 
-/** Turns a picture of the staging into a shot of the hero as they are this very moment. */
-function filming(show: Show, plan: Plan, hero: Hero): (picture: Picture, pull?: number) => void {
-  const { rig } = show.stage;
-  const flat = openness(rig.frame) * 2;
-  return (picture, pull = picture.pull) => show.operator.aim(() => shotOf(show, plan, hero, picture, flat), pull, true);
-}
-function shotOf({ stage: { rig } }: Show, { side }: Plan, hero: Hero, { holds, pitch, yaw, lens, room }: Picture, flat = 0): Shot {
-  const angle = { pitch: pitch - flat, yaw: yaw * side, lens };
-  switch (holds) {
-    case "body": return portraitShot(rig.frame, hero.feet, hero.tall, angle, room);
-    case "hoop": return finishShot(rig.frame, hero.feet, hero.tall, angle, room, hero.ball);
-    case "rim": return rimShot(rig.frame, hero.feet, hero.tall, angle, room);
-    case "bust": return bustShot(rig.frame, hero.feet, hero.tall, angle, room);
-  }
+/** Shows a picture of the staging, on its way at once and complete after `seconds`. `turn` swings the camera further around, in degrees. */
+type Film = (picture: Picture, seconds: number, turn?: number) => void;
+/** A camera on springs has covered all but a hundredth of the way after this many times its own time. */
+const ARRIVED = 4.6;
+
+function shotOf({ stage: { rig } }: Show, { side }: Plan, { path, step }: Hero, picture: Picture, turn = 0): Shot {
+  /* A wide window has room to the sides, so there the camera can stay flatter. */
+  const pitch = picture.pitch > 0 ? picture.pitch * (1 - openness(rig.frame) * 0.3) : picture.pitch;
+  return actionShot(rig.frame, path, picture, { pitch, yaw: (picture.yaw + turn) * side, lens: picture.lens }, step);
 }
 
 /**
@@ -69,7 +68,7 @@ export async function solve(show: Show, answer: AnswerView, take: Take, keep: (w
   const wide = openness(rig.frame);
   const { lens } = angleFor(rig.frame);
   const hero = followHero(show);
-  const film = filming(show, plan, hero);
+  const film: Film = (picture, seconds, turn = 0) => operator.aim(() => shotOf(show, plan, hero, picture, turn), Math.min(Math.max(ARRIVED / seconds, 1.4), 15), picture.during === "now");
   const trail = show.trail();
 
   world.crowd("lean", 1);
@@ -88,8 +87,8 @@ export async function solve(show: Show, answer: AnswerView, take: Take, keep: (w
   rig.shake(0.55 + size * 0.15);
   world.crowd("quiet");
   show.cue("crowd.ooh", { power: 0.7 + size * 0.3 });
-  /* One slow push while the paper goes, all the way in. */
-  operator.aim(() => portraitShot(rig.frame, HERO_SPOT, 2.5, { pitch: 15 - wide * 3, yaw: side * -3, lens }, 0.02), 2.4);
+  /* One slow push while the paper goes, all the way in, and up along a body that turns out to be taller than the paper was. */
+  operator.aim(() => portraitShot(rig.frame, HERO_SPOT, hero.tall, { pitch: 15 - wide * 3, yaw: side * -3, lens }, 0.02), 2.4);
 
   await show.within(beats.shown, LENGTH.crack + LENGTH.rip + 0.8);
   take.show();
@@ -97,8 +96,8 @@ export async function solve(show: Show, answer: AnswerView, take: Take, keep: (w
   rig.kick(0.35, -1);
   world.crowd("jump", 0.6 + size * 0.2);
   show.cue("crowd.cheer", { power: 0.75 + size * 0.25 });
-  /* The body has its true size now. The camera needs a moment to catch up with a giant, and that is what makes one. */
-  film(staging.greet);
+  /* Now it is known how long their run-up is and where it goes, and there is room for all of it before the first step. */
+  film(staging.windUp, greetFor(hero.path.marks.leave / STEPS) + 0.3);
 
   await finish(show, plan, trail, film, hero, began + LENGTH.whole - LENGTH.look - wordSeconds(answer.tier ?? "", LENGTH.letter));
 
@@ -110,12 +109,13 @@ export async function solve(show: Show, answer: AnswerView, take: Take, keep: (w
   rig.kick(kick, 1, sideways * side);
   rig.shake(Math.min(1, shake * (0.85 + size * 0.3)));
   world.crowd("jump", 1);
+  world.reach("target");
   show.cue("crowd.roar", { power: 0.8 + size * 0.2 });
-  film(staging.hero);
+  film(staging.hero, 1);
   celebrate(show, plan);
-  /* The word is laid out for the picture that stays, with the hero back on the floor and the ball gone. */
-  const resting: Hero = { feet: HERO_SPOT, tall: hero.tall, ball: null, scoresIn: null };
-  const word = createWord(stage, answer.tier ?? "", shotOf(show, plan, resting, staging.hero, wide * 2), answer.round - 1, LENGTH.letter);
+  /* The word is laid out for the picture that stays. */
+  const staying = (): Shot => shotOf(show, plan, hero, staging.hero);
+  const word = createWord(stage, answer.tier ?? "", staying(), answer.round - 1, LENGTH.letter);
   keep(word);
   word.onLetter = (index, last) => {
     show.cue("stamp", { power: 0.5 + index * 0.05, seed: index / 10 });
@@ -126,7 +126,7 @@ export async function solve(show: Show, answer: AnswerView, take: Take, keep: (w
   await word.throwIn();
   if (answer.foresight > 0) show.cue("foresight");
   await landed;
-  if (plan.last) finale(show, plan, () => shotOf(show, plan, resting, staging.hero, wide * 2));
+  if (plan.last) finale(show, plan, staying);
 
   /* Long finishes leave less time to look, short ones more, and the card comes when it is expected. */
   const left = LENGTH.whole - (tempo.watched - began);
@@ -143,8 +143,9 @@ export async function solve(show: Show, answer: AnswerView, take: Take, keep: (w
  * From bent knees to the frame of the points, whatever the finish looks like. `due` is when the points have to come at the latest. Slow motion is
  * paid from that purse: a long arc hangs just as long as a dunk, and then time snaps forward and the ball drops.
  */
-async function finish({ tempo, cue }: Show, plan: Plan, trail: Trail, film: (picture: Picture, pull?: number) => void, hero: Hero, due: number): Promise<void> {
+async function finish({ tempo, cue }: Show, plan: Plan, trail: Trail, film: Film, hero: Hero, due: number): Promise<void> {
   const { staging } = plan;
+  const { leave, top } = hero.path.marks;
   const stretch = (): void => {
     if (!staging.slow || tempo.rushing) return;
     const { rate, seconds } = staging.slow;
@@ -154,16 +155,14 @@ async function finish({ tempo, cue }: Show, plan: Plan, trail: Trail, film: (pic
     const held = Math.min(wanted, Math.max((purse - needed / SNAP) / (1 - rate / SNAP), 0.12));
     tempo.slow(rate, held, 0.12, Math.min(Math.max((needed - held * rate) / Math.max(purse - held, 0.05), 1), SNAP));
   };
-  await trail.reached("crouch", LENGTH.greet + 0.4);
-  film(staging.windUp);
-  await trail.reached(["takeoff", "hang", "slam"], LENGTH.runUp + 0.4);
+  await trail.reached(["takeoff", "hang", "slam"], LENGTH.greet + LENGTH.runUp + 0.4);
   cue("crowd.ooh", { power: 0.5 });
-  film(staging.air);
+  film(staging.air, Math.max((top - leave) / STEPS, 0.25) + 0.1);
   if (staging.slow?.on === "takeoff") stretch();
   await trail.reached(["hang", "slam"], LENGTH.air + 0.4);
   if (staging.slow?.on === "hang") stretch();
-  /* While nobody moves, the camera does: a slow drift past the one in the air. */
-  film({ ...staging.air, yaw: staging.air.yaw * 0.4, pitch: staging.air.pitch - 1.5 }, 1.8);
+  /* While time stands still the camera does not: it swings a little further around the one in the air. */
+  film(staging.air, 1.4, staging.slow?.turn);
   await trail.reached("slam", LENGTH.air + 0.6);
 }
 
@@ -182,12 +181,11 @@ function celebrate(show: Show, plan: Plan): void {
   const tints = [palette.spot1, palette.spot2, palette.cream];
   show.cue("confetti", { power: 0.6 + plan.size * 0.4 });
   for (let i = 0; i < plan.confetti; i++) {
-    const { x, y, falling } = CANNONS[i % CANNONS.length] as (typeof CANNONS)[number];
+    const { x, y, falling, behind } = CANNONS[i % CANNONS.length] as (typeof CANNONS)[number];
     void show.wait(i * 0.09).then(() => {
-      /* A little in front of the players, wherever the camera is by now. */
-      const depth = rig.screenOf(HERO_SPOT).depth - 1.6;
+      const depth = rig.screenOf(HERO_SPOT).depth + behind;
       const at = rig.worldAt(frame.left + freeWidth(frame) * x, frame.top + freeHeight(frame) * y, depth, new Vector3());
-      paper.burst("confetti", at, { count: 26, power: falling ? 0.5 : 1.15, up: falling ? 0.15 : 1, spread: falling ? 1 : 0.5, tints });
+      paper.burst("confetti", at, { count: 26, power: falling ? 0.5 : 1.15, up: falling ? 0.15 : 1, spread: falling ? 1 : 0.4, tints });
     });
   }
 }

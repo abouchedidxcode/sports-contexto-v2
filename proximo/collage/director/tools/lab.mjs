@@ -1,5 +1,5 @@
 /** Bundles the director's lab from the files on disk and opens it in a headless, muted browser. No server, so nobody else's half-saved file can stop it. */
-import { mkdirSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
 import os from "node:os";
 import { extname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -15,6 +15,7 @@ export const optionsFrom = (rest) => ({
   has: (name) => rest.includes(`--${name}`),
 });
 
+/** Script and styles of the lab. Pictures and typefaces that code imports travel inside. */
 export async function bundleLab() {
   const folder = join(os.tmpdir(), `collage-director-${process.pid}`);
   mkdirSync(folder, { recursive: true });
@@ -22,8 +23,10 @@ export async function bundleLab() {
   await build({
     entryPoints: [join(APP, "collage/director/lab/entry.ts")], outfile: file, bundle: true, format: "esm", target: "es2022", sourcemap: "inline", logLevel: "error",
     alias: { "@": APP }, define: { "process.env.NODE_ENV": '"development"', "process.env": "{}" }, absWorkingDir: APP,
+    loader: Object.fromEntries([".webp", ".png", ".jpg", ".svg", ".woff", ".woff2"].map((kind) => [kind, "dataurl"])),
   });
-  const code = readFileSync(file, "utf8");
+  const styles = join(folder, "lab.css");
+  const code = { script: readFileSync(file, "utf8"), style: existsSync(styles) ? readFileSync(styles, "utf8") : "" };
   rmSync(folder, { recursive: true, force: true });
   return code;
 }
@@ -38,8 +41,9 @@ export async function openLab({ width, height, ratio = 1, query, code }) {
   page.on("console", (message) => { if (["error", "warning"].includes(message.type())) trouble.push(`${message.type()}: ${message.text()}`); });
   await page.route("**/*", async (route) => {
     const { pathname } = new URL(route.request().url());
-    if (pathname === "/") return route.fulfill({ contentType: "text/html", body: '<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><body><script type="module" src="/lab.js"></script>' });
-    if (pathname === "/lab.js") return route.fulfill({ contentType: "text/javascript", body: code });
+    if (pathname === "/") return route.fulfill({ contentType: "text/html", body: '<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/lab.css"><body><script type="module" src="/lab.js"></script>' });
+    if (pathname === "/lab.js") return route.fulfill({ contentType: "text/javascript", body: code.script });
+    if (pathname === "/lab.css") return route.fulfill({ contentType: "text/css", body: code.style });
     try { return await route.fulfill({ contentType: TYPES[extname(pathname)] ?? "application/octet-stream", body: readFileSync(join(APP, "public", decodeURIComponent(pathname))) }); } catch { return route.fulfill({ status: 404, body: "" }); }
   });
   await page.goto(`${ORIGIN}/?${new URLSearchParams(query)}`, { waitUntil: "load" });

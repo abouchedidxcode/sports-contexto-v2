@@ -1,3 +1,4 @@
 export { createChoreographer } from "./choreographer";
+export { marksOf, type Finish, type Marks } from "./path";
 export { restShot } from "./shots";
-export { LOUDNESS, TIMING } from "./timing";
+export { greetFor, LOUDNESS, TIMING } from "./timing";
