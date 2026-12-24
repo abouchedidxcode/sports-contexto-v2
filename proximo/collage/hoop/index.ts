@@ -1,4 +1,4 @@
-import { Color, Group, Mesh, Vector2, type BufferGeometry } from "three";
+import { Group, Mesh, Vector2, type BufferGeometry } from "three";
 import { RIM_HEIGHT } from "../contract/court";
 import type { StageClock, StageContext } from "../contract/engine";
 import type { Palette } from "../contract/palettes";
@@ -9,7 +9,7 @@ import { boardFor, drawPlate, PLATE } from "./drawing/board";
 import { burst } from "./drawing/rays";
 import { box } from "./drawing/shapes";
 import { standFor } from "./drawing/stand";
-import { CARD, hung, LAYER, RIM } from "./measures";
+import { CARD, hung, LAYER, NET_ORDER, RIM } from "./measures";
 import { modelFor } from "./models";
 import { netMaterial } from "./net/material";
 import { Strands } from "./net/strands";
@@ -65,8 +65,8 @@ export const createHoop: CreateHoop = (stage: StageContext): Hoop => {
     into.add(piece.object);
     return piece;
   };
-  const towerCard = card(stand, 0, CARD.stand);
-  const baseCard = card(stand, LAYER.base - LAYER.tower, CARD.stand);
+  const towerCard = card(stand, 0, CARD.stand, "black");
+  const baseCard = card(stand, LAYER.base - LAYER.tower, CARD.stand, "black");
   const raysCard = card(board, LAYER.rays - LAYER.board, CARD.board);
   const boardCard = card(board, 0, CARD.board);
   const plateCard = card(board, LAYER.plate - LAYER.board, CARD.plate, "black");
@@ -76,6 +76,7 @@ export const createHoop: CreateHoop = (stage: StageContext): Hoop => {
   const standPrint = new Mesh<BufferGeometry>(undefined, standPress.material);
   const net = new Mesh(strands.geometry, netPress.material);
   net.position.set(0, RIM.y - BOARD_FOOT, -LAYER.board);
+  net.renderOrder = NET_ORDER;
   const canvas = new Vector2();
   const measure: Mesh["onBeforeRender"] = (renderer) => { const tall = renderer.getDrawingBufferSize(canvas).y; for (const press of presses) press.size(tall); };
   for (const mesh of [boardPrint, standPrint, net]) mesh.onBeforeRender = measure;
@@ -83,11 +84,11 @@ export const createHoop: CreateHoop = (stage: StageContext): Hoop => {
   stand.add(standPrint);
 
   /** Cut a card along an outline and lay its print on it, inside the slope that the scissors press into the edge. */
-  const lay = (piece: Piece, outline: readonly Point[], field: Field, z: number, thickness: number, more: Pick<PrintedArea, "raise" | "dots"> = {}): PrintedArea => {
-    const { raise } = more;
+  const lay = (piece: Piece, outline: readonly Point[], field: Field, z: number, thickness: number, more: Pick<PrintedArea, "raise" | "dots"> & { margin?: number } = {}): PrintedArea => {
+    const { raise, dots, margin = Math.min(CARD.slope, thickness * 0.5) } = more;
     const cut = cuttingOf(raise ? outline.map(([x, y]) => [x, raise(y)] as const) : outline);
     piece.recut(cut.shape, { height: cut.height, origin: cut.origin });
-    return { outline: inset(outline, Math.min(CARD.slope, thickness * 0.5)), z: z + thickness / 2 + 0.004, field, ...more };
+    return { outline: inset(outline, margin), z: z + thickness / 2 + 0.004, field, raise, dots };
   };
   const dip = swingOf(17, 0.2);
   const roll = swingOf(21, 0.16);
@@ -143,7 +144,7 @@ export const createHoop: CreateHoop = (stage: StageContext): Hoop => {
     standPrint.geometry.dispose();
     const areas = [
       lay(boardCard, plan.outline, FIELD.board, 0, CARD.board, { raise: onBoard }),
-      lay(plateCard, inset(PLATE, -0.006), FIELD.plate, LAYER.plate - LAYER.board, CARD.plate, { raise: onBoard, dots: 0.72 }),
+      lay(plateCard, inset(PLATE, -0.006), FIELD.plate, LAYER.plate - LAYER.board, CARD.plate, { raise: onBoard, dots: 0.92 }),
     ];
     raysCard.object.visible = model.rays;
     if (model.rays) {
@@ -152,12 +153,9 @@ export const createHoop: CreateHoop = (stage: StageContext): Hoop => {
       for (const ray of rays) areas.push({ outline: inset(ray.outline, 0.04), z: LAYER.rays - LAYER.board + CARD.board / 2 + 0.004, field: flat(ray.first ? FIELD.first : FIELD.second), raise: onBoard });
     }
     boardPrint.geometry = printedSheet(areas);
-    /* The stand is cut from coloured card: its bare edge is the rusty line of the first colour around the black. */
-    const rust = `#${new Color(palette.spot1).lerp(new Color(palette.ink), 0.3).getHexString()}`;
-    for (const piece of [towerCard, baseCard]) piece.print({ paper: rust });
     standPrint.geometry = printedSheet([
-      lay(towerCard, legs.tower, FIELD.tower, 0, CARD.stand),
-      lay(baseCard, legs.base, FIELD.base, LAYER.base - LAYER.tower, CARD.stand),
+      lay(towerCard, legs.tower, FIELD.tower, 0, CARD.stand, { dots: 1.25, margin: 0.004 }),
+      lay(baseCard, legs.base, FIELD.base, LAYER.base - LAYER.tower, CARD.stand, { dots: 1.25, margin: 0.004 }),
     ]);
     boardPress.ink(model.board(palette));
     standPress.ink({ ...model.board(palette), spot2: palette.spot2 });
@@ -192,6 +190,8 @@ export const createHoop: CreateHoop = (stage: StageContext): Hoop => {
       share = Math.max(0, next);
       if (share < 0.9) swinging.gather(1, true); else if (before < 0.9 || share >= 0.9) swinging.gather(0, before >= 0.9);
       stale = true;
+      /* A page that has just been laid out must not show the hoop as it stood before, not even for one frame. */
+      if (Math.abs(share - before) > 0.3) pose();
       if (swinging.busy) stage.wake(0.9);
     },
     swish(power) {

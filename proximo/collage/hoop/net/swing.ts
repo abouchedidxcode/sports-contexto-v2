@@ -41,13 +41,17 @@ export class NetSwing {
     for (let i = 0; i < KNOTS; i++) {
       const at = i * 3;
       const row = Math.floor(i / HOOKS);
-      const hook = (i % HOOKS) * 3;
-      const [x, y, z] = [this.#rest[at] as number, this.#rest[at + 1] as number, this.#rest[at + 2] as number];
+      const x = this.#rest[at] as number;
+      const y = this.#rest[at + 1] as number;
+      const z = this.#rest[at + 2] as number;
       /* Every knot goes where the ring over it goes, but hangs straight down from there. */
-      const [hx, hy, hz] = [this.#rest[hook] as number, this.#rest[hook + 1] as number, this.#rest[hook + 2] as number];
-      const near = row === 0 ? 1 : Math.hypot(x, z) / Math.hypot(hx, hz);
-      bend(row === 0 ? hx : x / near, hy, row === 0 ? hz : z / near, this.#spot);
-      const [dx, dy, dz] = [this.#spot.x - (row === 0 ? hx : x / near), this.#spot.y - hy, this.#spot.z - (row === 0 ? hz : z / near)];
+      const hook = (i % HOOKS) * 3;
+      const near = row === 0 ? 1 : Math.hypot(x, z) / Math.hypot(this.#rest[hook] as number, this.#rest[hook + 2] as number);
+      const hookY = this.#rest[hook + 1] as number;
+      bend(x / near, hookY, z / near, this.#spot);
+      const dx = this.#spot.x - x / near;
+      const dy = this.#spot.y - hookY;
+      const dz = this.#spot.z - z / near;
       this.#home[at] = x + dx * 0.9;
       this.#home[at + 1] = y * (1 - this.#gathered * 0.82) + dy;
       this.#home[at + 2] = z + dz * 0.9;
@@ -86,8 +90,9 @@ export class NetSwing {
   }
 
   #step(): void {
-    const { knots } = this;
-    const [home, speed] = [this.#home, this.#speed];
+    const knots = this.knots;
+    const home = this.#home;
+    const speed = this.#speed;
     let fastest = 0;
     let away = 0;
     const falling = this.#ball < 1;
@@ -97,10 +102,11 @@ export class NetSwing {
       const at = i * 3;
       const row = Math.floor(i / HOOKS);
       const pace = PACE[row] as number;
-      const [above, beside] = [at - HOOKS * 3, at + HOOKS * 3 < KNOTS * 3 ? at + HOOKS * 3 : at - HOOKS * 3];
+      const above = at - HOOKS * 3;
+      const below = at + HOOKS * 3 < KNOTS * 3 ? at + HOOKS * 3 : above;
       for (let axis = 0; axis < 3; axis++) {
         const off = (knots[at + axis] as number) - (home[at + axis] as number);
-        const tied = ((knots[above + axis] as number) - (home[above + axis] as number) + (knots[beside + axis] as number) - (home[beside + axis] as number)) / 2;
+        const tied = ((knots[above + axis] as number) - (home[above + axis] as number) + (knots[below + axis] as number) - (home[below + axis] as number)) / 2;
         const pull = -(pace * pace) * off - 2 * CALM * pace * (speed[at + axis] as number) + (tied - off) * TIED * 0.5;
         speed[at + axis] = (speed[at + axis] as number) + pull * STEP;
         knots[at + axis] = (knots[at + axis] as number) + (speed[at + axis] as number) * STEP;
@@ -115,14 +121,16 @@ export class NetSwing {
 
   /** The ball is here: open up around it, and be dragged down a little. */
   #push(at: number, ballY: number): void {
-    const { knots } = this;
+    const knots = this.knots;
     const dy = (knots[at + 1] as number) - ballY;
     if (Math.abs(dy) >= OPENING) return;
     const need = Math.sqrt(OPENING * OPENING - dy * dy) * (0.55 + 0.45 * this.#power) + 0.02;
-    const [x, z] = [knots[at] as number, knots[at + 2] as number];
+    const x = knots[at] as number;
+    const z = knots[at + 2] as number;
     const have = Math.hypot(x, z) || 1e-4;
     if (have >= need) return;
-    const [nx, nz] = [x / have, z / have];
+    const nx = x / have;
+    const nz = z / have;
     knots[at] = nx * need;
     knots[at + 2] = nz * need;
     this.#speed[at] = nx * 1.5 * this.#power;

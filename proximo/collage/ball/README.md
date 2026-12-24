@@ -1,3 +1,5 @@
 # Paper ball
 
-`createBall(stage)` makes a cream-edged printed sphere with a faceted border, four ink seam curves, pebble dots, and six tapered paper speed strokes. `place` applies the supplied quaternion to the full printed ball, so each held pose shows a real turn without rebuilding geometry. The live stage palette is refreshed when a held pose is placed.
+`createBall(stage)` is a flat cut-out that always looks at the camera. `place` turns a ball in thought and prints its picture again: every point of the flat picture is looked up on the turned ball (`print.ts`), so the four seams are where they belong and still look drawn. No canvas, no new mesh.
+
+`streak(amount)` shows five dry brush strokes behind it, along the way it came (`streaks.ts`).

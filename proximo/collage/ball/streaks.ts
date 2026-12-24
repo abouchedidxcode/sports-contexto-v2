@@ -4,13 +4,13 @@ import type { PaperShade } from "../contract/paper";
 import { drawInk, type Point } from "../draw";
 import { printColour } from "../paper/press/material";
 
-/** Five brush strokes that fan out behind a flying ball: where each starts, how long it is and which way it leans. In ball radii, the way back is +x. */
+/** Five dry brush strokes behind a flying ball: where each starts, how long it is and which way it leans. In ball radii, the way back is +x. */
 const STROKES: readonly { from: Point; long: number; lean: number; wide: number }[] = [
-  { from: [1.0, 0.78], long: 2.7, lean: 0.34, wide: 0.075 },
-  { from: [1.28, 0.42], long: 3.3, lean: 0.16, wide: 0.06 },
-  { from: [1.36, 0.02], long: 3.7, lean: -0.02, wide: 0.085 },
-  { from: [1.24, -0.42], long: 3.0, lean: -0.18, wide: 0.06 },
-  { from: [0.98, -0.8], long: 1.9, lean: -0.32, wide: 0.08 },
+  { from: [1.12, 0.74], long: 1.9, lean: 0.1, wide: 0.042 },
+  { from: [1.36, 0.4], long: 2.7, lean: 0.05, wide: 0.05 },
+  { from: [1.46, 0.06], long: 3.1, lean: -0.01, wide: 0.056 },
+  { from: [1.4, -0.32], long: 2.5, lean: -0.06, wide: 0.05 },
+  { from: [1.16, -0.7], long: 1.6, lean: -0.12, wide: 0.046 },
 ];
 
 const FRAGMENT = /* glsl */ `
@@ -21,7 +21,10 @@ varying vec3 vStroke; // share of the way, side, 1 for the pale edge under the i
 varying vec2 vAt;
 void main() {
   pkTouch(vAt * 2.0);
-  if (vStroke.x > uShown || pkGrain.x > 1.25 - vStroke.x * 0.9) discard;
+  /* The brush runs dry: hairs part along the stroke, first at its edges, then everywhere. */
+  float hairs = sin(vStroke.y * 9.0 + sin(vStroke.x * 5.0) * 1.4) * 0.5 + 0.5;
+  float dry = smoothstep(0.35, 1.0, vStroke.x) * 0.9 + (1.0 - smoothstep(0.0, 0.10, vStroke.x)) * 0.5;
+  if (vStroke.x > uShown || (vStroke.z < 0.5 && pkGrain.x * 0.6 + hairs * 0.7 < dry)) discard;
   pkFinish(vStroke.z > 0.5 ? pkPaper(uPaper, 0.2) : uInk * (1.0 + pkGrain.x * 0.3), 1.0);
 }`;
 const VERTEX = /* glsl */ `
@@ -39,7 +42,7 @@ function strokes(radius: number): BufferGeometry {
       const [nx, ny] = line[Math.min(line.length - 1, i + 1)] as Point;
       const long = Math.hypot(nx - px, ny - py) || 1;
       const share = i / (line.length - 1);
-      const width = half * (0.35 + 1.1 * Math.sin(Math.PI * Math.min(1, share * 1.25 + 0.12)) ** 0.8) * (1 - share * 0.55) + (pale ? 0.011 : 0);
+      const width = half * (0.35 + 1.1 * Math.sin(Math.PI * Math.min(1, share * 1.25 + 0.12)) ** 0.8) * (1 - share * 0.55) + (pale ? 0.008 : 0);
       for (const side of [-1, 1]) { position?.push(x - ((ny - py) / long) * width * side, y + ((nx - px) / long) * width * side, z); stroke?.push(share, side, pale); }
       if (i > 0) { const at = first + (i - 1) * 2; index?.push(at, at + 1, at + 2, at + 2, at + 1, at + 3); }
     });

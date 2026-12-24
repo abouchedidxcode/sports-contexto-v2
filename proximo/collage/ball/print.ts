@@ -25,7 +25,7 @@ varying vec2 vAt;
 float seam(float value, float swell, float pixel) {
   float slope = max(length(vec2(dFdx(value), dFdy(value))), 0.00001);
   float away = abs(value) / slope * pixel;
-  float half_ = uRadius * 0.036 * (0.86 + 0.42 * swell);
+  float half_ = uRadius * 0.034 * (0.98 + 0.26 * swell);
   return clamp((half_ - away) / pixel + 0.5, 0.0, 1.0);
 }
 void main() {
@@ -42,14 +42,14 @@ void main() {
   float filled = clamp((uRadius * 0.972 - length(slipped) + rough) / pixel + 0.5, 0.0, 1.0);
   colour = pkInk(colour, uSpot, filled);
   vec2 s = slipped / uRadius;
-  float shade = smoothstep(0.30, 1.05, length(s - vec2(-0.32, 0.36)) - 0.42) * 0.74;
+  float shade = smoothstep(0.26, 0.98, length(s - vec2(-0.30, 0.40)) - 0.42) * 0.66;
   colour = pkScreen(colour, uSpot * vec3(0.42, 0.22, 0.2) + uInk * 0.25, shade * filled, vAt + uPlace, uPitch);
   float line = seam(p.x, sin(p.y * 2.3 + 0.7), pixel);
   line = max(line, seam(p.y, sin(p.x * 2.6 - 0.4), pixel));
   line = max(line, seam(length(vec2(p.z / 0.80, p.y / 0.63)) - 1.0, sin(p.y * 3.1 + p.x), pixel));
   line *= clamp((uRadius - far) / pixel + 0.5, 0.0, 1.0);
   /* The outline is one brush stroke around it, thicker at the lower right. */
-  float bold = uRadius * (0.044 + 0.012 * dot(q, vec2(0.6, -0.8)));
+  float bold = uRadius * (0.045 + 0.006 * dot(q, vec2(0.6, -0.8)));
   line = max(line, clamp((bold - abs(far - uRadius * 0.985) + rough) / pixel + 0.5, 0.0, 1.0));
   colour = mix(colour, uInk, line * (1.0 - 0.22 * smoothstep(0.3, 0.95, pkGrain.x)));
   pkFinish(colour, 1.0);

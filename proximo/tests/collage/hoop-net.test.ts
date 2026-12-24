@@ -2,8 +2,11 @@ import { describe, expect, it } from "vitest";
 import { DataTexture, Group, Object3D, RGBAFormat, Scene, Vector3 } from "three";
 import { createBall } from "@/collage/ball";
 import { createHoop } from "@/collage/hoop";
+import { boardFor } from "@/collage/hoop/drawing/board";
+import { RIM } from "@/collage/hoop/measures";
 import { KNOTS, HOOKS, ROWS } from "@/collage/hoop/net/shape";
 import { NetSwing } from "@/collage/hoop/net/swing";
+import { pitchFor } from "@/collage/hoop/press/pitch";
 import { paletteFor } from "@/collage/contract/palettes";
 import type { PaperKit, Piece } from "@/collage/contract/paper";
 import type { StageContext } from "@/collage/contract/engine";
@@ -45,6 +48,15 @@ describe("paper hoop", () => {
     hoop.dispose();
   });
 
+  it("lies flat at once on a page that was just laid out, before the first held pose", () => {
+    const hoop = createHoop(stage());
+    const fold = hoop.root.children[0] as Object3D;
+    expect(fold.rotation.x).toBeCloseTo(0);
+    hoop.rise(0);
+    expect(fold.rotation.x).toBeCloseTo(Math.PI / 2);
+    hoop.dispose();
+  });
+
   it("lets the stage rest: no wake while it hangs still, and none again after a shot, a blow and a pull have died down", () => {
     let wakes = 0;
     const quiet = stage();
@@ -61,6 +73,28 @@ describe("paper hoop", () => {
       expect(wakes).toBe(0);
     }
     hoop.dispose();
+  });
+});
+
+describe("boards", () => {
+  it("are seven different cuts, about three wide and two high, with the target in the same place", () => {
+    const cuts = new Set<string>();
+    for (let round = 1; round <= 7; round++) {
+      const { outline } = boardFor(round);
+      const [xs, ys] = [outline.map(([x]) => x), outline.map(([, y]) => y)];
+      expect(Math.max(...xs) - Math.min(...xs)).toBeGreaterThan(2.2);
+      expect(Math.max(...xs)).toBeLessThan(1.6);
+      expect(Math.min(...ys)).toBeLessThan(RIM.y);
+      expect(Math.max(...ys)).toBeGreaterThan(RIM.y + 1);
+      cuts.add(JSON.stringify(outline));
+    }
+    expect(cuts.size).toBe(7);
+  });
+
+  it("print in dots that a window can show, and never finer than the approved picture", () => {
+    expect(pitchFor(1688)).toBeCloseTo(0.0327, 3);
+    expect(pitchFor(400)).toBe(0.056);
+    expect(pitchFor(9000)).toBe(0.026);
   });
 });
 

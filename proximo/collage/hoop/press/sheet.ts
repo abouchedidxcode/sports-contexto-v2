@@ -8,9 +8,9 @@ export interface PrintedArea {
   z: number;
   field: Field;
   /** From the height in the drawing to the height in the group. */
-  raise?: (y: number) => number;
+  raise?: ((y: number) => number) | undefined;
   /** Size of the print dots against those of the rest, for something small. */
-  dots?: number;
+  dots?: number | undefined;
 }
 
 /** Moves an outline inwards, or outwards with a negative distance. Works for the plain shapes scissors make. */

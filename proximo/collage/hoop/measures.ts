@@ -19,6 +19,9 @@ export const RIM = {
 /** The layers of the pop-up, from the back to the front. */
 export const LAYER = { rays: BOARD_Z - 0.16, tower: -2.2, base: -2.02, board: BOARD_Z, plate: BOARD_Z + 0.085 } as const;
 
+/** The net is see-through, so it is painted after everything solid and after the soft shadows of the paper kit, which would lie on top of it otherwise. */
+export const NET_ORDER = 42;
+
 /** Thickness of the cards, and how far the scissors press a slope into their edge. The print stops there. */
 export const CARD = { board: 0.05, stand: 0.045, plate: 0.018, slope: 0.021 } as const;
 

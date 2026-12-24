@@ -11,13 +11,14 @@ const TARGET = { half: 0.48, low: 2.853, high: 3.617, bar: 0.1 } as const;
 /** What a round's board looks like: the cut edge, and everything that is printed inside it. */
 export interface BoardPlan { outline: readonly Point[]; draw(pen: Pen): void }
 
-/** A thick frame with a black line on both sides. The colour is worn and does not quite fill it. */
-function target(pen: Pen, seed: string, half: number = TARGET.half): void {
+/** A thick frame with a black line on both sides. The colour is worn and does not quite fill it. On `glass` one looks through its middle. */
+function target(pen: Pen, seed: string, half: number = TARGET.half, glass = false): void {
   const outer = wobble(box(-half, TARGET.low, half, TARGET.high), 0.006, `${seed}-out`);
   const inner = wobble(box(-half + TARGET.bar, TARGET.low + TARGET.bar, half - TARGET.bar, TARGET.high - TARGET.bar), 0.006, `${seed}-in`);
   pen.wipe("spot2", outer, 0);
   pen.fill("spot1", outer, 0.55);
   pen.wipe("spot1", inner, 0.55);
+  if (glass) pen.fill("spot2", inner, 0);
   pen.specks("spot1", outer[0] as Point, outer[1] as Point, 46, `${seed}-a`);
   pen.specks("spot1", outer[0] as Point, outer[3] as Point, 26, `${seed}-b`);
   pen.specks("spot1", outer[2] as Point, outer[1] as Point, 20, `${seed}-c`);
@@ -42,9 +43,10 @@ function pads(pen: Pen, wide: number, seed: string): void {
   pen.fill("spot2", u);
   const lights: [Point, Point][] = [[[-wide + 0.09, 3.2], [-wide + 0.1, 2.62]], [[-wide + 0.15, 2.532], [-0.4, 2.53]], [[0.3, 2.612], [wide - 0.22, 2.615]]];
   lights.forEach(([from, to], i) => pen.line([from, to], 0.009, { plate: "spot2", wipe: true, dry: 0.85, seed: `${seed}-light${i}` }));
-  pen.dots(box(-wide, 2.48, wide, 2.66), [-wide * 0.55, 2.5], [-0.1, 2.5], 0.1, 0.34);
-  pen.dots(box(0.1, 2.48, wide, 2.66), [0.25, 2.5], [0.75, 2.5], 0.24, 0);
-  pen.dots(box(-wide, 2.48, -wide + 0.22, 3), [-wide, 2.5], [-wide, 2.86], 0.3, 0);
+  const [low, high] = [2.52, 2.625];
+  pen.dots(box(-wide + 0.1, low, 0.1, high), [-wide * 0.55, low], [-0.1, low], 0.1, 0.34);
+  pen.dots(box(0.1, low, wide - 0.1, high), [0.25, low], [0.75, low], 0.24, 0);
+  pen.dots(box(-wide + 0.085, low, -wide + 0.195, 3), [-wide, low], [-wide, 2.86], 0.3, 0);
   pen.line([u[11] as Point, ...u.slice(0, 11)], 0.029, { seed: `${seed}-edge`, dry: 0.1, shake: 0.5 });
   pen.line([[wide - 0.2, 2.634], [-wide + 0.2, 2.64]], 0.02, { seed: `${seed}-lip`, dry: 0.2, shake: 0.5 });
 }
@@ -58,27 +60,17 @@ function glass(pen: Pen, wide: number, top: number, seed: string): void {
   pen.dots([[-side, 3.02], [-0.68, 3.39], [-0.9, low], [-side, low]], [-side, 2.98], [-0.72, 2.86], 0.23, 0.05);
   pen.dots([[0.52, high], [side, high], [side, 3.05], [0.86, 3.32]], [side, high], [0.62, 3.5], 0.3, 0.04);
   pen.dots([[side, 2.98], [side, low], [0.55, low], [0.74, 2.94]], [side, low], [0.6, 2.9], 0.24, 0.05);
-  const scratches: [Point[], number, number][] = [
-    [[[-0.3, 3.95], [-0.56, 3.84], [-0.84, 3.62], [-1.02, 3.48]], 0.0085, 0.95],
-    [[[-0.62, 3.6], [-0.86, 3.4], [-1.08, 3.22]], 0.007, 0.92],
-    [[[-0.6, 3.4], [-0.65, 3.14], [-0.72, 2.84]], 0.007, 0.95],
-    [[[0.12, 3.22], [0.27, 3.34]], 0.005, 0.3],
-    [[[0.98, 4.02], [0.79, 3.72]], 0.0056, 0.9],
-    [[[1.06, 3.92], [0.9, 3.66]], 0.0056, 0.9],
-  ];
-  scratches.forEach(([points, width, dry], i) => scratch(pen, points, width, dry, `${seed}-scratch${i}`));
-}
-
-/** Something was dragged over it: a few hairlines side by side, none as long as the scratch. */
-function scratch(pen: Pen, points: readonly Point[], width: number, dry: number, seed: string): void {
-  const random = seeded(seed);
-  const lines = dry > 0.5 ? 4 : 1;
-  for (let i = 0; i < lines; i++) {
+  /* Something was dragged over it: a few hairlines side by side, none as long as the scratch. */
+  const random = seeded(`${seed}-scratches`);
+  const scratch = (points: readonly Point[], lines: number): Point[][] => Array.from({ length: lines }, (_, i) => {
     const aside = (i - (lines - 1) / 2) * 0.012 + (random() - 0.5) * 0.008;
     const [from, to] = lines === 1 ? [0, 1] : [random() * 0.45, 0.6 + random() * 0.4];
-    const line = [from, (from + to) / 2, to].map((share): Point => { const [x, y] = along(points, share); return [x + aside * 0.7, y - aside]; });
-    pen.line(line, width * (0.55 + random() * 0.6), { nib: "brush", dry, shake: 1.8, faint: true, seed: `${seed}-${i}` });
-  }
+    return [from, (from + to) / 2, to].map((share): Point => { const [x, y] = along(points, share); return [x + aside * 0.7, y - aside]; });
+  });
+  pen.hairs([
+    ...scratch([[-0.3, 3.95], [-0.56, 3.84], [-0.84, 3.62], [-1.02, 3.48]], 5), ...scratch([[-0.62, 3.6], [-0.86, 3.4], [-1.08, 3.22]], 4), ...scratch([[-0.6, 3.4], [-0.65, 3.14], [-0.72, 2.84]], 3),
+    ...scratch([[0.98, 4.02], [0.79, 3.72]], 3), ...scratch([[1.06, 3.92], [0.9, 3.66]], 3), ...scratch([[0.12, 3.22], [0.27, 3.34]], 1), ...scratch([[-0.3, 3.42], [-0.34, 3.22]], 2),
+  ], 0.0075, `${seed}-hairs`, true);
 }
 
 const padded = (wide: number, top: number, seed: string): Point[] => wobble(both([
@@ -102,7 +94,7 @@ const planks: BoardPlan = {
     pen.fill("spot2", box(-side, low, side, high));
     for (const y of [3.105, 3.61]) pen.line([[-side, y], [side, y - 0.008]], 0.011, { seed: `plank-${y}`, dry: 0.5 });
     const grain: [number, number, number, number][] = [[-1.1, 3.95, -0.2, 0.02], [-0.7, 3.8, 0.3, -0.02], [0.35, 4.02, 1.1, 0.012], [0.62, 3.72, 1.12, 0.02], [-1.12, 3.42, -0.6, 0.02], [-1.05, 3.24, -0.55, -0.015], [0.6, 3.44, 1.12, -0.02], [0.66, 3.2, 1.1, 0.02], [-1.1, 2.93, -0.3, 0.015], [-0.86, 2.74, 0.1, -0.012], [0.2, 2.9, 1.1, 0.016], [0.55, 2.72, 1.0, 0.012]];
-    grain.forEach(([x0, y, x1, bow], i) => pen.line([[x0, y], [(x0 + x1) / 2, y + bow], [x1, y + bow * 0.3]], 0.0058, { nib: "brush", dry: 0.75, seed: `grain${i}` }));
+    pen.hairs(grain.map(([x0, y, x1, bow]): Point[] => [[x0, y], [(x0 * 2 + x1) / 3, y + bow * 0.8], [(x0 + x1 * 2) / 3, y + bow], [x1, y + bow * 0.3]]), 0.009, "grain", false);
     pen.dots(box(-side, low, side, high), [-side, low], [0.2, high], 0.34, 0);
     pen.dots(box(-side, low, side, high), [side, high], [0.3, 3.4], 0.2, 0);
     pen.specks("spot2", [-side, high], [side, high], 60, "wood-a");
@@ -153,7 +145,7 @@ const school: BoardPlan = {
     pen.dots([[side, 3.0], [side, low], [0.4, low], [0.62, 2.9]], [side, low], [0.5, 2.9], 0.26, 0.04);
     pen.line(round(outer, 0.05), 0.026, { seed: "school", dry: 0.18 });
     pen.line(round(inner, 0.05), 0.0155, { seed: "school-in", dry: 0.3 });
-    pen.line([[-0.72, 3.5], [-0.8, 3.18], [-0.79, 2.92]], 0.0044, { nib: "brush", dry: 0.9, seed: "school-s" });
+    pen.hairs([[[-0.72, 3.5], [-0.8, 3.18], [-0.79, 2.92]], [[-0.7, 3.46], [-0.77, 3.2], [-0.775, 3.08]], [[0.62, 3.72], [0.78, 3.86]]], 0.0075, "school-hairs", true);
     target(pen, "school", 0.45);
   },
 };
@@ -191,7 +183,7 @@ const night: BoardPlan = {
     pen.shine(u, [0, 3.2], [0, 2.4], 0.92, 0.92);
     frame(pen, wide, top, low, 3.3, "night");
     pads(pen, wide, "night");
-    target(pen, "night", 0.47);
+    target(pen, "night", 0.47, true);
   },
 };
 
