@@ -1,9 +1,6 @@
-import type { CreateFigureFactory } from "../contract";
-import { blankFigures } from "./blank";
-
 /**
- * Where bodies and movement come from. Until `collage/figure` has a winner the plain cards stand in. This file is the only place that changes when
- * it arrives.
+ * Where bodies and movement come from. The owner picks the drawing style from a sheet of the same seven players (docs/DECISIONS.md); until then
+ * figure B is on the stage. This file is the only place that changes with the choice.
  */
-export const createFigures: CreateFigureFactory = () => blankFigures();
+export { createFigureFactory as createFigures } from "../figure-b";
 export { createMoves } from "../moves";

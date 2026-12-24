@@ -14,6 +14,9 @@ import { findSpots, type Spots } from "./spots";
 import { atOnce } from "./take";
 import type { Word } from "./word";
 
+/** How much the shape of the window has to change to be a turned phone and not a toolbar sliding away. */
+const TURNED = 0.3;
+
 /** What tests may ask the director. */
 export interface Witness {
   readonly beats: readonly StageBeat[];
@@ -81,14 +84,18 @@ export const createChoreographer = ((stage, world, cast): Choreographer & Witnes
     }
   };
 
-  /** True on the frames in which the window, the interface or the shot clock changed what the picture has to hold. */
-  const changed = (): boolean => {
+  /** Asks for the picture again when the window, the interface or the shot clock changed what it has to hold. */
+  const followTheWindow = (): void => {
     const { frame } = stage.rig;
     const heat = stage.mood.paused ? 0 : stage.mood.heat;
     const same = frame.width === seen.width && frame.height === seen.height && frame.top === seen.top && frame.right === seen.right && frame.bottom === seen.bottom
       && frame.left === seen.left && frame.keyboard === seen.keyboard && heat === seen.heat && stage.calm === seen.calm;
-    if (!same) { Object.assign(seen, frame); seen.heat = heat; seen.calm = stage.calm; }
-    return !same;
+    if (same) return;
+    const turned = seen.width > 0 && Math.abs(Math.log((frame.width * seen.height) / Math.max(frame.height * seen.width, 1))) > TURNED;
+    Object.assign(seen, frame);
+    seen.heat = heat;
+    seen.calm = stage.calm;
+    if (turned) operator.snap(); else operator.refresh();
   };
 
   return {
@@ -97,7 +104,7 @@ export const createChoreographer = ((stage, world, cast): Choreographer & Witnes
     update(clock) {
       lanes.update(clock.real);
       tempo.update();
-      if (changed()) operator.refresh();
+      followTheWindow();
       landings.update();
       mood.update(clock, landings.inHand > 0);
       operator.update(clock);

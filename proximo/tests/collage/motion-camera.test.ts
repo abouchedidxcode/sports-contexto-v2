@@ -66,7 +66,7 @@ describe.each(WINDOWS)("the picture on %s", (_, frame) => {
 
 describe("the mystery player", () => {
   it.each(WINDOWS)("is big enough to be the star on %s", (_, frame) => {
-    const [feet, head] = placeIn(frame, restShot(frame), [new Vector3(0, 0, MYSTERY_Z), new Vector3(0, FIGURE_HEIGHT, MYSTERY_Z)]) as [{ y: number }, { y: number }];
-    expect(feet.y - head.y).toBeGreaterThan(0.17);
+    const [feet, head] = placeIn(frame, restShot(frame), [new Vector3(0, 0, MYSTERY_Z), new Vector3(0, FIGURE_HEIGHT, MYSTERY_Z)]);
+    expect((feet?.y ?? 0) - (head?.y ?? 0)).toBeGreaterThan(0.17);
   });
 });

@@ -14,6 +14,8 @@ export interface Operator {
   aim(want: () => Shot, stiffness: number, live?: boolean): void;
   /** Ask the current shot again, because the window or the court changed. */
   refresh(): void;
+  /** The same, but be there at once, because the phone was turned and the old picture has nothing to do with the new one. */
+  snap(): void;
   /** One long move that ends exactly on time, for pages. It grows out of whatever the camera is doing. */
   glide(want: () => Shot, seconds: number, options?: GlideOptions): Motion;
   cut(want: () => Shot): void;
@@ -69,6 +71,7 @@ export function createOperator(rig: CameraRig, motions: Motions, calm: () => boo
     cut,
     aim(next, quickness, follow = false) { adopt(); want = next; stiffness = quickness; live = follow; goal = next(); },
     refresh() { goal = want(); if (move) move.to = move.want(); },
+    snap() { if (move) { move.to = move.want(); return; } goal = want(); settle(goal); },
     glide(next, seconds, { ease = glide, delay = 0 } = {}) {
       if (calm()) return motions.run(0, () => cut(next), { delay: Math.max(delay, 0.001), group: "scene" });
       let mine: typeof move = null;

@@ -112,7 +112,7 @@ export function assemble(options: StageOptions, sound: Sound, parts: StageParts,
       parts: () => { world.update(clock); cast.update(clock); paper.update(clock); },
       camera: () => rig.update(clock),
     }),
-    draw() { assets.update(); warmer.update(motions.busy ? WARM_MS.moving : WARM_MS.still); screen.draw(scene, rig.camera); },
+    draw() { screen.fit(); assets.update(); warmer.update(motions.busy ? WARM_MS.moving : WARM_MS.still); screen.draw(scene, rig.camera); },
     late(gap) { if (governor.frame(gap)) { applyLevel(); paper.tune?.(governor.level.quality); } },
     pump: () => { const loading = assets.busy || warmer.busy; assets.update(); return loading; },
   });

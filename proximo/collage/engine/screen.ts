@@ -6,7 +6,10 @@ export interface Screen {
   readonly renderer: WebGLRenderer;
   /** The card forgot everything and has not come back yet. */
   readonly lost: boolean;
+  /** The size to draw in from the next picture on. Changing a canvas wipes it, so it only happens right before the picture that fills it again. */
   resize(width: number, height: number, ratio: number): void;
+  /** Takes over the size that was asked for. Call before anything is drawn on the canvas. */
+  fit(): void;
   /** Start counting a new frame. Parts that draw into textures of their own are counted too. */
   begin(): void;
   draw(scene: Scene, camera: Camera): void;
@@ -19,14 +22,21 @@ export interface Screen {
 }
 
 const SHARPNESS = 4;
+/** From this many pixels per point on the edges are fine enough without multisampling, which would take four times the memory and closes tabs on phones. */
+const DENSE = 1.75;
+export const wantsMultisampling = (deviceRatio: number): boolean => deviceRatio < DENSE;
 
 export function createScreen(canvas: HTMLCanvasElement, night: string, onRestore: () => void): Screen {
-  const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: false, depth: true, stencil: false, powerPreference: "high-performance" });
+  const antialias = wantsMultisampling(window.devicePixelRatio || 1);
+  const renderer = new WebGLRenderer({ canvas, antialias, alpha: false, depth: true, stencil: false, powerPreference: "high-performance" });
+  /* A canvas keeps its context when a stage goes and another one comes. The new one takes every setting for untouched, so it has to be. */
+  renderer.resetState();
   renderer.setClearColor(night, 1);
   renderer.info.autoReset = false;
   const counts = { calls: 0, triangles: 0, textures: 0, programs: 0 };
   let lost = false;
-  let [wide, tall, dense] = [0, 0, 0];
+  const wanted = { width: 0, height: 0, ratio: 0 };
+  const now = { width: 0, height: 0, ratio: 0 };
   const onLost = (): void => { lost = true; };
   const onBack = (): void => { lost = false; onRestore(); };
   canvas.addEventListener("webglcontextlost", onLost);
@@ -36,11 +46,11 @@ export function createScreen(canvas: HTMLCanvasElement, night: string, onRestore
     renderer, counts,
     get lost() { return lost; },
     sharpness: Math.min(SHARPNESS, renderer.capabilities.getMaxAnisotropy()),
-    resize(width, height, ratio) {
-      if (width === wide && height === tall && ratio === dense) return;
-      [wide, tall, dense] = [width, height, ratio];
-      renderer.setPixelRatio(ratio);
-      renderer.setSize(width, height, false);
+    resize(width, height, ratio) { wanted.width = width; wanted.height = height; wanted.ratio = ratio; },
+    fit() {
+      if (wanted.width === 0 || (wanted.width === now.width && wanted.height === now.height && wanted.ratio === now.ratio)) return;
+      Object.assign(now, wanted);
+      renderer.setDrawingBufferSize(now.width, now.height, now.ratio);
     },
     begin: () => renderer.info.reset(),
     draw(scene, camera) {
