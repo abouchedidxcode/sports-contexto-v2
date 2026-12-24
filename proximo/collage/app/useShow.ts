@@ -36,6 +36,7 @@ const FRESH: Shown = { guesses: 0, hints: 0, named: false, settled: false };
 export function useShow({ stage, runKey, state, coverState, lookup, error, hintSource }: Input): Show {
   const seen = useRef<Seen>(NOTHING);
   const turn = useRef(0);
+  const coverKey = useRef<string | null>(null);
   const [shown, setShown] = useState<Shown>(FRESH);
   const [entering, setEntering] = useState(false);
   const [pending, setPending] = useState<PickView[]>([]);
@@ -56,7 +57,12 @@ export function useShow({ stage, runKey, state, coverState, lookup, error, hintS
   useEffect(() => {
     const last = seen.current;
     if (runKey === null) {
-      if (last.runKey !== null || turn.current === 0) stage.send({ type: "cover", chain: chainOf(coverState, lookup) });
+      /* The saved game and the name list arrive after the cover is already up, so it is sent again whenever its players change. */
+      const chain = chainOf(coverState, lookup);
+      const key = chain.map((answer) => `${answer.id}:${answer.team}:${answer.how}`).join("|");
+      if (last.runKey === null && coverKey.current === key) return;
+      coverKey.current = key;
+      stage.send({ type: "cover", chain });
       turn.current += 1;
       seen.current = NOTHING;
       setPicks([]);

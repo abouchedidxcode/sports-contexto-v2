@@ -15,6 +15,10 @@ export const MYSTERY_Z = 0.95;
 /** Height of a standing figure with its photo head. Centres are a little taller, guards a little shorter. */
 export const FIGURE_HEIGHT = 2.35;
 export const GROUP_SCALE: Record<"G" | "F" | "C", number> = { G: 0.94, F: 1, C: 1.08 };
+/** Height of the photo head in world units. Heads hardly differ between people, bodies do. */
+export const HEAD_HEIGHT = 0.74;
+/** Height on the court, head included, for a real height in centimetres. Differences are drawn a little larger than life. Replaces GROUP_SCALE. */
+export const statureFor = (centimetres: number): number => FIGURE_HEIGHT * (Math.min(Math.max(centimetres, 155), 235) / 200) ** 1.25;
 
 /** Inner and outer distance of each paper band, hottest at the hoop. */
 export const ZONE_BAND: Record<Zone, readonly [number, number]> = {

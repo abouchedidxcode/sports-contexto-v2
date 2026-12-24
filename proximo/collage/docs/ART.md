@@ -9,6 +9,13 @@ The owner picked the "Magazine collage" look from pictures. Those pictures are t
 
 The whole game is one 1990s basketball zine come to life as a pop-up book. The title is its cover. Each of the seven rounds is a spread that unfolds into a court. Every player you guess is cut out of the magazine and slapped onto the court.
 
+## Everything is made in code
+The owner's rule: "Make everything and everything in code." Bodies, crowd, court, hoop, ball, paper, tape, stickers, lettering, motion, sound and music all come from code in this repository. No image model, no paid generation, no downloaded art or recordings. Three things are not code: the real player photos the owner asked for, open-licence font files, and facts such as heights.
+
+Code may bake files ahead of time (a texture, a mesh, a sound), as long as the script that makes them is in the repo and makes the same file every time.
+
+The approved pictures above, and the generated drawings in `<project>/art-src/`, are for looking at only. Nothing from them may ship: no crops, no traces, no textures taken from them.
+
 ## Statements a stranger can mark pass or fail
 
 1. **Everything is paper.** Every object has a cut or torn edge and a small real thickness. Nothing looks like plastic, glass, metal or a web page.
@@ -20,25 +27,15 @@ The whole game is one 1990s basketball zine come to life as a pop-up book. The t
 7. **Matte always.** No gloss, bloom, glow, lens flare, neon, wet floor or glass. "Glow" is drawn as halftone or torn coloured paper.
 8. **Black construction paper** behind the court, with folds, scratches and scuffs.
 9. **Hand-made details**: masking tape, staples, marker scribbles, stickers, pinned scraps. Each one holds something up or points at something. No random litter.
-10. **Real photo heads on drawn paper bodies.** Heads are oversized, about a third of the figure, so a face reads on a phone. The face itself is never stretched, redrawn, torn or defaced.
+10. **Real photo heads on printed paper bodies.** Heads are oversized, about a third of an average figure, so a face reads on a phone. The face itself is never stretched, redrawn, torn or defaced. Bodies look like halftone photographs with an inked outline, as in the approved pictures, and are true to that player's height and build (see FIGURES.md).
 11. **Black-and-white newsprint while guessing, full colour when solved.** Colour is the reward.
 12. **Motion is stop-motion.** Figures move in crisp steps of 12 per second with held poses. The camera and the interface move smoothly at full frame rate.
 
 ## Never
 Real team or league logos, sneaker brands, sponsor patches, real jersey numbers, watermarks, invented slogans or any text that is not already in the game. Jersey lettering is a three-letter franchise code. No blood, weapons, alcohol or mocking pictures of real people.
 
-## Body plates (format shared by the art and cast streams)
-Bodies are drawn **without heads** and colour-coded, so the game can print any team and any skin tone.
-
-- Source picture: one figure, neck to sneakers, on flat pure yellow `#FFE600`. Skin is flat red `#FF2D2D`, jersey and shorts flat green `#00B140`, trim (collar, armholes, side stripe, waistband, shoe accents, wristband) flat blue `#0047FF`, socks and shoes white. All shading is black ink line, black hatching and black halftone dots laid over those flats.
-- Proportions: chunky and compact, big hands, big high-top sneakers, body about 2.2 heads tall so a big photo head completes it. Strong, athletic, dynamic, never clumsy.
-- Torso faces the viewer or three-quarters, because the photo heads look forward. A short neck stump shows where the head goes.
-- No ball in the picture. The ball is a separate cut-out. Leave the hand shaped to hold it.
-
-Processed files in `proximo/public/collage/art/bodies/`:
-- `{pose}-ink.webp`: greyscale, white paper to black ink, 768 px on the long side.
-- `{pose}-key.webp`: lossless, half that size. Region code in green and blue channels: jersey (255,0), trim (0,255), skin (255,255), plain paper (0,0). Red channel is the figure mask.
-- `bodies.json`: per pose `{ w, h, outline: [[x,y]...], holes: [[[x,y]...]...], neck: {x,y,angle,width}, handL, handR, ball: {x,y,r}|null, feet: {x,y}, chest: {x,y,width,angle} }`. All values are fractions of the picture (0 to 1, y down). `outline` includes the cream border and has 40 to 90 points. Only openings wider than 6 percent of the figure become holes, as a person with scissors would do it.
+## Bodies
+Built and printed by code, one of a kind for every player. See FIGURES.md and `collage/contract/figure.ts`.
 
 ## Photo heads
 `proximo/public/collage/faces/{playerId}.webp` and `faces.json`. This folder is git-ignored and removable: the photos are not licensed for a public launch. The game must look finished without it, using blank paper heads.

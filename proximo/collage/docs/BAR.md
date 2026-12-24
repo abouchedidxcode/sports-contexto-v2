@@ -8,6 +8,8 @@ Proximo Hoops, the daily "guess the NBA player" chain, as a 3D basketball magazi
 ## The owner, word for word
 - "i like the Magazine collage the most, and something cool about this one is we could put players faces on the characters"
 - "Make this a triple A experience, use as many subagents as you would like [...] be ambitoius, follow good gauntlet loop best practices"
+- "Make everything and everything in code. No need to use any more image generation please. Use a lot of subagents. Do your best work and make something really awesome here please."
+- "We're going to have to be smart also about when the player character's creation, the color, the height, the build, things like that. I think we could be pretty interestingly advanced with and yeah let's just do some sick shit."
 - "Something 3D would be awesome. Something kind of like arcadey would be great."
 - "a much, much better engaging visual representation of this game"
 - "i like the idea, but lets mix up the colors"
@@ -22,7 +24,7 @@ These outrank every critic. A critic may say a choice is carried out badly. A cr
 2. The mystery player's identity never reaches the browser before the solve or the pass. Never ask for the answer's photo early. Never vary the silhouette, pose, size or colour by anything only the server knows.
 3. Never show "wrong", "invalid", "failed", "incorrect" or "game over".
 4. The current site keeps working, unchanged.
-5. Nothing is pushed, published or deployed. No paid generation. No personal or project details in requests to outside sites.
+5. Nothing is pushed, published or deployed. No generated pictures, no paid generation, no downloaded art or recordings: everything is made in code (ART.md). No personal or project details in requests to outside sites.
 6. Player photos stay out of git and the game looks finished without them.
 
 ## Feel, measured
@@ -49,7 +51,7 @@ These outrank every critic. A critic may say a choice is carried out badly. A cr
 - Every action works with a keyboard and with a screen reader. The stage is decoration to assistive technology; the words are real text.
 - Colour is never the only signal. Text contrast at least 4.5 to 1, large type 3 to 1. Touch targets at least 44 px.
 - Reduced motion replaces flights, shakes and camera moves with cuts and fades and loses no information. No more than three flashes in any second, ever.
-- Sound follows the current default and its on/off switch. Everything heard is also seen.
+- Sound is on from the first tap, with the same on/off switch in plain sight, and the choice is remembered. Everything heard is also seen.
 
 ## What we compare against
 The four approved pictures are the floor. These finished works are the bar for craft, not for copying: Tearaway (paper that feels handmade), Paper Mario: The Origami King (paper crowds and stages), Spider-Verse films (print texture, stepped motion, impact), NBA Jam and NBA Street (arcade energy, big heads, hang time), Persona 5 (interface that performs).

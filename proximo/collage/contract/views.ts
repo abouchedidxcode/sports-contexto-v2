@@ -54,7 +54,7 @@ export interface RoundView {
 }
 
 export type StageEvent =
-  /** The magazine cover. `chain` holds finished players when a saved game exists. */
+  /** The magazine cover. `chain` holds finished players when a saved game exists. Sent again while the cover is up if the players change. */
   | { type: "cover"; chain: AnswerView[] }
   /** Leave the cover and unfold the court for this round. */
   | { type: "open"; round: RoundView }

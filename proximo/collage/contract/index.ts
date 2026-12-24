@@ -7,3 +7,5 @@ export * from "./game";
 export * from "./engine";
 export * from "./paper";
 export * from "./show";
+export * from "./figure";
+export * from "./parts";

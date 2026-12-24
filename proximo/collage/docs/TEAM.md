@@ -3,7 +3,7 @@
 `APP` is `proximo-repo/proximo`. `PROJECT` is the folder above the repo clone.
 
 ## Read first
-BAR.md, ART.md, SCRIPT.md, COPY.md, the contract in `collage/contract/`, and `proximo/AGENTS.md`. OWNER_APPROACH.md once it exists.
+BAR.md, ART.md, FIGURES.md, SCRIPT.md, COPY.md, the contract in `collage/contract/`, and `proximo/AGENTS.md`. OWNER_APPROACH.md once it exists.
 
 ## Who owns what
 | Stream | Paths (only this stream edits them) |
@@ -11,13 +11,17 @@ BAR.md, ART.md, SCRIPT.md, COPY.md, the contract in `collage/contract/`, and `pr
 | Director (lead) | `collage/docs/`, `collage/contract/`, `collage/app/`, `app/collage/page.tsx`, `package.json` |
 | Motion (engine and choreography) | `collage/engine/`, `collage/director/`, `collage/stage.ts`, `collage/contract/engine.ts` |
 | Paper (materials, tearing, lettering, scraps) | `collage/paper/`, `collage/contract/paper.ts` |
-| World (book, court, arena, hoop, crowd) | `collage/world/` |
-| Cast (figures, faces, mystery player) | `collage/cast/` |
+| World (book, court, seven spreads, arena) | `collage/world/` |
+| Hoop and ball | `collage/hoop/`, `collage/ball/` |
+| Crowd | `collage/crowd/` |
+| Cast (acting, placing, mystery player, reveal) | `collage/cast/` |
+| Figure (flesh, uniform, print) | `collage/figure/`; while three people compete for it `collage/figure-a/`, `-b/`, `-c/` |
+| Moves (bones, poses, animation) | `collage/moves/` |
+| Looks (facts about bodies) | `collage/looks/`, `public/collage/looks.json`, `collage/tools/looks/` |
+| Drawing kit (stocks, tape, stickers, strokes, small props) | `collage/draw/`, `public/collage/stock/`, `collage/tools/draw/` |
 | Interface | `collage/ui/` |
 | Sound | `collage/audio/`, `public/collage/audio/` |
 | Test bench | `collage/qa/`, `tests/collage/`, `e2e/collage/` |
-| Art, bodies | `public/collage/art/bodies/`, `collage/tools/plates/` |
-| Art, props | `public/collage/art/props/`, `collage/tools/props/` |
 | Faces | `public/collage/faces/` (never committed), `collage/tools/faces/` |
 
 Each stream may have a lab page at `app/collage/lab/<stream>/page.tsx` that shows its own work alone. Lab pages do not exist in production.
@@ -33,7 +37,7 @@ Need something in another stream's files? Write `collage/docs/requests/<to>-<sho
 
 ## Browsers and heavy work
 - Test browsers are headless, muted and use the GPU: `--headless=new --mute-audio --use-angle=metal --enable-gpu --ignore-gpu-blocklist`. No window ever opens on the owner's screen and no sound ever plays.
-- Run every browser job through the queue: `node collage/qa/slot.mjs -- <command>`. It allows a few at a time. One job per person, everything for one look in that job, under four minutes.
+- Run every browser job through the queue: `node collage/qa/slot.mjs -- <command>`. It allows six at a time. One job per person, everything for one look in that job, under four minutes.
 - Close what you open. Leave no process behind.
 
 ## Working as a gauntlet
