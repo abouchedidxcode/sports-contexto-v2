@@ -10,7 +10,7 @@ export class Options {
   readonly words: string[] = [];
   private readonly flags = new Map<string, string>();
 
-  constructor(argv: readonly string[], bare: readonly string[] = ["calm", "quiet", "busy", "keep", "first", "heads", "no-heads", "all", "plant", "sound", "fast"]) {
+  constructor(argv: readonly string[], bare: readonly string[] = ["calm", "quiet", "busy", "keep", "first", "heads", "no-heads", "all", "plant", "sound", "fast", "news", "cost", "open", "clip"]) {
     for (let at = 0; at < argv.length; at++) {
       const word = argv[at] as string;
       if (!word.startsWith("--")) { this.words.push(word); continue; }
