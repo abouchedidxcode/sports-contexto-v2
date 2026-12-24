@@ -82,7 +82,7 @@ vec2 kernels(vec3 p) {
     float near = length(q) - 0.04;
     d = min(d, near > 0.02 ? near : min(length(q - vec3(0.013, 0.004, 0.0)), min(length(q + vec3(0.012, -0.007, 0.0)), length(q + vec3(0.0, 0.014, 0.006)))) - 0.0165 - lumps(q * 60.0) * 0.004);
   }
-  return vec2(d * 0.8, WHITE);
+  return vec2(d * 0.8, TRIM);
 }
 /** Notes cut from paper: one alone, or two on a beam. */
 vec2 note(vec3 p, bool pair) {

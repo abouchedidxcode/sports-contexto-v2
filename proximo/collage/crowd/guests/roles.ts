@@ -156,7 +156,7 @@ const straw: Role = {
   sigh,
 };
 
-/** Sparks, and behind them in the dark the two places where they just were. */
+/** Sparks, and behind them in the dark the two places where they just were, unless a face is there. */
 const sparks = (moment: Moment, self: Self, k: number, trails: boolean): void => {
   bring(moment, self, 0, "star", self.calm ? 0 : k / 2);
   const [tip, { trail }] = [moment.loose[0], self];
@@ -164,7 +164,7 @@ const sparks = (moment: Moment, self: Self, k: number, trails: boolean): void =>
   if (k === 0) for (let i = 0; i < trail.length; i++) trail[i] = i % 2 ? tip.y : tip.x;
   if (trails && !self.calm) for (let slot = 1; slot < LOOSE; slot++) {
     const [ghost, x, y] = [moment.loose[slot], trail[slot * 4 - 4] ?? 0, trail[slot * 4 - 3] ?? 0];
-    if (!ghost || Math.hypot(x - tip.x, y - tip.y) < 0.12) continue;
+    if (!ghost || Math.hypot(x - tip.x, y - tip.y) < 0.12 || (Math.abs(x) < 0.36 && y < moment.air + 1.62)) continue;
     ghost.cell = self.entry.things.star?.[(Math.floor(k / 2) + slot) % 4] ?? -1;
     [ghost.x, ghost.y, ghost.tilt] = [x, y, slot];
   }

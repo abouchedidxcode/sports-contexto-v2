@@ -35,7 +35,11 @@ export function towardCourt(row: SeatRow): readonly [number, number] {
   return across[0] * -middle[0] + across[1] * (COURT_MIDDLE - middle[1]) >= 0 ? across : [-across[0], -across[1]];
 }
 
-export function seatsOf(round: number, share = 1, withSides = true): Seats {
+/** Rows lower than this can be hidden by somebody who stands beside the hoop. */
+const LOW = 1.3;
+
+/** `free` lists stretches of the low back rows where nobody sits, from x to x. */
+export function seatsOf(round: number, share = 1, withSides = true, free: readonly (readonly [number, number])[] = []): Seats {
   const random = createRandom(4_100 + round * 97);
   const seats: Seat[] = [];
   for (const [number, row] of seatsFor(round).entries()) {
@@ -49,6 +53,7 @@ export function seatsOf(round: number, share = 1, withSides = true): Seats {
       if (keen >= row.full * share || (!withSides && row.side !== "back")) continue;
       const x = row.from[0] + (row.to[0] - row.from[0]) * at;
       const y = row.from[1];
+      if (row.side === "back" && y < LOW && free.some(([from, to]) => x > from && x < to)) continue;
       const z = row.from[2] + (row.to[2] - row.from[2]) * at;
       seats.push({ x, y, z, toward, keen, beat: row.beat, turn: facing * SIDE_TURN + (turn - 0.5) * 0.18, deep: Math.min(1, y / 5), upright: row.how === "stand", row: number, far: middle });
     }

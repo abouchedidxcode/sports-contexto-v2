@@ -3,7 +3,7 @@ import type { CreateCrowd, Palette } from "../contract";
 import { shadeOf } from "../world/print/shade";
 import { createFans } from "./fans";
 import { folkFor } from "./folk";
-import { createGuests } from "./guests";
+import { createGuests, keptFree } from "./guests";
 import { createMind, type Hall } from "./mind";
 import { borrowSheet } from "./print/sheet";
 import { seatsOf } from "./seats";
@@ -56,7 +56,7 @@ export const createCrowd: CreateCrowd = (stage) => {
       printed(palette.spot2, uniforms.uSpot2.value);
       printed(palette.cream, uniforms.uCream.value);
       printed(palette.news, uniforms.uNews.value);
-      const seats = seatsOf(round, stage.quality === "low" ? 0.85 : 1, stage.quality !== "low");
+      const seats = seatsOf(round, stage.quality === "low" ? 0.85 : 1, stage.quality !== "low", keptFree(round));
       const folk = folkFor(round, seats);
       mind.seat(seats, folk, round);
       guests.seat(round);
