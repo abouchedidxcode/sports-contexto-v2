@@ -1,5 +1,6 @@
 import type { Object3D, PerspectiveCamera, Scene, Texture, Vector3, WebGLRenderer } from "three";
 import type { Palette } from "./palettes";
+import type { FigureFactory, Moves } from "./figure";
 import type { PaperKit } from "./paper";
 import type { Sound } from "./cues";
 import type { Quality, StageFrame, StageMood } from "./views";
@@ -120,6 +121,10 @@ export interface StageContext {
   readonly mood: Readonly<StageMood>;
   /** For parts that print into a texture of their own. Put the render target back to null afterwards and leave every setting as it was. */
   readonly renderer: WebGLRenderer;
+  /** Builds and prints bodies. */
+  readonly figures: FigureFactory;
+  /** Bones and poses. */
+  readonly moves: Moves;
   /** Keep drawing every frame for this long. Only needed for movement that does not go through `motions` (a net swinging by its own physics). */
   wake(seconds: number): void;
   /** Tell somebody that something went wrong and carry on. Repeats are counted, not flooded. */

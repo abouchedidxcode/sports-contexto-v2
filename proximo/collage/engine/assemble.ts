@@ -1,13 +1,15 @@
 import { Color, Scene } from "three";
 import {
-  COVER_PALETTE, paletteFor, type Cast, type Choreographer, type CreateCast, type CreateChoreographer, type CreateWorld, type PaperKit, type Palette, type Sound,
-  type Stage, type StageContext, type StageEvent, type StageFrame, type StageMood, type StageOptions, type World,
+  COVER_PALETTE, paletteFor, type Cast, type Choreographer, type CreateCast, type CreateChoreographer, type CreateFigureFactory, type CreateWorld, type FigureFactory, type Moves,
+  type PaperKit, type Palette, type Quality, type Sound, type Stage, type StageContext, type StageEvent, type StageFrame, type StageMood, type StageOptions, type World,
 } from "../contract";
 import { createAssets, type DrivenAssets } from "./assets";
+import { blankFigures, blankMoves } from "./blank";
 import { DrivenClock } from "./clock";
 import { build } from "./guard";
 import { createLook } from "./look";
 import { createLoop, type Loop } from "./loop";
+import { createFigures, createMoves } from "./makers";
 import { createMeter } from "./meter";
 import { createMotions, type DrivenMotions } from "./motions";
 import { createPipeline } from "./pipeline";
@@ -22,6 +24,8 @@ import type { PaperStage } from "../paper";
 /** What the stage is built from. A lab leaves out what it does not need and gets an empty stand-in for it. */
 export interface StageParts {
   paper: (stage: PaperStage) => PaperKit;
+  figures?: CreateFigureFactory;
+  moves?: () => Moves;
   world?: CreateWorld;
   cast?: CreateCast;
   choreographer?: CreateChoreographer;
@@ -44,6 +48,9 @@ export interface OpenStage extends Stage {
   gaps(): number[];
 }
 
+/** Optional extras the paper kit offers to the engine. */
+interface Tunable { tune?: (quality: Quality) => void; restore?: () => void }
+
 const SEED = 1995;
 const READY_LIMIT_MS = 4_000;
 /** One live stage per canvas. React mounts twice while developing and the first stage must let go before the second takes over. */
@@ -63,7 +70,7 @@ export function assemble(options: StageOptions, sound: Sound, parts: StageParts,
   const scene = new Scene();
   scene.background = new Color(COVER_PALETTE.night);
   const governor = createGovernor(options.quality, looksWeak());
-  const screen = createScreen(canvas, COVER_PALETTE.night, () => { for (const part of [world, cast]) part.restore?.(); loop.wake(2); });
+  const screen = createScreen(canvas, COVER_PALETTE.night, () => { for (const part of [paper, figures, world, cast]) part.restore?.(); loop.wake(2); });
   const look = createLook();
   let wanted = frameOf(canvas);
   const rig = createRig(motions, look, wanted, calm);
@@ -75,9 +82,11 @@ export function assemble(options: StageOptions, sound: Sound, parts: StageParts,
   const random = createRandom(SEED);
   const quality = { get quality() { return governor.level.quality; }, get calm() { return calm; } };
   const kit = parts.paper({ renderer: screen.renderer, scene, assets, random, get quality() { return quality.quality; }, get calm() { return quality.calm; } });
-  const paper: PaperKit = { ...kit, burst: (kind, at, settings) => { loop.wake(3); kit.burst(kind, at, settings); } };
+  const paper: PaperKit & Tunable = { ...kit, burst: (kind, at, settings) => { loop.wake(3); kit.burst(kind, at, settings); } };
+  const figures: FigureFactory = build(() => (parts.figures ?? createFigures)({ renderer: screen.renderer, random, get quality() { return quality.quality; } }), blankFigures, "figures");
+  const moves: Moves = build(parts.moves ?? createMoves, blankMoves, "moves");
   const context: StageContext = {
-    scene, clock, motions, rig, assets, sound, mood, report, paper, random, renderer: screen.renderer,
+    scene, clock, motions, rig, assets, sound, mood, report, paper, random, figures, moves, renderer: screen.renderer,
     get quality() { return quality.quality; },
     get calm() { return quality.calm; },
     get palette() { return palette; },
@@ -95,7 +104,7 @@ export function assemble(options: StageOptions, sound: Sound, parts: StageParts,
       camera: () => rig.update(clock),
     }),
     draw() { assets.update(); screen.draw(scene, rig.camera); },
-    late(gap) { if (governor.frame(gap)) applyLevel(); },
+    late(gap) { if (governor.frame(gap)) { applyLevel(); paper.tune?.(governor.level.quality); } },
     pump: () => { const loading = assets.busy; assets.update(); return loading; },
   });
 
@@ -130,7 +139,7 @@ export function assemble(options: StageOptions, sound: Sound, parts: StageParts,
     loop.dispose();
     watcher.disconnect();
     look.dispose();
-    for (const part of [choreographer, cast, world, paper]) part.dispose();
+    for (const part of [choreographer, cast, world, figures, paper]) part.dispose();
     motions.dispose();
     assets.dispose();
     scene.clear();

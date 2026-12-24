@@ -13,7 +13,8 @@ import { LabCanvas } from "../../engine/LabCanvas";
   void stage.world.open(round);
 }} />
 ```
-`parts` takes any of `paper`, `world`, `cast`, `choreographer`, `sound`. What you leave out is an empty stand-in. With `choreographer: createChoreographer`
+`parts` takes any of `paper`, `figures`, `moves`, `world`, `cast`, `choreographer`, `sound`. What you leave out is an empty stand-in (for `paper`, `figures` and `moves` it is
+the real one as soon as it exists, see `makers.ts`). Three people compete for the figures: pass yours as `parts={{ figures: createFigureFactory }}`. With `choreographer: createChoreographer`
 you can send real events: `stage.send({ type: "land", guess })`. Without React: `createLabStage(canvas, parts, options)` from `collage/engine/lab`.
 
 ## The frame
