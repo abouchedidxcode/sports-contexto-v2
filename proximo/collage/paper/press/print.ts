@@ -69,6 +69,7 @@ void main() {
   vec3 bare = uPress.w > 0.5 ? pkBlack(0.9) * (uPaper / vec3(0.106, 0.098, 0.090)) : pkPaper(uPaper, uPress.y);
   vec3 tone = bare;
   vec3 ink = uInkTone;
+  vec3 shadeInk = ink;
   float cover = 0.0;
   float line = 0.0;
   float body = 1.0;
@@ -87,6 +88,8 @@ void main() {
       float spotShade = plate.g * mix(0.95, 0.42, flats.a);
       float newsShade = press(light * (1.0 - 0.66 * plate.g), light);
       cover = mix(spotShade, newsShade, news) * filled;
+      /* Skin in natural colour is shaded with a deep skin tone, as in the photo above it. */
+      shadeInk = mix(ink, flats.rgb * 0.32, flats.a * (1.0 - uMix.x));
       line = plate.r;
       body = plate.a;
     }
@@ -160,7 +163,7 @@ void main() {
   float shadeCover = shadow * 0.72;
   float total = 1.0 - (1.0 - cover) * (1.0 - shadeCover);
   vec3 deep = tone * 0.20 + vec3(0.022, 0.014, 0.012);
-  vec3 dotInk = mix(deep, ink, clamp(cover / max(cover + shadeCover, 0.001), 0.0, 1.0));
+  vec3 dotInk = mix(deep, shadeInk, clamp(cover / max(cover + shadeCover, 0.001), 0.0, 1.0));
   tone = pkScreenHeld(tone * (1.0 - 0.13 * shadow), dotInk, total, at, uPress.x, uHold);
   tone = mix(tone, ink, clamp(line * (1.0 - 0.22 * smoothstep(0.25, 0.95, pkGrain.x)), 0.0, 1.0));
   if (side < 0.5 && uMore.y < 0.5) {

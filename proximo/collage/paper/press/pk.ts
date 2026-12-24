@@ -117,7 +117,7 @@ vec4 pkTorn(vec3 printed, float far, vec2 at, float width) {
   float hair = texture2D(pkStock, p.yx * 19.0 + 0.4).r - 0.5;
   /* The line wanders in long waves, with short bites in them and single fibres that stick out. */
   float outer = far + width * ((big - 0.5) * 0.9 + (mid - 0.5) * 0.36 + (fine.y - 0.5) * 0.26 + hair * 0.24);
-  float inner = far - width * (0.62 + big * 0.95) + width * ((mid - 0.5) * 0.52 + (fine.y - 0.5) * 0.26 + hair * 0.12);
+  float inner = far + width * ((mid - 0.5) * 0.52 - (big - 0.5) * 0.15 + (fine.y - 0.5) * 0.26 + hair * 0.12 - 1.12);
   float soften = max(fwidth(far), width * 0.012);
   float keep = clamp(outer / soften + 0.5, 0.0, 1.0);
   float print = clamp(inner / soften + 0.5, 0.0, 1.0);
