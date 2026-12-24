@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { Group, Object3D, Vector3 } from "three";
+import { DataTexture, Group, Object3D, RGBAFormat, Scene, Vector3 } from "three";
 import { createBall } from "@/collage/ball";
 import { createHoop } from "@/collage/hoop";
 import { paletteFor } from "@/collage/contract/palettes";
@@ -12,12 +12,12 @@ const piece = (): Piece => {
 };
 const paper = (): PaperKit => ({
   piece: () => piece(), cover: () => piece(), tape: () => piece(), tag: () => piece(), rewrite: () => undefined,
-  letters: () => ({ object: new Group(), letters: [] }), jerseyText: () => null as never,
+  letters: () => ({ object: new Group(), letters: [] }), jerseyText: () => new DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1, RGBAFormat),
   tear: () => ({ object: new Object3D(), progress: () => undefined, dispose: () => undefined }),
   burst: () => undefined, update: () => undefined, dispose: () => undefined,
 });
 const stage = (): StageContext => ({
-  scene: new Group() as never, clock: { now: 0, delta: 1 / 60, step: 0, stepped: false, rate: 1, real: 1 / 60, pose: 0, strike: () => undefined },
+  scene: new Scene(), clock: { now: 0, delta: 1 / 60, step: 0, stepped: false, rate: 1, real: 1 / 60, pose: 0, strike: () => undefined },
   motions: {} as never, rig: {} as never, paper: paper(), assets: {} as never, sound: {} as never, quality: "high", calm: false,
   random: () => 0.5, palette: paletteFor(7), mood: { secondsLeft: null, heat: 0, paused: false, typing: 0 }, renderer: {} as never,
   figures: {} as never, moves: {} as never, wake: () => undefined, report: () => undefined,

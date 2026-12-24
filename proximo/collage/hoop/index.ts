@@ -118,7 +118,6 @@ export const createHoop: CreateHoop = (stage: StageContext): Hoop => {
   let waveAge = 10;
   let riseShare = 1;
   let pullShare = 0;
-  let dressed = stage.palette;
 
   const writeNet = (): void => {
     const positions = netGeometry.getAttribute("position") as BufferAttribute;
@@ -172,7 +171,6 @@ export const createHoop: CreateHoop = (stage: StageContext): Hoop => {
   };
 
   const dress = (palette: Palette, round: number): void => {
-    dressed = palette;
     const wear = Math.min(1, Math.max(0, (round - 1) / 6));
     boardPiece.print({ paper: palette.cream, spots: [palette.spot1, palette.spot2, palette.cream], lift: wear * 0.06 });
     paintSquare.print({ paper: palette.spot2 });
@@ -229,7 +227,6 @@ export const createHoop: CreateHoop = (stage: StageContext): Hoop => {
       let steps = 0;
       while (netAccumulator >= NET_STEP && steps < 30) { stepNet(NET_STEP); netAccumulator -= NET_STEP; steps++; }
       if (steps > 0 || wavePower > 0.02 || Math.abs(boardKickX.speed) > 0.02 || Math.abs(boardKickZ.speed) > 0.02) stage.wake(0.2);
-      void dressed;
     },
     dispose() {
       for (const piece of pieces) piece.dispose();
