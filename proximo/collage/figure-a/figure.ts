@@ -45,7 +45,7 @@ export function hashOf(text: string): number {
 }
 
 export class PrintedFigure implements Figure {
-  private readonly target: WebGLRenderTarget;
+  readonly target: WebGLRenderTarget;
   private readonly over: number;
   private readonly outfit: Outfit;
   private readonly worn: Worn;

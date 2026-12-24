@@ -61,7 +61,9 @@ void main() {
   vec4 skin = vec4(ray, 0.0);
   for (int i = 0; i < 7; i++) {
     skin = field(r0.xyz + ray * far, ranges);
-    far = clamp(far - (skin.w - r3.w), 0.0, reach);
+    float off = skin.w - r3.w;
+    far = clamp(far - off, 0.0, reach);
+    if (abs(off) < 0.0003) break;
   }
   vec3 place = r0.xyz + ray * far;
   skin = field(place, ranges);

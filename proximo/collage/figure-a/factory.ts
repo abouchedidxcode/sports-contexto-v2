@@ -1,19 +1,19 @@
-import type { Bones, CreateFigureFactory, Figure, FigureFactory, FigureTools, Look, Paint } from "../contract";
+import type { Bones, FigureFactory, FigureTools, Look, Paint } from "../contract";
 import { Bench, PrintedFigure, type Detail, type Size } from "./figure";
 import { Printer } from "./print/printer";
 
 /** Pixels of the finished picture and how much finer the plates are, by strength of the machine. */
-const SIZES: Record<FigureTools["quality"], Record<Detail, Size>> = {
+export const SIZES: Record<FigureTools["quality"], Record<Detail, Size>> = {
   high: { hero: [1024, 1280, 1.5], court: [512, 640, 1.75], small: [224, 280, 2] },
   mid: { hero: [832, 1040, 1.5], court: [448, 560, 1.75], small: [224, 280, 1.75] },
   low: { hero: [640, 800, 1.5], court: [384, 480, 1.5], small: [192, 240, 1.5] },
 };
 /** Fineness of the mesh. A figure on the court is about 130 points tall, nobody sees more there. */
-const MESH: Record<Detail, number> = { hero: 1.6, court: 1, small: 0.6 };
+export const MESH: Record<Detail, number> = { hero: 1.3, court: 0.9, small: 0.5 };
 
 interface Shop { printer: Printer; bench: Bench }
 
-class Workshop implements FigureFactory {
+export class Workshop implements FigureFactory {
   readonly ready: Promise<void>;
   private readonly shops = new Map<Detail, Shop>();
   private readonly figures = new Set<PrintedFigure>();
@@ -34,7 +34,7 @@ class Workshop implements FigureFactory {
     return shop;
   }
 
-  figure(look: Look, bones: Bones, paint: Paint, detail: Detail = "court"): Figure {
+  figure(look: Look, bones: Bones, paint: Paint, detail: Detail = "court"): PrintedFigure {
     const { printer, bench } = this.shop(detail);
     const figure = new PrintedFigure(printer, bench, look, bones, paint, SIZES[this.tools.quality][detail], (gone) => this.figures.delete(gone));
     this.figures.add(figure);
@@ -43,6 +43,9 @@ class Workshop implements FigureFactory {
 
   /** Everything on the graphics card is written again from memory on its next use. Only the finished pictures have to be printed again. */
   restore(): void { if (!this.closed) for (const figure of this.figures) figure.again(); }
+
+  /** Memory on the graphics card that all figures share: plates, lists of muscles and rings. */
+  get sharedBytes(): number { return [...this.shops.values()].reduce((sum, { printer }) => sum + printer.bytes, 0); }
 
   dispose(): void {
     if (this.closed) return;
@@ -53,4 +56,4 @@ class Workshop implements FigureFactory {
   }
 }
 
-export const createFigureFactory: CreateFigureFactory = (tools) => new Workshop(tools);
+export const createFigureFactory = (tools: FigureTools): Workshop => new Workshop(tools);

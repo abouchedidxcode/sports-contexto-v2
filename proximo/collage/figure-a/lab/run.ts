@@ -5,6 +5,8 @@ import { Bench, PrintedFigure } from "../figure";
 import { Printer } from "../print/printer";
 import { bendRig, DUNK, STANCE, STAND } from "./bend";
 import { clay } from "./clay";
+import { cost } from "./cost";
+import { loss } from "./loss";
 import { action, phone, seven, strip } from "./pages";
 import { PEOPLE } from "./people";
 import { Sheet } from "./sheet";
@@ -54,6 +56,8 @@ export function runLab(canvas: HTMLCanvasElement, query: URLSearchParams): () =>
       if (plates) { page.raw(plates.textures[0] as never, 0, 0, broad, high); page.raw(plates.textures[1] as never, broad, 0, broad, high); page.raw(picture.flats, broad * 2, 0, broad, high); }
       page.raw(picture.ink, broad * 3, 0, broad, high);
     }
+    if (sheet === "cost") handle.facts = await cost(renderer, query);
+    if (sheet === "loss") handle.facts = await loss(renderer, query);
     const pages = { seven, action, strip, phone } as const;
     if (sheet in pages) await pages[sheet as keyof typeof pages](renderer, wide, tall, query);
     handle.ready = true;

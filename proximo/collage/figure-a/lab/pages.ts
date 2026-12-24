@@ -2,7 +2,8 @@ import type { WebGLRenderer } from "three";
 import type { FigurePicture, MoveName, Rig, StageFrame, Vec3 } from "../../contract";
 import { lensFor } from "../../cast/seats/lens";
 import { restShot } from "../../director/shots";
-import { Bench, PrintedFigure, type Detail, type Size } from "../figure";
+import { MESH, SIZES } from "../factory";
+import { Bench, PrintedFigure, type Detail } from "../figure";
 import { Skeleton } from "../body/skeleton";
 import { Printer } from "../print/printer";
 import { attitude } from "./attitudes";
@@ -10,12 +11,11 @@ import { hold, invite, MOVES, type Guest } from "./company";
 import { Sheet } from "./sheet";
 
 interface Drawn { guest: Guest; rig: Rig; travel: Vec3; picture: FigurePicture; figure: PrintedFigure; low: Float32Array; high: Float32Array }
-const SIZES: Record<Detail, Size> = { hero: [1024, 1280, 1.5], court: [512, 640, 1.75], small: [224, 280, 2] };
 const BINS = 90; const BIN = 0.06;
 
 /** Prints somebody and measures how far cut-out and head reach to both sides of the feet, slice by slice, in metres. */
 function draw(printer: Printer, bench: Bench, guest: Guest, rig: Rig, travel: Vec3, detail: Detail): Drawn {
-  const figure = new PrintedFigure(printer, bench, guest.look, guest.bones, guest.paint, SIZES[detail]);
+  const figure = new PrintedFigure(printer, bench, guest.look, guest.bones, guest.paint, SIZES.high[detail]);
   const picture = figure.print(rig);
   const low = new Float32Array(BINS).fill(9); const high = new Float32Array(BINS).fill(-9);
   const edge = (points: readonly (readonly [number, number])[]): void => points.forEach((to, i) => {
@@ -62,7 +62,7 @@ const standing = (query: URLSearchParams, guest: Guest, i: number): Rig => attit
 export async function seven(renderer: WebGLRenderer, wide: number, tall: number, query: URLSearchParams): Promise<void> {
   const guests = await invite(listed(query));
   const page = new Sheet(renderer, wide, tall);
-  const printer = new Printer(renderer, 2); const bench = new Bench(printer);
+  const printer = new Printer(renderer, MESH.hero); const bench = new Bench(printer);
   const scale = Number(query.get("scale") ?? (tall * 0.76) / 2.5);
   const people = guests.map((guest, i) => draw(printer, bench, guest, standing(query, guest, i), [0, 0, 0], (query.get("detail") ?? "hero") as Detail));
   row(page, people, scale, tall * 0.075, query.get("news") === "1" ? 1 : 0, query.get("heads") !== "0");
@@ -74,7 +74,7 @@ const POSTER: Partial<Record<MoveName, "slam" | "release" | "contact">> = { dunk
 export async function action(renderer: WebGLRenderer, wide: number, tall: number, query: URLSearchParams): Promise<void> {
   const guests = await invite(listed(query));
   const page = new Sheet(renderer, wide, tall);
-  const printer = new Printer(renderer, 2); const bench = new Bench(printer);
+  const printer = new Printer(renderer, MESH.hero); const bench = new Bench(printer);
   const back = (query.get("back") ?? "0,0,2,3,3,0,1").split(",").map(Number);
   const people = guests.map((guest, i) => {
     const name = (query.get("move") as MoveName | null) ?? guest.finish;
@@ -104,7 +104,7 @@ export async function strip(renderer: WebGLRenderer, wide: number, tall: number,
   const [guest] = await invite(listed(query));
   if (!guest) return;
   const page = new Sheet(renderer, wide, tall);
-  const printer = new Printer(renderer, 2); const bench = new Bench(printer);
+  const printer = new Printer(renderer, MESH.court); const bench = new Bench(printer);
   const name = (query.get("move") ?? "windmill") as MoveName; const amount = Number(query.get("n") ?? 16);
   const people = evenly(guest, name, amount).map((share) => { const { rig, travel } = hold(guest, name, share, { seed: 0.3 }); return draw(printer, bench, guest, rig, travel, "court"); });
   row(page, people, Number(query.get("scale") ?? tall / 4.9), tall * 0.07, query.get("news") === "1" ? 1 : 0, true);
@@ -117,7 +117,7 @@ const SPOTS = [[-1.95, 1.6], [2.05, 1.8], [0.1, 2.2], [-1.0, 5.5], [1.1, 5.8], [
 export async function phone(renderer: WebGLRenderer, wide: number, tall: number, query: URLSearchParams): Promise<void> {
   const guests = await invite(listed(query));
   const page = new Sheet(renderer, wide, tall);
-  const printer = new Printer(renderer, Number(query.get("mesh") ?? 1)); const bench = new Bench(printer);
+  const printer = new Printer(renderer, MESH.court); const bench = new Bench(printer);
   const ratio = wide / 390;
   const frame: StageFrame = { width: 390, height: 844, top: 58, right: 0, bottom: 150, left: 0, keyboard: false };
   const lens = lensFor(restShot(frame), frame);

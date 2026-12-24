@@ -125,6 +125,9 @@ export class Printer {
     renderer.setClearColor(colour, alpha);
   }
 
+  /** Memory on the graphics card: three plates and a depth buffer for each size in use, and the two lists. */
+  get bytes(): number { return [...this.plates.values()].reduce((sum, plate) => sum + plate.width * plate.height * 16, 0) + this.flesh.data.byteLength + this.rings.data.byteLength; }
+
   private sides(side: typeof DoubleSide | typeof BackSide): void {
     for (const child of this.scene.children) ((child as Mesh).material as RawShaderMaterial).side = side;
   }
