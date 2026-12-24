@@ -1,5 +1,5 @@
 import { Group, type Vector3 } from "three";
-import type { AnswerView, Beats, Cast, GuessView, HintResult, Motion, PickView, RoundView, StageClock, StageContext, World } from "../contract";
+import type { AnswerView, Beats, Cast, GuessView, HintResult, Motion, PickView, RoundView, Shot, StageClock, StageContext, World } from "../contract";
 import { drop } from "../engine/ease";
 import { still } from "../engine/still";
 import { NEARNESS, TIMING } from "../director/timing";
@@ -19,7 +19,7 @@ import type { Ending, Uncovering } from "./reveal/ending";
 import { pass } from "./reveal/pass";
 import { solve } from "./reveal/solve";
 import { Star, type Telling } from "./reveal/star";
-import { Team } from "./team";
+import { Team, type Entrance } from "./team";
 import { TUNING } from "./tuning";
 
 /** What the cast offers beyond the contract. */
@@ -27,6 +27,10 @@ export interface Company extends Cast {
   listen(heard: (beat: CastBeat) => void): () => void;
   /** Whoever is being uncovered, from the first frame of `reveal` until the page turns. */
   readonly hero: Telling | null;
+  /** `entrance` "with the page": everybody is already there when the magazine opens. */
+  lineUp(chain: readonly AnswerView[], at: Vector3, entrance?: Entrance): Motion;
+  /** The picture that shows all seven in the window as it is now. Null when they are not there. */
+  readonly teamShot: Shot | null;
   restore(): void;
 }
 
@@ -110,8 +114,7 @@ export class Troupe implements Company {
   }
 
   place(round: RoundView): void {
-    this.#gathering.clues = new Set(round.hints.map((hint) => hint.level));
-    this.#gathering.place(round.guesses);
+    this.#gathering.place(round.guesses, round.hints.map((hint) => hint.level));
     this.#sendOff();
     if (!round.answer) { this.#stranger.stand(); return; }
     /* A page that was finished before: the player stands there, and everybody else has gone down already. */
@@ -159,8 +162,9 @@ export class Troupe implements Company {
   }
   alert(level: number): void { this.#stranger.alert(level); }
   focus(guessId: string | null): void { this.#gathering.focus(guessId); }
-  dress(_hint: HintResult): Motion { return still(); }
-  lineUp(chain: readonly AnswerView[], at: Vector3): Motion { return this.#team.stand(chain, at); }
+  dress({ level }: HintResult): Motion { this.#gathering.pinUp(level); return still(); }
+  lineUp(chain: readonly AnswerView[], at: Vector3, entrance?: Entrance): Motion { return this.#team.stand(chain, at, entrance); }
+  get teamShot(): Shot | null { return this.#team.shot; }
 
   update(clock: StageClock): void {
     for (const cutting of this.#cuts.values()) cutting.follow();

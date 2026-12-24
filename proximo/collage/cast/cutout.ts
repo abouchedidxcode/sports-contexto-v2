@@ -114,7 +114,7 @@ export class Cutout {
       this.#body = this.stage.paper.piece({ shape: picture.shape, height: picture.height, origin: picture.origin, flex: 5, dots: TUNING.bodyDots, print: { ...this.#print, flats: picture.flats, plate: picture.ink } });
       this.card.add(this.#body.object);
     }
-    this.#hold(rig);
+    this.#hold(rig, picture.ball === true);
     this.#follow(rig, picture);
   }
 
@@ -199,9 +199,9 @@ export class Cutout {
     this.object.removeFromParent();
   }
 
-  /** The ball is a cut-out of its own. In one hand it lies behind the fingers, in two hands in front of the shirt unless they reach away from us. */
-  #hold({ ball, at }: Rig): void {
-    if (!ball) { if (this.#ball) ballsOf(this.stage).give(this.#ball); this.#ball = null; return; }
+  /** The ball is a cut-out of its own, unless it was printed together with the fingers around it. In one hand it lies behind the fingers, in two hands in front of the shirt unless they reach away from us. */
+  #hold({ ball, at }: Rig, printed: boolean): void {
+    if (!ball || printed) { if (this.#ball) ballsOf(this.stage).give(this.#ball); this.#ball = null; return; }
     if (!this.#ball) { this.#ball = ballsOf(this.stage).take(); this.card.add(this.#ball.object); this.#printBall(); }
     const wrist = ball.held === "L" ? at.wristL : at.wristR;
     /* Pulled down through the ring by both hands, it is on the far side of the face. */
@@ -244,7 +244,8 @@ export class Cutout {
     const yaw = this.#pose.yaw * 0.45 + this.#glance * 0.3;
     /* A head that looks aside would cut into the card with one cheek, so it comes forward by as much. */
     this.#neck.position.z = this.#place.z + Math.abs(Math.sin(yaw)) * TUNING.cheek;
-    /* The throat goes through the card like a paper doll's, so the head has to lean out of it: then no edge and no shadow shows where they meet. */
-    this.#neck.rotation.set(TUNING.headOut + this.#place.lean - this.#pose.nod * 0.35 + this.#nod.at, yaw, tilt - this.#pose.roll + this.#roll.at, "ZYX");
+    /* The throat goes through the card like a paper doll's, so the head has to lean out of it: then no edge and no shadow shows where they meet. It never swings back into the card, or the shoulders would hide the chin. */
+    const out = Math.max(TUNING.headOut + this.#pose.nod * 0.2 + this.#nod.at, TUNING.headLeast);
+    this.#neck.rotation.set(this.#place.lean + out, yaw, tilt - this.#pose.roll + this.#roll.at, "ZYX");
   }
 }

@@ -4,7 +4,7 @@ import { Actor } from "./actor";
 import type { Person } from "./people";
 import type { PrintQueue, Turn } from "./queue";
 import { isAimed, stillOf } from "./repertoire";
-import type { Seat } from "./seats/seats";
+import type { Seat } from "./seats/plan";
 import { Tag } from "./tag";
 import { TUNING } from "./tuning";
 
@@ -55,10 +55,10 @@ export class Guest {
   floor = 0;
 
   pin(loud: boolean): Tag {
-    const { guess, stage, actor, person, seat } = this;
+    const { guess, stage, actor, seat } = this;
     this.tag?.dispose();
     this.tag = new Tag(stage, guess.id, guess.rank, loud);
-    this.tag.hang(seat.side, person.tall);
+    this.tag.hang(seat.tag);
     actor.card.add(this.tag.object);
     return this.tag;
   }

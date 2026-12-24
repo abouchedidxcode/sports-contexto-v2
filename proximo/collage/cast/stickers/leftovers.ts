@@ -1,13 +1,14 @@
 import type { Object3D } from "three";
 import type { GuessView, StageClock, World } from "../../contract";
 import { STEP_SECONDS } from "../../engine/clock";
-import { drop, mix, snap } from "../../engine/ease";
+import { drop, glide, mix, snap } from "../../engine/ease";
 import { randomOf } from "../../engine/random";
 import { perform } from "../act";
 import { Actor } from "../actor";
 import type { Guest } from "../guest";
 import type { Hands } from "../hands";
-import type { Seat } from "../seats/seats";
+import { BADGE, badgeScale } from "../seats/outlines";
+import { turnOf, type Seat } from "../seats/plan";
 import { Tag } from "../tag";
 import { TUNING } from "../tuning";
 import { bustOf } from "./busts";
@@ -18,10 +19,10 @@ import { StickerSheet } from "./sheet";
 const GONE = 1.05;
 /** Stickers of a saved game printed in one frame. */
 const PRINTS = 2;
-/** Where the tag sticks on a sticker, from the chin. */
-const BADGE = { x: 0.05, y: -0.36, turn: 0.16 } as const;
+/** How far toward the reader somebody is pulled who has no room left on the court, in court units. */
+const OFF = 5;
 
-interface Waiting { guess: GuessView; seat: Seat; size: number }
+interface Waiting { guess: GuessView; seat: Seat }
 
 /** Everybody who has left their feet: head and shoulders with the tag, stuck to the floor in their band. */
 export class Leftovers {
@@ -41,7 +42,7 @@ export class Leftovers {
   has(id: string): boolean { return this.#carpet.get(id) !== undefined || this.#waiting.has(id); }
 
   /** A standing guess loses its balance, falls on its back and is a sticker from the moment it touches the floor. */
-  drop(guest: Guest, seat: Seat, size: number): void {
+  drop(guest: Guest, seat: Seat): void {
     const { stage, teller, casting } = this.hands;
     const { actor, id } = guest;
     const { object, card } = actor;
@@ -54,7 +55,7 @@ export class Leftovers {
     perform(stage, "lie", async (act) => {
       act.finally(() => {
         if (!actor.gone) {
-          const laid = this.#print(actor, guest.tag, seat, size, id);
+          const laid = this.#print(actor, guest.tag, seat, id);
           if (laid && !act.hurried && !stage.calm) this.#settle(laid);
           teller.tell("fall", object.position, 0.55, id);
         }
@@ -88,8 +89,8 @@ export class Leftovers {
   }
 
   /** From a saved game: already lying there. Printed over the next frames, as soon as the photo is here. */
-  lay(guess: GuessView, seat: Seat, size: number): void {
-    const waiting: Waiting = { guess, seat, size };
+  lay(guess: GuessView, seat: Seat): void {
+    const waiting: Waiting = { guess, seat };
     this.#arrive();
     this.#waiting.set(guess.id, waiting);
     void this.hands.casting.heads.take(guess.id).then((head) => {
@@ -101,7 +102,7 @@ export class Leftovers {
           const tag = new Tag(stage, guess.id, guess.rank, guess.best);
           actor.card.add(tag.object);
           actor.wear(head);
-          this.#print(actor, tag, seat, size, guess.id);
+          this.#print(actor, tag, waiting.seat, guess.id);
           tag.dispose();
           actor.dispose();
         }
@@ -113,7 +114,7 @@ export class Leftovers {
   readonly #ready: (() => void)[] = [];
 
   /** Photographs somebody from the chest up and lays the picture on the floor. */
-  #print(actor: Actor, tag: Tag | null, seat: Seat, size: number, id: string): Laid | null {
+  #print(actor: Actor, tag: Tag | null, seat: Seat, id: string): Laid | null {
     this.#arrive();
     const cell = this.#sheet.take();
     if (!cell) return null;
@@ -127,17 +128,55 @@ export class Leftovers {
     object.rotation.set(0, 0, 0);
     card.position.set(-chin[0], -chin[1], 0);
     card.rotation.set(0, 0, 0);
-    const turn = (randomOf(id, 43) - 0.5) * 2 * BADGE.turn;
-    tag?.badge(chin[0] + BADGE.x, chin[1] + BADGE.y, turn);
+    const turn = (randomOf(id, 43) - 0.5) * BADGE.turn;
+    const scale = tag ? badgeScale(tag.width) : 1;
+    tag?.badge(chin[0] + BADGE.x, chin[1] + BADGE.y, turn, scale);
     this.#sheet.print(cell, object);
-    const patches = bustOf(actor.rings(), chin, tag ? { x: BADGE.x, y: BADGE.y, wide: tag.width, tall: TUNING.tag.height, turn } : null);
+    const patches = bustOf(actor.rings(), chin, tag ? { x: BADGE.x, y: BADGE.y, wide: tag.width * scale, tall: TUNING.tag.height * scale, turn } : null);
     object.position.copy(kept.place);
     object.rotation.copy(kept.turn);
     card.position.copy(kept.card);
     card.rotation.copy(kept.lean);
-    const laid: Laid = { id, cell, patches, x: seat.x, y: this.hands.world.floorAt(seat.x, seat.z), z: seat.z, size, turn: (randomOf(id, 44) - 0.5) * 2 * TUNING.sticker.turn, peel: 0, order: ++this.#top };
+    const laid: Laid = { id, cell, patches, x: seat.x, y: this.hands.world.floorAt(seat.x, seat.z), z: seat.z, size: seat.size, turn: turnOf(id), peel: 0, order: ++this.#top };
     this.#carpet.lay(laid);
     return laid;
+  }
+
+  /** Somebody needs the place: a sticker slides over to another one, or is peeled off the court when there is none left. */
+  move(id: string, seat: Seat | null): void {
+    const waiting = this.#waiting.get(id);
+    if (waiting) { if (seat) waiting.seat = seat; else this.#waiting.delete(id); return; }
+    const laid = this.#carpet.get(id);
+    if (!laid || (seat && laid.x === seat.x && laid.z === seat.z && laid.size === seat.size)) return;
+    const from = { ...laid };
+    perform(this.hands.stage, "make room", async (act) => {
+      const reach = (share: number): void => {
+        if (seat) { laid.x = mix(from.x, seat.x, share); laid.z = mix(from.z, seat.z, share); laid.size = mix(from.size, seat.size, share); } else laid.peel = share * 0.9;
+        this.#carpet.touch();
+      };
+      act.finally(() => { reach(1); if (!seat && this.#carpet.get(id) === laid) { this.#carpet.lift(id); this.#sheet.give(laid.cell); } });
+      if (this.hands.stage.calm) return;
+      await act.run(STEP_SECONDS * 3, (share) => reach(drop(share)), { stepped: true });
+    });
+  }
+
+  /** No place is left where a face and a number could be seen: down flat, and pulled off the page toward the reader. */
+  pullAway(guest: Guest): void {
+    const { stage, teller, casting } = this.hands;
+    const { actor, id } = guest;
+    const { object, card } = actor;
+    const [z, lean] = [object.position.z, card.rotation.x];
+    guest.busy = true;
+    perform(stage, "pull away", async (act) => {
+      act.finally(() => { guest.dispose(); casting.heads.drop(id); });
+      if (stage.calm) return;
+      card.rotation.x = lean + 0.14;
+      await act.hold(1);
+      await act.run(0.22, (share) => { card.rotation.x = mix(lean + 0.14, -Math.PI / 2, drop(share)); card.position.y *= 1 - drop(share); });
+      teller.tell("fall", object.position, 0.4, id);
+      await act.hold(1);
+      await act.run(0.34, (share) => { object.position.z = z + glide(share) * OFF; }, { stepped: false });
+    });
   }
 
   /** Lifts one off the floor so it can be read, or lets it lie down again. */

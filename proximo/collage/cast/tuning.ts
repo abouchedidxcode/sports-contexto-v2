@@ -14,6 +14,8 @@ export const TUNING = {
   neckWide: 0.97,
   /** How far a head leans out of the slit in the card it is stuck through. Radians. */
   headOut: 0.12,
+  /** The least it leans out in a nod or a bow. */
+  headLeast: 0.05,
   /** Half the width of a jaw: how far a head that looks aside comes forward, so its cheek never cuts into the card. */
   cheek: 0.13,
   /** How far a tag hangs in front of its figure. */

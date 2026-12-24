@@ -1,17 +1,19 @@
 import { Group, Matrix4, type Vector3 } from "three";
-import { FIGURE_HEIGHT, type GuessView, type Motion, type StageClock, type World } from "../contract";
-import { restShot } from "../director/shots";
-import { together } from "./act";
+import { FIGURE_HEIGHT, RIM_HEIGHT, type GuessView, type Motion, type MoveName, type StageClock, type StageFrame, type World } from "../contract";
+import { STEP_SECONDS } from "../engine/clock";
+import { mix } from "../engine/ease";
+import { randomOf } from "../engine/random";
+import { perform, together } from "./act";
 import type { Actor } from "./actor";
 import { topple, type Manner } from "./fall";
 import { Guest } from "./guest";
 import { IdleLife } from "./idle";
 import type { Hands } from "./hands";
 import type { Person } from "./people";
-import { roleFor, stillOf } from "./repertoire";
-import { lensFor } from "./seats/lens";
-import { findSeat, inTheWay, seatEverybody, whoStands, type Room, type Seated, type Sitter } from "./seats/seats";
-import { buildOf, clippings } from "./seats/shapes";
+import { isAimed, roleFor, stillOf } from "./repertoire";
+import { Chart, type Court } from "./seats/chart";
+import type { Seat, Sitter } from "./seats/plan";
+import { averageBuild, buildOf } from "./seats/silhouette";
 import type { Carry } from "./stickers/carpet";
 import { Leftovers } from "./stickers/leftovers";
 import { TUNING } from "./tuning";
@@ -21,7 +23,12 @@ const GONE = 1.05;
 /** Two people closer than this belong together. */
 const COMPANY = 2.4;
 const ridden = new Matrix4();
+/** Where the rim is for somebody who plays at it: to their left, straight ahead, to their right. */
+const RIMS = [-1.6, 0, 1.6] as const;
+const NOBODY = averageBuild(FIGURE_HEIGHT);
 interface Leaving { guests: Guest[]; since: number }
+
+const windowOf = ({ width, height, top, right, bottom, left }: StageFrame): string => [width, height, top, right, bottom, left].join();
 
 /** Everybody who was guessed: the newest and the closest on their feet, the others as stickers on the floor. */
 export class Gathering {
@@ -29,12 +36,17 @@ export class Gathering {
   readonly guests = new Map<string, Guest>();
   readonly #idle: IdleLife;
   readonly #floor: Leftovers;
-  readonly #tired = new Set<string>();
   readonly #known = new Map<string, GuessView>();
   readonly #leaving: Leaving[] = [];
-  #seated: Seated[] = [];
+  readonly #chart = new Chart();
   /** Which clues hang beside the court. */
-  clues: ReadonlySet<number> = new Set([1]);
+  #clues: ReadonlySet<number> = new Set([1]);
+  /** The last window without a keyboard. Nobody moves house because somebody types. */
+  #frame: StageFrame | null = null;
+  /** Somebody has another place on the chart than on the court. */
+  #due = false;
+  /** The round is over: whoever lies there stays there. */
+  #over = false;
   #focus: string | null = null;
 
   constructor(private readonly hands: Hands) {
@@ -43,42 +55,94 @@ export class Gathering {
   }
 
   get count(): number { return this.guests.size + this.#floor.size; }
-  get seats(): readonly Seated[] { return this.#seated; }
 
-  room(sticker = this.#stickerSize()): Room {
-    const { frame } = this.hands.stage.rig;
-    return { lens: lensFor(restShot(frame), frame), mystery: FIGURE_HEIGHT, sticker, covered: clippings(frame, this.clues) };
+  #court(): Court {
+    const { rig, calm } = this.hands.stage;
+    const frame = rig.frame.keyboard && this.#frame ? this.#frame : rig.frame;
+    return { frame, clues: this.#clues, calm, places: frame.width > frame.height ? TUNING.standing.landscape : TUNING.standing.portrait, mystery: NOBODY };
   }
-  get #places(): number { const { frame } = this.hands.stage.rig; return frame.width > frame.height ? TUNING.standing.landscape : TUNING.standing.portrait; }
-  #stickerSize(): number { const { size, least } = TUNING.sticker; return Math.max(least, size - Math.max(0, this.#seated.length - 14) * 0.012); }
 
-  /** How much room somebody needs, judged by the pose they like best in that zone. */
-  #sitter(guess: GuessView, person: Person): Sitter {
+  /** How much room somebody needs while they do what they do in that zone. */
+  #sitter(guess: GuessView, person: Person, role: MoveName): Sitter {
     const { moves } = this.hands.stage;
-    const move = moves.move(roleFor(person, guess.zone, []), { hand: person.look.hand });
-    return { id: guess.id, rank: guess.rank, zone: guess.zone, order: guess.order, ...buildOf(move.pose(stillOf(move), person.bones), person.tall, guess.rank) };
+    const how = { hand: person.look.hand, seed: randomOf(guess.id, 21) };
+    const plain = moves.move(role, how);
+    const drawn = isAimed(role) ? RIMS.map((x) => moves.move(role, { ...how, rim: [x, RIM_HEIGHT, -1.2] })) : [plain];
+    return { id: guess.id, rank: guess.rank, zone: guess.zone, order: guess.order, build: buildOf(drawn, stillOf(plain), person.bones, person.tall, guess.rank) };
   }
 
-  /** Finds a place for a new guess and somebody to stand on it. Those whose time is up fall over when it lands. */
+  /** Something nobody else out there is doing already. */
+  #roleFor(person: Person, { zone }: GuessView, others: readonly { zone: string; role: MoveName }[]): MoveName {
+    return roleFor(person, zone, others.filter((other) => other.zone === zone).map((other) => other.role).slice(-3).reverse());
+  }
+
+  /** Finds a place for a new guess and somebody to stand on it. Whoever is in the way makes room when it lands. */
   welcome(guess: GuessView, actor: Actor | null): Guest {
     const known = this.guests.get(guess.id);
     if (known) { known.guess = guess; return known; }
     this.#known.set(guess.id, guess);
     const person = actor?.person ?? this.hands.casting.meet(guess);
-    const sitter = this.#sitter(guess, person);
-    const others = this.#seated.filter((one) => one.id !== guess.id);
-    const up = whoStands([...others, sitter], this.#places);
-    for (const other of others) if (other.standing && !up.has(other.id)) this.#tired.add(other.id);
-    this.#seated = others.map((one) => ({ ...one, newest: false, standing: up.has(one.id) }));
-    const seat = findSeat(this.room(), sitter, true, true, this.#seated);
-    const near = this.#seated.filter((one) => one.standing).sort((first, second) => Math.hypot(first.seat.x - seat.x, first.seat.z - seat.z) - Math.hypot(second.seat.x - seat.x, second.seat.z - seat.z));
-    const newest: Seated = { ...sitter, standing: true, newest: true, seat };
-    for (const id of inTheWay(this.room(), newest, this.#seated)) this.#tired.add(id);
-    this.#seated.push(newest);
+    const role = this.#roleFor(person, guess, [...this.guests.values()].flatMap((other) => (other.role ? [{ zone: other.guess.zone, role: other.role.name }] : [])));
+    const { seat } = this.#chart.welcome(this.#court(), this.#sitter(guess, person, role));
     const guest = this.#enter(guess, seat, actor);
-    guest.learn(roleFor(person, guess.zone, near.slice(0, 3).flatMap((one) => { const name = this.guests.get(one.id)?.role?.name; return name ? [name] : []; })));
+    guest.learn(role);
     this.#pairUp(guest);
     return guest;
+  }
+
+  /** A clue was pinned up: paper hangs where somebody's head may have been. */
+  pinUp(level: number): void {
+    if (this.#clues.has(level)) return;
+    this.#clues = new Set([...this.#clues, level]);
+    this.#look();
+  }
+
+  /** Looks at the court again, because the window or the wall changed. */
+  #look(): void {
+    if (this.#over) return;
+    this.#chart.again(this.#court());
+    this.#makeRoom();
+  }
+
+  /** Everybody goes where the chart has them: hangs the tag elsewhere, steps aside, lies down or leaves. */
+  #makeRoom(): void {
+    this.#due = false;
+    if (this.#over) return;
+    for (const { id, seat, posture } of this.#chart.seated) {
+      const guest = this.guests.get(id);
+      if (!guest) { this.#floor.move(id, posture === "lying" ? seat : null); continue; }
+      if (posture === "standing" && guest.seat === seat) continue;
+      if (guest.busy) { this.#due = true; continue; }
+      if (posture === "standing") this.#stepAside(guest, seat); else this.#goDown(guest, posture === "lying" ? seat : null);
+    }
+  }
+
+  /** A small hop in three held drawings, or only a tag on the other side. */
+  #stepAside(guest: Guest, seat: Seat): void {
+    const { stage, world, teller } = this.hands;
+    const [from, { object }] = [guest.seat, guest.actor];
+    const far = Math.hypot(seat.x - from.x, seat.z - from.z);
+    guest.seat = seat;
+    guest.tag?.hang(seat.tag);
+    guest.tag?.knock(4);
+    if (far < 0.01) return;
+    const floor = world.floorAt(seat.x, seat.z);
+    const [start, turn] = [guest.floor, object.rotation.y];
+    guest.floor = floor;
+    guest.busy = true;
+    perform(stage, "step aside", async (act) => {
+      act.finally(() => { guest.busy = false; if (!guest.actor.gone) { object.position.set(seat.x, floor, seat.z); object.rotation.y = guest.turned; } });
+      if (stage.calm) return;
+      guest.actor.bend(-0.16, 0);
+      await act.hold(1);
+      guest.actor.bend(0, 0);
+      await act.run(STEP_SECONDS * 3, (share) => {
+        object.position.set(mix(from.x, seat.x, share), mix(start, floor, share) + Math.sin(share * Math.PI) * (0.14 + far * 0.08), mix(from.z, seat.z, share));
+        object.rotation.y = mix(turn, guest.turned, share);
+      }, { stepped: true });
+      guest.actor.spring(0.8);
+      teller.tell("touch", object.position, 0.3, guest.id);
+    });
   }
 
   /** Turns somebody toward whoever stands next to them, or toward the mystery player. */
@@ -91,14 +155,15 @@ export class Gathering {
     guest.turnTo(x);
   }
 
-  #enter(guess: GuessView, seat: Seated["seat"], actor: Actor | null): Guest {
+  #enter(guess: GuessView, seat: Seat, actor: Actor | null): Guest {
     const { stage, casting, queue } = this.hands;
     const guest = new Guest(stage, guess, actor?.person ?? casting.meet(guess), queue, seat, actor ?? undefined);
     guest.floor = this.hands.world.floorAt(seat.x, seat.z);
     this.guests.set(guess.id, guest);
     if (actor) this.root.attach(actor.object); else this.root.add(guest.actor.object);
-    if (!actor) guest.actor.wear(casting.heads.quick(guess.id));
-    if (!actor) void casting.heads.take(guess.id).then((head) => { if (guest.actor.gone) casting.heads.drop(guess.id); else guest.actor.wear(head); });
+    if (actor) return guest;
+    guest.actor.wear(casting.heads.quick(guess.id));
+    void casting.heads.take(guess.id).then((head) => { if (guest.actor.gone) casting.heads.drop(guess.id); else guest.actor.wear(head); });
     return guest;
   }
 
@@ -109,32 +174,35 @@ export class Gathering {
       const far = Math.hypot(other.seat.x - guest.seat.x, other.seat.z - guest.seat.z);
       other.shake(power / (1 + far * 0.7));
     }
-    for (const id of this.#tired) { const other = this.guests.get(id); if (other && !other.busy) this.#lieDown(other); }
+    this.#makeRoom();
   }
 
-  #lieDown(guest: Guest): void {
-    this.#tired.delete(guest.id);
+  /** Down to a sticker on the floor, or off the court when there is no room for one. */
+  #goDown(guest: Guest, seat: Seat | null): void {
     this.guests.delete(guest.id);
     this.#idle.forget(guest.id);
-    const one = this.#seated.find((seated) => seated.id === guest.id);
-    if (one) { one.standing = false; one.seat = findSeat(this.room(), one, false, false, this.#seated); }
-    this.#floor.drop(guest, one?.seat ?? guest.seat, this.#stickerSize());
+    if (seat) this.#floor.drop(guest, seat); else this.#floor.pullAway(guest);
   }
 
   /** A saved game: everybody is simply there. The closest stand up one after another, the rest are already on the floor. */
-  place(guesses: readonly GuessView[]): void {
+  place(guesses: readonly GuessView[], clues: readonly number[]): void {
     this.sweep();
+    this.#clues = new Set(clues.length ? clues : [1]);
     const { casting } = this.hands;
-    const sitters = guesses.map((guess) => this.#sitter(guess, casting.meet(guess)));
-    const size = Math.max(TUNING.sticker.least, TUNING.sticker.size - Math.max(0, guesses.length - 14) * 0.012);
-    this.#seated = seatEverybody(this.room(size), sitters, this.#places);
-    for (const guess of guesses) this.#known.set(guess.id, guess);
-    for (const { id, seat, standing } of this.#seated) {
+    const roles = new Map<string, { zone: string; role: MoveName }>();
+    const sitters = guesses.map((guess) => {
+      const person = casting.meet(guess);
+      const role = this.#roleFor(person, guess, [...roles.values()]);
+      roles.set(guess.id, { zone: guess.zone, role });
+      this.#known.set(guess.id, guess);
+      return this.#sitter(guess, person, role);
+    });
+    for (const { id, seat, posture } of this.#chart.fill(this.#court(), sitters)) {
       const guess = this.#known.get(id) as GuessView;
-      if (!standing) { this.#floor.lay(guess, seat, size); continue; }
+      if (posture === "gone") continue;
+      if (posture === "lying") { this.#floor.lay(guess, seat); continue; }
       const guest = this.#enter(guess, seat, null);
-      const near = [...this.guests.values()].flatMap((other) => (other !== guest && other.role ? [other.role.name] : [])).slice(-3).reverse();
-      guest.learn(roleFor(guest.person, guess.zone, near));
+      guest.learn(roles.get(id)?.role ?? "stand");
       this.#pairUp(guest);
       guest.settle("star");
       guest.pin(guess.best);
@@ -144,6 +212,7 @@ export class Gathering {
   /** Everybody still on their feet goes down. Nobody gets up again before the page turns. */
   fall(manner: Manner): Motion {
     const { stage, teller } = this.hands;
+    this.#over = true;
     this.#idle.clear();
     return together([...this.guests.values()].map((guest, i) => topple(stage, teller, guest, manner, i)));
   }
@@ -155,9 +224,9 @@ export class Gathering {
     this.fall("page");
     this.#leaving.push({ guests, since: this.hands.stage.clock.now });
     this.guests.clear();
-    this.#tired.clear();
     this.#known.clear();
-    this.#seated = [];
+    this.#chart.clear();
+    this.#over = false;
     this.#floor.leave();
     this.hands.stage.wake(GONE + 0.2);
   }
@@ -168,10 +237,10 @@ export class Gathering {
     for (const { guests } of this.#leaving) for (const guest of guests) this.#dismiss(guest);
     this.#leaving.length = 0;
     this.guests.clear();
-    this.#tired.clear();
     this.#known.clear();
     this.#idle.clear();
-    this.#seated = [];
+    this.#chart.clear();
+    this.#over = false;
     this.#floor.sweep();
   }
 
@@ -197,9 +266,19 @@ export class Gathering {
       if (clock.now - group.since >= GONE) { for (const guest of group.guests) this.#dismiss(guest); this.#leaving.splice(i, 1); } else this.#ride(group.guests);
     }
     if (!clock.stepped) return;
+    this.#watchTheWindow();
+    if (this.#due) this.#makeRoom();
     const seconds = 1 / 12;
     for (const guest of this.guests.values()) guest.step(seconds);
     if (!stage.calm) this.#idle.step(this.guests.values(), clock, stage.quality);
+  }
+
+  #watchTheWindow(): void {
+    const { frame } = this.hands.stage.rig;
+    if (frame.keyboard) return;
+    const changed = this.#frame !== null && windowOf(this.#frame) !== windowOf(frame);
+    this.#frame = { ...frame };
+    if (changed) this.#look();
   }
 
   /** Lying cut-outs are carried by the page under them. */
@@ -218,7 +297,7 @@ export class Gathering {
   /** The sheet with the stickers was lost with the graphics card's memory, so everybody on the floor is printed again. */
   restore(): void {
     this.#floor.sweep();
-    for (const { id, seat, standing } of this.#seated) { const guess = this.#known.get(id); if (guess && !standing) this.#floor.lay(guess, seat, this.#stickerSize()); }
+    for (const { id, seat, posture } of this.#chart.seated) { const guess = this.#known.get(id); if (guess && posture === "lying") this.#floor.lay(guess, seat); }
   }
 
   feetOf(id: string): Vector3 | null { return this.guests.get(id)?.actor.object.position ?? null; }

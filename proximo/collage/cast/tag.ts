@@ -1,7 +1,7 @@
 import { Group } from "three";
 import type { Piece, StageContext } from "../contract";
 import { randomOf } from "../engine/random";
-import { tagSpot } from "./seats/shapes";
+import { CROOKED, type TagSpot } from "./seats/outlines";
 import { TUNING } from "./tuning";
 import { Wobble } from "./wobble";
 
@@ -26,23 +26,23 @@ export class Tag {
     this.#tape = stage.paper.tape(0.3, { width: 0.13 });
     this.#tape.object.position.z = 0.03;
     this.#tape.object.rotation.z = 1.2 + randomOf(id, 4) * 0.7;
-    this.#lean = (randomOf(id, 3) - 0.5) * 0.24;
+    this.#lean = (randomOf(id, 3) - 0.5) * 2 * CROOKED;
     this.object.add(this.#paper.object, this.#tape.object);
   }
 
   get width(): number { return this.#paper.width; }
 
-  /** Hang it beside somebody this tall. */
-  hang(side: -1 | 1, tall: number): void {
-    this.#side = side;
-    const { across, high } = tagSpot(this.#paper.width, tall);
-    this.object.position.set(side * across, high + TUNING.tag.height * 0.52, TUNING.tagDepth);
+  /** Hang it on its owner. The place is the middle of the scrap. */
+  hang({ x, y }: TagSpot): void {
+    this.#side = x < 0 ? -1 : 1;
+    this.object.position.set(x, y + TUNING.tag.height * 0.52, TUNING.tagDepth);
   }
 
   /** Stuck flat on somebody's chest, for the picture that becomes a floor sticker. The place is the middle of the scrap. */
-  badge(x: number, y: number, turn: number): void {
+  badge(x: number, y: number, turn: number, scale: number): void {
     this.#tape.object.visible = false;
-    const half = TUNING.tag.height * 0.52;
+    const half = TUNING.tag.height * 0.52 * scale;
+    this.object.scale.setScalar(scale);
     this.object.position.set(x - Math.sin(turn) * half, y + Math.cos(turn) * half, TUNING.tagDepth);
     this.object.rotation.z = turn;
   }
