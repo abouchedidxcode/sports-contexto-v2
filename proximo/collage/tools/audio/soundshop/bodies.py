@@ -58,13 +58,19 @@ def strike(thing: Body, seconds: float, contact: float, roughness: float = 0.0, 
     if roughness > 0 and rng is not None:
         push = push * (1.0 + roughness * rng.standard_normal(len(push)))
     push = push / np.sum(np.abs(push))
-    return dsp.fftconvolve(voice_of(thing, seconds), push)[: samples(seconds)]
+    out = dsp.fftconvolve(voice_of(thing, seconds), push)[: samples(seconds)]
+    edge = samples(seconds * 0.25)
+    out[len(out) - edge :] *= 0.5 + 0.5 * np.cos(np.pi * np.linspace(0.0, 1.0, edge))
+    return out
 
 
 def excite(thing: Body, force: Sound, tail: float = 0.1) -> Sound:
     """Drive a body with any force, such as a rubbing or a tearing."""
     longest = float(np.max(thing.ring)) if len(thing.ring) else 0.01
-    return dsp.fftconvolve(force, voice_of(thing, min(longest, tail + 0.05)))[: len(force) + samples(tail)]
+    out = dsp.fftconvolve(force, voice_of(thing, min(longest, tail + 0.05)))[: len(force) + samples(tail)]
+    edge = min(len(out), samples(tail * 0.4))
+    out[len(out) - edge :] *= 0.5 + 0.5 * np.cos(np.pi * np.linspace(0.0, 1.0, edge))
+    return out
 
 
 def sheet(
