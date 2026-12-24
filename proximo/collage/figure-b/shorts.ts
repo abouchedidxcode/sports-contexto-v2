@@ -4,7 +4,7 @@ import { clamp, frame, hump, Loft, rotate, Surface, v } from "./loft";
 import { pleat } from "./jersey";
 
 export const lengths:Record<Cut,readonly [leg:number,flare:number,band:number,vent:number]>={
-  belted:[.43,1.18,.048,.074],short:[.335,1.188,.033,.127],loose:[.692,1.182,.044,.169],
+  belted:[.43,1.18,.048,.074],short:[.335,1.188,.033,.127],loose:[.832,1.173,.044,.169],
   baggy:[1.019,1.217,.052,.089],slim:[.688,1.113,.041,.129],
 };
 

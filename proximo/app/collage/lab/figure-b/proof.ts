@@ -2,21 +2,35 @@ import { OrthographicCamera, Scene, SRGBColorSpace, TextureLoader, WebGLRenderer
 import { createHeadBook, type Head } from "@/collage/cast/heads";
 import type { FigurePicture, Rig } from "@/collage/contract/figure";
 import { createPaperKit } from "@/collage/paper";
+import { PhotoPress } from "@/collage/figure-b/photo";
+import { skinFor } from "@/collage/cast/skin";
+import { TUNING } from "@/collage/cast/tuning";
 import { Contact } from "./contact";
 import { basketball } from "./ball";
 
 export interface Extent {x0:number;x1:number;y0:number;y1:number}
 export function extent(pic:FigurePicture,rig:Rig,head:Head|null):Extent {
   const left=-pic.width*pic.origin[0], bottom=pic.height*(pic.origin[1]-1);
-  const [x,y]=rig.at.head;
   const {ball}=rig;
-  const w=head?head.height*head.shape.aspect*.53:0;
-  return {
-    x0:Math.min(left,x-w,ball?ball.at[0]-.25:Infinity),
-    x1:Math.max(left+pic.width,x+w,ball?ball.at[0]+.25:-Infinity),
-    y0:Math.min(bottom,ball?ball.at[1]-.25:Infinity),
-    y1:Math.max(bottom+pic.height,y+(head?head.height*head.pin[1]-head.reach:0),ball?ball.at[1]+.25:-Infinity),
-  };
+  let x0=left,x1=left+pic.width,y0=bottom,y1=bottom+pic.height;
+  if(head){
+    const [x,y]=rig.at.neck;
+    const {angle}=pic.anchors.neck;
+    const c=Math.cos(head.tilt-angle),s=Math.sin(head.tilt-angle);
+    for(const [u,v] of head.shape.outline){
+      const dx=(u-head.pin[0])*head.height*head.shape.aspect;
+      const dy=(head.pin[1]-v)*head.height;
+      const px=x+Math.sin(angle)*TUNING.throat+dx*c-dy*s;
+      const py=y+Math.cos(angle)*TUNING.throat+dx*s+dy*c;
+      x0=Math.min(x0,px-.011);x1=Math.max(x1,px+.011);
+      y0=Math.min(y0,py-.011);y1=Math.max(y1,py+.011);
+    }
+  }
+  if(ball){
+    x0=Math.min(x0,ball.at[0]-.266);x1=Math.max(x1,ball.at[0]+.266);
+    y0=Math.min(y0,ball.at[1]-.266);y1=Math.max(y1,ball.at[1]+.266);
+  }
+  return {x0,x1,y0,y1};
 }
 
 export class Proof {
@@ -28,6 +42,7 @@ export class Proof {
   private readonly loader=new TextureLoader();
   private readonly ball=basketball();
   private readonly contact=new Contact();
+  private readonly film=new PhotoPress();
   readonly heads=createHeadBook({progress:1,
     async json<T>(path:string):Promise<T|null>{
       const response=await fetch("/collage/"+path);
@@ -55,18 +70,19 @@ export class Proof {
     camera.updateProjectionMatrix();
     this.renderer.setSize(w,h,false);
     this.renderer.setClearColor(0,0);
-    const dots=Math.max(3.12/scale,.01053);
+    const dots=.0124;
     const base={dots,castShadow:false,receiveShadow:false,thickness:0,crease:.24};
     const piece=this.paper.piece({...base,shape:pic.shape,height:pic.height,origin:pic.origin,
       print:{flats:pic.flats,plate:pic.ink,news:Number(news),slip:.109}});
     this.scene.add(piece.object);
+    const negative=head?.photo?this.film.expose(this.renderer,head.photo,head.pin,head.neck,head.height,
+      skinFor(head.skin,news?"news":"colour"),news):{ink:head?.ink??null};
     const face=head?this.paper.piece({...base,shape:head.shape,height:head.height,origin:head.pin,
-      print:{photo:head.photo,ink:head.ink,news:Number(news),slip:0}}):null;
+      print:{...negative,news:Number(news),slip:0}}):null;
     if(face&&head){
       const {neck}=pic.anchors;
-      const overlap=head.reach;
-      face.object.position.set((neck.at[0]-pic.origin[0])*pic.width-Math.sin(neck.angle)*overlap,
-        (pic.origin[1]-neck.at[1])*pic.height-Math.cos(neck.angle)*overlap,.04);
+      face.object.position.set(rig.at.neck[0]+Math.sin(neck.angle)*TUNING.throat,
+        rig.at.neck[1]+Math.cos(neck.angle)*TUNING.throat,.04);
       face.object.rotation.z=head.tilt-neck.angle;
       this.scene.add(face.object);
     }
@@ -93,6 +109,7 @@ export class Proof {
   }
 
   dispose():void {
+    this.film.dispose();
     this.contact.dispose();
     this.heads.dispose();
     for(const texture of this.cache.values()) texture.dispose();

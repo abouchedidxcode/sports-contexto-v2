@@ -11,7 +11,7 @@ const keys:Partial<Record<MoveName,Key>>={
     hips:[0,1,0],lift:.97,pelvis:[14,4,12],chest:[18,0,18],head:[0,0,14],
     R:air(.46,.9,-.1,{palm:[.2,.35,1],fingers:[.35,.9,-.3],shape:"palm",elbow:[1,.2,-.3]}),
     L:air(.9,.14,.3,{shape:"open",fingers:[1,.3,.2],palm:[0,-1,.3]}),ball:palmed("R",0),
-    footR:flying(.4,-.3,.24,32,10,{knee:[.9,.3,1]}),footL:flying(0,-.68,-.52,44),
+    footR:flying(.198,-.383,.167,32,10,{knee:[.58,.31,1]}),footL:flying(.038,-.558,-.598,44),
   },
   hook:{
     hips:[0,1,0],lift:.37,pelvis:[22,3,-4],chest:[41,-5,-6],head:[0,-6,-2],
@@ -30,9 +30,9 @@ const keys:Partial<Record<MoveName,Key>>={
   slam:{
     hips:[0,1,0],lift:.512,pelvis:[-6,7,-1],chest:[4,-7,-6],head:[0,-4,-4],
     footL:flying(.208,-.684,-.31,36,11),footR:flying(.174,-.765,.24,28,9,{knee:[.38,.261,.83]}),
-    L:onBall(.954,-.12,.362,{fingers:[-.29,.943,.34],elbow:[.74,.58,.086]}),
-    R:onBall(.939,-.127,.428,{fingers:[-.29,.943,.34],elbow:[.767,.62,.12]}),
-    ball:gripped(-.212,1.924,.217,-11),
+    L:onBall(.954,-.12,.362,{behind:true,fingers:[-.13,.968,.382],elbow:[.74,.58,.086]}),
+    R:onBall(.939,-.127,.428,{behind:true,fingers:[-.13,.968,.382],elbow:[.767,.62,.12]}),
+    ball:gripped(-.107,2.204,.321,-11),
   },
 };
 

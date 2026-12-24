@@ -1,5 +1,8 @@
 import { createFigureFactory } from "@/collage/figure-b";
-import { createMoves } from "@/collage/moves";
+import { COSTUMES } from "@/collage/set/costumes";
+import { skinFor } from "@/collage/cast/skin";
+import { TUNING } from "@/collage/cast/tuning";
+import { createMoves, girthOf } from "@/collage/moves";
 import type { Bones, MoveName, Rig } from "@/collage/contract/figure";
 import { Proof, extent } from "./proof";
 import { model } from "./models";
@@ -11,12 +14,13 @@ import { portrait } from "./portrait";
 import { viewpoint } from "./angle";
 
 const sizes:Record<string,readonly [number,number]>={
+  roster:[2352,3108],finishes:[2352,3108],
   seven:[2800,1400],"seven-news":[2800,1400],action:[2800,1800],
   strip:[3200,700],phone:[1170,2532],single:[1300,1550],checks:[32,32],cost:[32,32],
 };
 const moves=createMoves();
 const choices:Partial<Record<MoveName,readonly [step:number,yaw:number]>>={
-  dunk:[17,-46],hook:[10,-8],jumper:[9,-8],windmill:[14,-6],tomahawk:[14,8],block:[8,24],slam:[10,12],
+  dunk:[17,-46],hook:[10,-8],jumper:[13,52],windmill:[14,-6],tomahawk:[14,8],block:[8,24],slam:[10,12],
 };
 
 
@@ -25,7 +29,8 @@ function action(name:MoveName,bones:Bones,strip:number|null):{rig:Rig;rise:numbe
   const study=keyDrawing(name,bones,angle);
   if(study) return {rig:study,rise:0};
   const move=name==="windmill"?windmill:moves.move(name,{seed:.43});
-  const at=strip===null?step:stripSteps[strip]!;
+  const stop=move.beats.release??move.beats.contact??step;
+  const at=strip===null?stop:stripSteps[strip]!;
   return {rig:viewpoint(move.pose(at,bones),angle),rise:move.travel(at,bones)[1]};
 }
 
@@ -51,16 +56,25 @@ export async function sheet(canvas:HTMLCanvasElement,name:string,ids:readonly st
     }else{
       const strip=name==="strip", phone=name==="phone", line=name.startsWith("seven");
       const news=name==="seven-news"||phone;
-      const total=strip?16:ids.length;
+      const survey=name==="roster"||name==="finishes";
+      const total=strip?16:survey?COSTUMES.length:ids.length;
       const seen:string[]=[];
       const studies=await Promise.all(Array.from({length:total},async(_,i)=>{
-        const id=ids[strip?0:i]!;
+        const id=survey?COSTUMES[i]!.id:ids[strip?0:i]!;
         const [{look,paint,costume},head]=await Promise.all([model(id),proof.heads.take(id)]);
         if(head.photo) seen.push(id);
-        paint.skin=head.skin;
+        paint.skin=skinFor(head.skin,news||head.grey?"news":"colour");
         const bones=moves.bonesFor(look);
-        const {rig,rise}=strip||name==="action"?action(costume.finish,bones,strip?i:null):{rig:portrait(i,bones),rise:0};
-        const figure=factory.figure(look,bones,paint,strip||phone?"court":"hero");
+        if(head.photo) girthOf(bones).neck=head.neck*.5*TUNING.neckWide;
+        const finish=name==="finishes";
+        const study=():Rig=>{
+          const move=moves.move(finish?costume.finish:costume.stance,{hand:look.hand,seed:i/total});
+          const {release,contact,slam}=move.beats;
+          return move.pose(finish?release??contact??Math.max(0,(slam??2)-2):0,bones);
+        };
+        const {rig,rise}=survey||name==="single"?{rig:study(),rise:0}
+          :strip||name==="action"?action(costume.finish,bones,strip?i:null):{rig:portrait(i,bones),rise:0};
+        const figure=factory.figure(look,bones,paint,strip||phone||survey?"court":"hero");
         const picture=figure.print(rig);
         const box=extent(picture,rig,head);
         return {id,head,rig,rise,figure,picture,box};
@@ -72,11 +86,11 @@ export async function sheet(canvas:HTMLCanvasElement,name:string,ids:readonly st
       let start=(span-sum*common)/2;
       for(const [i,{box,head,rig,figure,picture,id,rise}] of studies.entries()){
         const {x0,x1,y0,y1}=box;
-        const count=phone?2:name==="action"?4:1;
-        const rows=phone?4:name==="action"?2:1;
+        const count=survey?6:phone?2:name==="action"?4:1;
+        const rows=survey?6:phone?4:name==="action"?2:1;
         const cell=span/count, height=canvas.height/rows;
         const fit=Math.min((cell-18)/(x1-x0),(height-42)/(y1-y0));
-        let scale=phone?Math.min(171,fit):fit;
+        let scale=survey?Math.min(157,fit):phone?Math.min(160,fit):fit;
         let x=(i%count+.5)*cell-(x0+x1)*scale*.5;
         let y=(Math.floor(i/count)+.5)*height+(y1+y0)*scale*.5;
         if(i>=4&&name==="action") x+=cell/2;
@@ -87,7 +101,7 @@ export async function sheet(canvas:HTMLCanvasElement,name:string,ids:readonly st
           y=(canvas.height+top*scale)*.5-rise*scale;
           start+=(x1-x0)*scale;
         }
-        const mono=head.grey||id==="bob-mcadoo";
+        const mono=head.grey;
         proof.draw(ctx,picture,rig,head,x,y,scale,news||mono);
         proof.heads.drop(id);
         figure.dispose();

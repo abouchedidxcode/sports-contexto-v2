@@ -3,18 +3,19 @@ import { writeFile, readFile } from "node:fs/promises";
 import { build } from "esbuild";
 import { gzipSync } from "node:zlib";
 
-const browser=await chromium.launch({headless:true,args:["--headless=new","--mute-audio","--use-angle=metal","--enable-gpu","--ignore-gpu-blocklist"]});
+const launch=()=>chromium.launch({headless:true,args:["--headless=new","--mute-audio","--use-angle=metal","--enable-gpu","--ignore-gpu-blocklist"]});
 const names=process.argv.slice(2);
 // Bundle this lab alone. A hot reload elsewhere on the shared dev server must
 // not replace the page halfway through a sheet or a timing run.
 const lab=await build({
   entryPoints:["app/collage/lab/figure-b/sheets.ts"],bundle:true,write:false,
-  format:"iife",globalName:"proofs",define:{"process.env.NODE_ENV":'"production"'},
+  loader:{".css":"empty"},format:"iife",globalName:"proofs",define:{"process.env.NODE_ENV":'"production"'},
 });
 const portraits=["kareem-abdul-jabbar","bob-mcadoo","michael-jordan","vince-carter","tracy-mcgrady","dikembe-mutombo","yao-ming"];
 const all=["seven","seven-news","action","strip","phone","cost"];
 const contest=names.includes("all");
 const folder=contest?"../../captures/figure-contest/b":"../../captures/figure-b";
+const browser=await launch();
 try {
   for(const name of contest?all:names.length?names:["seven"]){
     const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:3});

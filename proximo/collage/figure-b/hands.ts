@@ -1,6 +1,7 @@
 import { Vector3 } from "three";
 import type { HandShape, Rig, Side } from "../contract/figure";
-import { frame, hump, Loft, rotate, Surface, v, type Axes } from "./loft";
+import { BALL_RADIUS } from "../moves/bones";
+import { clamp, frame, hump, Loft, rotate, Surface, v, type Axes } from "./loft";
 
 type Gesture = readonly [spread:number,base:number,middle:number,tip:number,thumb:number,opposition:number];
 const gestures:Record<HandShape,Gesture>={
@@ -21,10 +22,10 @@ const fingerProfile = [
 ] as const;
 
 /** A knuckle and three phalanges. Each section follows the tangent halfway through a bend. */
-function digit(mesh:Loft,base:Vector3,dir:Vector3,palm:Vector3,bends:number[],length:number,radius:number):void {
+function digit(mesh:Loft,base:Vector3,dir:Vector3,palm:Vector3,bends:number[],length:number,radius:number,ball:Vector3|null):void {
   const cross=palm.clone().cross(dir).normalize();
   const axes:Axes={x:cross,y:dir.clone(),z:palm.clone()};
-  const centre=base.clone(), move=new Vector3();
+  const centre=base.clone(), move=new Vector3(),contact=base.clone();
   let last=0, prev=0;
   mesh.begin(9,Surface.Finger);
   for(const [t,r] of fingerProfile){
@@ -36,7 +37,16 @@ function digit(mesh:Loft,base:Vector3,dir:Vector3,palm:Vector3,bends:number[],le
     axes.z.crossVectors(axes.y,cross);
     move.copy(dir).multiplyScalar(Math.cos(prev)).addScaledVector(palm,Math.sin(prev));
     centre.addScaledVector(move,(t-last)*length);
-    mesh.ring(centre,axes,r*radius,r*radius*(t>.88?.85:1.09),t);
+    // The pads turn in to meet the ball. Blend up from each knuckle so the
+    // contact does not move the fingers away from their roots on the palm.
+    contact.copy(centre);
+    if(ball){
+      const offset=move.subVectors(centre,ball);
+      const distance=offset.length();
+      const pinch=clamp((.135-Math.abs(distance-BALL_RADIUS))/.072);
+      contact.addScaledVector(offset,clamp(t*1.89)*pinch*((BALL_RADIUS+radius*.78)/distance-1));
+    }
+    mesh.ring(contact,axes,r*radius,r*radius*(t>.88?.85:1.09),t);
     last=t;
     prev=curl;
   }
@@ -50,6 +60,17 @@ export function hand(mesh:Loft,rig:Rig,side:Side,wristRadius:number):void {
   const down=rotate(q,0,-1,0), forward=rotate(q,-sign,0,0);
   // Relaxed fingers trail the thigh. Pronation brings the thumb forward of the index.
   if(shape==="relaxed") forward.applyAxisAngle(down,sign*(side==="L"?.426:.638));
+  const ball=(shape==="palm"||shape==="hold")&&rig.ball&&(rig.ball.held===side||rig.ball.held==="both")?v(rig.ball.at):null;
+  if(ball&&shape==="hold"){
+    // The solver aims the wrist at the ball. Tip the palm so its centre, half
+    // a hand further on, is tangent to the leather instead of pointing away.
+    const centre=ball.clone().sub(wrist);
+    const distance=centre.length();
+    const angle=Math.atan2(centre.dot(forward),centre.dot(down));
+    const contact=Math.acos(clamp(length*.52/distance));
+    const bend=Math.max(-.584,Math.min(.584,angle-contact));
+    down.multiplyScalar(Math.cos(bend)).addScaledVector(forward,Math.sin(bend));
+  }
   const axes=frame(wrist,wrist.clone().add(down),forward);
   axes.x.multiplyScalar(sign);
   const {x,y,z}=axes;
@@ -75,12 +96,12 @@ export function hand(mesh:Loft,rig:Rig,side:Side,wristRadius:number):void {
     const dir=y.clone().multiplyScalar(Math.cos(spreadAngle)).addScaledVector(x,Math.sin(spreadAngle));
     const offset=(shape==="relaxed"?.136:shape==="open"?.054:.017)*-u;
     const bends=shape==="point"&&i===3 ? [-.07,.017,.053] : [bend+offset,curl+offset,tip+offset];
-    digit(mesh,base,dir,z,bends,length*lengths[i]!,length*widths[i]!*scale);
+    digit(mesh,base,dir,z,bends,length*lengths[i]!,length*widths[i]!*scale,ball);
   }
 
   const thumbBase=wrist.clone().addScaledVector(y,length*.21).addScaledVector(x,length*.146).addScaledVector(z,length*.055);
   const dir=x.clone().multiplyScalar(Math.sin(abduct)).addScaledVector(y,Math.cos(abduct));
   const folded=shape==="point"||shape==="fist"||shape==="grip";
   const toward=folded ? z.clone().addScaledVector(x,-.72).normalize() : z;
-  digit(mesh,thumbBase,dir,toward,[oppose*.72,oppose*.97,oppose+(folded?.77:.12)],length*.443,length*.064*scale);
+  digit(mesh,thumbBase,dir,toward,[oppose*.72,oppose*.97,oppose+(folded?.77:.12)],length*.443,length*.064*scale,ball);
 }

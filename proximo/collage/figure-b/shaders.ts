@@ -165,7 +165,7 @@ void main(){
   float jaw=0.;
   if(part==1){
     float ellipse=length(vec2((a-.132)*1.37,(t+.17-.193*a)*4.05));
-    jaw=(1.-smoothstep(.724,1.02,ellipse))*.752;
+    jaw=(1.-smoothstep(.564,1.16,ellipse))*.561;
   }
   float shade=1.-smoothstep(-.426,.96,l);
   shade=mix(shade, smoothstep(.38,.62,shade),.36);
@@ -180,8 +180,15 @@ void main(){
   float sun=smoothstep(.545,.895,l)*(1.-occluded)*(1.-jaw);
   if(area==0.){
     float relief=smoothstep(.069,.95,l)*(1.-occluded*.79)*(1.-jaw);
-    colour=mix(colour,bone,relief*.245);
+    colour=mix(colour,bone,relief*.171);
     shade*=.89;
+    if(part==1){
+      // Leave a small wash of the measured skin colour where the lower
+      // edge of the photo crosses the throat. The jaw shadow falls below it.
+      float throat=(1.-smoothstep(-.084,.083,t))*(1.-smoothstep(.65,1.38,side));
+      shade=mix(shade,.27+.132*sin(a),throat);
+      colour=mix(colour,skin,throat*.59);
+    }
   }
   if(area==.2||area==.4) colour=mix(colour,bone,.157*sun*(1.-applique));
   shade*=1.-applique*.76;
@@ -212,15 +219,27 @@ uniform vec2 lineSize;
 void main(){
   vec4 here=texelFetch(raw,ivec2(gl_FragCoord.xy),0);
   float d=texture(depths,st).r;
-  float width=.58+here.g*.48;
+  // A brush leans into the form at a shadow and lifts on the lit rim.
+  // The slow sweep changes pressure along an uninterrupted contour.
+  vec2 travel=st/lineSize;
+  float sweep=.753+.304*sin(dot(travel,vec2(.221,.147)))+.193*sin(dot(travel,vec2(-.091,.069)));
+  float facing=here.a>.5?1.:-1.;
   float line=here.r;
   float occ=0.;
   for(int i=0; i<8; i++){
-    vec2 stepDir=vec2(cos(float(i)*.7854),sin(float(i)*.7854))*lineSize;
-    float sampleDepth=texture(depths,st+stepDir*width).r;
+    vec2 ray=vec2(cos(float(i)*.7854),sin(float(i)*.7854));
+    vec2 stepDir=ray*lineSize;
+    float intoLight=facing*dot(ray,vec2(-.601,.799));
+    float width=(1.-.644*intoLight)*sweep;
+    vec2 nearTap=st+stepDir*width;
+    float sampleDepth=texture(depths,nearTap).r;
     float diff=sampleDepth-d;
-    if(here.a>.5) line=max(line,smoothstep(.004,.014,abs(diff)));
-    else line=max(line,float(sampleDepth<.99));
+    float silhouette=abs(texture(raw,nearTap).a-here.a);
+    // Separate the outside edge from lines at occlusions. A dab towards a
+    // distant surface is strong, a dab back onto the near side is light.
+    float overlap=smoothstep(.005,.019,abs(diff))*(.45+.55*step(0.,diff));
+    float hard=step(.5,here.a)*step(sampleDepth,.99)*overlap;
+    line=max(line,max(silhouette,hard)*smoothstep(.216,.563,width));
     float over=d-texture(depths,st+stepDir*3.).r;
     occ+=smoothstep(.001,.012,over)*(1.-smoothstep(.03,.09,over));
   }

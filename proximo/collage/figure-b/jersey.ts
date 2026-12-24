@@ -1,5 +1,5 @@
 import type { Bones, Look, Rig } from "../contract/figure";
-import type { Girth } from "../moves/bones";
+import { girthOf, type Girth } from "../moves/bones";
 import { clamp, frame, hump, Loft, mix, rotate, Surface, v } from "./loft";
 
 /** A crease has a narrow trough with a much broader bank on the slack side. */
@@ -11,9 +11,8 @@ export function pleat(distance:number,width:number):number {
 /** The neck, trapezius and the jersey share rings. The neck and arm openings are dye masks
  * on this continuous surface so the fabric can move up with one raised shoulder. */
 export function neckRadius(bones:Bones):number {
-  // The photo extends below the chin. Keep a broad seat behind the jaw,
-  // including on long, light bodies with a much smaller physical neck.
-  return bones.head*(.228+.049*bones.mass);
+  // Cast fits this measurement from the head book before the first pose.
+  return girthOf(bones).neck;
 }
 
 export function jersey(mesh:Loft,rig:Rig,look:Look,g:Girth):void {
@@ -39,7 +38,7 @@ export function jersey(mesh:Loft,rig:Rig,look:Look,g:Girth):void {
   const mid=bones.chest/(bones.chest+bones.spine);
   const bulge=chest.clone().sub(top.clone().lerp(waist,mid));
   mesh.begin(48,Surface.Shirt);
-  for(const [t,w,d] of [[1.03,.01,.01],[1,1.01,.94],[.68,1,.95],[.43,.9,1],[.19,.97,1.07]] as const){
+  for(const [t,w,d] of [[1.03,.01,.01],[1,1.01,.94],[.68,1.035,.95],[.43,1.018,1],[.19,1.053,1.07]] as const){
     const start=top.clone().lerp(chin,t);
     mesh.ring(start,neckAxes,neck*w,g.neck*d,-t*.32,(_x,z,a,p):void=>{
       p.z+=g.neck*.105*hump((Math.abs(a)-.46-t*.63)*3)*z;
