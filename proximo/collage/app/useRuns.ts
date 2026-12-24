@@ -5,6 +5,7 @@ import { store, storageWorks } from "@/lib/client/storage";
 import { useGauntlet, type UseGauntlet } from "@/lib/client/useGauntlet";
 import type { SearchItem } from "@/lib/shared/search";
 import type { GauntletInfo } from "@/lib/shared/types";
+import { pickable } from "../set";
 import type { Lookup } from "./convert";
 
 const PRACTICE_INFO = "proximo:v3:practice-info";
@@ -40,7 +41,7 @@ export function useRuns(onFirstVisit: () => void): Runs {
       : "We could not load today's chain. Check your connection and refresh."));
     fetch("/data/search-index.json")
       .then((reply) => { if (!reply.ok) throw new Error("index"); return reply.json() as Promise<{ items: SearchItem[] }>; })
-      .then((json) => { if (!Array.isArray(json.items)) throw new Error("index"); setItems(json.items); })
+      .then((json) => { if (!Array.isArray(json.items)) throw new Error("index"); setItems(pickable(json.items)); })
       .catch(() => setProblem("The player list did not load. Refresh to try again."));
     setSavingOff(!storageWorks());
     const saved = store.get<{ info?: GauntletInfo } | null>(PRACTICE_INFO, null);

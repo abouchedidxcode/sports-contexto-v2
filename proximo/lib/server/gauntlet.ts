@@ -18,6 +18,7 @@ import { SHOT_CLOCK_SECONDS } from "@/engine/scoring";
 import currentTeams from "@/data/pack/current-teams.json";
 import { issueProof, proofAllows } from "./progress";
 import { calledDuring, calledIn, markGuess, readLedger, sealLedger } from "./foresight";
+import { exampleChain, exampleSeed } from "./exampleChains";
 
 const DEV_SECRET = "proximo-dev-secret-not-for-production";
 /**
@@ -84,7 +85,7 @@ export function resolveGauntlet(ref: GauntletRef, now: Date = new Date()): Resol
     let ids = idsCache.get(key);
     if (!ids) {
       const base = `${secret()}:${bands().version}`;
-      ids = n === 0 ? practiceChain(universe(), DAILY_POOL.bands, `preview:${today}`, hash32()) : dailyChain(universe(), bands().bands, n, base, hash32(), DAILY_POOL);
+      ids = exampleChain(null) ?? (n === 0 ? practiceChain(universe(), DAILY_POOL.bands, `preview:${today}`, hash32()) : dailyChain(universe(), bands().bands, n, base, hash32(), DAILY_POOL));
       idsCache.set(key, ids);
       if (idsCache.size > 200) idsCache.delete(idsCache.keys().next().value as string);
     }
@@ -95,14 +96,14 @@ export function resolveGauntlet(ref: GauntletRef, now: Date = new Date()): Resol
   let ids = idsCache.get(cacheKey);
   if (!ids) {
     // Tokens issued before the pool change carry no "p" and keep the chain they started with.
-    ids = practiceChain(universe(), claims["p"] === 2 ? DAILY_POOL.bands : bands().bands, claims["s"], hash32());
+    ids = exampleChain(claims["s"]) ?? practiceChain(universe(), claims["p"] === 2 ? DAILY_POOL.bands : bands().bands, claims["s"], hash32());
     idsCache.set(cacheKey, ids);
   }
   return { ids, info: infoFor(ref, null, null, null) };
 }
 
 export function newPractice(rng: () => number = Math.random): GauntletInfo {
-  const seed = `${Math.floor(rng() * 1e12)}:${Math.floor(rng() * 1e12)}`;
+  const seed = exampleSeed() ?? `${Math.floor(rng() * 1e12)}:${Math.floor(rng() * 1e12)}`;
   const token = signRef({ s: seed, p: 2 }, secret());
   const r = resolveGauntlet({ mode: "practice", token });
   if ("error" in r) throw new Error(r.error);

@@ -1,0 +1,76 @@
+import type { Gear, MoveName } from "../contract/figure";
+
+/**
+ * The example set: the only players of the first version, each dressed by hand.
+ *
+ * The photo came first. The season is one in which the player looked like the photo, and the shirt is the one worn that season, in the site's own
+ * team colours. Rows are in alphabetical order and say nothing about who is an answer: this file is sent to the browser.
+ */
+export interface Costume {
+  readonly id: string;
+  /** Letters on the chest: the site's code for the team of that season. SEA and BUF are the site's own codes for teams that moved. */
+  readonly team: string;
+  /** First year of the season shown. Sets the cut of the uniform. */
+  readonly season: number;
+  readonly jersey: string;
+  readonly trim: string;
+  readonly piping: string;
+  readonly gear: readonly Gear[];
+  /** How this player stands about after a guess. */
+  readonly stance: MoveName;
+  /** How this player scores after a solve. */
+  readonly finish: MoveName;
+  /** What follows the points. */
+  readonly after: MoveName;
+}
+
+const WHITE = "#f7f3ea";
+const BLACK = "#161616";
+const NONE: readonly Gear[] = [];
+
+type Row = readonly [id: string, team: string, season: number, jersey: string, trim: string, piping: string, stance: MoveName, finish: MoveName, after: MoveName, gear?: readonly Gear[]];
+
+const ROWS: readonly Row[] = [
+  ["allen-iverson", "PHI", 2003, BLACK, "#e03a3e", "#1d5fbf", "crossover", "layup", "wave", ["armSleeve"]],
+  ["alonzo-mourning", "MIA", 2005, BLACK, "#c8102e", "#ffb81c", "crossed", "block", "flex"],
+  ["andre-iguodala", "GSW", 2015, WHITE, "#1d4fb3", "#ffc72c", "hips", "reverse", "clap"],
+  ["bob-mcadoo", "BUF", 1974, "#227ac6", "#ff933b", "#ffffff", "hips", "jumper", "fist", ["longSocks"]],
+  ["chris-paul", "LAC", 2014, "#c8102e", "#ffffff", "#1d4fb3", "dribble", "jumper", "point"],
+  ["dennis-rodman", "CHI", 1996, BLACK, "#d0202e", "#ffffff", "knees", "rebound", "fist"],
+  ["devin-booker", "PHX", 2022, "#5b2d90", "#e56020", "#ffffff", "hips", "jumper", "point"],
+  ["dikembe-mutombo", "HOU", 2007, WHITE, "#ce1141", "#111111", "stance", "block", "wave"],
+  ["dirk-nowitzki", "DAL", 2010, "#1f5fbf", "#ffffff", "#9aa0a6", "stand", "jumper", "fist"],
+  ["dwight-howard", "PHI", 2020, "#1d5fbf", "#e03a3e", "#ffffff", "flex", "slam", "flex"],
+  ["dwyane-wade", "MIA", 2017, "#c8102e", "#111111", "#ffb81c", "hips", "layup", "point", ["armSleeve"]],
+  ["gary-payton", "SEA", 1998, "#0b7a4b", "#ffc72c", "#ffffff", "stance", "layup", "shrug"],
+  ["giannis-antetokounmpo", "MIL", 2021, "#2f7d3a", "#eee1c6", "#ffffff", "flex", "dunk", "flex"],
+  ["james-harden", "HOU", 2018, "#ce1141", "#ffffff", "#111111", "dribble", "jumper", "shrug", ["armSleeve"]],
+  ["kareem-abdul-jabbar", "LAL", 1986, "#ffc72c", "#6f3fb5", "#ffffff", "hips", "hook", "fist"],
+  ["kevin-durant", "PHX", 2023, "#e56020", "#5b2d90", "#ffffff", "stand", "dunk", "clap"],
+  ["klay-thompson", "GSW", 2021, "#ffc72c", "#1d4fb3", "#ffffff", "hips", "jumper", "point"],
+  ["kobe-bryant", "LAL", 2013, BLACK, "#ffc72c", "#6f3fb5", "crossed", "jumper", "fist"],
+  ["kyrie-irving", "DAL", 2023, "#1f5fbf", "#ffffff", "#9aa0a6", "dribble", "fingerRoll", "clap"],
+  ["larry-bird", "BOS", 1986, "#1f9d55", "#ffffff", "#ffd21f", "hips", "setShot", "point"],
+  ["lebron-james", "LAL", 2024, "#ffc72c", "#6f3fb5", "#ffffff", "crossed", "tomahawk", "flex", ["armSleeve"]],
+  ["luka-doncic", "DAL", 2022, WHITE, "#1f5fbf", "#9aa0a6", "shrug", "jumper", "shrug"],
+  ["magic-johnson", "LAL", 1986, "#6f3fb5", "#ffc72c", "#ffffff", "dribble", "layup", "armsUp"],
+  ["michael-jordan", "CHI", 1996, "#d0202e", "#111111", "#ffffff", "hips", "dunk", "fist", ["wristbands"]],
+  ["nikola-jokic", "DEN", 2023, "#1a5fb4", "#ffc72c", "#e03a3e", "shrug", "hook", "clap"],
+  ["russell-westbrook", "LAC", 2023, "#1d4fb3", "#c8102e", "#ffffff", "threat", "slam", "flex"],
+  ["scottie-pippen", "CHI", 1996, WHITE, "#d0202e", "#111111", "crossed", "dunk", "point"],
+  ["shai-gilgeous-alexander", "OKC", 2024, "#1d9bd6", "#ef3b24", "#ffc72c", "dribble", "jumper", "crossed"],
+  ["shaquille-o-neal", "LAL", 2003, "#6f3fb5", "#ffc72c", "#ffffff", "hips", "slam", "hang"],
+  ["shawn-kemp", "SEA", 1996, WHITE, "#0b7a4b", "#ffc72c", "bounce", "windmill", "point"],
+  ["stephen-curry", "GSW", 2021, "#1d4fb3", "#ffc72c", "#ffffff", "dribble", "jumper", "point"],
+  ["tim-duncan", "SAS", 2013, "#2b2b2b", "#c4ced4", "#ffffff", "stand", "setShot", "clap", ["kneePads"]],
+  ["tracy-mcgrady", "ORL", 2002, "#1d6fc9", "#111111", "#c4ced4", "hips", "tomahawk", "shrug"],
+  ["victor-wembanyama", "SAS", 2024, WHITE, "#2b2b2b", "#9aa0a6", "stand", "slam", "clap"],
+  ["vince-carter", "MEM", 2015, "#12173f", "#5d76a9", "#ffc72c", "bounce", "windmill", "flex"],
+  ["yao-ming", "HOU", 2005, "#ce1141", "#ffffff", "#111111", "stand", "slam", "bow"],
+];
+
+export const COSTUMES: readonly Costume[] = ROWS.map(([id, team, season, jersey, trim, piping, stance, finish, after, gear]) => ({ id, team, season, jersey, trim, piping, stance, finish, after, gear: gear ?? NONE }));
+
+const byId = new Map(COSTUMES.map((costume) => [costume.id, costume]));
+/** The hand-made costume, or null for everybody who is not in the example set yet. */
+export const costumeOf = (id: string): Costume | null => byId.get(id) ?? null;
