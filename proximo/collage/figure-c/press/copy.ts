@@ -1,6 +1,6 @@
 import { BufferAttribute, BufferGeometry, GLSL3, LinearFilter, LinearMipmapLinearFilter, Mesh, NoBlending, NoColorSpace, OrthographicCamera, RawShaderMaterial, Scene, Sphere, Vector3, WebGLRenderTarget, type Texture, type WebGLRenderer } from "three";
 
-const COPY_VERTEX = /* glsl */ `
+export const COPY_VERTEX = /* glsl */ `
 in vec2 position;
 void main() { gl_Position = vec4(position, 0.0, 1.0); }`;
 
