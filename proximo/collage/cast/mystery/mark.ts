@@ -1,5 +1,7 @@
-import { Group, type Texture } from "three";
+import { Group, type Object3D, type Texture } from "three";
 import type { Piece, Point, StageContext } from "../../contract";
+import { mix } from "../../engine/ease";
+import { perform, type Performance } from "../act";
 import { drawn } from "../cut/board";
 import { TUNING } from "../tuning";
 import { Wobble } from "../wobble";
@@ -32,6 +34,15 @@ function draw(pen: CanvasRenderingContext2D): void {
   pen.fill();
 }
 
+/** How the question mark comes off. blown: the last guess hit it. loose: the tape gives way and it slides down. */
+export type Parting = "blown" | "loose";
+const PARTS: Record<Parting, { ahead: number; side: number; up: number; turns: number }> = {
+  blown: { ahead: 1.5, side: 1.9, up: 3.4, turns: 1.4 },
+  loose: { ahead: 0.7, side: 0.35, up: 0, turns: 0.35 },
+};
+const GRAVITY = 9.81;
+const ABOVE_THE_FLOOR = 0.035;
+
 /** The big paper "?" on the chest of the mystery player. It hangs from a strip of tape, so it swings when its wearer moves. */
 export class QuestionMark {
   readonly object = new Group();
@@ -40,7 +51,9 @@ export class QuestionMark {
   readonly #tape: Piece;
   readonly #swing = new Wobble(TUNING.mark.beats, TUNING.mark.damping);
 
-  constructor(stage: StageContext) {
+  #falling: Performance | null = null;
+
+  constructor(private readonly stage: StageContext) {
     const height = TUNING.mark.height;
     this.#paper = stage.paper.piece({
       shape: { aspect: WIDE / TALL, outline: CUT.map(([x, y]): Point => [x / WIDE, y / TALL]) }, height, origin: [0.5, 0.06], thickness: 0.03, print: { ink: this.#ink },
@@ -60,7 +73,39 @@ export class QuestionMark {
   #lean = 0;
   #hang(): void { this.object.rotation.z = -this.#lean * 0.5 + this.#swing.at; }
 
+  /** Comes off and falls to the floor, where it stays with whatever else lies there. */
+  comeOff(into: Object3D, how: Parting, floorAt: (x: number, z: number) => number): void {
+    const { object } = this;
+    into.attach(object);
+    const { ahead, side, up, turns } = PARTS[how];
+    const { x, y, z } = object.position;
+    const [turned, seconds] = [object.rotation.z, (up + Math.sqrt(up * up + 2 * GRAVITY * y)) / GRAVITY];
+    /* The court is made of torn sheets, so the floor is not the same height everywhere. */
+    const floor = floorAt(x + side * seconds, z + ahead * seconds) + ABOVE_THE_FLOOR;
+    this.#tape.object.visible = false;
+    const put = (share: number): void => {
+      const time = share * seconds;
+      object.position.set(x + side * time, Math.max(y + up * time - 0.5 * GRAVITY * time * time, floor), z + ahead * time);
+      object.rotation.set(mix(0, -Math.PI / 2, share) + Math.sin(share * Math.PI) * turns, 0, turned - side * share * 0.6);
+    };
+    this.#falling = perform(this.stage, "question mark", async (act) => {
+      act.finally(() => { if (object.parent === into) put(1); });
+      if (!this.stage.calm) await act.run(seconds, put);
+    });
+  }
+
+  /** Taped on again for the next round. */
+  putOn(card: Object3D): void {
+    this.#falling?.cancel();
+    this.#falling = null;
+    card.add(this.object);
+    this.object.rotation.set(0, 0, 0);
+    this.object.scale.setScalar(1);
+    this.#tape.object.visible = true;
+    this.#swing.still();
+  }
+
   knock(speed: number): void { this.#swing.kick(speed); }
   step(seconds: number): boolean { this.#swing.step(seconds); this.#hang(); return !this.#swing.resting; }
-  dispose(): void { this.#paper.dispose(); this.#tape.dispose(); this.#ink?.dispose(); this.object.removeFromParent(); }
+  dispose(): void { this.#falling?.cancel(); this.#paper.dispose(); this.#tape.dispose(); this.#ink?.dispose(); this.object.removeFromParent(); }
 }

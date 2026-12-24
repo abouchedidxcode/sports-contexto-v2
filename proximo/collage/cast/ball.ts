@@ -1,5 +1,5 @@
 import type { Texture } from "three";
-import type { Piece, Point, Quat, StageContext } from "../contract";
+import type { Piece, Point, Quat, StageContext, TearPart } from "../contract";
 import { BALL_RADIUS } from "../moves";
 import { drawn } from "./cut/board";
 
@@ -48,22 +48,25 @@ function draw(pen: CanvasRenderingContext2D): void {
   pen.stroke();
 }
 
+const SIZE = BALL_RADIUS * 2 * WHOLE;
 /** The scissor cut around a ball, in court units around its middle. */
-export const BALL_RING: readonly Point[] = ring.map(([x, y]): Point => [(x - 0.5) * BALL_RADIUS * 2 * WHOLE, (0.5 - y) * BALL_RADIUS * 2 * WHOLE]);
+export const BALL_RING: readonly Point[] = ring.map(([x, y]): Point => [(x - 0.5) * SIZE, (0.5 - y) * SIZE]);
+/** The same cut for black paper that lies on a ball. */
+export const BALL_CUT: Pick<TearPart, "shape" | "height" | "origin"> = { shape: SHAPE, height: SIZE, origin: [0.5, 0.5] };
 
 /** Every paper ball on the stage. All of them are the same drawing, turned in the hand. */
 class BallBag {
-  readonly #picture: Texture | null = drawn(PIXELS, PIXELS, "paper ball", draw, true);
+  readonly picture: Texture | null = drawn(PIXELS, PIXELS, "paper ball", draw, true);
   readonly #spare: Piece[] = [];
   constructor(private readonly stage: StageContext) {}
 
   take(): Piece {
     const known = this.#spare.pop();
     if (known) { known.object.visible = true; known.print({ loud: 0, lift: 0 }); return known; }
-    return this.stage.paper.piece({ shape: SHAPE, height: BALL_RADIUS * 2 * WHOLE, origin: [0.5, 0.5], thickness: 0.03, dots: 0.02, print: { photo: this.#picture, news: 0 } });
+    return this.stage.paper.piece({ ...BALL_CUT, thickness: 0.03, dots: 0.02, print: { photo: this.picture, news: 0 } });
   }
   give(ball: Piece): void { ball.object.removeFromParent(); this.#spare.push(ball); }
-  dispose(): void { for (const ball of this.#spare.splice(0)) ball.dispose(); this.#picture?.dispose(); }
+  dispose(): void { for (const ball of this.#spare.splice(0)) ball.dispose(); this.picture?.dispose(); }
 }
 
 const bags = new WeakMap<StageContext, BallBag>();

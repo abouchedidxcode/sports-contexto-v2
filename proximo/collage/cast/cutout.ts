@@ -1,6 +1,6 @@
 import { Group, Quaternion, Vector3 } from "three";
-import type { Figure, FigurePicture, Piece, Point, Print, Rig, StageContext } from "../contract";
-import { BALL_RING, ballsOf, spinOf } from "./ball";
+import type { Figure, FigurePicture, Piece, Point, Print, Rig, StageContext, Tear, TearOptions, TearPart } from "../contract";
+import { BALL_CUT, BALL_RING, ballsOf, spinOf } from "./ball";
 import type { Ring } from "./cut/sides";
 import { curled, type Place } from "./curl";
 import { faced } from "./facing";
@@ -138,6 +138,29 @@ export class Cutout {
     this.#printBall();
   }
 
+  /** Black paper cut along the lines of this very drawing, lying on the card and ready to be ripped off. Hold the pose until it is open. */
+  wrap(manner: TearOptions["manner"], seed: number): Tear | null {
+    const [picture, chest] = [this.#picture, this.#shown?.at.chest];
+    if (!picture || !chest) return null;
+    const { shape, height, width, origin, ink } = picture;
+    const parts: TearPart[] = [{ shape, height, origin, mask: ink }];
+    const head = this.#headIs;
+    if (head) {
+      const { position, rotation } = this.#neck;
+      const tall = head.height * TUNING.headSize;
+      parts.push({ shape: head.shape, height: tall, origin: head.pin, mask: head.mask ?? head.photo, at: [position.x, position.y], turn: rotation.z, depth: position.z + Math.sin(TUNING.headOut) * tall * 0.8 });
+    }
+    if (this.#ball) parts.push({ ...BALL_CUT, mask: ballsOf(this.stage).picture, at: [this.#ballAt.x, this.#ballAt.y], depth: this.#ballAt.z });
+    /* A blow lands on the chest. By hand it is pulled up from the shoes, so the face comes last. */
+    const from: Point = manner === "hit" ? [origin[0] + (chest[0] + 0.04) / width, origin[1] - (chest[1] - 0.05) / height] : [0.5, 1];
+    const tear = this.stage.paper.tear({ shape, height, parts, from, manner, seed });
+    this.card.add(tear.object);
+    return tear;
+  }
+
+  /** The ball has left their hands for good. Whoever takes it here has to give it back to the bag. */
+  release(): Piece | null { const ball = this.#ball; this.#ball = null; return ball; }
+
   /** Curls the whole cut-out, as a slap or a gust does. The head stays flat, faces are never bent out of shape. */
   bend(across: number, along: number, twist = 0): void {
     this.#curl.across = across;
@@ -176,13 +199,15 @@ export class Cutout {
     this.object.removeFromParent();
   }
 
-  /** The ball is a cut-out of its own. In one hand it lies behind the fingers, in two hands in front of the shirt. */
+  /** The ball is a cut-out of its own. In one hand it lies behind the fingers, in two hands in front of the shirt unless they reach away from us. */
   #hold({ ball, at }: Rig): void {
     if (!ball) { if (this.#ball) ballsOf(this.stage).give(this.#ball); this.#ball = null; return; }
     if (!this.#ball) { this.#ball = ballsOf(this.stage).take(); this.card.add(this.#ball.object); this.#printBall(); }
     const wrist = ball.held === "L" ? at.wristL : at.wristR;
-    const behind = ball.held !== null && ball.held !== "both" && Math.hypot(ball.at[0], ball.at[1] - at.hips[1]) > 0.42 && ball.at[2] < wrist[2] + 0.16;
-    Object.assign(this.#ballAt, { x: ball.at[0], y: ball.at[1], z: behind ? -0.055 : 0.075 });
+    /* Pulled down through the ring by both hands, it is on the far side of the face. */
+    const behind = ball.held === "both" ? ball.at[2] < -0.1 : ball.held !== null && Math.hypot(ball.at[0], ball.at[1] - at.hips[1]) > 0.42 && ball.at[2] < wrist[2] + 0.16;
+    /* Once it is thrown it flies where the rim and the net really are. */
+    Object.assign(this.#ballAt, { x: ball.at[0], y: ball.at[1], z: ball.held === null ? ball.at[2] : behind ? -0.055 : 0.075 });
     this.#ball.object.rotation.z = spinOf(ball.turn);
   }
   #printBall(): void { const { blackout = 0, loud = 0, lift = 0 } = this.#print; this.#ball?.print({ blackout, loud, lift }); }

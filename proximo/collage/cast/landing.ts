@@ -2,10 +2,11 @@ import { Quaternion, Vector3 } from "three";
 import type { Zone } from "@/lib/shared/types";
 import type { Beats, MoveName, StageContext, World } from "../contract";
 import { STEP_SECONDS } from "../engine/clock";
+import { clamp01, mix } from "../engine/ease";
 import { randomOf } from "../engine/random";
 import { LOUDNESS, NOT_BEST, TIMING } from "../director/timing";
 import { perform, signal } from "./act";
-import { sailTo, SAILS, type Route } from "./flight";
+import { sailTo, SAILS, skyFor, type Route } from "./flight";
 import type { Guest } from "./guest";
 import type { Teller } from "./moments";
 import { AIRBORNE, stillOf } from "./repertoire";
@@ -58,8 +59,9 @@ export function landOn(hands: LandingHands, guest: Guest): Beats & { finish(): v
   const to = new Vector3(seat.x, world.floorAt(seat.x, seat.z), seat.z);
   guest.floor = to.y;
   guest.busy = true;
+  const [from, half, size] = [actor.object.position.clone(), guest.person.tall / 2, actor.object.scale.x];
   const route: Route = {
-    from: actor.object.position.clone(), fromTurn: actor.object.quaternion.clone() as Quaternion, to, half: guest.person.tall / 2, sail: SAILS[zone],
+    from, fromTurn: actor.object.quaternion.clone() as Quaternion, to, half, sail: { ...SAILS[zone], bow: skyFor(stage.rig, from, to, half, SAILS[zone].bow) },
     lean: down.lean, roll: randomOf(guest.id, 5) * 2 - 1,
   };
   const flight: Flying = { from: route.from, to, share: 0, zone };
@@ -76,6 +78,7 @@ export function landOn(hands: LandingHands, guest: Guest): Beats & { finish(): v
       await act.run(TIMING.flight[zone], (share) => {
         flight.share = share;
         sailTo(actor.object, route, share);
+        actor.object.scale.setScalar(mix(size, 1, clamp01(share * 3)));
         actor.card.rotation.x = 0;
         /* A new drawing for every twelfth of a second in the air: letting go, reaching out, bracing for the floor. */
         const pose = Math.floor((share * TIMING.flight[zone]) / STEP_SECONDS + 0.01);
@@ -90,6 +93,7 @@ export function landOn(hands: LandingHands, guest: Guest): Beats & { finish(): v
     const crouch = actor.learn(...pick(zone === "far" ? CLUMSY : CROUCH));
     actor.strike(crouch, (zone === "far" ? CLUMSY : CROUCH)[1]);
     actor.object.position.copy(to);
+    actor.object.scale.setScalar(1);
     actor.object.rotation.set(0, guest.turned, 0);
     actor.card.rotation.set(-down.lean, 0, 0);
     actor.stand();

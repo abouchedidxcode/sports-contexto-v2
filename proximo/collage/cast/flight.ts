@@ -1,6 +1,8 @@
 import { Quaternion, Vector3, type Object3D } from "three";
 import type { Zone } from "@/lib/shared/types";
+import type { CameraRig } from "../contract";
 import { clamp01, hang } from "../engine/ease";
+import { freeHeight } from "../engine/framing";
 
 /** How a cut-out sails to its place. The far end is a short, clumsy hop. Close to the rim it is a high ball that hangs and then drops. */
 export interface Sail {
@@ -44,6 +46,26 @@ const middle = new Vector3();
 const offset = new Vector3();
 /** The tumbling is over before the feet touch, so the cut-out opens up like a cat. */
 const OPEN = 0.86;
+
+/** Moments of a flight that are looked at, and the least it rises whatever the picture is. */
+const LOOKS = [0.3, 0.45, 0.6, 0.75] as const;
+const LOWEST = 0.7;
+/** The middle of the cut-out stays this far below the upper edge, as a share of the free window. */
+const HEADROOM = 0.1;
+
+/** How high a throw may go so that nobody leaves the picture. A picture close to the rim has little sky above it. */
+export function skyFor(rig: CameraRig, from: Vector3, to: Vector3, half: number, wish: number): number {
+  const { frame, camera } = rig;
+  const top = frame.top + freeHeight(frame) * HEADROOM;
+  const focal = frame.height / (2 * Math.tan((camera.fov * Math.PI) / 360));
+  let bow = wish;
+  for (const way of LOOKS) {
+    middle.lerpVectors(from, to, way).y += half;
+    const { y, depth } = rig.screenOf(middle);
+    bow = Math.min(bow, ((y - top) * depth) / focal / (4 * way * (1 - way)));
+  }
+  return Math.max(bow, LOWEST);
+}
 
 /** Puts the cut-out where it is at this share of its flight. */
 export function sailTo(object: Object3D, route: Route, share: number): void {

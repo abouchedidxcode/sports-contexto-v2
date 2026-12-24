@@ -1,6 +1,7 @@
 import type { Zone } from "@/lib/shared/types";
 import type { Move, MoveName, Style } from "../contract";
 import { randomOf } from "../engine/random";
+import { mannerOf } from "../moves";
 import type { Person } from "./people";
 
 /** What somebody does with their place on the court. Close ones play above the rim, far ones wait for a bus. Funny out there, never a scolding. */
@@ -26,20 +27,10 @@ const SUITS: Record<Style, readonly MoveName[]> = {
   tower: ["block", "hook", "rebound", "slam", "crossed", "bounce"],
 };
 
-/** The step at which a move makes the best still picture, counted from one of its beats or from its start. */
-const STILL: Partial<Record<MoveName, readonly [beat: keyof Move["beats"] | null, steps: number]>> = {
-  dunk: ["slam", -7], slam: ["slam", -3], tomahawk: ["slam", -4], windmill: ["slam", -5], reverse: ["slam", -2],
-  block: ["contact", 0], rebound: ["contact", 0], layup: ["release", 0], fingerRoll: ["release", 0], hook: ["release", -1], jumper: ["release", -1], setShot: ["release", -1],
-  shrug: [null, 7], bow: [null, 7], point: [null, 8], wave: [null, 6], armsUp: [null, 8], flex: [null, 12], fist: [null, 9], run: [null, 2],
-};
-/** Poses with a hoop in them. Their body turns by itself, everybody else is turned toward somebody. */
-export const AIMED: ReadonlySet<MoveName> = new Set(["point", "jumper", "setShot", "hook", "layup", "fingerRoll", "dunk", "slam", "tomahawk", "windmill", "reverse", "block", "rebound"]);
-
-export function stillOf(move: Move): number {
-  const [beat, steps] = STILL[move.name] ?? [null, move.loop ? 0 : Math.round(move.steps * 0.5)];
-  const from = beat === null ? 0 : move.beats[beat] ?? Math.round(move.steps * 0.5);
-  return Math.min(Math.max(from + steps, 0), move.steps - 1);
-}
+/** The drawing that stands for the whole move, when there is only one. */
+export const stillOf = (move: Move): number => Math.min(Math.max(mannerOf(move.name).still, 0), move.steps - 1);
+/** Has a hoop in it. Such a body turns by itself, everybody else is turned toward somebody. */
+export const isAimed = (name: MoveName): boolean => mannerOf(name).aimed;
 
 /** The pose for a guess in this zone. The same player gets the same one in every game, unless somebody close by already has it. */
 export function roleFor({ id, look, costume }: Pick<Person, "id" | "look" | "costume">, zone: Zone, taken: readonly MoveName[]): MoveName {

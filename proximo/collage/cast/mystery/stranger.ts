@@ -1,4 +1,4 @@
-import { Group, Matrix4, type Vector3 } from "three";
+import { Group, Matrix4, type Object3D, type Vector3 } from "three";
 import { MYSTERY_Z, statureFor, type Look, type Move, type MoveName, type StageClock, type World } from "../../contract";
 import { STEP_SECONDS } from "../../engine/clock";
 import { drop, mix, unfold } from "../../engine/ease";
@@ -10,7 +10,7 @@ import { FACE } from "../heads";
 import type { Person } from "../people";
 import type { Carry } from "../stickers/carpet";
 import { TUNING } from "../tuning";
-import { QuestionMark } from "./mark";
+import { QuestionMark, type Parting } from "./mark";
 
 /** Nobody in particular, and the same nobody in every round. Nothing here may ever depend on who the answer is. */
 const NOBODY: Look = { id: "nobody", height: 200, weight: 99, source: "typical", hand: "R", cut: "loose", style: "slasher", gear: [] };
@@ -34,6 +34,7 @@ export class Stranger {
   #facing = 1;
   #busy: Performance | null = null;
   #up = false;
+  #still = false;
   #left = -1;
   #alert = 0;
   #heat = 0;
@@ -56,8 +57,6 @@ export class Stranger {
 
   get standing(): boolean { return this.#up; }
   get tall(): number { return this.actor.person.tall; }
-  /** Middle of the chest on the card. The last guess hits it here. */
-  get heart(): readonly [number, number] { const at = this.actor.shown?.at.chest; return at ? [at[0], at[1]] : [0, 1.5]; }
 
   /** Pops up out of the page. */
   stand(): void {
@@ -69,7 +68,9 @@ export class Stranger {
     object.position.set(0, world.floorAt(0, MYSTERY_Z), 0);
     object.rotation.set(0, 0, 0);
     this.object.visible = true;
+    this.#mark.putOn(card);
     this.#up = true;
+    this.#still = false;
     this.#bit = null;
     [this.#nerves, this.#lean] = [0, 0];
     this.#take("spin");
@@ -138,12 +139,26 @@ export class Stranger {
     stage.wake(GONE + 0.2);
   }
 
+  /** The round is over and the black paper is about to come off: stand there like whoever is under it, and do not move any more. */
+  imitate(move: Move, facing: number): void {
+    if (!this.#up) return;
+    this.#busy?.finish();
+    this.#still = true;
+    this.actor.facing = facing;
+    this.actor.mark();
+    this.actor.toward(move, 0, 0.5);
+    perform(this.hands.stage, "imitate", async (act) => { await act.hold(1); if (this.#up) { this.actor.strike(move, 0); this.actor.card.rotation.set(-TUNING.lean, 0, 0); this.actor.calm(); this.actor.stand(); } });
+  }
+
+  /** The question is answered. */
+  unpin(into: Object3D, how: Parting): void { if (this.#mark.object.parent === this.actor.card) this.#mark.comeOff(into, how, (x, z) => this.hands.world.floorAt(x, z)); }
+
   /** Off the stage now, because somebody else is standing there in colour. */
   vanish(): void { this.#busy?.finish(); this.#up = false; this.#left = -1; this.object.visible = false; }
 
   update(clock: StageClock): void {
     if (this.#left >= 0) { if (clock.now - this.#left >= GONE) this.vanish(); else this.#ride(); return; }
-    if (!this.#up || !clock.stepped) return;
+    if (!this.#up || this.#still || !clock.stepped) return;
     const { stage } = this.hands;
     this.#heat = stage.mood.paused ? 0 : stage.mood.heat;
     this.actor.step(STEP_SECONDS);

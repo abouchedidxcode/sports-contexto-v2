@@ -1,17 +1,15 @@
 import type { Zone } from "@/lib/shared/types";
 import { BASELINE_Z, COURT_HALF_WIDTH, MYSTERY_Z, rankDistance } from "../../contract";
 import { hidden, outside, type Box, type Lens } from "./lens";
-import { hoopBox, lyingOutline, mysteryOutline, standingOutline, type Outline } from "./shapes";
+import { hoopBox, lyingOutline, mysteryOutline, standingOutline, type Build, type Outline } from "./shapes";
 
 /** Somebody who needs a place. The rank fixes the distance to the mystery player, only the direction is free. */
-export interface Sitter {
+export interface Sitter extends Build {
   id: string;
   rank: number;
   zone: Zone;
   /** 1 for the first guess of the round. */
   order: number;
-  /** Height on the court, head included. */
-  tall: number;
 }
 
 export interface Seat {
@@ -22,7 +20,7 @@ export interface Seat {
 }
 export interface Seated extends Sitter { seat: Seat; standing: boolean; newest: boolean }
 
-export interface Room { lens: Lens; /** Height of the mystery player. */ mystery: number; /** Size of a sticker, 1 is normal. */ sticker?: number }
+export interface Room { lens: Lens; /** Height of the mystery player. */ mystery: number; /** Size of a sticker, 1 is normal. */ sticker?: number; /** Paper of the interface that hangs over the court. */ covered?: readonly Box[] }
 
 const STEPS = 60;
 /** Degrees either side of the line from the hoop to half court. Nobody ever stands behind the board. */
@@ -30,7 +28,7 @@ const SWING: Record<Zone, number> = { target: 0, rim: 104, paint: 96, midrange: 
 const GOLDEN = 0.618034;
 
 const WEIGHT = {
-  outside: 60, mysteryHead: 26, mysteryBody: 12, hoop: 2.2,
+  outside: 60, covered: 24, mysteryHead: 26, mysteryBody: 12, hoop: 2.2,
   head: 9, tag: 6, body: 1.6, newest: 1.7,
   stickerHead: 1.5, stickerTag: 1, stickerOverSticker: 3.2, underSomebody: 2.6,
   variety: 0.3, middle: 0.22, edge: 0.5,
@@ -51,13 +49,14 @@ const taken = (over: Outline, under: Outline, head: number, tag: number, body: n
   return cost;
 };
 
-const outlineOf = (room: Room, sitter: Pick<Seated, "tall" | "standing">, seat: Seat): Outline =>
-  sitter.standing ? standingOutline(room.lens, seat.x, seat.z, sitter.tall, seat.side) : lyingOutline(room.lens, seat.x, seat.z, room.sticker);
+const outlineOf = (room: Room, sitter: Build & Pick<Seated, "standing">, seat: Seat): Outline =>
+  sitter.standing ? standingOutline(room.lens, seat.x, seat.z, sitter, seat.side) : lyingOutline(room.lens, seat.x, seat.z, room.sticker);
 
 interface Fixed { mystery: Outline; hoop: Box; others: readonly { outline: Outline; standing: boolean; newest: boolean }[] }
 
 function costOf(room: Room, fixed: Fixed, standing: boolean, newest: boolean, outline: Outline): number {
   let cost = (outside(outline.head, room.lens.free) + outside(outline.tag, room.lens.free) + outside(outline.body, room.lens.free) * 0.6) * WEIGHT.outside;
+  for (const paper of room.covered ?? []) cost += (hidden(paper, outline.head) + hidden(paper, outline.tag) * 0.6) * WEIGHT.covered;
   if (outline.z > fixed.mystery.z || !standing) cost += taken(outline, fixed.mystery, WEIGHT.mysteryHead, 0, WEIGHT.mysteryBody);
   else cost += taken(fixed.mystery, outline, WEIGHT.head, WEIGHT.tag, WEIGHT.body);
   if (standing) cost += (hidden(outline.head, fixed.hoop) + hidden(outline.body, fixed.hoop)) * WEIGHT.hoop;
@@ -90,7 +89,7 @@ export function findSeat(room: Room, sitter: Sitter, standing: boolean, newest: 
     for (const side of [1, -1] as const) {
       const seat = seatAt(sitter.rank, sitter.zone, degrees, side);
       if (!onCourt(seat)) continue;
-      const outline = outlineOf(room, { tall: sitter.tall, standing }, seat);
+      const outline = outlineOf(room, { ...sitter, standing }, seat);
       const at = (outline.body.left + outline.body.right) / 2;
       const off = Math.abs(at - middle) / half;
       const taste = (Math.abs(degrees - wish) / swing) * WEIGHT.variety + off * (newest ? WEIGHT.middle : 0) + Math.max(0, off - 0.72) * WEIGHT.edge;
@@ -100,6 +99,20 @@ export function findSeat(room: Room, sitter: Sitter, standing: boolean, newest: 
     }
   }
   return best ?? seatAt(sitter.rank, sitter.zone, 0, 1);
+}
+
+/** Share of a face and of a tag that somebody in front may cover before they have to lie down. */
+const PATIENCE = { head: 0.14, tag: 0.3 } as const;
+
+/** Whoever stands so close in front of the newest guess that its face or its rank cannot be read. */
+export function inTheWay(room: Room, newest: Seated, others: readonly Seated[]): ReadonlySet<string> {
+  const under = outlineOf(room, newest, newest.seat);
+  const covers = (other: Seated): boolean => {
+    const over = outlineOf(room, other, other.seat);
+    if (over.z < under.z) return false;
+    return [over.body, over.head].some((part) => hidden(part, under.head) > PATIENCE.head || hidden(part, under.tag) > PATIENCE.tag);
+  };
+  return new Set(others.filter((other) => other.standing && other.id !== newest.id && covers(other)).map((other) => other.id));
 }
 
 /** Who stands: the newest guess and the closest few. Everybody else lies on the floor. */

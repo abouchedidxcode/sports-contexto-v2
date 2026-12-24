@@ -17,6 +17,8 @@ const FLIP = 0.1;
 /** Share of the free height a player takes while being cut out, and its limits in pixels. */
 const SIZE = { share: 0.4, least: 130, most: 380 } as const;
 const PLACES = [0, -0.8, 0.8, -1.6, 1.6] as const;
+/** The table stands at this share of the way to the floor at most, seen from the camera. */
+const ABOVE_FLOOR = 0.8;
 
 const tilt = new Quaternion();
 const axis = new Vector3(0, 0, 1);
@@ -49,6 +51,8 @@ export class Cutting {
   readonly #play: Performance;
   readonly #free = signal();
   #away = 0;
+  #nearer = 1;
+  #swell = 1;
   #loose = false;
   #taken = false;
   #swept = false;
@@ -82,7 +86,12 @@ export class Cutting {
     const tall = FIGURE_HEIGHT;
     const depth = ((frame.height / (2 * Math.tan((camera.fov * Math.PI) / 360))) * tall) / pixels;
     const x = frame.left + (frame.width - frame.left - frame.right) / 2 + (PLACES[this.#place % PLACES.length] as number) * pixels * 0.62;
-    rig.worldAt(x, frame.height - frame.bottom - pixels * 0.09 + this.#away * pixels * 1.9, depth, this.root.position);
+    const y = frame.height - frame.bottom - pixels * 0.09;
+    /* In a close picture that would be under the court. Then everything comes nearer and gets smaller by as much, so it looks the same. */
+    const down = camera.position.y - rig.worldAt(x, y, 1, this.root.position).y;
+    this.#nearer = down > 0 ? Math.min(1, (ABOVE_FLOOR * camera.position.y) / down / depth) : 1;
+    rig.worldAt(x, y + this.#away * pixels * 1.9, depth * this.#nearer, this.root.position);
+    this.root.scale.setScalar(this.#nearer * this.#swell);
     this.root.quaternion.copy(camera.quaternion).multiply(tilt.setFromAxisAngle(axis, this.#lean));
   }
 
@@ -120,7 +129,8 @@ export class Cutting {
     const hinge = (1 - up) * -1.35;
     for (const object of [this.#page.left.object, this.#page.right.object]) object.rotation.x = hinge;
     this.actor.card.rotation.x = hinge;
-    this.root.scale.setScalar(0.86 + 0.14 * up);
+    this.#swell = 0.86 + 0.14 * up;
+    this.follow();
   }
 
   async #lap(act: Act, seconds: number): Promise<void> {
@@ -165,7 +175,8 @@ export class Cutting {
 
   #tidy(): void {
     this.actor.card.rotation.set(0, 0, 0);
-    this.root.scale.setScalar(1);
+    this.#swell = 1;
+    this.follow();
     this.#drop();
     this.table.giveScissors(this.#scissors);
     this.table.givePlace(this.#place);

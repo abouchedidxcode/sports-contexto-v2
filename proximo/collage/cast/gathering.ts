@@ -1,14 +1,17 @@
 import { Group, Matrix4, type Vector3 } from "three";
-import { FIGURE_HEIGHT, type GuessView, type StageClock, type World } from "../contract";
+import { FIGURE_HEIGHT, type GuessView, type Motion, type StageClock, type World } from "../contract";
 import { restShot } from "../director/shots";
+import { together } from "./act";
 import type { Actor } from "./actor";
 import { topple, type Manner } from "./fall";
 import { Guest } from "./guest";
 import { IdleLife } from "./idle";
 import type { Hands } from "./hands";
-import { roleFor } from "./repertoire";
+import type { Person } from "./people";
+import { roleFor, stillOf } from "./repertoire";
 import { lensFor } from "./seats/lens";
-import { findSeat, seatEverybody, whoStands, type Room, type Seated, type Sitter } from "./seats/seats";
+import { findSeat, inTheWay, seatEverybody, whoStands, type Room, type Seated, type Sitter } from "./seats/seats";
+import { buildOf, clippings } from "./seats/shapes";
 import type { Carry } from "./stickers/carpet";
 import { Leftovers } from "./stickers/leftovers";
 import { TUNING } from "./tuning";
@@ -30,6 +33,8 @@ export class Gathering {
   readonly #known = new Map<string, GuessView>();
   readonly #leaving: Leaving[] = [];
   #seated: Seated[] = [];
+  /** Which clues hang beside the court. */
+  clues: ReadonlySet<number> = new Set([1]);
   #focus: string | null = null;
 
   constructor(private readonly hands: Hands) {
@@ -42,10 +47,17 @@ export class Gathering {
 
   room(sticker = this.#stickerSize()): Room {
     const { frame } = this.hands.stage.rig;
-    return { lens: lensFor(restShot(frame), frame), mystery: FIGURE_HEIGHT, sticker };
+    return { lens: lensFor(restShot(frame), frame), mystery: FIGURE_HEIGHT, sticker, covered: clippings(frame, this.clues) };
   }
   get #places(): number { const { frame } = this.hands.stage.rig; return frame.width > frame.height ? TUNING.standing.landscape : TUNING.standing.portrait; }
   #stickerSize(): number { const { size, least } = TUNING.sticker; return Math.max(least, size - Math.max(0, this.#seated.length - 14) * 0.012); }
+
+  /** How much room somebody needs, judged by the pose they like best in that zone. */
+  #sitter(guess: GuessView, person: Person): Sitter {
+    const { moves } = this.hands.stage;
+    const move = moves.move(roleFor(person, guess.zone, []), { hand: person.look.hand });
+    return { id: guess.id, rank: guess.rank, zone: guess.zone, order: guess.order, ...buildOf(move.pose(stillOf(move), person.bones), person.tall, guess.rank) };
+  }
 
   /** Finds a place for a new guess and somebody to stand on it. Those whose time is up fall over when it lands. */
   welcome(guess: GuessView, actor: Actor | null): Guest {
@@ -53,14 +65,16 @@ export class Gathering {
     if (known) { known.guess = guess; return known; }
     this.#known.set(guess.id, guess);
     const person = actor?.person ?? this.hands.casting.meet(guess);
-    const sitter: Sitter = { id: guess.id, rank: guess.rank, zone: guess.zone, order: guess.order, tall: person.tall };
+    const sitter = this.#sitter(guess, person);
     const others = this.#seated.filter((one) => one.id !== guess.id);
     const up = whoStands([...others, sitter], this.#places);
     for (const other of others) if (other.standing && !up.has(other.id)) this.#tired.add(other.id);
     this.#seated = others.map((one) => ({ ...one, newest: false, standing: up.has(one.id) }));
     const seat = findSeat(this.room(), sitter, true, true, this.#seated);
     const near = this.#seated.filter((one) => one.standing).sort((first, second) => Math.hypot(first.seat.x - seat.x, first.seat.z - seat.z) - Math.hypot(second.seat.x - seat.x, second.seat.z - seat.z));
-    this.#seated.push({ ...sitter, standing: true, newest: true, seat });
+    const newest: Seated = { ...sitter, standing: true, newest: true, seat };
+    for (const id of inTheWay(this.room(), newest, this.#seated)) this.#tired.add(id);
+    this.#seated.push(newest);
     const guest = this.#enter(guess, seat, actor);
     guest.learn(roleFor(person, guess.zone, near.slice(0, 3).flatMap((one) => { const name = this.guests.get(one.id)?.role?.name; return name ? [name] : []; })));
     this.#pairUp(guest);
@@ -111,7 +125,7 @@ export class Gathering {
   place(guesses: readonly GuessView[]): void {
     this.sweep();
     const { casting } = this.hands;
-    const sitters = guesses.map((guess): Sitter => ({ id: guess.id, rank: guess.rank, zone: guess.zone, order: guess.order, tall: casting.meet(guess).tall }));
+    const sitters = guesses.map((guess) => this.#sitter(guess, casting.meet(guess)));
     const size = Math.max(TUNING.sticker.least, TUNING.sticker.size - Math.max(0, guesses.length - 14) * 0.012);
     this.#seated = seatEverybody(this.room(size), sitters, this.#places);
     for (const guess of guesses) this.#known.set(guess.id, guess);
@@ -128,17 +142,17 @@ export class Gathering {
   }
 
   /** Everybody still on their feet goes down. Nobody gets up again before the page turns. */
-  fall(manner: Manner): Promise<unknown> {
+  fall(manner: Manner): Motion {
     const { stage, teller } = this.hands;
     this.#idle.clear();
-    return Promise.all([...this.guests.values()].map((guest, i) => topple(stage, teller, guest, manner, i).done));
+    return together([...this.guests.values()].map((guest, i) => topple(stage, teller, guest, manner, i)));
   }
 
   /** The page is about to turn: everybody lies down and rides out of sight with it. */
   leave(): void {
     if (this.count === 0) return;
     const guests = [...this.guests.values()];
-    void this.fall("page");
+    this.fall("page");
     this.#leaving.push({ guests, since: this.hands.stage.clock.now });
     this.guests.clear();
     this.#tired.clear();

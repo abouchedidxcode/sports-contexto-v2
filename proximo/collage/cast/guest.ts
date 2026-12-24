@@ -3,7 +3,7 @@ import { randomOf } from "../engine/random";
 import { Actor } from "./actor";
 import type { Person } from "./people";
 import type { PrintQueue, Turn } from "./queue";
-import { AIMED, stillOf } from "./repertoire";
+import { isAimed, stillOf } from "./repertoire";
 import type { Seat } from "./seats/seats";
 import { Tag } from "./tag";
 import { TUNING } from "./tuning";
@@ -25,7 +25,7 @@ export class Guest {
   }
 
   learn(name: MoveName): Move {
-    const aim = AIMED.has(name) ? { rim: [-this.seat.x, RIM_HEIGHT, -this.seat.z] as const } : {};
+    const aim = isAimed(name) ? { rim: [-this.seat.x, RIM_HEIGHT, -this.seat.z] as const } : {};
     this.role = this.actor.learn(name, { ...aim, seed: randomOf(this.id, 21) });
     this.still = stillOf(this.role);
     if (aim.rim) this.actor.facing = 0;
@@ -34,7 +34,7 @@ export class Guest {
 
   /** Chest and shoulders toward somebody at this place, so two people next to each other are a pair and not two passport photos. */
   turnTo(x: number): void {
-    if (this.role && AIMED.has(this.role.name)) return;
+    if (this.role && isAimed(this.role.name)) return;
     const side = Math.abs(x - this.seat.x) < 0.3 ? (randomOf(this.id, 22) < 0.5 ? -1 : 1) : Math.sign(x - this.seat.x);
     this.actor.facing = side * (0.3 + randomOf(this.id, 23) * 0.32);
   }
@@ -46,6 +46,7 @@ export class Guest {
   settle(turn: Turn = "star"): void {
     const { actor, seat } = this;
     actor.object.position.set(seat.x, this.floor, seat.z);
+    actor.object.scale.setScalar(1);
     actor.object.rotation.set(0, this.turned, 0);
     actor.card.rotation.set(-TUNING.lean, 0, 0);
     if (this.role) actor.strike(this.role, this.still, turn);

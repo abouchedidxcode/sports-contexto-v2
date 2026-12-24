@@ -1,7 +1,7 @@
 import { Group, type Vector3 } from "three";
 import type { AnswerView, Beats, Cast, GuessView, HintResult, Motion, PickView, RoundView, StageClock, StageContext, World } from "../contract";
 import { drop } from "../engine/ease";
-import { atOnce, still } from "../engine/still";
+import { still } from "../engine/still";
 import { NEARNESS, TIMING } from "../director/timing";
 import { perform } from "./act";
 import { Actor } from "./actor";
@@ -15,15 +15,18 @@ import { createTeller, type CastBeat } from "./moments";
 import { Stranger } from "./mystery/stranger";
 import { createCasting } from "./people";
 import { PrintQueue } from "./queue";
+import type { Ending, Uncovering } from "./reveal/ending";
+import { pass } from "./reveal/pass";
+import { solve } from "./reveal/solve";
+import { Star, type Telling } from "./reveal/star";
+import { Team } from "./team";
 import { TUNING } from "./tuning";
-
-/** Where the player of the round is, while the camera wants to know. */
-export interface HeroPlace { feet: Vector3; tall: number; ball: Vector3 | null }
 
 /** What the cast offers beyond the contract. */
 export interface Company extends Cast {
   listen(heard: (beat: CastBeat) => void): () => void;
-  readonly hero: HeroPlace | null;
+  /** Whoever is being uncovered, from the first frame of `reveal` until the page turns. */
+  readonly hero: Telling | null;
   restore(): void;
 }
 
@@ -35,8 +38,11 @@ export class Troupe implements Company {
   readonly #cuts = new Map<string, Cutting>();
   readonly #gathering: Gathering;
   readonly #stranger: Stranger;
+  readonly #team: Team;
   readonly #air = new Map<Guest, Flying>();
-  hero: HeroPlace | null = null;
+  #star: Star | null = null;
+  #ending: Uncovering | null = null;
+  readonly #gone: Star[] = [];
 
   constructor(private readonly stage: StageContext, world: World) {
     this.root.name = "cast";
@@ -44,10 +50,12 @@ export class Troupe implements Company {
     this.#table = new CutTable(stage);
     this.#gathering = new Gathering(this.#hands);
     this.#stranger = new Stranger(this.#hands);
-    this.root.add(this.#gathering.root, this.#stranger.object);
+    this.#team = new Team(this.#hands);
+    this.root.add(this.#gathering.root, this.#stranger.object, this.#team.root);
   }
 
   get count(): number { return this.#gathering.count; }
+  get hero(): Telling | null { return this.#star?.telling ?? null; }
   /** The newest one in the air. The camera follows it. */
   get flight(): Flying | null { let last: Flying | null = null; for (const flying of this.#air.values()) last = flying; return last; }
   listen(heard: (beat: CastBeat) => void): () => void { return this.#hands.teller.listen(heard); }
@@ -102,8 +110,13 @@ export class Troupe implements Company {
   }
 
   place(round: RoundView): void {
+    this.#gathering.clues = new Set(round.hints.map((hint) => hint.level));
     this.#gathering.place(round.guesses);
-    this.#stranger.stand();
+    this.#sendOff();
+    if (!round.answer) { this.#stranger.stand(); return; }
+    /* A page that was finished before: the player stands there, and everybody else has gone down already. */
+    this.#gathering.fall("quiet").finish();
+    this.#enter(round.answer).settle(true);
   }
 
   clear(): void {
@@ -112,28 +125,63 @@ export class Troupe implements Company {
     this.#air.clear();
     this.#gathering.leave();
     this.#stranger.leave();
-    this.hero = null;
+    this.#team.leave();
+    this.#sendOff();
   }
 
-  reveal(_answer: AnswerView): Beats { return atOnce(); }
+  /** Whoever was uncovered rides away with the page. */
+  #sendOff(): void {
+    this.#ending?.cancel();
+    this.#ending = null;
+    if (!this.#star) return;
+    this.#star.leave();
+    this.#gone.push(this.#star);
+    this.#star = null;
+  }
+
+  #enter(answer: AnswerView): Star {
+    const star = new Star(this.#hands, answer, this.#stranger.tall);
+    this.#star = star;
+    this.root.add(star.root);
+    return star;
+  }
+
+  reveal(answer: AnswerView): Beats {
+    this.#sendOff();
+    const star = this.#enter(answer);
+    const cutting = this.#cuts.get(answer.id);
+    this.#cuts.delete(answer.id);
+    cutting?.take();
+    if (cutting) { this.root.attach(cutting.actor.object); void star.photo.then(() => this.#hands.casting.heads.drop(answer.id)); }
+    const ending: Ending = { hands: this.#hands, star, stranger: this.#stranger, thrown: cutting?.actor ?? null, others: (manner) => { this.#gathering.fall(manner); } };
+    this.#ending = answer.how === "solved" ? solve(ending) : pass(ending);
+    return this.#ending;
+  }
   alert(level: number): void { this.#stranger.alert(level); }
   focus(guessId: string | null): void { this.#gathering.focus(guessId); }
   dress(_hint: HintResult): Motion { return still(); }
-  lineUp(_chain: readonly AnswerView[], _at: Vector3): Motion { return still(); }
+  lineUp(chain: readonly AnswerView[], at: Vector3): Motion { return this.#team.stand(chain, at); }
 
   update(clock: StageClock): void {
     for (const cutting of this.#cuts.values()) cutting.follow();
     this.#gathering.update(clock);
     this.#stranger.update(clock);
+    this.#team.update(clock);
+    this.#star?.update(clock);
+    for (let i = this.#gone.length - 1; i >= 0; i--) if (!(this.#gone[i] as Star).update(clock)) this.#gone.splice(i, 1);
     this.#hands.queue.run(TUNING.prints[this.stage.quality]);
   }
 
-  restore(): void { this.#gathering.restore(); }
+  restore(): void { this.#gathering.restore(); this.#team.restore(); }
 
   dispose(): void {
     for (const cutting of this.#cuts.values()) { cutting.take(); cutting.actor.dispose(); }
+    this.#ending?.cancel();
+    this.#star?.dispose();
+    for (const star of this.#gone.splice(0)) star.dispose();
     this.#gathering.dispose();
     this.#stranger.dispose();
+    this.#team.dispose();
     this.#table.dispose();
     this.#hands.casting.dispose();
     ballsOf(this.stage).dispose();

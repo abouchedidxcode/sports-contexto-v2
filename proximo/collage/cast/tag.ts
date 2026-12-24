@@ -1,6 +1,7 @@
 import { Group } from "three";
 import type { Piece, StageContext } from "../contract";
 import { randomOf } from "../engine/random";
+import { tagSpot } from "./seats/shapes";
 import { TUNING } from "./tuning";
 import { Wobble } from "./wobble";
 
@@ -34,7 +35,8 @@ export class Tag {
   /** Hang it beside somebody this tall. */
   hang(side: -1 | 1, tall: number): void {
     this.#side = side;
-    this.object.position.set(side * (0.3 + this.#paper.width * 0.34), tall * 0.5 + 0.16, TUNING.tagDepth);
+    const { across, high } = tagSpot(this.#paper.width, tall);
+    this.object.position.set(side * across, high + TUNING.tag.height * 0.52, TUNING.tagDepth);
   }
 
   /** Stuck flat on somebody's chest, for the picture that becomes a floor sticker. The place is the middle of the scrap. */
