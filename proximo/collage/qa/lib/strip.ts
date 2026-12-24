@@ -42,8 +42,8 @@ export async function strip(note: FilmNote, out: string, { start, seconds, every
   const cells: Cell[] = pictures.map((picture, index) => {
     const slot = first + index * every;
     const time = slot / FPS;
-    const here = note.moments.filter((moment) => moment.seconds >= time - 0.5 / FPS && moment.seconds < time + (every - 0.5) / FPS).map((moment) => moment.name.replace(/^r\d+\./, ""));
-    return { picture, label: `${(time - start).toFixed(3)}${here.length ? ` ${here.join(" ")}` : ""}`, warn: !note.fresh.slice(slot, slot + every).includes("1") };
+    const here = note.moments.filter((moment) => moment.seconds >= time - 0.5 / FPS && moment.seconds < time + (every - 0.5) / FPS).map((moment) => moment.name.replace(/^(r\d+|cover|final)\.(beat\.)?/, ""));
+    return { picture, label: `${(time - start).toFixed(3)}${here.length ? ` ${[...new Set(here)].join(" ")}` : ""}`, warn: !note.fresh.slice(slot, slot + every).includes("1") };
   });
   await grid(cells, out, { columns, cellWidth, title, foot: `${note.caption} · every ${every === 1 ? "picture" : `${every} pictures`} of ${seconds.toFixed(2)} s from ${start.toFixed(2)} s · red: no new picture was drawn` });
 }

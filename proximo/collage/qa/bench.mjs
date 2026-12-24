@@ -13,7 +13,7 @@ const [command = "help", ...rest] = process.argv.slice(2);
 
 /** Minutes a command may take, and the lane it belongs in. Commands that are not listed do not open a browser. */
 const JOBS = {
-  play: { minutes: 5 }, record: { minutes: 7 }, stills: { minutes: 6 }, board: { minutes: 6 }, safety: { minutes: 12 }, everyone: { minutes: 12 }, firstopen: { minutes: 8 }, parity: { minutes: 8 },
+  play: { minutes: 5 }, record: { minutes: 7 }, latest: { minutes: 10 }, stills: { minutes: 6 }, board: { minutes: 6 }, safety: { minutes: 12 }, everyone: { minutes: 12 }, firstopen: { minutes: 8 }, parity: { minutes: 8 },
   figures: { minutes: 6 }, moves: { minutes: 6 }, selftest: { minutes: 12 }, soak: { minutes: 45 }, memory: { minutes: 8 }, numbers: { minutes: 12, quiet: true }, bytes: { minutes: 6 },
 };
 const job = JOBS[command];

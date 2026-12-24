@@ -33,7 +33,8 @@ export async function grid(cells: readonly Cell[], out: string, { columns, cellW
   const across = Math.min(columns, cells.length);
   const rows = Math.ceil(cells.length / columns);
   const head = title ? 44 : 0;
-  const width = across * (cellWidth + gap) + gap;
+  /* A sheet with a single picture is still wide enough for its own title. */
+  const width = Math.max(across * (cellWidth + gap) + gap, Math.ceil((title?.length ?? 0) * 11.5), Math.ceil((foot?.length ?? 0) * 7.6));
   const height = head + rows * (tall + label + gap) + gap + (foot ? 30 : 0);
   const layers: OverlayOptions[] = [];
   if (title) layers.push({ input: words(title, width - 2 * gap, 40, 22, "#efe6d2"), left: gap, top: 4 });

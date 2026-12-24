@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync, symlinkSync } from "node:fs";
+import { mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import type { Options } from "../lib/options";
@@ -16,6 +16,8 @@ export async function committed(options: Options): Promise<number> {
     execFileSync("sh", ["-c", `git -C "$0" archive ${commit} proximo | tar -x -C "$1"`, path.resolve(APP, ".."), folder]);
     const app = path.join(folder, "proximo");
     symlinkSync(path.join(APP, "node_modules"), path.join(app, "node_modules"));
+    /* Next writes this file itself and git ignores it. Without it no picture can be imported. */
+    writeFileSync(path.join(app, "next-env.d.ts"), '/// <reference types="next" />\n/// <reference types="next/image-types/global" />\n');
     let told = "";
     try { execFileSync("npx", ["tsc", "--noEmit", "-p", "."], { cwd: app, encoding: "utf8", maxBuffer: 32 * 1024 * 1024 }); } catch (problem) { told = String((problem as { stdout?: string }).stdout ?? problem); }
     const lines = told.split("\n").filter((line) => /error TS/.test(line));

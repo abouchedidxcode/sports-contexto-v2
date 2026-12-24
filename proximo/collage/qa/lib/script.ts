@@ -8,6 +8,7 @@ import type { Zone } from "@/engine/ranking";
  *   play random | play daily | resume   leave the cover
  *   guess Tim Duncan                    type a name, pick it, wait until it has landed
  *   guess #510 | guess rim              whoever lands on that rank, or somebody known from that zone: rim paint midrange three deep far
+ *   guess answer                        the mystery player, without waiting for the show (`solve` waits for the card)
  *   fast far, deep, #38 | fast 6        names one after the other without waiting for any of them
  *   miss Zzyzx                          a name that is not in the list, sent with Enter
  *   typing Kob | clear                  letters left standing in the box | empty the box
@@ -17,13 +18,20 @@ import type { Zone } from "@/engine/ranking";
  *   howto | stats | menu | review 1 | sound off | share | close
  *   still suggestions | mark here       a picture (or only a mark in time) with a name
  *   finish solving | finish passing     the rest of the chain, one name or one pass a round
+ *   replies late 1.5s                   every answer of the server takes this much longer from now on
+ *   replies refused 429 | refused 500 2 the next one (or two) requests are refused | replies cut 2: no connection | replies fine
+ *   blackout | blackout 3s              the graphics card is taken away from the page, and given back
  *   repeat 3 { guess far; guess deep }
  */
 export type OpenZone = Exclude<Zone, "target">;
-export type Who = { name: string } | { rank: number } | { zone: OpenZone };
+export type Who = { name: string } | { rank: number } | { zone: OpenZone } | { answer: true };
 export type Until = { kind: "time"; ms: number } | { kind: "clock"; seconds: number } | { kind: "hint" | "landed" | "still" };
 
+export type Replies = { how: "fine" } | { how: "late"; ms: number } | { how: "refused"; status: number; times: number } | { how: "cut"; times: number };
+
 export type Step =
+  | { do: "replies"; replies: Replies }
+  | { do: "blackout"; ms: number }
   | { do: "cover"; first: boolean }
   | { do: "slides"; skip: boolean }
   | { do: "play"; mode: "random" | "daily" }
@@ -49,6 +57,7 @@ function whoOf(text: string): Who {
   const zone = word.toLowerCase().replace(/^mid$/, "midrange");
   const known = ZONES.find((other) => other === zone);
   if (known) return { zone: known };
+  if (zone === "answer") return { answer: true };
   if (!word) throw new Error("a guess needs a name, a rank such as #38, or a zone");
   return { name: word };
 }
@@ -73,6 +82,15 @@ function untilOf(text: string): Until {
   return { kind: "time", ms: millisecondsOf(text) };
 }
 
+function repliesOf([how = "", ...values]: string[]): Replies {
+  const [first = "", second = ""] = values;
+  if (how === "fine") return { how };
+  if (how === "late" && first) return { how, ms: millisecondsOf(first) };
+  if (how === "refused" && /^[45]\d\d$/.test(first)) return { how, status: Number(first), times: Number(second) || 1 };
+  if (how === "cut") return { how, times: Number(first) || 1 };
+  throw new Error("replies are late 1.5s, refused 429, cut or fine");
+}
+
 function stepOf(text: string): Step {
   const [word = "", ...others] = text.trim().split(/\s+/);
   const rest = others.join(" ");
@@ -85,6 +103,8 @@ function stepOf(text: string): Step {
     case "fast": return { do: "fast", who: /^\d+$/.test(rest) ? Array.from({ length: Number(rest) }, (_, at) => ({ zone: RUSH[at % RUSH.length] as OpenZone })) : rest.split(",").map(whoOf) };
     case "miss": case "typing": if (rest) return { do: word, text: rest }; break;
     case "wait": return { do: "wait", until: untilOf(rest) };
+    case "replies": return { do: "replies", replies: repliesOf(others) };
+    case "blackout": return { do: "blackout", ms: rest ? millisecondsOf(rest) : 1000 };
     case "leave": return { do: "leave", ms: rest ? millisecondsOf(rest) : 2000 };
     case "review": return { do: "review", round: Number(rest) || 1 };
     case "sound": if (rest === "on" || rest === "off") return { do: "sound", on: rest === "on" }; break;

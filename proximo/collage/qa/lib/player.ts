@@ -4,6 +4,7 @@ import { answersOf, atRank, byName, dealSeeded, inZone, todayOf, warmUp, type De
 import type { Session } from "./browser";
 import type { Line, Step, Until, Who } from "./script";
 import { sleepTab } from "./tab";
+import { blackout, Weather } from "./weather";
 import { appears, at, press, pressAt, type, visible } from "./ui";
 import { testimony, type Sighting } from "./witness";
 
@@ -33,11 +34,13 @@ export class Player {
   private daily: Dealt | null = null;
   private readonly page: Page;
   private readonly touch: boolean;
+  readonly weather: Weather;
   private seeds = 0;
 
   constructor(readonly session: Session, private readonly options: PlayerOptions) {
     this.page = session.page;
     this.touch = session.device.touch;
+    this.weather = new Weather(session.page);
   }
 
   /** Learns the answers before the page opens. Every random chain the page then asks for comes from the seed. */
@@ -105,7 +108,8 @@ export class Player {
 
   private async choose(who: Who): Promise<Pickable> {
     const round = await this.round();
-    const { id } = await this.answer();
+    const { id, name } = await this.answer();
+    if ("answer" in who) return { ...byName(id, name), rank: 1, zone: "target" };
     const taken = new Set([id, ...this.guessed.filter((guess) => guess.round === round).map((guess) => guess.id), ...(this.chain?.answers.slice(0, round - 1).map((answer) => answer.id) ?? [])]);
     if ("name" in who) return byName(id, who.name);
     return "rank" in who ? atRank(id, who.rank, taken) : inZone(id, who.zone, taken);
@@ -211,7 +215,7 @@ export class Player {
         if (step.mode === "daily") this.knowDaily();
         return;
       case "resume": if (await visible(this.page, "cg-round")) return; await this.pressWords(/^continue( random chain)?/i, "going on with the chain"); await this.until("the game", `window.__collage.screen() !== "title"`); return;
-      case "guess": { const player = await this.choose(step.who); await this.pick(player); await this.landed(player.name); return; }
+      case "guess": { const player = await this.choose(step.who); await this.pick(player); if (!("answer" in step.who)) await this.landed(player.name); return; }
       case "fast": for (const who of step.who) await this.pick(await this.choose(who), 60); return;
       case "miss": await this.focusInput(); await type(this.page, step.text, 60); await this.page.keyboard.press("Enter"); return;
       case "typing": await this.focusInput(); await type(this.page, step.text); return;
@@ -234,6 +238,8 @@ export class Player {
       case "review": await pressAt(this.page, `${at("cg-chain-spot")}:nth-of-type(${step.round}), ${at("cg-chain-spot")}`, this.touch); await appears(this.page, "cg-review"); return;
       case "close": await this.pressWords(/^(close|back|done|got it|×)/i, "closing this").catch(() => this.page.keyboard.press("Escape")); return;
       case "sound": { const on = (await this.page.evaluate(() => localStorage.getItem("proximo:collage:sound"))) !== "false"; if (on !== step.on) await this.throughMenu("cg-sound"); return; }
+      case "replies": await this.weather.become(step.replies); return;
+      case "blackout": await blackout(this.page, step.ms); return;
       case "leave": await sleepTab(this.session, step.ms); return;
       case "reload": await this.load(true); return;
       case "rotate": { const size = this.page.viewportSize(); if (size) await this.page.setViewportSize({ width: size.height, height: size.width }); return; }

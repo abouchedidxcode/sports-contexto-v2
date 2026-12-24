@@ -32,8 +32,22 @@ export const PRESETS: Record<string, Preset> = {
     what: "one round from far away to the rim and the solve",
     seed: "bench-1",
     script: `cover; wait 0.8s; play random; wait 0.4s
-      guess far; guess deep; guess three; guess midrange; guess paint; guess #6; guess #3; guess #2
-      wait 0.6s; solve; wait 2s; still found; next; wait landed; wait 1s`,
+      guess far; wait still; still one-guess; guess deep; guess three; wait still; still three-guesses; guess midrange; guess paint; wait still; still five-guesses
+      guess #6; guess #3; guess #2; wait still; still rim
+      wait 0.6s; solve; wait 2s; still found; next; wait landed; wait 1s; still next-court`,
+  },
+  round: {
+    what: "one whole round as a critic gets it: the cover, the opening, guesses from far to near, a hint, names in a hurry, the solve, the card, the page turn",
+    seed: "bench-1",
+    script: `cover; wait 2.5s; still cover; play random; wait landed; wait 0.8s; still empty-court
+      guess far; wait 0.6s; still first-guess; guess three; wait 0.5s
+      hint; wait 1.2s; still hint
+      guess midrange; wait 0.4s; guess paint; wait still; still four-guesses
+      fast rim, deep; wait landed; wait still; still six-guesses
+      typing Jo; wait 0.6s; still suggestions; clear; wait 0.6s
+      solve; wait 2.5s; still found
+      next; wait landed; wait 0.8s; still second-court
+      guess paint; wait still; wait 0.6s; still second-court-one-guess`,
   },
   many: { what: "thirty guesses in one round", seed: "bench-4", script: `cover; play random; repeat 3 { fast 10; wait landed }; wait 1s; still thirty; guess rim; solve; wait 1s` },
   fast: { what: "names as quickly as a person can type them", seed: "bench-2", script: `cover; play random; fast 8; wait landed; wait 0.5s; still landed; solve; next; fast 5; wait landed; solve; wait 1s` },

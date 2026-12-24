@@ -58,6 +58,9 @@ async function shieldFromSaves(page: Page): Promise<void> {
   });
 }
 
+/** The development server's own badge sits on top of the game. No player ever sees it, and what it would say is reported as trouble instead. */
+const NO_BADGE = `(() => { try { const sheet = new CSSStyleSheet(); sheet.replaceSync("nextjs-portal { display: none !important }"); document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet]; } catch {} })()`;
+
 export class Session {
   readonly trouble: Trouble[] = [];
   /** Main page loads so far. A take asks for its own, any other is a reload nobody wanted. */
@@ -89,6 +92,7 @@ export class Session {
     if (engine === "safari") await context.addInitScript({ content: HUSH });
     /* The transpiler names functions with a helper that does not exist in the page. */
     await context.addInitScript({ content: "globalThis.__name ??= (value) => value;" });
+    await context.addInitScript({ content: NO_BADGE });
     if (!options.firstVisit) await context.addInitScript({ content: `try { localStorage.getItem("proximo:v3:seen-howto") ?? localStorage.setItem("proximo:v3:seen-howto", "true"); } catch {}` });
     for (const content of options.before ?? []) await context.addInitScript({ content });
     await installWitness(context);
