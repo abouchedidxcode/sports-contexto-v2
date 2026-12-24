@@ -1,4 +1,5 @@
 import { Color, DoubleSide, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, PlaneGeometry, ShaderMaterial, Vector3 } from "three";
+import type { IUniform } from "three";
 import type { BurstKind } from "../../contract/paper";
 import type { StageClock } from "../../contract/engine";
 import type { SharedInk } from "../press/material";
@@ -15,7 +16,7 @@ varying vec3 vTone;
 varying vec2 vAt;
 varying float vShape;
 varying float vShade;
-uniform vec3 uLight;
+uniform vec3 pkToLight;
 mat3 spin(vec3 axis, float a) { float c = cos(a), s = sin(a); vec3 t = (1.0 - c) * axis; return mat3(t.x * axis.x + c, t.x * axis.y + s * axis.z, t.x * axis.z - s * axis.y, t.x * axis.y - s * axis.z, t.y * axis.y + c, t.y * axis.z + s * axis.x, t.x * axis.z + s * axis.y, t.y * axis.z - s * axis.x, t.z * axis.z + c); }
 void main() {
   float age = uNow - birth.w;
@@ -33,7 +34,7 @@ void main() {
   if (loose < 0.5 && t > 0.2) turn = mat3(1.0, 0.0, 0.0, 0.0, 0.02, 1.0, 0.0, -1.0, 0.02);
   float grow = step(0.0, age) * (1.0 - smoothstep(life - 0.25, life, age));
   vec3 n = turn * vec3(0.0, 0.0, 1.0);
-  vShade = mix(0.62, 1.0, smoothstep(0.0, 0.5, abs(dot(n, uLight))));
+  vShade = mix(0.62, 1.0, smoothstep(0.0, 0.5, abs(dot(n, pkToLight))));
   vTone = paint.rgb;
   vAt = position.xy * 2.0;
   vShape = paint.w;
@@ -82,7 +83,7 @@ export function createFlock(kind: BurstKind, shared: SharedInk, random: Random, 
   geometry.setAttribute("fall", fall);
   geometry.instanceCount = capacity;
   const now = { value: 0 };
-  const material = new ShaderMaterial({ uniforms: { uNow: now, uLight: shared.uLight, uRound: { value: recipe.round ? 1 : 0 } }, vertexShader: VERTEX, fragmentShader: FRAGMENT, side: DoubleSide });
+  const material = new ShaderMaterial({ uniforms: { uNow: now, pkToLight: shared.pkToLight as IUniform, uRound: { value: recipe.round ? 1 : 0 } }, vertexShader: VERTEX, fragmentShader: FRAGMENT, side: DoubleSide });
   const mesh = new Mesh(geometry, material);
   mesh.frustumCulled = false;
   mesh.visible = false;

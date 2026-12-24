@@ -1,6 +1,7 @@
-import type { BufferGeometry, Object3D, Texture, Vector3 } from "three";
+import type { BufferGeometry, IUniform, Object3D, Texture, Vector3 } from "three";
 import type { Palette } from "./palettes";
 import type { StageClock } from "./engine";
+import type { Quality } from "./views";
 
 export type Point = readonly [number, number];
 export type Stock = "cream" | "news" | "black" | "kraft" | "wood";
@@ -59,6 +60,10 @@ export interface PieceOptions {
   print?: Partial<Print>;
   castShadow?: boolean;
   receiveShadow?: boolean;
+  /** Distance between two print dots in world units. Default 0.042 on pieces, 0.075 on covers. */
+  dots?: number;
+  /** 0 is a flat, new sheet, 1 was folded and crumpled and smoothed out again. */
+  crease?: number;
 }
 
 /** One piece of paper with a front, a back and an edge. */
@@ -107,6 +112,19 @@ export interface CoverOptions {
   print?: Partial<Print>;
   castShadow?: boolean;
   receiveShadow?: boolean;
+  dots?: number;
+  crease?: number;
+}
+
+/**
+ * The paper, light and shadows of the kit for shaders of your own. Put `glsl` in front of a fragment shader and spread `uniforms` into the
+ * material. The functions are explained in `collage/paper/README.md`.
+ */
+export interface PaperShade {
+  /** Shared by reference, the kit keeps them up to date. */
+  readonly uniforms: Readonly<Record<string, IUniform>>;
+  /** No precision lines, every name starts with `pk`. */
+  readonly glsl: string;
 }
 
 export interface LetterOptions {
@@ -137,6 +155,13 @@ export interface PaperKit {
   jerseyText(code: string): Texture;
   /** Flying paper. Pooled and capped by quality. */
   burst(kind: BurstKind, at: Vector3, options?: { count?: number; power?: number; tints?: readonly string[]; up?: number; spread?: number }): void;
+  /** For shaders of your own that should look like the same paper in the same light. */
+  readonly shade?: PaperShade;
+  /** After everything has moved and before the picture is drawn. Draws the shadows. */
   update(clock: StageClock): void;
+  /** The device needs less, or can do more. */
+  tune?(quality: Quality): void;
+  /** Draw the kit's own textures again after a lost graphics context. */
+  restore?(): void;
   dispose(): void;
 }

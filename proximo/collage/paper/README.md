@@ -14,7 +14,7 @@ const paper = createPaperKit({ renderer, scene, quality, calm, random, assets })
 | `renderer: WebGLRenderer` | Paper stock and shadows are drawn into small textures of my own. |
 | `scene: Object3D` | Flying paper is added here, and shadows are gathered from here. |
 | `quality`, `calm`, `random()` | As on the stage. |
-| `assets?` | Scanned paper from `art/props`. Without it the kit draws its own. |
+| `assets?` | Not needed. Every fibre, crease and dot is made by code. |
 
 Renderer settings I rely on: WebGL 2, `antialias: true`, `outputColorSpace = SRGBColorSpace`, `toneMapping = NoToneMapping`. Leave `renderer.shadowMap.enabled` off: **the kit draws the shadows itself** inside `update()`, and only when a caster has moved. Paper ignores three.js lights. The key light is fixed, high on the left and a little in front; its direction is exported as `KEY_LIGHT`.
 
@@ -59,5 +59,27 @@ sheet.object.position.z = 0.03; figure.add(sheet.object);
 sheet.progress(share); // 0 whole, 1 gone. Drive it with plain linear time: about 0.8 s for a hit, 2.4 s for a peel.
 ```
 
+## Your own shaders on the same paper (`paper.shade`)
+```ts
+const material = new ShaderMaterial({ uniforms: { ...paper.shade.uniforms, ...mine }, vertexShader, fragmentShader: `${paper.shade.glsl}\n${myFragment}` });
+```
+All colours are print values, all places `at` are world units on the sheet. Call `pkTouch(at)` first, `pkFinish` last.
+
+| GLSL | What it does |
+|---|---|
+| `void pkTouch(vec2 at)` | Looks up the paper here. Everything below uses it. |
+| `vec3 pkPaper(vec3 tint, float crease)` | Bare paper: fibre, clumps, folds. `crease` 0 new, 1 folded and smoothed. |
+| `vec3 pkInk(vec3 under, vec3 ink, float cover)` | Ink over paper, thin on high fibres. |
+| `vec3 pkBlack(float worn)` | Black construction paper with rubbed folds. |
+| `vec3 pkScreen(vec3 under, vec3 ink, float cover, vec2 at, float pitch)` | Print dots at 45 degrees that fade to their flat tone when they get too small. |
+| `float pkLight(vec3 world, vec3 normal)` | 1 in the light, 0 in shadow, soft. Holds the shadows of everything with `castShadow`. |
+| `vec3 pkShade(vec3 tone, float light, vec2 at)` | A shaded tone as dots. `pkShadeWith(..., pitch)` for another dot size. |
+| `vec4 pkTorn(vec3 printed, float far, vec2 at, float width)` | A ripped edge. `far` is the distance from the tear line, positive on the sheet. Alpha says how much paper is left. |
+| `void pkFinish(vec3 tone, float alpha)` | Writes the pixel. |
+
+Meshes that move in the vertex shader need a `customDepthMaterial`, or their shadow stays behind. In its vertex shader end with
+`vec2 at = (world.xz - pkSunSlope.xy * world.y - pkSunArea.xy) * pkSunArea.z; gl_Position = vec4(at * 2.0, 0.98 - clamp(world.y / pkSunSlope.w, 0.0, 1.0) * 1.9, 1.0);`
+and write `vec4(1.0, world.y / pkSunSlope.w, exp(-max(world.y, 0.0) * 5.0), 1.0)`. Call it again with `material.needsUpdate` never, just move the mesh or its instances.
+
 ## State
-First version: all methods work and look like flat print. Coming, without any change to the calls: real stock and creases, halftone shadows, contact shadows, torn fibre, a proper rip, magazine typefaces.
+Real: stock, creases, print dots, newsprint, cast and contact shadows, pressed card edges, recut bodies. Coming, without any change to the calls: torn fibre, the rip, tape, magazine typefaces, better bursts.
