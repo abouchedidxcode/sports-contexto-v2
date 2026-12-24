@@ -1,38 +1,20 @@
 import type { Vec3 } from "../../contract";
-import { cross, dot, lerp, mix, reach, scale, size, smooth, spin, square, sub, unit, type V3 } from "./vector";
+import { cross, mix, reach, scale, size, square, sub, unit } from "./vector";
 import type { Patch } from "./patches";
 import type { Rails } from "./rails";
 
-/** A limb of two bones, seen as one bent pipe. */
+/** A limb of two bones: two pipes that end in round caps inside each other at the hinge, so it can fold as far as it likes without tearing. */
 export interface LimbLine {
   root: Vec3; middle: Vec3; end: Vec3;
-  /** Which way is the front at the root, at the hinge and at the end. They may differ, the pipe twists. */
-  fronts: readonly [Vec3, Vec3, Vec3];
+  /** Which way is the front of the first and of the second bone. A pipe keeps its front all along: the muscles twist, the sheet around them must not. */
+  fronts: readonly [Vec3, Vec3];
   /** Widest radius at root, upper middle, hinge, lower middle and end. */
   guess: readonly [number, number, number, number, number];
-  /** Share of the upper bone at which the pipe starts, with or without a round cap. */
+  /** Share of the upper bone at which the first pipe starts, with or without a round cap. */
   from: number;
   cap: boolean;
-  /** How far past the end it runs, in metres. */
+  /** How far past the end the second pipe runs, in metres. */
   over: number;
-}
-
-/** Points on the middle of the limb, rounded at the hinge. `at` runs 0 to 1 on the upper bone and 1 to 2 on the lower one. */
-function middleOf(line: LimbLine, at: number): { place: V3; along: V3 } {
-  const { root, middle, end } = line;
-  const up = sub(middle, root);
-  const low = sub(end, middle);
-  const round = 0.22;
-  if (at <= 1 - round) return { place: reach(root, up, at), along: unit(up) };
-  if (at >= 1 + round) return { place: reach(middle, low, at - 1), along: unit(low) };
-  const share = (at - 1 + round) / (2 * round);
-  const first = reach(root, up, 1 - round);
-  const last = reach(middle, low, round);
-  const place = lerp(lerp(first, middle, share), lerp(middle, last, share), share);
-  /* The rings turn evenly through the bend, so that a folded elbow stays round. */
-  const [into, out] = [unit(up), unit(low)];
-  const turn = Math.acos(Math.min(1, Math.max(-1, dot(into, out))));
-  return { place, along: turn < 0.02 ? into : spin(into, unit(cross(into, out), [1, 0, 0]), turn * share) };
 }
 
 const guessAt = (guess: LimbLine["guess"], at: number): number => {
@@ -41,24 +23,40 @@ const guessAt = (guess: LimbLine["guess"], at: number): number => {
   return mix(guess[index] as number, guess[index + 1] as number, spot - index);
 };
 
+/** Rings of a cap, the pole included. */
+const CAP = 5;
+/** A ray may not go further than this many times the widest radius, so it never comes out on the far side of the other pipe. */
+const FURTHEST = 1.75;
+
 export function layLimb(rails: Rails, patch: Patch, rings: number, line: LimbLine): void {
-  const { fronts, cap, over, end, middle } = line;
-  const capRings = cap ? 6 : 0;
-  const long = 2 + over / Math.max(0.01, size(sub(end, middle)));
-  for (let ring = 0; ring < rings; ring++) {
-    const share = ring < capRings ? 0 : (ring - capRings) / (rings - 1 - capRings);
-    /* Rings crowd at the hinge, where the form turns. */
-    const even = line.from + (long - line.from) * share - 1;
-    const at = 1 + even * (1 - 0.6 * Math.exp(-((even / 0.42) ** 2)));
-    const { place, along } = middleOf(line, at);
-    const front = at < 1 ? lerp(fronts[0], fronts[1], smooth(0, 1, at)) : lerp(fronts[1], fronts[2], smooth(1.05, 2, at));
-    const ahead = square(front, along);
+  const { root, middle, end, fronts, cap, over, from } = line;
+  const [up, low] = [sub(middle, root), sub(end, middle)];
+  const start = cap ? CAP : 0;
+  const open = rings - start - CAP * 2;
+  const first = Math.round(open * 0.52);
+  const past = over / Math.max(0.01, size(low));
+  let index = 0;
+  /** One ring at `at` on the limb, its rays leaning by `lean` radians along the bone. */
+  const ring = (at: number, lean: number): void => {
+    const upper = index < start + first + CAP;
+    const bone = upper ? up : low;
+    const along = unit(bone);
+    const place = upper ? reach(root, bone, at) : reach(middle, bone, at - 1);
+    const ahead = square(upper ? fronts[0] : fronts[1], along);
     const right = cross(scale(along, -1), ahead);
     const guess = guessAt(line.guess, at);
-    if (ring < capRings) {
-      const angle = ((capRings - ring) / capRings) * Math.PI * 0.5;
-      const cos = Math.max(0.03, Math.cos(angle));
-      rails.ring(patch, ring, place, scale(right, cos), scale(ahead, cos), guess, guess * 1.6, at, scale(along, -Math.sin(angle)));
-    } else rails.ring(patch, ring, place, right, ahead, guess, guess * (1.75 + 1.1 * smooth(0.42, 0.1, Math.abs(at - 1))), at);
-  }
+    if (lean === 0) rails.ring(patch, index++, place, right, ahead, guess, guess * FURTHEST, at);
+    else {
+      const flat = Math.max(0.03, Math.cos(lean));
+      const further = (Math.sign(lean) * Math.min(1.2, Math.abs(Math.tan(lean))) * guess) / Math.max(0.01, size(bone));
+      rails.ring(patch, index++, place, scale(right, flat), scale(ahead, flat), guess, guess * 1.6, at === 1 ? at + further : at, scale(along, Math.sin(lean)));
+    }
+  };
+  const quarter = Math.PI / 2 / CAP;
+  for (let step = 0; step < start; step++) ring(from, (step - CAP) * quarter);
+  for (let step = 0; step < first; step++) ring(from + (1 - from) * (step / (first - 1)), 0);
+  for (let step = 1; step <= CAP; step++) ring(1, step * quarter);
+  for (let step = 0; step < CAP; step++) ring(1, (step - CAP) * quarter);
+  const second = open - first;
+  for (let step = 0; step < second; step++) ring(1 + (1 + past) * (step / (second - 1)), 0);
 }

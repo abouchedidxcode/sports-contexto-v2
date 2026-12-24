@@ -64,7 +64,7 @@ export class Solid {
       flesh.addAll(trunkMuscles.slice(5 + index * 7 + 3, 5 + index * 7 + 7));
       const { upper, lower, hand } = arm;
       layLimb(rails, patch, GRID[patch][0], {
-        root: upper.at, middle: lower.at, end: hand.at, fronts: [upper.z, lower.z, hand.z],
+        root: upper.at, middle: lower.at, end: hand.at, fronts: [upper.z, lower.z],
         guess: [girth.shoulder, girth.upperArm, girth.upperArm * 0.8, girth.forearm, girth.wrist], from: 0, cap: true, over: girth.palm * 0.6,
       });
     });
@@ -74,7 +74,7 @@ export class Solid {
       flesh.addAll(legSpindles(leg, bones, girth));
       const { upper, lower, foot } = leg;
       layLimb(rails, patch, GRID[patch][0], {
-        root: upper.at, middle: lower.at, end: foot.at, fronts: [upper.z, lower.z, lower.z],
+        root: upper.at, middle: lower.at, end: foot.at, fronts: [upper.z, lower.z],
         guess: [girth.thigh, girth.thigh * 0.96, girth.knee, girth.calf, girth.ankle], from: 0.12, cap: false, over: bones.ankle * 0.4,
       });
     });
