@@ -1,4 +1,4 @@
-import { Group, Quaternion, Vector3 } from "three";
+import { Group, Vector3 } from "three";
 import type { Piece, Shot, StageContext } from "../contract";
 import { mix, slap } from "../engine/ease";
 import { viewFor } from "../engine/framing";
@@ -15,6 +15,8 @@ export interface Word {
   throwIn(): Promise<void>;
   /** They fall off the page. */
   letGo(): Promise<void>;
+  /** Once a frame: the lens may still be changing, the letters keep their size in the picture. */
+  follow(): void;
   dispose(): void;
 }
 
@@ -22,34 +24,30 @@ const RADIANS = Math.PI / 180;
 const FLIGHT = 0.34;
 /** Seconds from the first letter leaving to the last one lying still. */
 export const wordSeconds = (text: string, gap: number): number => FLIGHT + Math.max(text.replaceAll(" ", "").length - 1, 0) * gap;
-/** How far in front of the players the word hangs. */
-const AHEAD = 2.2;
+/** How far from the lens to the players the word hangs, as a share of the way. Close enough that a camera near the floor never pushes it into the court. */
+const AHEAD = 0.34;
 
 interface Slot { piece: Piece; home: Vector3; tilt: number; from: Vector3; spin: number; delay: number }
 
-/** Lays the word across the lower part of a shot, in front of everybody, square to the camera. Two short words go on two lines on a phone. */
+/**
+ * Lays the word across the lower part of a shot, in front of everybody. It is stuck to the picture and not to the court, so every letter is whole from
+ * the frame it lands, wherever the camera is on its way to. Two short words go on two lines on a phone.
+ */
 export function createWord(stage: StageContext, text: string, shot: Shot, variant: number, gap: number): Word {
-  const { paper, motions, palette } = stage;
-  const group = new Group();
-  const facing = new Quaternion();
-  const yaw = shot.yaw * RADIANS;
-  const pitch = shot.pitch * RADIANS;
-  group.rotation.order = "YXZ";
-  group.rotation.set(-pitch, yaw, 0);
-  facing.setFromEuler(group.rotation);
-  const up = new Vector3(0, 1, 0).applyQuaternion(facing);
-  const toward = new Vector3(0, 0, 1).applyQuaternion(facing);
-
+  const { paper, motions, palette, rig } = stage;
+  const { distance } = viewFor(shot, rig.frame, { distance: 1, shiftX: 0, shiftY: 0 });
+  const [width, height] = [shot.width * AHEAD, shot.height * AHEAD];
   const narrow = shot.width < shot.height * 1.25;
   const lines = narrow && text.includes(" ") ? text.split(" ") : [text];
-  /* In front of everybody things look bigger, so there is less room than at the place the shot is aimed at. */
-  const closer = 1 - AHEAD / viewFor(shot, stage.rig.frame, { distance: 1, shiftX: 0, shiftY: 0 }).distance;
-  const room = shot.width * closer * 0.9;
-  const size = shot.height * closer * (lines.length > 1 ? 0.17 : 0.2);
+  const room = width * 0.92;
+  const size = height * (lines.length > 1 ? 0.15 : 0.2);
   const entrance = ENTRANCES[variant % ENTRANCES.length] as Entrance;
-  const middle = new Vector3(...shot.target).addScaledVector(up, -shot.height * (lines.length > 1 ? 0.27 : 0.3)).addScaledVector(toward, AHEAD);
-  group.position.copy(middle);
+  const group = new Group();
+  group.position.set(0, -height * (lines.length > 1 ? 0.29 : 0.31), -distance * AHEAD);
   group.visible = false;
+  const sheet = new Group();
+  sheet.add(group);
+  const follow = (): void => { const zoom = Math.tan((rig.shot.lens * RADIANS) / 2) / Math.tan((shot.lens * RADIANS) / 2); sheet.scale.set(zoom, zoom, 1); };
 
   const slots: Slot[] = [];
   lines.forEach((line, row) => {
@@ -64,22 +62,26 @@ export function createWord(stage: StageContext, text: string, shot: Shot, varian
       slots.push({ piece, home, tilt: piece.object.rotation.z + lean, from: new Vector3(), spin: (index % 2 ? -1 : 1) * (0.5 + randomOf(text, index) * 0.9), delay: index * gap });
     }
   });
+  /* They come out of the hands of whoever is looking. */
+  const close = distance * AHEAD * 0.7;
   const reach = (slot: Slot, index: number): void => {
     const side = index % 2 ? 1 : -1;
-    if (entrance === "deal") slot.from.set(-shot.width * 0.9, slot.home.y - size, 1.2);
-    else if (entrance === "drop") slot.from.set(slot.home.x, shot.height * 0.9, 0.5);
-    else if (entrance === "stamp") slot.from.set(slot.home.x, slot.home.y, 5.5);
-    else slot.from.set(slot.home.x + side * size * 1.4, slot.home.y - size * 0.9, 5);
+    if (entrance === "deal") slot.from.set(-width * 0.9, slot.home.y - size, 1.2);
+    else if (entrance === "drop") slot.from.set(slot.home.x, height * 0.9, 0.5);
+    else if (entrance === "stamp") slot.from.set(slot.home.x, slot.home.y, close);
+    else slot.from.set(slot.home.x + side * size * 1.4, slot.home.y - size * 0.9, close);
   };
   slots.forEach(reach);
   /* Letters come from different magazines and have different widths, so the word is measured before it is made to fit. */
   const reachesTo = Math.max(...slots.map(({ piece, home }) => Math.abs(home.x) + piece.width * 0.55), 0.1);
   group.scale.setScalar(Math.min(1, room / 2 / reachesTo));
-  stage.scene.add(group);
+  follow();
+  rig.camera.add(sheet);
 
   let gone = false;
   const word: Word = {
     onLetter: null,
+    follow,
     async throwIn() {
       group.visible = true;
       for (const slot of slots) slot.piece.object.visible = false;
@@ -102,7 +104,7 @@ export function createWord(stage: StageContext, text: string, shot: Shot, varian
     async letGo() {
       await Promise.all(slots.map((slot, index) => motions.run(0.5, (share) => {
         if (gone) return;
-        slot.piece.object.position.y = slot.home.y - share * share * shot.height * 1.1;
+        slot.piece.object.position.y = slot.home.y - share * share * height * 1.1;
         slot.piece.object.rotation.z = slot.tilt + share * slot.spin;
       }, { delay: index * 0.03, group: "word" }).done));
       word.dispose();
@@ -111,7 +113,7 @@ export function createWord(stage: StageContext, text: string, shot: Shot, varian
       if (gone) return;
       gone = true;
       for (const slot of slots) slot.piece.dispose();
-      group.removeFromParent();
+      sheet.removeFromParent();
     },
   };
   return word;

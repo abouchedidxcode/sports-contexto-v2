@@ -110,6 +110,7 @@ export const createChoreographer = ((stage, world, cast): Choreographer & Witnes
       landings.update();
       mood.update(clock, landings.inHand > 0);
       operator.update(clock);
+      word?.follow();
     },
     dispose() {
       show.dispose();

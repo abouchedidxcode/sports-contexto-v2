@@ -16,11 +16,13 @@ export interface Box { left: number; right: number; low: number; high: number; n
 
 export interface Path {
   readonly marks: Marks;
+  /** The side they come from on their way up: 1 from the right of the hoop, -1 from the left, 0 when they jump right under it. */
+  readonly from: 1 | 0 | -1;
   /** Everything a body takes up between two marks. */
   body(from: Mark, to: Mark, crop: Crop): Box;
   /** The same for the ball. Null when there is none. */
   ball(from: Mark, to: Mark): Box | null;
-  /** A runner on this step and where they will be a moment later. Hands may leave the picture, faces and feet may not. */
+  /** A runner on this step, where they were and where they will be a moment later, with the ball as long as it is theirs. Hands may leave the picture, faces and feet may not. */
   runner(step: number): Box;
 }
 
@@ -31,9 +33,12 @@ const FLESH = 0.14;
 const BALL = 0.26;
 /** Higher than this a ball may leave the picture for a moment. Following it would make everybody else tiny. */
 const HIGHEST_BALL = 4.9;
-/** Half the width of a runner without their arms, and how many steps a camera next to them looks ahead. */
-const SHOULDERS = 0.62;
+/** Half the width of a runner without their arms, how many steps a camera next to them looks ahead, and how many it remembers. */
+const SHOULDERS = 0.5;
 const AHEAD = 3;
+const BEHIND = 1;
+/** Closer to the middle of the hoop than this is right under it. */
+const UNDER = 0.4;
 /** Nobody is framed tighter than this to either side, there has to be room for arms that go up in joy. */
 const ELBOWS = 0.78;
 const OUTER: readonly Joint[] = ["shoulderL", "shoulderR", "elbowL", "elbowR", "wristL", "wristR", "kneeL", "kneeR", "ankleL", "ankleR", "toeL", "toeR"];
@@ -81,9 +86,11 @@ export function pathOf(finish: Finish): Path {
   for (let step = 0; step < finish.move.steps; step++) { const next = hold(finish, step, rig); poses.push(next.held); rig = next.rig; }
   const marks = marksFrom(finish, poses);
   const { thigh } = finish.bones;
+  const aside = poses[marks.top]?.x ?? 0;
   const between = (from: Mark, to: Mark): Held[] => poses.slice(marks[from], Math.max(marks[to], marks[from]) + 1);
   return {
     marks,
+    from: Math.abs(aside) < UNDER ? 0 : aside > 0 ? 1 : -1,
     body(from, to, crop) {
       const box: Box = { left: Infinity, right: -Infinity, low: Infinity, high: -Infinity, near: -Infinity, far: Infinity };
       for (const { x, left, right, feet, hips, high, z } of between(from, to)) {
@@ -105,12 +112,17 @@ export function pathOf(finish: Finish): Path {
     },
     runner(step) {
       const now = Math.min(Math.max(Math.floor(step), 0), poses.length - 1);
-      const soon = poses.slice(now, now + AHEAD + 1);
-      const reach = (read: (held: Held) => number): number[] => soon.map(read);
-      return {
-        left: Math.min(...reach(({ x }) => x)) - SHOULDERS, right: Math.max(...reach(({ x }) => x)) + SHOULDERS, low: Math.min(...reach(({ feet }) => feet)),
-        high: Math.max(...reach(({ high }) => high)), near: Math.max(...reach(({ z }) => z)), far: Math.min(...reach(({ z }) => z)),
+      const box: Box = { left: Infinity, right: -Infinity, low: Infinity, high: -Infinity, near: -Infinity, far: Infinity };
+      const add = (left: number, right: number, low: number, high: number, z: number): void => {
+        [box.left, box.right, box.low, box.high] = [Math.min(box.left, left), Math.max(box.right, right), Math.min(box.low, low), Math.max(box.high, high)];
+        [box.near, box.far] = [Math.max(box.near, z), Math.min(box.far, z)];
       };
+      const from = Math.max(now - BEHIND, 0);
+      poses.slice(from, now + AHEAD + 1).forEach(({ x, feet, high, z, ball }, i) => {
+        add(x - SHOULDERS, x + SHOULDERS, feet, high, z);
+        if (ball && from + i <= marks.leave) add(ball[0] - BALL, ball[0] + BALL, Math.max(ball[1] - BALL, 0), Math.min(ball[1], HIGHEST_BALL) + BALL, ball[2]);
+      });
+      return box;
     },
   };
 }
@@ -122,5 +134,5 @@ export const marksOf = (finish: Finish): Marks => pathOf(finish).marks;
 export function standing(feet: Vector3, tall: number): Path {
   const marks: Marks = { start: 0, leave: 9, top: 13, points: 19, land: 26, end: 33 };
   const box = (crop: Crop): Box => ({ left: feet.x - ELBOWS, right: feet.x + ELBOWS, low: crop === "whole" ? 0 : tall * (crop === "knees" ? 0.26 : 0.46), high: tall, near: feet.z, far: feet.z });
-  return { marks, ball: () => null, body: (_from, _to, crop) => box(crop), runner: () => box("whole") };
+  return { marks, from: 0, ball: () => null, body: (_from, _to, crop) => box(crop), runner: () => box("whole") };
 }

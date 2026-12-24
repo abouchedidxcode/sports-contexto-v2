@@ -3,8 +3,7 @@ import type { Zone } from "@/lib/shared/types";
 import { BOARD_Z, MYSTERY_Z, RIM_HEIGHT, statureFor, type Angle, type Shot, type StageFrame } from "../contract";
 import { clamp01, mix } from "../engine/ease";
 import { fitShot, freeHeight, freeWidth, viewFor, type View } from "../engine/framing";
-import type { Box, Path } from "./path";
-import type { Picture } from "./staging";
+import type { Box } from "./path";
 
 /**
  * Every picture of the game, as plain functions of the window. Measured on the approved pictures: on a phone the rim hangs a ninth of the way
@@ -100,26 +99,24 @@ export function portraitShot(frame: StageFrame, feet: Vector3, tall: number, ang
 const LOWEST = 0.4;
 const view: View = { distance: 0, shiftX: 0, shiftY: 0 };
 
-/**
- * A stretch of a finish, with as much of body, ball and hoop as the picture asks for. Looks up as steeply as asked, or as the floor allows.
- * `step` is where the finish is, for a camera that runs along.
- */
-export function actionShot(frame: StageFrame, path: Path, { crop, during, hoop: seen, ball, room }: Picture, angle: Angle, step = 0): Shot {
+/** How much of the hoop a picture shows. */
+export type Hoop = "none" | "rim" | "board";
+
+/** On a phone there is room left over in the height. Most of it goes to the floor, nobody wants to look at a dark ceiling. */
+const HANG = 0.62;
+
+/** A stretch of a finish: bodies and balls, as much of the hoop as the picture asks for, and a share of the window left empty around it. Looks up as steeply as asked, or as the floor allows. */
+export function actionShot(frame: StageFrame, boxes: readonly Box[], angle: Angle, seen: Hoop, room: number): Shot {
   chosen.length = 0;
-  if (during === "now") around(path.runner(step));
-  else {
-    around(path.body(...during, crop));
-    const flight = ball ? path.ball(...during) : null;
-    if (flight) around(flight);
-  }
+  boxes.forEach(around);
   if (seen !== "none") { take(-RING, RIM_HEIGHT - 0.55, 0); take(RING, RIM_HEIGHT + 0.12, 0); }
   if (seen === "board") hoop();
-  let shot = fitShot(chosen, angle, frame, room);
+  let shot = fitShot(chosen, angle, frame, room, HANG);
   for (let i = 0; i < 5; i++) {
     const { distance } = viewFor(shot, frame, view);
     if (shot.pitch >= 0 || shot.target[1] + Math.sin(shot.pitch * RADIANS) * distance >= LOWEST) break;
     const pitch = Math.min(-Math.asin(clamp01((shot.target[1] - LOWEST) / distance)) / RADIANS + 0.2, 0);
-    shot = fitShot(chosen, { ...angle, pitch }, frame, room);
+    shot = fitShot(chosen, { ...angle, pitch }, frame, room, HANG);
   }
   return shot;
 }
@@ -127,12 +124,17 @@ export function actionShot(frame: StageFrame, path: Path, { crop, during, hoop: 
 /** Paper above the highest hair or hand in the picture that stays. */
 const AIR = 0.2;
 
-/** The picture beside the card: the whole player, shoes and all, with air above the hair. Seen from high enough that the rim hangs clear of the head. */
-export function foundShot(frame: StageFrame, boxes: readonly Box[]): Shot {
+/** Lowest point of the net and how far it stands out from the hoop, and the steepest anybody looks at a face. */
+const NET = { low: 2.45, out: 0.23 } as const;
+const STEEPEST = 32;
+
+/** The picture beside the card: the whole player, shoes and all, with air above the hair. Seen from high enough that the net hangs clear of the head of whoever is this tall. */
+export function foundShot(frame: StageFrame, boxes: readonly Box[], tall: number): Shot {
   chosen.length = 0;
   for (const box of boxes) around({ ...box, high: box.high + AIR });
-  const open = openness(frame);
-  return fitShot(chosen, { pitch: mix(24, 21, open), yaw: 0, lens: angleFor(frame).lens }, frame, 0.05);
+  const clear = Math.atan2(tall - NET.low, Math.max((boxes[0]?.near ?? MYSTERY_Z) - NET.out, 0.1)) / RADIANS;
+  const pitch = Math.min(Math.max(clear, mix(24, 21, openness(frame))), STEEPEST);
+  return fitShot(chosen, { pitch, yaw: 0, lens: angleFor(frame).lens }, frame, 0.05);
 }
 
 /** Between two pictures. Angles, sizes and places all move together, so the way between them is a straight, calm line. */
@@ -140,7 +142,7 @@ export function mixShot(from: Shot, to: Shot, share: number): Shot {
   return {
     target: [mix(from.target[0], to.target[0], share), mix(from.target[1], to.target[1], share), mix(from.target[2], to.target[2], share)],
     width: mix(from.width, to.width, share), height: mix(from.height, to.height, share), pitch: mix(from.pitch, to.pitch, share),
-    yaw: mix(from.yaw, to.yaw, share), lens: mix(from.lens, to.lens, share),
+    yaw: mix(from.yaw, to.yaw, share), lens: mix(from.lens, to.lens, share), roll: mix(from.roll ?? 0, to.roll ?? 0, share),
   };
 }
 

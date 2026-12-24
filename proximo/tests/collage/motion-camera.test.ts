@@ -99,7 +99,7 @@ describe.each(TABLES)("a picture that stays, on %s", (_, frame) => {
   });
 
   it("shows whoever was found from head to shoes with air above the hair, even the tallest", () => {
-    const shot = foundShot(frame, [standing(new Vector3(0, 0, MYSTERY_Z), GIANT).body("end", "end", "whole")]);
+    const shot = foundShot(frame, [standing(new Vector3(0, 0, MYSTERY_Z), GIANT).body("end", "end", "whole")], GIANT);
     const [head, shoes] = placeIn(frame, shot, [new Vector3(0, GIANT, MYSTERY_Z), new Vector3(0, 0, MYSTERY_Z)]);
     expect(head?.y).toBeGreaterThan(0.06);
     expect(shoes?.y).toBeLessThan(0.97);

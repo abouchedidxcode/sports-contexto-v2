@@ -2,7 +2,7 @@ import type { CameraRig, Ease, Motion, Motions, Shot, StageClock } from "../cont
 import { glide, mix } from "../engine/ease";
 import { spring, springAt, type Spring } from "../engine/spring";
 
-const CHANNELS = 8;
+const CHANNELS = 9;
 /** How much the camera slows with the picture: in slow motion it keeps drifting, in a held frame it nearly stops. */
 const OWN_LIFE = 0.35;
 
@@ -31,7 +31,8 @@ const read = (shot: Shot, channel: number): number => {
     case 4: return shot.height;
     case 5: return shot.pitch;
     case 6: return shot.yaw;
-    default: return shot.lens;
+    case 7: return shot.lens;
+    default: return shot.roll ?? 0;
   }
 };
 
@@ -55,7 +56,7 @@ export function createOperator(rig: CameraRig, motions: Motions, calm: () => boo
       out[i] = at;
     }
     place[0] = out[0] as number; place[1] = out[1] as number; place[2] = out[2] as number;
-    put.width = out[3] as number; put.height = out[4] as number; put.pitch = out[5] as number; put.yaw = out[6] as number; put.lens = out[7] as number;
+    put.width = out[3] as number; put.height = out[4] as number; put.pitch = out[5] as number; put.yaw = out[6] as number; put.lens = out[7] as number; put.roll = out[8] as number;
     rig.set(put);
   };
   /** The springs take over from a glide exactly where the picture is, at the speed it has. */

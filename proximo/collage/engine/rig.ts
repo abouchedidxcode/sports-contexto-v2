@@ -6,7 +6,7 @@ import type { Look } from "./look";
 import { damp, spring, springAt, wander } from "./spring";
 
 const RADIANS = Math.PI / 180;
-const CHANNELS = ["x", "y", "z", "width", "height", "pitch", "yaw", "lens"] as const;
+const CHANNELS = ["x", "y", "z", "width", "height", "pitch", "yaw", "lens", "roll"] as const;
 type Channel = (typeof CHANNELS)[number];
 type Pose = Record<Channel, number>;
 
@@ -33,7 +33,7 @@ export interface DrivenRig extends CameraRig {
   readonly moving: boolean;
 }
 
-const poseOf = (shot: Shot): Pose => ({ x: shot.target[0], y: shot.target[1], z: shot.target[2], width: shot.width, height: shot.height, pitch: shot.pitch, yaw: shot.yaw, lens: shot.lens });
+const poseOf = (shot: Shot): Pose => ({ x: shot.target[0], y: shot.target[1], z: shot.target[2], width: shot.width, height: shot.height, pitch: shot.pitch, yaw: shot.yaw, lens: shot.lens, roll: shot.roll ?? 0 });
 const partOf = (shot: Partial<Shot>): Partial<Pose> => {
   const { target, ...rest } = shot;
   const part: Partial<Pose> = target ? { x: target[0], y: target[1], z: target[2] } : {};
@@ -82,13 +82,13 @@ export function createRig(motions: Motions, look: Look, first: StageFrame, start
 
   const place = (): void => {
     target[0] = pose.x; target[1] = pose.y; target[2] = pose.z;
-    shot.width = pose.width; shot.height = pose.height; shot.pitch = pose.pitch; shot.yaw = pose.yaw; shot.lens = pose.lens;
+    shot.width = pose.width; shot.height = pose.height; shot.pitch = pose.pitch; shot.yaw = pose.yaw; shot.lens = pose.lens; shot.roll = pose.roll;
     viewFor(shot, frame, view);
     const alive = calm ? 0 : rig.life;
     const roughness = trauma * trauma;
     const pitch = (pose.pitch + hand.pitch * LOOK.pitch + (wander(time * 0.9, 1) * BREATH.pitch) * alive + wander(time * 31, 5) * 0.5 * roughness) * RADIANS;
     const yaw = (pose.yaw + hand.yaw * LOOK.yaw + (wander(time * 0.7, 2) * BREATH.yaw) * alive + wander(time * 29, 6) * 0.5 * roughness) * RADIANS;
-    const roll = (wander(time * 0.6, 3) * BREATH.roll * alive + wander(time * 27, 7) * 0.9 * roughness) * RADIANS;
+    const roll = (pose.roll + wander(time * 0.6, 3) * BREATH.roll * alive + wander(time * 27, 7) * 0.9 * roughness) * RADIANS;
     const flat = Math.cos(pitch) * view.distance;
     camera.position.set(pose.x + Math.sin(yaw) * flat, pose.y + Math.sin(pitch) * view.distance, pose.z + Math.cos(yaw) * flat);
     camera.rotation.set(-pitch, yaw, roll);
@@ -124,7 +124,7 @@ export function createRig(motions: Motions, look: Look, first: StageFrame, start
     set(next) {
       blends.length = 0;
       base.x = next.target[0]; base.y = next.target[1]; base.z = next.target[2];
-      base.width = next.width; base.height = next.height; base.pitch = next.pitch; base.yaw = next.yaw; base.lens = next.lens;
+      base.width = next.width; base.height = next.height; base.pitch = next.pitch; base.yaw = next.yaw; base.lens = next.lens; base.roll = next.roll ?? 0;
     },
     fit: (points, angle, margin) => fitShot(points, angle, wanted, margin),
     shake(power) { if (!calm) trauma = Math.min(1, Math.max(trauma, 0) + Math.max(power, 0)); },

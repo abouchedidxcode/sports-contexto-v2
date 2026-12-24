@@ -54,13 +54,19 @@ export function eventsFor(word: string): readonly (StageEvent | number)[] {
   }
 }
 
+/** Told before an event goes to the stage and again when the stage is through with it, for a lab that plays the interface as well. */
+export type Watch = (event: StageEvent, over: boolean) => void;
+
 /** Plays a list. `wait` is given stage seconds, so a capture with a clock of its own can play it too. */
-export async function playList(stage: Stage, list: string, wait: (seconds: number) => Promise<void>): Promise<void> {
+export async function playList(stage: Stage, list: string, wait: (seconds: number) => Promise<void>, watch: Watch = () => undefined): Promise<void> {
   for (const word of list.split(",")) {
     for (const event of eventsFor(word.trim())) {
       if (typeof event === "number") { await wait(event); continue; }
+      watch(event, false);
       const beats = stage.send(event);
-      if (event.type !== "throw") await beats.done;
+      if (event.type === "throw") continue;
+      await beats.done;
+      watch(event, true);
     }
   }
 }

@@ -28,6 +28,8 @@ export const TIMING = {
     fly: 0.42,
     /** From the hit to the first tear: the paper cracks, the hall holds its breath. */
     crack: 0.3,
+    /** Whoever stands near the hoop lies on the floor this long after the hit, and the camera may come in over them. */
+    fallen: 0.2,
     /** Black paper tearing off. The face is readable at the end of it. */
     rip: 0.85,
     /** The player is there, in colour, at full size. The longest they stand still before the finish starts, see `greetFor`. */

@@ -1,6 +1,6 @@
 import { Vector3 } from "three";
 import { FIGURE_HEIGHT, MYSTERY_Z, type Cast } from "../contract";
-import { pathOf, standing, type Box, type Finish, type Path } from "./path";
+import { pathOf, standing, type Box, type Crop, type Finish, type Path } from "./path";
 import type { Show } from "./show";
 
 /** The player of the round, as far as the camera and the clock care. */
@@ -13,8 +13,8 @@ export interface Hero {
   readonly step: number;
   /** Seconds of stage time until the points. Null when the cast does not tell which step it is on. */
   readonly scoresIn: number | null;
-  /** All the room they need once they are down again: where they stand, raised hands and the ball included. */
-  readonly rest: readonly Box[];
+  /** All the room they need once they are down again and cheering, wherever that is: raised hands and the ball included. */
+  staying(crop: Crop): readonly Box[];
 }
 
 /** What the cast may tell about whoever is being uncovered, from the first frame of `reveal` on. Without it everybody is filmed like an average player standing still. */
@@ -36,26 +36,24 @@ export const HERO_SPOT = new Vector3(0, 0, MYSTERY_Z);
 export function followHero(show: Show): Hero {
   const cast: Cast & Telling = show.cast;
   let known: { finish: Finish | null; tall: number; path: Path } | null = null;
-  let resting: { after: Finish | null; path: Path; boxes: readonly Box[] } | null = null;
+  let cheer: { after: Finish; path: Path } | null = null;
   const tall = (): number => cast.hero?.tall ?? FIGURE_HEIGHT;
+  const path = (): Path => {
+    const finish = cast.hero?.finish ?? null;
+    if (!known || known.finish !== finish || known.tall !== tall()) known = { finish, tall: tall(), path: finish ? pathOf(finish) : standing(HERO_SPOT, tall()) };
+    return known.path;
+  };
   return {
     get tall() { return tall(); },
-    get path() {
-      const finish = cast.hero?.finish ?? null;
-      if (!known || known.finish !== finish || known.tall !== tall()) known = { finish, tall: tall(), path: finish ? pathOf(finish) : standing(HERO_SPOT, tall()) };
-      return known.path;
-    },
+    get path() { return path(); },
     get step() { return cast.hero?.step ?? 0; },
-    get rest() {
+    staying(crop) {
       const after = cast.hero?.after ?? null;
-      const { path } = this;
-      if (!resting || resting.after !== after || resting.path !== path) {
-        const [last, cheer] = [path, after ? pathOf(after) : null];
-        const boxes = [cheer ? cheer.body("start", "end", "whole") : last.body("end", "end", "whole"), cheer ? cheer.ball("start", "end") : null];
-        resting = { after, path, boxes: boxes.filter((box) => box !== null) };
-      }
-      return resting.boxes;
+      if (!after) return [path().body("end", "end", crop)];
+      if (cheer?.after !== after) cheer = { after, path: pathOf(after) };
+      const ball = cheer.path.ball("start", "end");
+      return [cheer.path.body("start", "end", crop), ...(ball ? [ball] : [])];
     },
-    get scoresIn() { return cast.hero?.finish ? Math.max(this.path.marks.points - cast.hero.step, 0) / STEPS : null; },
+    get scoresIn() { return cast.hero?.finish ? Math.max(path().marks.points - cast.hero.step, 0) / STEPS : null; },
   };
 }

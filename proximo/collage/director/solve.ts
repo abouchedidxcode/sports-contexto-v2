@@ -3,6 +3,7 @@ import type { AnswerView, Shot } from "../contract";
 import { freeHeight, freeWidth } from "../engine/framing";
 import { followHero, HERO_SPOT, type Hero } from "./hero";
 import type { Trail } from "./moments";
+import type { Box } from "./path";
 import { actionShot, angleFor, foundShot, openness, portraitShot, scaleShot } from "./shots";
 import type { Show } from "./show";
 import { stagingFor, type Picture, type Staging } from "./staging";
@@ -15,6 +16,8 @@ const ROUNDS = 7;
 const STEPS = 12;
 /** The fastest time runs after slow motion, on the way down to the points. */
 const SNAP = 1.4;
+/** Steps before the jump at which the camera starts to go up. */
+const EARLY = 2;
 
 /** What makes one solve look different from the last. The side changes every round, everything grows toward the seventh. */
 interface Plan {
@@ -31,12 +34,12 @@ const planFor = (answer: AnswerView): Plan => {
 };
 
 /**
- * Paper cannons at the edges of the picture, as shares of the open part of the window. Few, big bursts, one after the other. Only the ones low at the
- * sides fire in front of the player, everything else comes down behind them: this is the one moment to look at a face.
+ * Paper cannons, as shares of the open part of the window. Few, big bursts, one after the other. The first two are fountains at the very edges, everything
+ * else goes off and comes down behind the player: this is the one moment to look at a face.
  */
-const CANNONS: readonly { x: number; y: number; falling: boolean; behind: number }[] = [
-  { x: 0.02, y: 0.95, falling: false, behind: -1.2 }, { x: 0.98, y: 0.95, falling: false, behind: -1.2 }, { x: 0.5, y: -0.06, falling: true, behind: 0.7 },
-  { x: 0.1, y: 0.6, falling: false, behind: 0.6 }, { x: 0.9, y: 0.6, falling: false, behind: 0.6 }, { x: 0.3, y: -0.06, falling: true, behind: 0.7 },
+const CANNONS: readonly { x: number; y: number; falling: boolean; behind: number; spread: number }[] = [
+  { x: 0, y: 0.98, falling: false, behind: -0.8, spread: 0.16 }, { x: 1, y: 0.98, falling: false, behind: -0.8, spread: 0.16 }, { x: 0.5, y: -0.06, falling: true, behind: 1.3, spread: 1 },
+  { x: 0.1, y: 0.6, falling: false, behind: 1.2, spread: 0.4 }, { x: 0.9, y: 0.6, falling: false, behind: 1.2, spread: 0.4 }, { x: 0.3, y: -0.06, falling: true, behind: 1.3, spread: 1 },
 ];
 
 /** The paper kit may be able to take the colour out of everything but the player. */
@@ -47,10 +50,19 @@ type Film = (picture: Picture, seconds: number, turn?: number) => void;
 /** A camera on springs has covered all but a hundredth of the way after this many times its own time. */
 const ARRIVED = 4.6;
 
-function shotOf({ stage: { rig } }: Show, { side }: Plan, { path, step }: Hero, picture: Picture, turn = 0): Shot {
+/** What has to be in a picture of the finish. */
+function boxesOf({ path, step, staying }: Hero, { during, crop, ball }: Picture): readonly Box[] {
+  if (during === "now") return [path.runner(step)];
+  if (during === "after") return staying(crop);
+  const flight = ball ? path.ball(...during) : null;
+  return [path.body(...during, crop), ...(flight ? [flight] : [])];
+}
+
+function shotOf({ stage: { rig } }: Show, { side }: Plan, hero: Hero, picture: Picture, turn = 0): Shot {
   /* A wide window has room to the sides, so there the camera can stay flatter. */
   const pitch = picture.pitch > 0 ? picture.pitch * (1 - openness(rig.frame) * 0.3) : picture.pitch;
-  return actionShot(rig.frame, path, picture, { pitch, yaw: (picture.yaw + turn) * side, lens: picture.lens }, step);
+  const angle = { pitch, yaw: (picture.yaw + turn) * side, lens: picture.lens, roll: picture.tilt * hero.path.from };
+  return actionShot(rig.frame, boxesOf(hero, picture), angle, picture.hoop, picture.room);
 }
 
 /**
@@ -71,9 +83,11 @@ export async function solve(show: Show, answer: AnswerView, take: Take, keep: (w
   const film: Film = (picture, seconds, turn = 0) => operator.aim(() => shotOf(show, plan, hero, picture, turn), Math.min(Math.max(ARRIVED / seconds, 1.4), 15), picture.during === "now");
   const trail = show.trail();
 
+  log.mark("uncovering");
   world.crowd("lean", 1);
   show.cue("crowd.murmur", { power: 0.8 });
-  operator.aim(() => portraitShot(rig.frame, HERO_SPOT, 2.7, { pitch: 20 - wide * 4, yaw: side * 5, lens }, 0.16), 6.5);
+  /* The whole court stays in the picture until the hit. So nobody stands between the camera and the player, and everybody is seen going down. */
+  operator.aim(() => scaleShot(show.playing(), 0.95), 4.5);
   const beats = cast.reveal(answer);
   /* A cast that does not tell its moments must not make anybody wait for them. */
   void show.within(beats.done, 9).then(() => show.wait(0.2)).then(() => trail.close());
@@ -87,8 +101,8 @@ export async function solve(show: Show, answer: AnswerView, take: Take, keep: (w
   rig.shake(0.55 + size * 0.15);
   world.crowd("quiet");
   show.cue("crowd.ooh", { power: 0.7 + size * 0.3 });
-  /* One slow push while the paper goes, all the way in, and up along a body that turns out to be taller than the paper was. */
-  operator.aim(() => portraitShot(rig.frame, HERO_SPOT, hero.tall, { pitch: 15 - wide * 3, yaw: side * -3, lens }, 0.02), 2.4);
+  /* The way is free once they are down. Then one push while the paper goes, all the way in, along a body that turns out to be taller than the paper was. */
+  void show.wait(LENGTH.fallen).then(() => operator.aim(() => portraitShot(rig.frame, HERO_SPOT, hero.tall, { pitch: 15 - wide * 3, yaw: side * -3, lens }, 0.02), 3.6));
 
   await show.within(beats.shown, LENGTH.crack + LENGTH.rip + 0.8);
   take.show();
@@ -136,14 +150,14 @@ export async function solve(show: Show, answer: AnswerView, take: Take, keep: (w
   trail.close();
   /* The letters fall off the page and make room for the card. The player stays. */
   void word.letGo();
-  operator.aim(() => foundShot(rig.frame, hero.rest), 3.4);
+  operator.aim(() => foundShot(rig.frame, hero.staying("whole"), hero.tall), 3.4);
 }
 
 /**
  * From bent knees to the frame of the points, whatever the finish looks like. `due` is when the points have to come at the latest. Slow motion is
  * paid from that purse: a long arc hangs just as long as a dunk, and then time snaps forward and the ball drops.
  */
-async function finish({ tempo, cue }: Show, plan: Plan, trail: Trail, film: Film, hero: Hero, due: number): Promise<void> {
+async function finish({ tempo, cue, wait }: Show, plan: Plan, trail: Trail, film: Film, hero: Hero, due: number): Promise<void> {
   const { staging } = plan;
   const { leave, top } = hero.path.marks;
   const stretch = (): void => {
@@ -155,9 +169,13 @@ async function finish({ tempo, cue }: Show, plan: Plan, trail: Trail, film: Film
     const held = Math.min(wanted, Math.max((purse - needed / SNAP) / (1 - rate / SNAP), 0.12));
     tempo.slow(rate, held, 0.12, Math.min(Math.max((needed - held * rate) / Math.max(purse - held, 0.05), 1), SNAP));
   };
-  await trail.reached(["takeoff", "hang", "slam"], LENGTH.greet + LENGTH.runUp + 0.4);
+  const up = trail.reached(["takeoff", "hang", "slam"], LENGTH.greet + LENGTH.runUp + 0.4);
+  await trail.reached(["crouch", "takeoff", "hang", "slam"], LENGTH.greet + 0.4);
+  /* The camera leaves the floor a little before they do, so arms that fly up never hit the edge of the picture. */
+  await Promise.race([up, wait(Math.max(leave - EARLY, 0) / STEPS)]);
+  film(staging.air, Math.max((top - leave + EARLY) / STEPS, 0.25) + 0.1);
+  await up;
   cue("crowd.ooh", { power: 0.5 });
-  film(staging.air, Math.max((top - leave) / STEPS, 0.25) + 0.1);
   if (staging.slow?.on === "takeoff") stretch();
   await trail.reached(["hang", "slam"], LENGTH.air + 0.4);
   if (staging.slow?.on === "hang") stretch();
@@ -181,11 +199,11 @@ function celebrate(show: Show, plan: Plan): void {
   const tints = [palette.spot1, palette.spot2, palette.cream];
   show.cue("confetti", { power: 0.6 + plan.size * 0.4 });
   for (let i = 0; i < plan.confetti; i++) {
-    const { x, y, falling, behind } = CANNONS[i % CANNONS.length] as (typeof CANNONS)[number];
+    const { x, y, falling, behind, spread } = CANNONS[i % CANNONS.length] as (typeof CANNONS)[number];
     void show.wait(i * 0.09).then(() => {
       const depth = rig.screenOf(HERO_SPOT).depth + behind;
       const at = rig.worldAt(frame.left + freeWidth(frame) * x, frame.top + freeHeight(frame) * y, depth, new Vector3());
-      paper.burst("confetti", at, { count: 26, power: falling ? 0.5 : 1.15, up: falling ? 0.15 : 1, spread: falling ? 1 : 0.4, tints });
+      paper.burst("confetti", at, { count: 26, power: falling ? 0.5 : 1.15, up: falling ? 0.15 : 1, spread, tints });
     });
   }
 }

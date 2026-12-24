@@ -14,13 +14,14 @@ export async function pass(show: Show, answer: AnswerView, take: Take): Promise<
   const hero = followHero(show);
   const pitch = 18 - wide * 4;
 
+  log.mark("uncovering");
   world.crowd("quiet");
   operator.aim(() => portraitShot(rig.frame, HERO_SPOT, 2.6, { pitch, yaw: 3, lens }, 0.14), 3);
   const beats = cast.reveal(answer);
   await show.within(beats.shown, TIMING.pass.peel + 1);
   take.show();
   log.mark("named");
-  operator.aim(() => foundShot(rig.frame, hero.rest), 3);
+  operator.aim(() => foundShot(rig.frame, hero.staying("whole"), hero.tall), 3);
   await Promise.all([show.within(beats.done, 1.2), show.wait(TIMING.pass.rest)]);
   world.crowd("murmur", 0.3);
   log.mark("settled");

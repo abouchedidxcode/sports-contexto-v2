@@ -74,9 +74,10 @@ export function createPages(show: Show): Pages {
     },
     async open(round) {
       first = false;
+      /* Whoever stands on the last page rides away on it, so nobody lies down before it can turn. */
+      await show.within(prepare(round.index), PATIENCE);
       leave();
       remember(court, round);
-      await show.within(prepare(round.index), PATIENCE);
       log.mark("opening");
       const motion = world.open(round);
       operator.glide(show.playing, 1.65, { delay: 0.05 });
@@ -103,8 +104,11 @@ export function createPages(show: Show): Pages {
     },
     async finale(event) {
       first = false;
+      const closed = court.round === 0;
+      if (closed) await show.within(prepare(ROUNDS), PATIENCE);
       leave();
-      await takePhoto(show, event, { shot: () => shotFor("finale"), at: book.lineUpAt ?? LINE_UP });
+      await takePhoto(show, event, { shot: () => shotFor("finale"), at: book.lineUpAt ?? LINE_UP, closed });
+      void prepare(1);
     },
   };
 }

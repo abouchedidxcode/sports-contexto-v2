@@ -68,10 +68,12 @@ export interface Shot {
   yaw: number;
   /** Vertical field of view in degrees. Long lenses (20 to 32) keep the collage flat and graphic. */
   lens: number;
+  /** Degrees the whole picture is tilted, for a moment that must not stand still. Above 0 its right side sinks. Leave it out for a level picture. */
+  roll?: number;
 }
 
 /** A direction to look from, without a distance. */
-export type Angle = Pick<Shot, "pitch" | "yaw" | "lens">;
+export type Angle = Pick<Shot, "pitch" | "yaw" | "lens" | "roll">;
 
 export interface CameraRig {
   readonly camera: PerspectiveCamera;
