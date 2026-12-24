@@ -1,5 +1,6 @@
 import { BufferAttribute, BufferGeometry, DoubleSide, DynamicDrawUsage, Group, Mesh, Quaternion, ShaderMaterial, Sphere, Vector2, Vector3, Vector4 } from "three";
 import type { IUniform, Texture } from "three";
+import { RIP } from "../../contract/paper";
 import type { Point, Tear, TearOptions, TearPart } from "../../contract/paper";
 import { registerCaster } from "../light/sun";
 import type { PressRoom } from "../piece";
@@ -21,6 +22,9 @@ const WANDER: Record<TearOptions["manner"], number> = { hit: 0.2, peel: 0.09 };
 const LAYER = 0.004;
 /** The black sheet is drawn this far in front of what it covers. Its shadow falls from where the covered card is, so it does not print dots on it. */
 const COVER = 0.035;
+
+/** Small bits that fly off a blow: some when it cracks, more when it bursts open. */
+const BITS = [{ after: 0, count: 6, power: 0.7, up: 0.7 }, { after: RIP.cracked, count: 13, power: 1.05, up: 0.75 }] as const;
 
 /** `dark` holds only the strips that cast a shadow right now. */
 interface Sheet { mesh: Mesh<BufferGeometry, ShaderMaterial>; cut: StripCut; courses: Course[]; position: BufferAttribute; normal: BufferAttribute; dark: BufferGeometry }
@@ -94,7 +98,7 @@ export function createTear(room: PressRoom, options: TearOptions): Tear {
     const dark = new BufferGeometry();
     dark.setAttribute("position", position);
     dark.setIndex(new BufferAttribute(new Uint32Array(cut.count), 1).setUsage(DynamicDrawUsage));
-    registerCaster(mesh, () => dark, room.sun.plain);
+    registerCaster(mesh, () => dark, room.sun.loose);
     object.add(mesh);
     const orderOf = (strip: Strip): { order: number } => sectors.find((sector) => sector.left === strip.left && sector.right === strip.right) ?? { order: 0 };
     return { mesh, cut, courses: cut.strips.map((strip) => courseOf(strip, manner, orderOf(strip), sectors.length, random)), position, normal, dark };
@@ -103,6 +107,14 @@ export function createTear(room: PressRoom, options: TearOptions): Tear {
   const start = manner === "hit" ? 0 : cuts.reduce((least, cut) => Math.min(least, ...cut.strips.map((strip) => strip.near)), Infinity);
   const moment: Moment = { hinge: 0, radius: 1, most: 3, loose: -1 };
   let last = -1;
+  let bits = manner === "hit" ? 0 : BITS.length;
+  const litter = (amount: number): void => {
+    const next = BITS[bits];
+    if (!next || amount <= next.after) return;
+    bits++;
+    const { count, power, up: rise } = next;
+    room.burst("scraps", point.set(pole[0], pole[1], (cuts[0]?.depth ?? 0) + 0.12).applyMatrix4(object.matrixWorld).clone(), { count, power, up: rise, spread: 0.8, aside: true, tints: [options.paper ?? STOCK_TINT[options.stock ?? "black"]] });
+  };
 
   const place = (sheet: Sheet, seconds: number, floor: readonly [number, number, number, number]): void => {
     const { cut, courses } = sheet;
@@ -166,6 +178,7 @@ export function createTear(room: PressRoom, options: TearOptions): Tear {
     const seconds = secondsAt(manner, Math.max(amount, 0));
     cracks.forEach((crack, i) => { (lines[i] as Vector4).x = amount <= 0 ? start - 9 : crackFront(manner, seconds, crack.speed, start, reach); });
     object.updateWorldMatrix(true, false);
+    litter(amount);
     const world = object.matrixWorld.elements;
     up.set(world[1], world[5], world[9]);
     const size = up.length() || 1;

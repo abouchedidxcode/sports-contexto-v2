@@ -1,5 +1,7 @@
 import { Mesh, Vector4 } from "three";
-import type { CutShape, Piece, PieceOptions, Point, Print } from "../contract/paper";
+import type { Vector3 } from "three";
+import type { BurstKind, CutShape, Piece, PieceOptions, Point, Print } from "../contract/paper";
+import type { Toss } from "./burst/flock";
 import { RECTANGLE, rippedSheet } from "./cut/outline";
 import type { CutSize } from "./cut/cutter";
 import { Sheet } from "./cut/store";
@@ -32,6 +34,7 @@ export interface PressRoom {
   readonly sheets: SheetStore;
   readonly sun: Sun;
   readonly halo: Halo;
+  burst(kind: BurstKind, at: Vector3, options?: Toss): void;
   track(piece: Piece): void;
   untrack(piece: Piece): void;
 }

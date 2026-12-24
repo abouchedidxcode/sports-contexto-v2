@@ -12,13 +12,14 @@ const DOTS: Record<Quality, number> = { low: 512, mid: 1024, high: 1024 };
 
 /**
  * The shadow picture is taken from the sun but laid out on the floor: every caster is pushed down along the light until it lies on y = 0.
- * red: something is in the way. green: how high it is. blue: how close to the floor it is, for contact shadows.
+ * red: something is in the way. green: how high it is. blue: how close to the floor it stands, for contact shadows (not for loose paper lying about).
  */
-const SHADE_VERTEX = /* glsl */ `
+const shadeVertex = (placed: string): string => /* glsl */ `
 #ifdef PAPER
 attribute vec2 rim;
 ${BEND}
 #endif
+${placed}
 uniform vec4 pkSunArea;
 uniform vec4 pkSunSlope;
 varying float vHigh;
@@ -36,6 +37,11 @@ void main() {
   world = instanceMatrix * world;
   #endif
   world = modelMatrix * world;
+  #ifdef PLACED
+  world = vec4(pkPlace(), 1.0);
+  /* Paper high in the air leaves no shadow, or it would print spots on the faces below. */
+  if (pkThere < 0.5 || world.y > 0.8) world.y = -1000.0;
+  #endif
   vHigh = world.y;
   vec2 at = (world.xz - pkSunSlope.xy * world.y - pkSunArea.xy) * pkSunArea.z;
   gl_Position = vec4(at * 2.0, 0.98 - clamp(world.y / pkSunSlope.w, 0.0, 1.0) * 1.9, 1.0);
@@ -44,7 +50,7 @@ const SHADE_FRAGMENT = /* glsl */ `
 uniform vec4 pkSunSlope;
 varying float vHigh;
 varying float vFar;
-void main() { if (vFar < -0.001) discard; gl_FragColor = vec4(1.0, clamp(vHigh / pkSunSlope.w, 0.0, 1.0), exp(-max(vHigh, 0.0) * 5.0), 1.0); }`;
+void main() { if (vFar < -0.001) discard; gl_FragColor = vec4(1.0, clamp(vHigh / pkSunSlope.w, 0.0, 1.0), CONTACT * exp(-max(vHigh, 0.0) * 5.0), 1.0); }`;
 
 export interface Caster { readonly mesh: Mesh; readonly lean: BufferGeometry; readonly material: Material }
 
@@ -52,8 +58,12 @@ export interface Sun {
   readonly uniforms: { pkSun: IUniform<Texture>; pkSunArea: IUniform<Vector4>; pkSunSlope: IUniform<Vector4>; pkToLight: IUniform<Vector3> };
   /** The shadow drawing of anything whose points are already where they should be. */
   readonly plain: Material;
+  /** The same for paper that flies or lies about: no dark spot where it touches the floor. */
+  readonly loose: Material;
   /** The shadow drawing of a piece that can bend. `bend` is shared with its print. */
   casterMaterial(bend: IUniform<Vector4>): Material;
+  /** The shadow drawing of something whose vertex shader finds its own place. `glsl` has `vec3 pkPlace()`, in the world, and sets `pkThere`. */
+  placedMaterial(glsl: string, uniforms: Record<string, IUniform>): Material;
   /** Draw the shadows again if anything that casts one has moved. */
   update(scene: Object3D, quality: Quality): void;
   /** Something changed that cannot be seen from its place in the world, such as a bend or a new cut. */
@@ -81,8 +91,9 @@ export function createSun(renderer: WebGLRenderer): Sun {
   table.matrixWorldAutoUpdate = false;
   const eye = new OrthographicCamera(-500, 500, 500, -500, -500, 500);
   const base = { pkSunArea: uniforms.pkSunArea, pkSunSlope: uniforms.pkSunSlope };
-  const make = (extra: Record<string, IUniform>, paper: boolean): ShaderMaterial => new ShaderMaterial({ uniforms: { ...base, ...extra }, defines: paper ? { PAPER: "" } : {}, vertexShader: SHADE_VERTEX, fragmentShader: SHADE_FRAGMENT, side: DoubleSide, blending: NoBlending });
-  const plain = make({}, false);
+  const make = (extra: Record<string, IUniform>, defines: Record<string, string>, placed = ""): ShaderMaterial => new ShaderMaterial({ uniforms: { ...base, ...extra }, defines: { CONTACT: "1.0", ...defines }, vertexShader: shadeVertex(placed), fragmentShader: SHADE_FRAGMENT, side: DoubleSide, blending: NoBlending });
+  const plain = make({}, {});
+  const loose = make({}, { CONTACT: "0.0" });
   const seen = new Map<Mesh, Matrix4>();
   const casters: Mesh[] = [];
   const clear = new Color();
@@ -132,7 +143,9 @@ export function createSun(renderer: WebGLRenderer): Sun {
   return {
     uniforms,
     plain,
-    casterMaterial: (bend) => make({ uBend: bend }, true),
+    loose,
+    casterMaterial: (bend) => make({ uBend: bend }, { PAPER: "" }),
+    placedMaterial: (glsl, extra) => make(extra, { PLACED: "", CONTACT: "0.0" }, glsl),
     update(scene, quality) {
       const dots = DOTS[quality];
       if (target.width !== dots) { target.setSize(dots, dots); stale = true; }
@@ -144,6 +157,6 @@ export function createSun(renderer: WebGLRenderer): Sun {
     },
     touch: () => { stale = true; },
     restore: () => { stale = true; },
-    dispose() { target.dispose(); plain.dispose(); seen.clear(); },
+    dispose() { target.dispose(); plain.dispose(); loose.dispose(); seen.clear(); },
   };
 }

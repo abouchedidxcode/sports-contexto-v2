@@ -43,19 +43,25 @@ export function createPaperKit(stage: PaperStage): PaperKit {
   const halo = new Halo(stage.renderer, stage.scene, sun.uniforms.pkToLight);
   const sheets = new SheetStore();
   const pieces = new Set<Piece>();
+  const flocks = new Map<BurstKind, Flock>();
+  const plates = new Map<string, ReturnType<typeof jerseyPlate>>();
+  let quality = stage.quality;
+  let now = 0;
+  const burst: PressRoom["burst"] = (kind, at, options = {}) => {
+    let flock = flocks.get(kind);
+    if (!flock) { flock = createFlock(kind, shared, sun, () => stage.random(), SHARE[quality]); flocks.set(kind, flock); stage.scene.add(flock.mesh); }
+    flock.throwUp(at, options, now);
+  };
   const room: PressRoom = {
     shared,
     random: () => stage.random(),
     sheets,
     sun,
     halo,
+    burst,
     track: (piece) => { pieces.add(piece); },
     untrack: (piece) => { pieces.delete(piece); },
   };
-  const flocks = new Map<BurstKind, Flock>();
-  const plates = new Map<string, ReturnType<typeof jerseyPlate>>();
-  let quality = stage.quality;
-  let now = 0;
 
   const cover = (geometry: BufferGeometry, options: CoverOptions): Piece => {
     const print: Print = { ...defaultPrint(options.print?.stock ?? "cream"), ...options.print };
@@ -97,11 +103,7 @@ export function createPaperKit(stage: PaperStage): PaperKit {
       if (!plate) { plate = jerseyPlate(code); plates.set(code, plate); }
       return plate.texture;
     },
-    burst(kind, at, options = {}) {
-      let flock = flocks.get(kind);
-      if (!flock) { flock = createFlock(kind, shared, () => stage.random(), SHARE[quality]); flocks.set(kind, flock); stage.scene.add(flock.mesh); }
-      flock.throwUp(at, options, now);
-    },
+    burst,
     hush(amount) { hush.value = Math.min(1, Math.max(0, amount)); },
     update(clock: StageClock) {
       now = clock.now;
