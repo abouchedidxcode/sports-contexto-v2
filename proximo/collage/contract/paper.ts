@@ -40,6 +40,8 @@ export interface Print {
   flats?: Texture | null;
   /** Goes with `flats`. Red: ink line, 0 none to 1 black. Green: shade, 0 lit to 1 black, printed as dots. Alpha: the figure without its cream border. */
   plate?: Texture | null;
+  /** 1 keeps its colours while the rest of the stage is hushed. */
+  loud?: number;
 }
 
 export interface PieceOptions {
@@ -82,19 +84,41 @@ export interface Piece {
   dispose(): void;
 }
 
-export interface TearOptions {
+/** One sheet that takes part in a rip. */
+export interface TearPart {
   shape: CutShape;
   height: number;
   origin?: Point;
+  /** Its alpha says where the paper goes, for a sheet that leaves the cream border of a cut-out alone. The figure's `plate`, or its photo. */
+  mask?: Texture | null;
+  /** Place of its origin, for a head that sits on a body. World units, y up. */
+  at?: Point;
+  /** How far in front of the origin the covered card stands. */
+  depth?: number;
+}
+
+export interface TearOptions extends TearPart {
   /** Where the rip starts, as a fraction of the picture. */
   from: Point;
-  /** How many strips it comes off in. */
+  /** How many strips it comes off in. Default 8 for a hit, 4 for a peel. */
   strips?: number;
   stock?: Stock;
   paper?: string;
+  back?: Stock;
+  /** Several sheets that rip together, such as body and head. `from` then counts in the first one, and `shape` and `height` are not used. */
+  parts?: readonly TearPart[];
+  /** Same seed, same rip. */
+  seed?: number;
   /** hit: blown off by an impact. peel: pulled off slowly by hand. */
   manner: "hit" | "peel";
 }
+
+/**
+ * Where a rip is at some amounts of `progress`. Up to `cracked` the paper only splits and holds on (0.3 s for a hit). At `open` nothing hides
+ * the player any more (0.85 s for a hit, 1.35 s for a peel). At `landed` every strip lies on the floor (about a second later): stay there to
+ * leave them lying. 1 takes them away.
+ */
+export const RIP = { cracked: 0.15, open: 0.6, landed: 0.95 } as const;
 
 /** A sheet lying over a shape that rips away in strips. Drive it forward from 0 (whole) to 1 (gone). */
 export interface Tear {
@@ -157,6 +181,8 @@ export interface PaperKit {
   burst(kind: BurstKind, at: Vector3, options?: { count?: number; power?: number; tints?: readonly string[]; up?: number; spread?: number }): void;
   /** For shaders of your own that should look like the same paper in the same light. */
   readonly shade?: PaperShade;
+  /** 0 is the normal print. 1 turns everything on the stage into dark newsprint, except pieces printed with `loud: 1`, letters and flying paper. */
+  hush?(amount: number): void;
   /** After everything has moved and before the picture is drawn. Draws the shadows. */
   update(clock: StageClock): void;
   /** The device needs less, or can do more. */

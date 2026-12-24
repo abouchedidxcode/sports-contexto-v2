@@ -62,7 +62,7 @@ export function createLetters(room: PressRoom, word: string, options: LetterOpti
     const width = height * (letter === "I" || letter === "1" ? 0.55 : letter === "W" || letter === "M" ? 1.05 : 0.82);
     const plate = createPlate((160 * width) / height, 160);
     writeCentred(plate, letter, FACES[face] as (size: number) => string, { x: plate.canvas.width * 0.14, y: 24, width: plate.canvas.width * 0.72, height: 112 });
-    const piece = createPiece(room, { shape: { aspect: width / height, outline: snipped(0.07, random() * 1e9) }, height, origin: [0.5, 0.5], thickness: 0.02, flex: 3, print: { ink: plate.texture, paper, inkTone } });
+    const piece = createPiece(room, { shape: { aspect: width / height, outline: snipped(0.07, random() * 1e9) }, height, origin: [0.5, 0.5], thickness: 0.02, flex: 3, print: { ink: plate.texture, paper, inkTone, loud: 1 } });
     const dispose = piece.dispose.bind(piece);
     piece.dispose = () => { plate.texture.dispose(); dispose(); };
     piece.object.position.set(at + width / 2, (random() - 0.5) * size * 0.12, index * 0.004);

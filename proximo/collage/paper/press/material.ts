@@ -68,7 +68,7 @@ export function printMaterial(shared: SharedInk, print: Print, look: SheetLook):
     ...shared,
     uInk: plate(), uKey: plate(), uPhoto: plate(), uFlats: plate(), uPlate: plate(),
     uHas: { value: new Vector4() }, uMore: { value: new Vector4(0, look.flat ? 1 : 0, look.receives ? (look.casts ? OWN_SHADOW : 0.004) : NO_SHADOW, look.sheer ?? 0) }, uMix: { value: new Vector4() },
-    uPress: { value: new Vector4(look.pitch, look.crease, look.fibre, 0) }, uSize: { value: new Vector4(look.width, look.height, 0, 0) }, uSeed: { value: look.seed }, uBend: { value: new Vector4() }, uHold: { value: 0 },
+    uPress: { value: new Vector4(look.pitch, look.crease, look.fibre, 0) }, uSize: { value: new Vector4(look.width, look.height, 0, 0) }, uSeed: { value: look.seed }, uBend: { value: new Vector4() }, uHold: { value: 0 }, uLoud: { value: 0 },
     uPaper: tint(), uBack: tint(), uInkTone: tint(), uSpot1: tint(), uSpot2: tint(), uSpot3: tint(),
   };
   const sheer = (look.sheer ?? 0) > 0;
@@ -91,6 +91,7 @@ export function printMaterial(shared: SharedInk, print: Print, look: SheetLook):
     if (next.blackout !== undefined) mix.y = next.blackout;
     if (next.slip !== undefined) mix.z = next.slip;
     if (next.lift !== undefined) mix.w = next.lift;
+    if (next.loud !== undefined) uniforms.uLoud.value = next.loud;
     if (next.inkTone !== undefined) printColour(next.inkTone, uniforms.uInkTone.value);
   };
   apply(print);

@@ -43,14 +43,14 @@ export class TriangleList {
 
 const NEAR = 1e-6;
 
-/** Cut every triangle along one straight line across the sheet, so the paper can fold there. `axis` 0 is x, 1 is y. */
-export function splitAlong(source: TriangleList, target: TriangleList, axis: 0 | 1, line: number): void {
+/** Cut every triangle along one straight line across the sheet, so the paper can fold there. The line is where `x * wayX + y * wayY` is `line`. */
+export function splitAlong(source: TriangleList, target: TriangleList, wayX: number, wayY: number, line: number): void {
   target.clear();
   target.room(source.size * 3);
   const from = source.data;
   for (let at = 0; at < source.size; at += STRIDE * 3) {
     const corner = [at, at + STRIDE, at + STRIDE * 2] as const;
-    const side = (index: number): number => { const value = (from[(corner[index] as number) + axis] as number) - line; return Math.abs(value) < NEAR ? 0 : value; };
+    const side = (index: number): number => { const point = corner[index] as number; const value = (from[point] as number) * wayX + (from[point + 1] as number) * wayY - line; return Math.abs(value) < NEAR ? 0 : value; };
     const [a, b, c] = [side(0), side(1), side(2)];
     if (Math.max(a, b, c) <= 0 || Math.min(a, b, c) >= 0) { target.copy(from, corner[0]); target.copy(from, corner[1]); target.copy(from, corner[2]); continue; }
     /* Turn the triangle until its first corner is alone on its side of the line, or lies on it. */
@@ -69,5 +69,17 @@ export function splitAlong(source: TriangleList, target: TriangleList, axis: 0 |
     target.copy(from, p); target.mix(from, p, q, toQ); target.mix(from, p, r, toR);
     target.mix(from, p, q, toQ); target.copy(from, q); target.copy(from, r);
     target.mix(from, p, q, toQ); target.copy(from, r); target.mix(from, p, r, toR);
+  }
+}
+
+/** Keep the triangles beyond a line the list has already been split along. */
+export function keepBeyond(source: TriangleList, target: TriangleList, wayX: number, wayY: number, line: number): void {
+  target.clear();
+  target.room(source.size);
+  const from = source.data;
+  for (let at = 0; at < source.size; at += STRIDE * 3) {
+    let sum = 0;
+    for (let i = 0; i < 3; i++) sum += (from[at + i * STRIDE] as number) * wayX + (from[at + i * STRIDE + 1] as number) * wayY;
+    if (sum / 3 > line) for (let i = 0; i < 3; i++) target.copy(from, at + i * STRIDE);
   }
 }

@@ -54,10 +54,28 @@ body.recut(next.shape, { height: next.height, origin: next.origin }); // texture
 
 ## Rip
 ```ts
-const sheet = paper.tear({ shape, height, origin, from: [0.45, 0.35], strips: 7, manner: "hit" });
-sheet.object.position.z = 0.03; figure.add(sheet.object);
-sheet.progress(share); // 0 whole, 1 gone. Drive it with plain linear time: about 0.8 s for a hit, 2.4 s for a peel.
+import { RIP } from "../contract";
+const sheet = paper.tear({
+  shape: body.shape, height: body.height, manner: "hit", from: [0.52, 0.4],      // from: point of impact, in the first part
+  parts: [
+    { shape: body.shape, height: body.height, origin: body.origin, mask: body.ink },                       // mask: black only inside the cream border
+    { shape: head.shape, height: head.height, origin: head.pin, mask: head.photo, at: [x, y], depth: 0.05 }, // where the head sits on the body
+  ],
+});
+card.add(sheet.object);            // same place as the body, no offset: the sheet lies in front by itself
+body.print({ blackout: 0 }); head.print({ blackout: 0 }); // in the same step: the sheet looks exactly like the blackout it replaces
+sheet.progress(amount);            // 0 whole, 1 gone. Call it once per held pose.
 ```
+| `progress` | What happens | Made for |
+|---|---|---|
+| 0 to `RIP.cracked` (0.15) | A star cracks open at the impact, runs to the edges and lets the first colour through. Everything still hangs on. | hit 0.3 s |
+| to `RIP.open` (0.6) | Strips are thrown open on their last fibres, tear loose and fly to both sides. The face is free at about 0.36. | hit 0.85 s, peel 1.35 s |
+| to `RIP.landed` (0.95) | They float down and lie on the floor (y = 0 of the world). Stay here to leave them lying until the page turns. | about 1 s |
+| 1 | Gone. | |
+
+`peel` starts at `from` (top edge, `[0.5, 0]`) and pulls strips off one after another. Same `seed`, same rip. Making a sheet takes a few milliseconds, so make it hidden before it is needed.
+
+`paper.hush(1)` turns the stage into dark newsprint while the rip runs. Print body and head with `loud: 1` and the player is the only colour on the page.
 
 ## Your own shaders on the same paper (`paper.shade`)
 ```ts
@@ -75,11 +93,11 @@ All colours are print values, all places `at` are world units on the sheet. Call
 | `float pkLight(vec3 world, vec3 normal)` | 1 in the light, 0 in shadow, soft. Holds the shadows of everything with `castShadow`. |
 | `vec3 pkShade(vec3 tone, float light, vec2 at)` | A shaded tone as dots. `pkShadeWith(..., pitch)` for another dot size. |
 | `vec4 pkTorn(vec3 printed, float far, vec2 at, float width)` | A ripped edge. `far` is the distance from the tear line, positive on the sheet. Alpha says how much paper is left. |
-| `void pkFinish(vec3 tone, float alpha)` | Writes the pixel. |
+| `void pkFinish(vec3 tone, float alpha)` | Writes the pixel, and turns it to newsprint while the stage is hushed. `pkFinishLoud(tone, alpha, 1.0)` keeps the colour. |
 
 Meshes that move in the vertex shader need a `customDepthMaterial`, or their shadow stays behind. In its vertex shader end with
 `vec2 at = (world.xz - pkSunSlope.xy * world.y - pkSunArea.xy) * pkSunArea.z; gl_Position = vec4(at * 2.0, 0.98 - clamp(world.y / pkSunSlope.w, 0.0, 1.0) * 1.9, 1.0);`
 and write `vec4(1.0, world.y / pkSunSlope.w, exp(-max(world.y, 0.0) * 5.0), 1.0)`. Call it again with `material.needsUpdate` never, just move the mesh or its instances.
 
 ## State
-Real: stock, creases, print dots, newsprint, cast and contact shadows, pressed card edges, recut bodies. Coming, without any change to the calls: torn fibre, the rip, tape, magazine typefaces, better bursts.
+Real: stock, creases, print dots, newsprint, cast and contact shadows, pressed card edges, recut bodies. The rip, both manners. Coming, without any change to the calls: torn fibre on sheets and tags, tape, magazine typefaces, better bursts.

@@ -1,12 +1,12 @@
 import { Group } from "three";
 import type { Object3D } from "three";
-import type { CutShape, Piece, Point } from "@/collage/contract";
+import type { CutShape, Piece, Point, TearPart } from "@/collage/contract";
 import type { Bench } from "../bench";
 import { mannequin, POSES } from "../mannequin";
 import type { Colours } from "../mannequin";
 import { traceCut } from "../trace";
 
-export interface Actor { root: Object3D; body: Piece; head: Piece | null; shape: CutShape; height: number; origin: Point; news(share: number): void }
+export interface Actor { root: Object3D; body: Piece; head: Piece | null; shape: CutShape; height: number; origin: Point; /** Everything black paper can lie on. */ cover: TearPart[]; news(share: number): void }
 
 const cuts = new Map<string, CutShape>();
 
@@ -39,6 +39,7 @@ export async function actor(bench: Bench, pose: keyof typeof POSES, colours: Col
   const body = bench.paper.piece({ shape, height: made.height, origin: made.origin, flex: 6, print: { flats: made.flats, plate: made.plate, news } });
   root.add(body.object);
   let head: Piece | null = null;
+  const cover: TearPart[] = [{ shape, height: made.height, origin: made.origin, mask: made.plate }];
   if (face) {
     const path = `faces/${face}.webp`;
     const [cut, photo] = await Promise.all([photoShape(path), bench.texture(path, true)]);
@@ -47,8 +48,9 @@ export async function actor(bench: Bench, pose: keyof typeof POSES, colours: Col
       head = bench.paper.piece({ shape: cut, height: size, origin: [0.5, 0.9], print: { photo, news } });
       head.object.position.set((made.neck[0] - made.origin[0]) * made.width, (made.origin[1] - made.neck[1]) * made.height, 0.04);
       root.add(head.object);
+      cover.push({ shape: cut, height: size, origin: [0.5, 0.9], mask: photo, at: [head.object.position.x, head.object.position.y], depth: head.object.position.z });
     }
   }
   bench.scene.add(root);
-  return { root, body, head, shape, height: made.height, origin: made.origin, news(share) { body.print({ news: share }); head?.print({ news: share }); } };
+  return { root, body, head, shape, height: made.height, origin: made.origin, cover, news(share) { body.print({ news: share }); head?.print({ news: share }); } };
 }

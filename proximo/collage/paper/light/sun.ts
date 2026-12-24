@@ -45,6 +45,8 @@ export interface Caster { readonly mesh: Mesh; readonly lean: BufferGeometry; re
 
 export interface Sun {
   readonly uniforms: { pkSun: IUniform<Texture>; pkSunArea: IUniform<Vector4>; pkSunSlope: IUniform<Vector4>; pkToLight: IUniform<Vector3> };
+  /** The shadow drawing of anything whose points are already where they should be. */
+  readonly plain: Material;
   /** The shadow drawing of a piece that can bend. `bend` is shared with its print. */
   casterMaterial(bend: IUniform<Vector4>): Material;
   /** Draw the shadows again if anything that casts one has moved. */
@@ -124,6 +126,7 @@ export function createSun(renderer: WebGLRenderer): Sun {
 
   return {
     uniforms,
+    plain,
     casterMaterial: (bend) => make({ uBend: bend }, true),
     update(scene, quality) {
       const dots = DOTS[quality];

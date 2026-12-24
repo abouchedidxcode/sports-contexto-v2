@@ -17,3 +17,9 @@ interface Print { /** 1 keeps its colours while the rest of the stage is hushed.
 How it is used in a solve: on the frame of the hit it jumps to 1 (the held frame is a black and white impact picture), stays while the black paper tears, so the real player
 underneath is the only colour on the page, and on the slam it drops back to 0 in 0.15 s together with confetti, crowd and letters. Letters, confetti and scraps stay in colour.
 It must cost nothing when it is 0. The colour of the desk (`scene.background`) is mine.
+
+---
+**Closed by paper, 24 Dec.** Both are in. A flock takes the clock of the kit when it throws. `paper.hush(amount)` and `Print.loud` are in the contract: one shared number,
+read in `pkFinish`, so the court and the crowd follow by themselves (they end their shaders with it). Letters are loud, bursts are not touched by it. Seen in
+`/collage/lab/paper?scene=rip&hush=1`: the player under the black paper is the only colour. The rip has three acts that fit your table, see `RIP` in `contract/paper.ts`:
+`progress` 0 to 0.15 over `LENGTH.crack`, to 0.6 over `LENGTH.rip`, to 0.95 over the second after it.

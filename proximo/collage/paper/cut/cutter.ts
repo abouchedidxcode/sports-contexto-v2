@@ -100,9 +100,9 @@ export function cutSheet(shape: CutShape, size: CutSize): Cut {
 
   const rows = Math.max(0, Math.round(size.flex));
   const columns = rows ? Math.max(2, Math.round(rows * Math.min(1.5, width / height))) : 0;
-  const fold = (axis: 0 | 1, line: number): void => { splitAlong(list, spare, axis, line); [list, spare] = [spare, list]; };
-  for (let i = 1; i < rows; i++) fold(1, (origin[1] - i / rows) * height);
-  for (let i = 1; i < columns; i++) fold(0, (i / columns - origin[0]) * width);
+  const fold = (wayX: number, wayY: number, line: number): void => { splitAlong(list, spare, wayX, wayY, line); [list, spare] = [spare, list]; };
+  for (let i = 1; i < rows; i++) fold(0, 1, (origin[1] - i / rows) * height);
+  for (let i = 1; i < columns; i++) fold(1, 0, (i / columns - origin[0]) * width);
 
   const half = thickness / 2;
   const faces = list.size / 7;

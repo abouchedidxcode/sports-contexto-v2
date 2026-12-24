@@ -38,6 +38,7 @@ uniform vec4 uMore;   // photo is stored as light, sheet has no thickness, how m
 uniform vec4 uMix;    // news, blackout, slip, lift
 uniform vec4 uPress;  // dot pitch, crease, fibre width of rips, stock is black
 uniform float uHold;  // share of flat tone that stays in the dots
+uniform float uLoud;  // keeps its colours while the stage is hushed
 uniform vec4 uSize;
 uniform vec4 uSeed;   // place on the big sheet, direction of the slip
 uniform vec3 uPaper;
@@ -158,5 +159,5 @@ void main() {
   }
   tone *= mix(0.42, 1.0, turned) * (1.0 + (dot(n, pkToLight) - 0.43) * 0.05);
   if (alpha < 0.02) discard;
-  pkFinish(tone, alpha);
+  pkFinishLoud(tone, alpha, uLoud);
 }`;

@@ -34,7 +34,8 @@ const SHARE: Record<Quality, number> = { low: 0.4, mid: 0.7, high: 1 };
 export function createPaperKit(stage: PaperStage): PaperKit {
   const stock = createStock(stage.renderer);
   const sun = createSun(stage.renderer);
-  const shared: SharedInk = { pkStock: { value: stock.texture }, ...sun.uniforms };
+  const hush = { value: 0 };
+  const shared: SharedInk = { pkStock: { value: stock.texture }, pkHush: hush, ...sun.uniforms };
   const shade: PaperShade = { uniforms: shared, glsl: PK };
   const sheets = new SheetStore();
   const pieces = new Set<Piece>();
@@ -49,6 +50,7 @@ export function createPaperKit(stage: PaperStage): PaperKit {
   const flocks = new Map<BurstKind, Flock>();
   const plates = new Map<string, ReturnType<typeof jerseyPlate>>();
   let quality = stage.quality;
+  let now = 0;
 
   const cover = (geometry: BufferGeometry, options: CoverOptions): Piece => {
     const print: Print = { ...defaultPrint(options.print?.stock ?? "cream"), ...options.print };
@@ -92,9 +94,11 @@ export function createPaperKit(stage: PaperStage): PaperKit {
     burst(kind, at, options = {}) {
       let flock = flocks.get(kind);
       if (!flock) { flock = createFlock(kind, shared, () => stage.random(), SHARE[quality]); flocks.set(kind, flock); stage.scene.add(flock.mesh); }
-      flock.throwUp(at, options);
+      flock.throwUp(at, options, now);
     },
+    hush(amount) { hush.value = Math.min(1, Math.max(0, amount)); },
     update(clock: StageClock) {
+      now = clock.now;
       for (const flock of flocks.values()) flock.update(clock);
       stage.scene.updateMatrixWorld();
       sun.update(stage.scene, quality);

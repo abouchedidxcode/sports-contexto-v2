@@ -8,6 +8,7 @@ uniform sampler2D pkSun;
 uniform vec4 pkSunArea;
 uniform vec4 pkSunSlope;
 uniform vec3 pkToLight;
+uniform float pkHush;
 const vec3 pkInkBlack = vec3(0.090, 0.071, 0.059);
 
 /* The sheet under this pixel. x: fibre, -1 dark to 1 light. y: wear, 0 to 1. z: crease, -1 in shade to 1 in the light. w: soft clumps, 0 to 1. */
@@ -123,8 +124,18 @@ vec4 pkTorn(vec3 printed, float far, vec2 at, float width) {
   return vec4(mix(pulp, printed, print), keep);
 }
 
+/* While the stage is hushed everything turns into dark newsprint, except what is loud (1). */
+vec3 pkHushed(vec3 tone, float loud) {
+  float quiet = pkHush * (1.0 - loud);
+  if (quiet <= 0.0) return tone;
+  float grey = pkLuma(tone);
+  grey = mix(grey, smoothstep(0.02, 0.92, grey), 0.6);
+  return mix(tone, vec3(1.0, 0.955, 0.87) * grey * 0.64, quiet);
+}
+
 /* Print value to picture. The last call of every fragment shader. */
-void pkFinish(vec3 tone, float alpha) {
-  gl_FragColor = vec4(pkToLinear(clamp(tone, 0.0, 1.0)), alpha);
+void pkFinishLoud(vec3 tone, float alpha, float loud) {
+  gl_FragColor = vec4(pkToLinear(clamp(pkHushed(tone, loud), 0.0, 1.0)), alpha);
   #include <colorspace_fragment>
-}`;
+}
+void pkFinish(vec3 tone, float alpha) { pkFinishLoud(tone, alpha, 0.0); }`;

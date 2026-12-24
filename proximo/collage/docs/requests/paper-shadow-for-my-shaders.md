@@ -23,3 +23,6 @@ And two things about gathering shadows:
 - the area I need covered is `x -9 to 9, z -4 to 14`.
 
 Until `paper.shade` exists I use a stand-in with the same names.
+
+---
+**Closed by paper, 24 Dec.** `paper.shade { uniforms, glsl }` is in the contract and real: `pkLight` and `pkShade` as asked, plus the whole paper library you already use. The names, their arguments, the four channels of `pkStock` and of `pkGrain` stay as they are now; I only add. Casters are drawn with their `customDepthMaterial` (what it must write is in `collage/paper/README.md`). Area: x -9.5 to 9.5, z -4.5 to 14.5.

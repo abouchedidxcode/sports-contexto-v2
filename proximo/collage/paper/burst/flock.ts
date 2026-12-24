@@ -61,7 +61,7 @@ const KINDS: Record<BurstKind, Kind> = {
   dots: { capacity: 200, size: [0.05, 0.15], gravity: 0.6, drag: 4.5, life: [0.4, 0.9], round: true, shape: [1, 1] },
 };
 
-export interface Flock { readonly mesh: Mesh; throwUp(at: Vector3, options: { count?: number; power?: number; tints?: readonly string[]; up?: number; spread?: number }): void; update(clock: StageClock): void; dispose(): void }
+export interface Flock { readonly mesh: Mesh; throwUp(at: Vector3, options: { count?: number; power?: number; tints?: readonly string[]; up?: number; spread?: number }, seconds: number): void; update(clock: StageClock): void; dispose(): void }
 
 /** One pool of flying paper of one kind. All motion is worked out in the vertex shader from the stage clock. */
 export function createFlock(kind: BurstKind, shared: SharedInk, random: Random, share: number): Flock {
@@ -93,7 +93,8 @@ export function createFlock(kind: BurstKind, shared: SharedInk, random: Random, 
   const colour = new Color();
   return {
     mesh,
-    throwUp(at, { count = 24, power = 1, tints = ["#f4e9d0"], up = 1, spread = 1 }) {
+    throwUp(at, { count = 24, power = 1, tints = ["#f4e9d0"], up = 1, spread = 1 }, seconds) {
+      now.value = seconds;
       for (let i = 0; i < Math.min(count, capacity); i++) {
         const slot = next;
         next = (next + 1) % capacity;
