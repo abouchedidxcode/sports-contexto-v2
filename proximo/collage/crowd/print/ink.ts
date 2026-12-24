@@ -22,6 +22,8 @@ varying vec4 vInk;          // cloth tone, cloth plate, hat plate, skin tone
 varying vec4 vMood;         // light, glow, flash, height above the seat
 varying vec2 vPart;         // part, 1 for heads
 ${FOLD}
+/* Black below the picture, so nobody ends above the card in front of them. */
+const float LEGS = 0.25;
 mat2 turnBy(float a) { float c = cos(a), s = sin(a); return mat2(c, s, -s, c); }
 void main() {
   int who = int(seat.x + 0.5), part = int(seat.y + 0.5);
@@ -50,7 +52,7 @@ void main() {
   /* Whoever is off the bench still has legs down there, in the dark. */
   float hop = now.w / stand.w;
   vMood = vec4(more.x, way.y, way.z, head ? 1.0 : at.y - 0.3);
-  if (!head && corner.y < 0.5) { at.y -= hop; vMood.w -= hop; vAt.y += hop * (part < 4 ? ${number(FAR.density)} : density); }
+  if (!head && corner.y < 0.5) { at.y -= hop + LEGS; vMood.w -= hop + LEGS; vAt.y += (hop + LEGS) * (part < 4 ? ${number(FAR.density)} : density); }
   if (head) at = turnBy(way.w) * at + pin.xy;
   vDots = vec2(dot(feet.xz, vec2(stand.y, -stand.x)) + at.x * stand.w, feet.y + at.y * stand.w);
   at = turnBy(way.x) * (at - vec2(0.0, 0.4)) + vec2(0.0, 0.4 + hop);
@@ -117,7 +119,8 @@ void main() {
   light *= mix(1.0, head ? 1.0 : vInk.x, cloth) * mix(1.0, vInk.w, skin);
   light *= mix(vMood.x, 1.0, vMood.y * 0.8) * (1.0 + vMood.y * 0.55) * smoothstep(0.0, 0.16, vMood.w);
   float seen = sqrt(light);
-  vec3 plain = mix(uNews, uCream, head ? 0.65 : 0.25 + 0.5 * skin) * vec3(0.80, 0.77, 0.73);
+  float bare = head ? 1.0 - cloth : skin;
+  vec3 plain = mix(uNews * vec3(0.72, 0.73, 0.76), uCream * vec3(0.90, 0.85, 0.79), bare);
   vec3 bright = mix(plain, plateOf(hue, plain) * 0.94, cloth) * (0.80 + 0.2 * vMood.y);
   vec3 middle = mix(bright * vec3(0.44, 0.43, 0.44), bright * 0.56, cloth * step(0.5, hue));
   vec3 print = pkScreenHeld(pkInk(bright, bright, 1.0), middle, 1.0 - smoothstep(0.44, 0.9, seen), vDots, uPitch, 0.18);

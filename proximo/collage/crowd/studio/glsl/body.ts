@@ -1,3 +1,5 @@
+import { BODY_SKIN } from "../../print/table";
+
 /** Things in hands. `uProp`: kind, which hand, turn. */
 export const PROPS = ["none", "cup", "camera", "finger", "towel", "programme"] as const;
 export type Prop = (typeof PROPS)[number];
@@ -77,7 +79,7 @@ vec2 scene(vec3 p) {
 float caster(vec3 p) { return min(scene(p).x, ell(p - uCrown, vec3(0.118, 0.17, 0.135))); }
 
 float drawn(vec3 p, float material) {
-  if (material == SKIN) return 0.62;
+  if (material == SKIN) return ${BODY_SKIN.toFixed(2)};
   if (material == WHITE) return 0.86;
   if (material == BLACK) return 0.03;
   if (material == TRIM) return 0.84;

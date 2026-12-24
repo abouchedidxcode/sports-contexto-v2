@@ -1,4 +1,4 @@
-import type { HEAD_VIEWS, Who } from "../print/table";
+import { skinLight, type HEAD_VIEWS, type Who } from "../print/table";
 import type { Numbers } from "./darkroom";
 import { HAIR_STYLES, type HairStyle } from "./glsl/hair";
 import { HAT_KINDS, type HatKind } from "./glsl/hats";
@@ -136,7 +136,7 @@ export function headNumbers(index: number, view: View): Numbers {
     uWear: [head.beard ?? 0, head.moustache ? 1 : 0, head.glasses ?? 0, head.earrings ?? 0],
     uHair: [HAIR_STYLES.indexOf(style), much, low, seed],
     uHat: [HAT_KINDS.indexOf(kind), tilt, size, turn],
-    uTone: [head.skin, tone, 0.8],
+    uTone: [skinLight(head.skin), tone, 0.8],
     uAge: [head.lines ?? 0, head.grey ?? 0, 0, 0],
   };
 }

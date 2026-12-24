@@ -2,7 +2,7 @@
 export const HEAD = /* glsl */ `
 uniform mat3 uHead;   // from the room into the head
 uniform vec3 uSocket; // where the skull sits, in the room
-uniform vec3 uTone;   // skin, hair, hat
+uniform vec3 uTone;   // how much light skin, hair and hat give back
 uniform vec4 uAge;    // lines in the face, grey at the temples, freckles, blush
 
 const vec3 SOCKET = vec3(0.0, -0.25, -0.08);
@@ -45,7 +45,7 @@ float caster(vec3 room) { return scene(room).x; }
 float drawn(vec3 room, float material) {
   vec3 p = toHead(room);
   if (material == SKIN) {
-    float tone = mix(0.2, 0.64, (uTone.x - 0.27) / 0.46) * makeup(p);
+    float tone = uTone.x * makeup(p);
     float shaved = uWear.x > 0.0 && uWear.x < 0.05 ? bearded(p) * 0.3 : 0.0;
     float lines = smoothstep(0.55, 0.95, crest(vec3(p.x * 5.0, p.y * 24.0, 3.0))) * smoothstep(0.1, 0.24, p.y) * smoothstep(0.1, 0.3, p.z);
     float fold = smoothstep(0.02, 0.0, abs(length((vec2(abs(p.x), p.y) - vec2(0.0, -0.24)) * vec2(1.0, 0.85)) - 0.155)) * step(p.y, -0.13) * step(-0.27, p.y) * smoothstep(0.2, 0.3, p.z);
@@ -53,7 +53,7 @@ float drawn(vec3 room, float material) {
   }
   if (material == HAIR) {
     float grey = uAge.y * smoothstep(0.25, -0.2, p.y - p.z * 0.4) * (0.6 + 0.4 * noise(p * 30.0));
-    return mix(uTone.y * uTone.y * 1.3 * (0.6 + 0.8 * strands(p, vec3(30.0, 8.0, 30.0))), 0.6, clamp(grey, 0.0, 1.0));
+    return mix(uTone.y * uTone.y * 1.2 * (0.5 + strands(p, vec3(30.0, 8.0, 30.0))), 0.6, clamp(grey, 0.0, 1.0));
   }
   if (material == WHITE) return 0.9;
   if (material == BLACK) return 0.03;

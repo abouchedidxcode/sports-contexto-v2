@@ -1,6 +1,6 @@
 import { createRandom } from "../engine/random";
 import { TABLE } from "./print/sheet";
-import type { Who } from "./print/table";
+import { BODY_SKIN, skinLight, type Who } from "./print/table";
 import type { Seats } from "./seats";
 
 /** Who came tonight: a head, a body and clothes for every seat, so that nobody meets their own twin. */
@@ -25,7 +25,6 @@ const SHIRTS: readonly (readonly [number, number])[] = [
 ];
 const HATS: readonly number[] = [0, 0, 1, 2, 0, 3];
 
-const skinTone = (skin: number): number => (0.2 + ((skin - 0.27) / 0.46) * 0.44) / 0.62;
 const byWho = (list: readonly { readonly who: Who }[]): Record<Who, number[]> => {
   const found: Record<Who, number[]> = { man: [], woman: [], child: [] };
   list.forEach((entry, i) => found[entry.who].push(i));
@@ -56,14 +55,14 @@ export function folkFor(round: number, seats: Seats): Folk {
     const body = pick(BODIES[who], folk.body, i, OUTFIT_APART);
     [folk.head[i], folk.body[i]] = [head, body];
     const [tone, plate] = SHIRTS[Math.floor(random() * SHIRTS.length)] ?? [0.2, 0];
-    const size = (who === "child" ? 0.82 : who === "woman" ? 0.96 : 1.03) * (0.95 + random() * 0.11);
+    const size = (who === "child" ? 0.93 : who === "woman" ? 1.08 : 1.15) * (0.95 + random() * 0.11);
     const lift = (who === "child" ? 0.1 : 0) + random() * 0.09;
     const deep = stand[i * 4 + 3] ?? 0;
     const lit = (0.74 - deep * 0.4) * (0.72 + random() * 0.5);
     folk.table.set([
       feet[i * 4] ?? 0, feet[i * 4 + 1] ?? 0, feet[i * 4 + 2] ?? 0, feet[i * 4 + 3] ?? 0,
       stand[i * 4] ?? 0, stand[i * 4 + 1] ?? 1, stand[i * 4 + 2] ?? 0, size,
-      tone, plate, HATS[Math.floor(random() * HATS.length)] ?? 0, skinTone(TABLE.heads[head]?.skin ?? 0.5),
+      tone, plate, HATS[Math.floor(random() * HATS.length)] ?? 0, skinLight(TABLE.heads[head]?.skin ?? 0.5) / BODY_SKIN,
       lit, deep, random(), lift,
     ], i * FOLK_WIDE * 4);
   }

@@ -32,3 +32,7 @@ export const FAR = { margin: 0.12, density: 27, reach: 0.12 } as const;
 export const RIM = 0.12;
 /** Colour tiles: 0 skin, 0.5 leave as it is, 1 cloth or hat. Half the size of the photo. */
 export const HALF = 2;
+
+/** How much light skin gives back, from the 0.27 to 0.73 it is described with. Bodies are photographed with `BODY_SKIN` and take the tone of their head in the game. */
+export const skinLight = (skin: number): number => 0.25 + ((skin - 0.27) / 0.46) * 0.55;
+export const BODY_SKIN = 0.7;

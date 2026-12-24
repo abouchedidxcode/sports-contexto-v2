@@ -12,7 +12,7 @@ uniform float uGrid;   // samples along one side of a pixel
 layout(location = 0) out vec4 photo; // light, cover, shine, 1
 layout(location = 1) out vec4 stuff; // skin, cloth, hair, trim
 
-const vec3 KEY = normalize(vec3(-0.62, 0.70, 0.36));
+const vec3 KEY = normalize(vec3(-0.58, 0.60, 0.55));
 const vec3 RIM = normalize(vec3(0.72, 0.42, -0.55));
 const vec3 LOOK = vec3(0.0, -0.2419, -0.9703);
 
@@ -64,9 +64,9 @@ void main() {
     key *= key > 0.0 ? shadowed(p + n * 0.004 * uUnit) : 0.0;
     float edge = 1.0 + dot(n, LOOK);
     float half_ = max(dot(n, normalize(KEY - LOOK)), 0.0);
-    float gloss = hit.y == SKIN ? pow(half_, 14.0) * 0.2 : hit.y == HAIR ? pow(half_, 9.0) * 0.22 : hit.y == BLACK ? pow(half_, 30.0) * 0.7 : 0.03 * pow(half_, 8.0);
+    float gloss = hit.y == SKIN ? pow(half_, 14.0) * 0.2 : hit.y == HAIR ? pow(half_, 12.0) * (0.035 + albedo * 0.3) : hit.y == BLACK ? pow(half_, 30.0) * 0.7 : 0.03 * pow(half_, 8.0);
     float back = pow(clamp(edge, 0.0, 1.0), 2.2) * max(dot(n, RIM), 0.0) * open;
-    float lum = albedo * (key * 1.18 + open * (0.055 + 0.045 * n.y) + back * 0.22) + gloss * min(key * 1.6, 1.0) + back * 0.03;
+    float lum = albedo * (key * 1.16 + open * (0.045 + 0.035 * n.y) + back * 0.16) + gloss * min(key * 1.6, 1.0) + back * 0.012;
     light += vec4(lum, 1.0, key, 0.0);
     kinds += vec4(hit.y == SKIN, coloured(p, hit.y), hit.y == HAIR, hit.y == TRIM);
   }
