@@ -153,7 +153,7 @@ export function* sherbet(c: Card,p: Inks): Generator<void> {
   if(c.name==="wall") {
     brick(c);
     yield;
-    c.pocket=[.92,.11,.52];
+    c.pocket=[.71,.12,.642];
     disc(c,6.76,5.36,4.69,p.a,.31,0xf3a18a);
     for(let i=0;i<7;i++) {
       const y=3.41+i*.32;

@@ -79,6 +79,8 @@ export function createArena(stage: StageContext, shade: Shade): Arena {
       for (const sheet of copy.sheets) {
         const mesh = new Mesh(sheet,sheet.name === "wall" ? wallInk : floorInk);
         mesh.name = "arena-"+sheet.name;
+        // The wall tests against the desk (20) and all pop-ups already in the depth buffer.
+        if (sheet.name === "wall") mesh.renderOrder = 21;
         mesh.frustumCulled = false;
         root.add(mesh);
       }

@@ -92,7 +92,7 @@ export function* midnight(c: Card,p: Inks): Generator<void> {
       const x=c.roll()*28-14, y=3+c.roll()*10;
       c.box(i%3?p.b:silver,.41,x,y,.029,.021+c.roll()*.054);
     }
-    c.pocket=[-.09,-.08,.54];
+    c.pocket=[-.22,-.05,.67];
     c.moon=true;
     disc(c,-4.35,4.63,4.21,0xf3d975,.29,bone);
     yield;

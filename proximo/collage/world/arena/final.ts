@@ -6,7 +6,10 @@ function rays(c: Card,p: Inks): void {
     const a=i*Math.PI*2/42+.016*c.roll();
     const dx=Math.cos(a), dy=Math.sin(a);
     const reach=Math.min(13.46/Math.abs(dx),dy<0 ? -2.38/dy : 16.52/dy);
-    const start=.55+c.roll()*1.07;
+    // Pull the tips back from the shooter's sightline. Ragged ends lead into the
+    // opening instead of a rectangular mask biting across all the rays.
+    const edge = 2.02 + c.roll()**2*.86;
+    const start = Math.min(edge / Math.max(.01,Math.abs(dx)), dy>0 ? 4.29/dy : reach);
     if(reach<start) continue;
     const w=reach*(i%3===1?.143:.108);
     const u=dx*reach,v=2.69+dy*reach;

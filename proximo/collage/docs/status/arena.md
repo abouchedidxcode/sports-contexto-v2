@@ -1,6 +1,24 @@
 # Arenas · world lab
 
-Pictures below are in PROJECT/captures/arena. Each compare.png shows the approved desktop, phone, desktop, low and wide from the same build. Checks are against the real world, court, hoop and crowd using the lab manual clock and the queue. During unrelated dev server compile errors I loaded those modules directly in the queued browser. No playthrough yet.
+Pictures below are in PROJECT/captures/arena. Each compare.png shows the approved desktop, phone, desktop, low and wide from the same build. Checks are against the real world, court, hoop and crowd using the lab manual clock and the queue. When the dev server was unavailable I loaded those modules directly in the queued browser. The final lab and game captures came from the shared server.
+
+## Latest proof
+- print/all-phone.png, print/all-desk.png, print/all-wide.png and print/all-low.png show the seven places, all from the world lab with the new crowd and the director's rest shot for play. The originals are r1-phone.png through r7-wide.png.
+- flips/sheet.png shows each page turn at 890, 1030 and 1410 ms. The upper boards in turns/r4-890.png were breaking up against the bending black backing. The wall now prints its strokes in order after the desk, and flips/r4-890.png shows both ribbons intact.
+- flips/metrics.json shows the ten prepared geometries and their typed arrays stayed in place through each turn. I watched bufferData and bufferSubData for these arrays and saw zero transfers.
+- timing/metrics.json is three passes in queued Chromium at 390 by 844, DPR 2 on this Mac. Five measured draws per spread, four on low with sides skipped, no additional textures. Triangle counts from one to seven were 5,208 / 6,517 / 6,715 / 11,275 / 11,300 / 8,762 / 9,645.
+- Of 325 timed calls to arena.update, 309 took at most 0.3 ms. The longest slice per round was 0.6 / 0.5 / 0.4 / 0.6 / 0.4 / 0.6 / 0.5 ms. The initial dress call took up to 0.2 ms. These exclude the engine's later warm draws and the forced hurry path. No timing from a physical phone.
+- The 18 checks in tests/collage/arena-press.test.ts include finite bounds, repeatable geometry, wall depth order, row height and tangent, independent page motion, warm-up cancellation and a forced opening.
+- The city bowl is still the weakest at phone size with the interface. Most of its long curve lies outside the window. The clock and ticket cover the left stairs. One flight and the blue table front remain visible on the right.
+
+## New crowd and phone sightlines
+- check/all-phone.png and check/all-desk.png each show a random chain entered from the real cover, using Pass at each round. The clock, hint strip and menu cover much more scenery than they did in the lab.
+- check/sightlines.png shows all seven phone views up close. The shirt, drum, steps, cart and water tower clear the sound and menu buttons on the right. print/walls.png shows the upper part of each wide shot.
+- An early phone run logged a Three.js bounding sphere warning. The warning did not recur on either playthrough with diagnostics. The tests also check all arena bounds.
+- covered/phones.jpg showed a hidden cart, drum and shirt. The narrow version now hangs the washing over the right fence and puts the drum and cart under the menu. The water tower fits between the buttons and the rooftop parapet. The moon reaches behind the black board on the left, at the lead’s request.
+- seated/ and seated2/ show the change to printed people. A first attempt put heads behind the rooftop windows. seated3/ puts the skyline behind the last row. The gym, street and rooftop have new rafters, brickworks and two layers of cloud in sky2/wall.jpg.
+- The benches use the crowd’s row order, heel height and spring, tested against its own towardCourt. No changes needed to seatsFor for these pictures. Loose paper, lights, pennants, washing, flags, dust and ribbons use clock.step. The fan turns behind its grille.
+- The banners and hanging cube show in the wide final, with cameras at the rail in play.
 
 ## Round one · gym1 to gym5
 - gym5/compare.png shows the ball rack and bucket in play and the window on the left in wide. A few spectators sit behind the gear.

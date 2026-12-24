@@ -47,6 +47,8 @@ describe("the seven arenas", () => {
       const index = sheet.getIndex()!;
       expect(points.count).toBeGreaterThan(0);
       sheet.computeBoundingBox();
+      sheet.computeBoundingSphere();
+      expect(Number.isFinite(sheet.boundingSphere!.radius)).toBe(true);
       expect(sheet.boundingBox!.min.y).toBeGreaterThanOrEqual(0);
       if (sheet.name === "wall") {
         expect(sheet.boundingBox!.max.y).toBeCloseTo(PAGE_LENGTH);
@@ -136,6 +138,21 @@ describe("the seven arenas", () => {
     expect(context.warm).not.toHaveBeenCalled();
     expect(mesh(arena, "wall").material.uniforms.uTime!.value).toBe(0);
     expect(mesh(arena, "front").material.uniforms.uHeat!.value).toBe(0);
+    arena.dispose();
+  });
+
+  it("prints curved wall strokes in order behind the raised cards", () => {
+    const arena = createArena(stage(async (): Promise<void> => undefined), shade);
+    arena.dress(paletteFor(4), 4);
+    print(arena);
+    const wall = mesh(arena, "wall");
+    expect(wall.material.depthTest).toBe(true);
+    expect(wall.material.depthWrite).toBe(false);
+    for (const layer of ["back", "middle", "front", "sides"]) {
+      const card = mesh(arena, layer);
+      expect(card.material.depthWrite).toBe(true);
+      expect(card.renderOrder).toBeLessThan(wall.renderOrder);
+    }
     arena.dispose();
   });
 

@@ -54,12 +54,15 @@ void main() {
   vPoint = placed.xyz;
   gl_Position = projectionMatrix * viewMatrix * placed;
   // Successive strokes are printed in order, even on an almost edge-on card.
-  gl_Position.z -= layer * 0.00000024 * gl_Position.w;
+  ${wall ? "" : "gl_Position.z -= layer * 0.00000024 * gl_Position.w;"}
 }`;
 
 export function arenaInk(shade: Shade, wall: boolean): ShaderMaterial {
   return new ShaderMaterial({
     side: DoubleSide,
+    // Different cuts describe the same curved sheet with different triangles.
+    // On the wall only, print back to front without testing each stroke against its own backing.
+    depthWrite: !wall,
     uniforms: { ...shade.uniforms, uPortrait: { value: 0 }, uRise: { value: 1 }, uHeat: { value: 0 }, uTime: { value: 0 } },
     vertexShader: vertex(wall),
     fragmentShader: /* glsl */ `
