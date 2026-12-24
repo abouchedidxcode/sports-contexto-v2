@@ -15,12 +15,17 @@ const CAST = {
   row: "only=kareem-abdul-jabbar,bob-mcadoo,michael-jordan,vince-carter,tracy-mcgrady,dikembe-mutombo,yao-ming&poses=ease,clamp,palmUp,dangle,sleepy,finger,apple",
   flyer: "only=vince-carter",
 };
-const address = (extra) => extra.replace(/cast=(\w+)/, (_, name) => CAST[name] ?? "");
+
 const ORIGIN = "http://figure.lab";
 const KINDS = { ".json": "application/json", ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".avif": "image/avif", ".woff2": "font/woff2" };
 
 const app = join(dirname(fileURLToPath(import.meta.url)), "../../..");
+/** All players of the example set, twelve to a page: `cast=third1`, `cast=third2`, `cast=third3`. */
+const everyone = async () => [...(await readFile(join(app, "collage/set/costumes.ts"), "utf8")).matchAll(/^  \["([a-z-]+)", "[A-Z]{3}"/gm)].map((found) => found[1]);
+const address = (extra) => extra.replace(/cast=(\w+)/, (_, name) => CAST[name] ?? "");
 const [out, ...sheets] = process.argv.slice(2);
+const names = await everyone();
+[0, 1, 2].forEach((part) => { CAST[`third${part + 1}`] = `only=${names.slice(part * 12, part * 12 + 12).join(",")}`; });
 mkdirSync(out, { recursive: true });
 const packed = await build({
   stdin: { contents: `import { runLab } from "./run"; runLab(document.querySelector("canvas"), new URLSearchParams(location.search));`, resolveDir: join(app, "collage/figure-a/lab"), loader: "ts" },

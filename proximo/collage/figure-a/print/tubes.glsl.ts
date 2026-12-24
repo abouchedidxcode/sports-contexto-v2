@@ -92,7 +92,7 @@ void main() {
   int kind = part % 16;
   float weight = kind == 3 ? 0.62 : kind == 2 ? 0.75 : 1.0;
   /* A point that never reached the surface is buried in something else and has no edge. */
-  if (far >= reach * 0.995 && reach > 0.001) weight = 0.0;
+  if (far >= reach * 0.995) weight = 0.0;
   float back = kind == 3 ? 0.003 : kind == 2 ? 0.006 : kind == 5 || kind == 6 ? 0.03 : kind == 7 ? 0.012 : kind == 8 ? 0.009 : 0.014;
   gl_Position = toLine(place, n, weight, r4.x, back);
   /* A shirt lies on the shoulder, so where both are at the same distance the shirt wins and its edge stays whole. */

@@ -62,7 +62,7 @@ export class Skin {
     for (const at of [0, 1] as const) {
       const limb = at === 0 ? skeleton.left : skeleton.right;
       this.arm(rings, plan, skeleton, rig, limb, at, worn);
-      this.hand(rings, plan, rig, limb, at);
+      this.hand(rings, plan, skeleton, rig, limb, at);
       this.leg(rings, plan, skeleton, rig, limb, at, outfit, worn);
     }
     this.trunk(rings, plan, skeleton, rig, outfit);
@@ -102,7 +102,7 @@ export class Skin {
     for (let i = 0; i < tube.rings; i++) { const distance = (path.length * i) / (tube.rings - 1); rings.note(tube.first + i, distance - elbowAt, wristAt - distance); }
   }
 
-  private hand(rings: Rings, plan: Plan, rig: Rig, limb: Limb, at: 0 | 1): void {
+  private hand(rings: Rings, plan: Plan, skeleton: Skeleton, rig: Rig, limb: Limb, at: 0 | 1): void {
     const { path } = this; const mark = this.marks[at]; const size = rig.bones.hand; const { wrist } = limb;
     const palm = plan.palms[at];
     const px = -0.006 * size;
@@ -130,6 +130,18 @@ export class Skin {
         .to(at3(3, 0) + tipX * over, at3(3, 1) + tipY * over, at3(3, 2) + tipZ * over);
       const own = range(mark.fingers + finger * 3, mark.fingers + finger * 3 + 3);
       path.thread(rings, tube.first, tube.rings, 0, path.length, wrist.way(0, 1, 0, 0), wrist.way(1, 1, 0, 0), wrist.way(2, 1, 0, 0), (distance) => [0.08 * size, own, distance < 0.3 * size ? palmRange : 0, 0], toTip);
+      this.hide(rings, tube.first, tube.rings, skeleton);
+    }
+  }
+
+  /** A finger that dives into the hips from behind must not come out in front. */
+  private hide(rings: Rings, first: number, amount: number, skeleton: Skeleton): void {
+    const { hips, build } = skeleton; const u = build.muscle; let sunk = false;
+    for (let i = first; i < first + amount; i++) {
+      const x = rings.middle(i, 0); const y = rings.middle(i, 1); const z = rings.middle(i, 2);
+      const up = hips.local(1, x, y, z);
+      if (up > -0.12 * u && up < 0.2 * u && Math.hypot(hips.local(0, x, y, z) / (0.108 * u), hips.local(2, x, y, z) / (0.082 * u)) < 1) sunk = true;
+      if (sunk) rings.close(i);
     }
   }
 

@@ -48,6 +48,12 @@ export class Rings {
   /** A third range of muscles, for cloth that lies on more than one part of the body. */
   third(index: number, packed: number): void { this.data[index * STRIDE + 21] = packed; }
 
+  /** One coordinate of the middle of a ring. */
+  middle(index: number, axis: number): number { return this.data[index * STRIDE + axis] as number; }
+
+  /** Pulls a ring together to a point, so nothing of it is seen. */
+  close(index: number): void { this.data[index * STRIDE + 3] = 0; }
+
   /** Lean the rays of a ring: they no longer lie flat but open like an umbrella. */
   lean(index: number, x: number, y: number, z: number): void {
     const at = index * STRIDE + 12;
