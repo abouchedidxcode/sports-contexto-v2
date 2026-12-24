@@ -1,0 +1,115 @@
+import type { Object3D, Texture, Vector3 } from "three";
+import type { Palette } from "./palettes";
+import type { StageClock } from "./engine";
+
+export type Point = readonly [number, number];
+export type Stock = "cream" | "news" | "black" | "kraft" | "wood";
+
+/** A cut shape in fractions of its picture: x to the right, y down, 0 to 1. */
+export interface CutShape {
+  /** Picture width over height. */
+  aspect: number;
+  outline: readonly Point[];
+  holes?: readonly (readonly Point[])[];
+}
+
+/** What is printed on a piece of paper. Any of it can change at any time without rebuilding the piece. */
+export interface Print {
+  /** Tint of the bare paper. */
+  paper: string;
+  stock: Stock;
+  /** Greyscale plate, white paper to black ink. */
+  ink: Texture | null;
+  /** Region plate: green alone is the first spot, blue alone the second, both together skin. */
+  key: Texture | null;
+  spots: readonly [string, string, string];
+  /** A photograph with transparency. */
+  photo: Texture | null;
+  /** 0 is full colour, 1 is black-and-white newsprint. */
+  news: number;
+  /** 0 is the normal print, 1 covers it in black paper (the mystery player). */
+  blackout: number;
+  /** How far the colour plates sit off the ink, 0 to 1. */
+  slip: number;
+  /** 0 to 1, brightens the print when it is chosen, reached or celebrated. */
+  lift: number;
+}
+
+export interface PieceOptions {
+  /** Leave out for a plain rectangle. */
+  shape?: CutShape;
+  height: number;
+  /** Only for rectangles. Cut shapes take their width from the picture. */
+  width?: number;
+  /** The point of the picture that sits at the piece's origin. Default is the middle of the bottom edge. */
+  origin?: Point;
+  /** World units. Default is a thick card you can see from the side. */
+  thickness?: number;
+  back?: Stock;
+  /** Edges ripped by hand, with pale fibre showing. */
+  torn?: readonly ("top" | "right" | "bottom" | "left")[];
+  /** Rows and columns for bending. 0 is flat and cheapest. */
+  flex?: number;
+  print?: Partial<Print>;
+  castShadow?: boolean;
+  receiveShadow?: boolean;
+}
+
+/** One piece of paper with a front, a back and an edge. */
+export interface Piece {
+  readonly object: Object3D;
+  readonly width: number;
+  readonly height: number;
+  print(next: Partial<Print>): void;
+  /** Curl around the horizontal and vertical middle, and twist, in radians. Cheap enough for every step. */
+  bend(across: number, along: number, twist?: number): void;
+  dispose(): void;
+}
+
+export interface TearOptions {
+  shape: CutShape;
+  height: number;
+  origin?: Point;
+  /** Where the rip starts, as a fraction of the picture. */
+  from: Point;
+  /** How many strips it comes off in. */
+  strips?: number;
+  stock?: Stock;
+  paper?: string;
+  /** hit: blown off by an impact. peel: pulled off slowly by hand. */
+  manner: "hit" | "peel";
+}
+
+/** A sheet lying over a shape that rips away in strips. Drive it forward from 0 (whole) to 1 (gone). */
+export interface Tear {
+  readonly object: Object3D;
+  progress(amount: number): void;
+  dispose(): void;
+}
+
+export interface LetterOptions {
+  /** Height of a letter in world units. */
+  size: number;
+  palette: Palette;
+}
+
+export type BurstKind = "dust" | "scraps" | "confetti" | "dots";
+
+export interface PaperKit {
+  piece(options: PieceOptions): Piece;
+  tear(options: TearOptions): Tear;
+  /** A strip of masking tape, origin in the middle. */
+  tape(length: number, options?: { width?: number; tint?: string }): Piece;
+  /** A torn scrap with handwriting on it, such as "#38". */
+  tag(text: string, options?: { height?: number; tint?: string }): Piece;
+  /** Replace the writing on a tag. */
+  rewrite(tag: Piece, text: string): void;
+  /** A word in letters cut from different magazines. Each letter is its own piece, so they can land one by one. */
+  letters(word: string, options: LetterOptions): { object: Object3D; letters: Piece[] };
+  /** Block lettering for a jersey chest, as an ink texture (franchise codes only). */
+  jerseyText(code: string): Texture;
+  /** Flying paper. Pooled and capped by quality. */
+  burst(kind: BurstKind, at: Vector3, options?: { count?: number; power?: number; tints?: readonly string[]; up?: number; spread?: number }): void;
+  update(clock: StageClock): void;
+  dispose(): void;
+}

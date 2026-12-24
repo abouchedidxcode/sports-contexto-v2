@@ -4,3 +4,5 @@ next-env.d.ts
 *.tsbuildinfo
 e2e/artifacts
 .env*.local
+# Collage prototype: player photos are for local use only and are never committed
+public/collage/faces/
