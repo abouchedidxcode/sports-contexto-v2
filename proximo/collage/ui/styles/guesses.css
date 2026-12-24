@@ -1,0 +1,34 @@
+/* The newest guess rides on the edge of the panel. All of them make a results page. */
+.cg-latest { position: absolute; z-index: 4; left: -1px; right: -1px; bottom: calc(100% - 15px); }
+.cg-latest-paper { display: flex; align-items: center; gap: 11px; min-height: 56px; padding: 8px 12px 8px 11px; color: var(--on-news); animation: cg-slap 250ms var(--out); --from-y: 24px; --spin: -3deg; }
+.cg-rank { flex: none; padding: 9px 11px 8px; font: 620 23px/1 var(--hand); font-variation-settings: "BNCE" 24; color: var(--on-cream); white-space: nowrap; }
+.cg-rank[data-long] { padding: 10px 9px 9px; font-size: 18px; }
+.cg-latest-words { flex: 1; min-width: 0; }
+.cg-latest-name { display: block; overflow: hidden; font-size: 19px; line-height: 1.06; font-weight: 800; font-stretch: 88%; letter-spacing: -.008em; white-space: nowrap; text-overflow: ellipsis; }
+.cg-latest-why { display: block; margin-top: 1px; font-size: 13.5px; line-height: 15.5px; font-weight: 580; font-stretch: 91%; }
+.cg-latest-why b { font-weight: 760; }
+.cg-latest-why .term-weak { color: var(--soft); }
+.cg-match { display: inline-flex; align-items: center; gap: 4px; margin-top: 1px; font: 600 14px/1.1 var(--hand); font-variation-settings: "BNCE" 24; }
+.cg-latest-all { flex: none; display: flex; flex-direction: column-reverse; align-items: center; justify-content: center; gap: 1px; min-width: 56px; min-height: 44px; margin: -6px -6px -6px 0; padding: 6px; font-size: 12.5px; font-weight: 680; white-space: nowrap; }
+
+.cg-guesses { color: var(--on-news); }
+.cg-guesses-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding-bottom: 7px; border-bottom: 4px solid var(--on-news); }
+.cg-guesses-title { font-size: 27px; line-height: .9; font-weight: 880; font-stretch: 84%; letter-spacing: -.014em; }
+.cg-guesses-title b { font: 620 .84em/1 var(--hand); font-variation-settings: "BNCE" 24; }
+.cg-sort { display: flex; margin: -12px -8px -12px 0; }
+.cg-sort button { min-height: 44px; padding: 0 9px; font-size: 14.5px; font-weight: 640; color: var(--soft); text-decoration: none; }
+.cg-sort button[aria-pressed="true"] { color: var(--on-news); font-weight: 800; text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; }
+.cg-lines { overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #8b7f68 transparent; }
+.cg-line + .cg-line { border-top: 1px solid rgba(23, 18, 15, .34); }
+.cg-line-button { display: flex; align-items: baseline; gap: 10px; width: 100%; min-height: 44px; padding: 10px 2px 9px; }
+.cg-line-rank { flex: none; width: 3.15em; font: 620 19px/1 var(--hand); font-variation-settings: "BNCE" 24; white-space: nowrap; }
+.cg-line-rank[data-long] { font-size: 16.5px; width: 3.63em; }
+.cg-line-words { flex: 1; min-width: 0; }
+.cg-line-name { display: block; font-size: 17px; line-height: 1.1; font-weight: 740; font-stretch: 90%; }
+.cg-line-why { display: block; margin-top: 2px; font-size: 13.5px; line-height: 1.2; font-weight: 580; }
+.cg-line-why .term-weak { color: var(--soft); }
+.cg-line .cg-match { margin-top: 3px; }
+.cg-line-zone { flex: none; font-size: 13px; font-weight: 640; color: var(--soft); }
+.cg-line.is-latest .cg-line-name { font-weight: 850; }
+.cg-line.is-latest .cg-line-rank { position: relative; z-index: 0; }
+.cg-line.is-latest .cg-line-rank::before { content: ""; position: absolute; z-index: -1; left: -5px; top: -5px; width: calc(100% - 8px); height: calc(100% + 9px); background: var(--top); clip-path: polygon(2% 12%, 97% 0, 100% 86%, 4% 100%); }

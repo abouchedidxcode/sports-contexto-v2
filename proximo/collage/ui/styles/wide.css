@@ -1,0 +1,67 @@
+/* Desktops: the wall gets large clippings, the results hang at the right edge, and the sheet lies in one line under the court. */
+.cg-ui[data-shape="wide"] .cg-round { --strip: 96px; --column: clamp(258px, 23.5vw, 344px); --edge: clamp(22px, 5vw, 86px); }
+.cg-ui[data-shape="wide"] .cg-strip-place { right: var(--column); }
+.cg-ui[data-shape="wide"] .cg-strip-paper { padding: 6px 22px 16px; }
+.cg-ui[data-shape="wide"] .cg-spot { width: 54px; height: 50px; }
+.cg-ui[data-shape="wide"] .cg-spot svg { width: 42px; height: 42px; }
+.cg-ui[data-shape="wide"] .cg-strip-line { margin: 0 6px; font-size: 15px; line-height: 18px; }
+.cg-ui[data-shape="wide"] .cg-side { top: 118px; }
+.cg-ui[data-shape="wide"] .cg-side.is-left .cg-hints { gap: 14px; margin-top: 14px; }
+.cg-ui[data-shape="wide"] .cg-side.is-right { top: 24px; right: calc(var(--column) + var(--edge) * .55); gap: 34px; }
+.cg-ui[data-shape="wide"] .cg-side.is-right .cg-hints { gap: 20px; }
+.cg-ui[data-shape="wide"] .cg-clock-box { width: 138px; height: 118px; }
+.cg-ui[data-shape="wide"] .cg-digits { width: 92px; height: 80px; }
+.cg-ui[data-shape="wide"] .cg-worth { margin: -10px 0 0 16px; padding: 9px 18px 11px 16px; }
+.cg-ui[data-shape="wide"] .cg-worth-now { font-size: 23px; }
+.cg-ui[data-shape="wide"] .cg-worth small { font-size: 14px; line-height: 17px; }
+.cg-ui[data-shape="wide"] .cg-basics-word { padding: 15px 22px 13px; font-size: 41px; }
+.cg-ui[data-shape="wide"] .cg-basics[data-lines="1"] .cg-basics-word { font-size: 50px; }
+.cg-ui[data-shape="wide"] .cg-basics[data-lines="3"] .cg-basics-word { font-size: 33px; }
+.cg-ui[data-shape="wide"] .cg-basics-years { margin: -6px 0 0 18px; padding: 8px 15px; font-size: 16.5px; line-height: 19px; }
+.cg-ui[data-shape="wide"] .cg-teams { padding: 18px 17px 15px; }
+.cg-ui[data-shape="wide"] .cg-teams-row { gap: 9px 7px; }
+.cg-ui[data-shape="wide"] .cg-teams-since { font-size: 15px; line-height: 18px; }
+.cg-ui[data-shape="wide"] .cg-fact { gap: 11px; max-width: 224px; padding: 22px 19px 15px; }
+.cg-ui[data-shape="wide"] .cg-fact-words { font-size: 20px; }
+.cg-ui[data-shape="wide"] .cg-fact.is-slip { max-width: 216px; margin: -7px 0 0; padding: 10px 15px; }
+.cg-ui[data-shape="wide"] .is-slip .cg-fact-words { font-size: 16px; }
+.cg-ui[data-shape="wide"] .cg-hint-plain { max-width: 230px; font-size: 17px; }
+.cg-ui[data-shape="wide"] .cg-switch { width: 50px; height: 50px; }
+.cg-ui[data-shape="wide"] .cg-switches { position: fixed; z-index: 6; top: 14px; right: 18px; gap: 7px; }
+
+.cg-ui[data-shape="wide"] .cg-dock { right: var(--column); padding: 0 24px; }
+.cg-ui[data-shape="wide"] .cg-panel { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px 20px; width: min(100%, 880px); margin: 0 auto; padding: 26px 34px 24px; }
+.cg-ui[data-shape="wide"] .cg-clue { grid-column: 1 / -1; }
+.cg-ui[data-shape="wide"] .cg-search { margin: 0; }
+.cg-ui[data-shape="wide"] .cg-moves { margin: 0; gap: 16px; }
+.cg-ui[data-shape="wide"] .cg-slot { height: 68px; }
+.cg-ui[data-shape="wide"] .cg-input { font-size: clamp(28px, 2.7vw, 38px); }
+.cg-ui[data-shape="wide"] .cg-input:not(:placeholder-shown) { font-size: clamp(25px, 2.3vw, 32px); }
+.cg-ui[data-shape="wide"] .cg-pass { height: 54px; min-width: 98px; font-size: 20px; }
+.cg-ui[data-shape="wide"] .cg-reveal { flex: none; width: clamp(204px, 17vw, 244px); }
+.cg-ui[data-shape="wide"] .cg-reveal-button { height: 80px; }
+.cg-ui[data-shape="wide"] .cg-reveal-words { font-size: clamp(21px, 1.75vw, 25px); }
+.cg-ui[data-shape="wide"] .cg-kicker { font-size: 17px; }
+.cg-ui[data-shape="wide"] .cg-clue-first { font-size: 34px; }
+.cg-ui[data-shape="wide"] .cg-clue-pointer { font-size: 18px; }
+.cg-ui[data-shape="wide"] :is(.cg-clue-line, .cg-link-words) { font-size: 21px; line-height: 25px; }
+.cg-ui[data-shape="wide"] .cg-link-note { display: inline; font-size: 16px; }
+.cg-ui[data-shape="wide"] .cg-link-also { display: inline; margin-right: 8px; font-size: 16px; }
+.cg-ui[data-shape="wide"] .cg-links[data-count="2"] { grid-template-columns: 1fr 1fr; gap: 18px; }
+.cg-ui[data-shape="wide"] .cg-links[data-count="2"] .cg-link-words { font-size: 18px; line-height: 21px; }
+.cg-ui[data-shape="wide"] .cg-links[data-count="2"] :is(.cg-link-note, .cg-link-also) { display: block; font-size: 14.5px; line-height: 18px; }
+.cg-ui[data-shape="wide"] .cg-suggestion { height: 50px; }
+.cg-ui[data-shape="wide"] .cg-suggestion-name { font-size: 20px; }
+.cg-ui[data-shape="wide"] .cg-suggestion-sub { font-size: 14.5px; }
+
+.cg-ui[data-shape="wide"] .cg-column { position: absolute; z-index: 3; top: 78px; right: 0; bottom: 26px; display: block; width: var(--column); animation: cg-rise 360ms var(--out) 160ms backwards; --from-y: 60px; pointer-events: none; }
+.cg-column-paper { max-height: 100%; padding: 24px 20px 24px 24px; pointer-events: auto; color: var(--on-news); }
+.cg-column .cg-guesses { display: flex; flex-direction: column; max-height: calc(100vh - 160px); }
+.cg-column-empty { font-size: 18px; line-height: 1.24; font-weight: 640; text-wrap: balance; }
+.cg-column .cg-line-zone { font-size: 13px; }
+
+/* Laptops and tablets on their side have less height for the same wall. */
+@media (max-height: 820px) {
+  .cg-ui[data-shape="wide"] .cg-side { transform: scale(.82); transform-origin: 0 0; }
+  .cg-ui[data-shape="wide"] .cg-side.is-right { transform-origin: 100% 0; }
+}

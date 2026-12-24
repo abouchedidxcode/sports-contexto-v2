@@ -1,0 +1,80 @@
+/* The round: a strip above, clippings beside the hoop, the sheet you play on below. The middle belongs to the court. */
+.cg-round { --strip: 76px; --edge: 14px; position: absolute; left: 0; right: 0; top: var(--view-top, 0); height: var(--view-height, 100%); }
+.cg-strip-place { position: absolute; z-index: 4; top: 0; left: 0; right: 0; display: flex; justify-content: center; }
+.cg-strip { animation: cg-hang 420ms var(--out) backwards; }
+.cg-strip-paper { padding: calc(var(--safe-top) + 3px) 13px 13px; pointer-events: auto; }
+.cg-spots { display: flex; }
+.cg-spots li { display: block; }
+.cg-spot { display: grid; place-items: center; width: 44px; height: 44px; }
+.cg-spot svg { width: 35px; height: 35px; overflow: visible; }
+.cg-spot-paper { fill: var(--cream); }
+.cg-spot-ring { fill: none; stroke: var(--on-cream); stroke-width: 2.5; stroke-dasharray: 5.1 2.65; }
+.cg-spot.is-current .cg-spot-ring { stroke-dasharray: none; stroke-width: 2.7; }
+.cg-spot.is-current .cg-spot-paper { fill: var(--top); }
+.cg-spot.is-disc .cg-spot-paper { fill: var(--star); }
+.cg-spot.is-passed .cg-spot-paper { fill: #b7aa8c; }
+.cg-spot-fill { fill: var(--star); }
+.cg-spot-shade { fill: rgba(20, 10, 4, .34); }
+.cg-spot-tick { fill: var(--on-cream); }
+.cg-spot-ask { font: 900 22px/1 var(--heavy); font-stretch: 92%; fill: var(--on-top); }
+.cg-strip-line { display: flex; justify-content: space-between; gap: 12px; margin: -2px 4px 0 6px; font-size: 12.5px; line-height: 15px; font-weight: 640; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cg-strip-line b { font-weight: 800; }
+.cg-strip-random { font-family: var(--hand); font-weight: 560; }
+
+.cg-side { position: absolute; z-index: 2; top: calc(var(--strip) + var(--safe-top)); display: flex; flex-direction: column; pointer-events: none; }
+.cg-side.is-left { left: calc(var(--edge) + var(--safe-left)); align-items: flex-start; }
+.cg-side.is-right { right: calc(var(--edge) - 4px + var(--safe-right)); align-items: flex-end; }
+.cg-hints { display: flex; flex-direction: column; gap: 6px; }
+.is-left .cg-hints { align-items: flex-start; }
+.is-right .cg-hints { align-items: flex-end; }
+
+.cg-clock { display: flex; flex-direction: column; align-items: flex-start; animation: cg-slap 300ms var(--out) 120ms backwards; --digit: var(--one); }
+.cg-clock-box { display: grid; place-items: center; width: 90px; height: 78px; }
+.cg-digits { width: 59px; height: 52px; }
+.cg-clock[data-heat="hot"] .cg-clock-box { animation: cg-tremble 333ms steps(1) infinite; }
+.cg-worth { margin: -7px 0 0 7px; padding: 6px 12px 7px 11px; color: var(--on-cream); z-index: 3; white-space: nowrap; }
+.cg-worth-now { display: block; font: 560 16.5px/1.05 var(--hand); font-variation-settings: "BNCE" 24; }
+.cg-worth b { font: inherit; font-weight: 760; }
+.cg-worth small { display: block; margin-top: 2px; font-size: 11.5px; line-height: 13px; font-weight: 600; color: var(--soft); }
+
+.cg-switches { display: flex; gap: 4px; pointer-events: auto; animation: cg-slap 280ms var(--out) 60ms backwards; }
+.cg-switch { display: grid; place-items: center; width: 44px; height: 44px; color: var(--on-cream); }
+
+.cg-dock { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; padding-top: 42px; animation: cg-rise 340ms var(--out) 80ms backwards; pointer-events: none; }
+.cg-panel { display: flex; flex-direction: column; margin: 0 9px; padding: 24px 17px calc(14px + var(--safe-bottom)); pointer-events: auto; }
+.cg-clue { min-width: 0; }
+.cg-kicker { font: 560 14.5px/1.1 var(--hand); font-variation-settings: "BNCE" 24; color: var(--soft); }
+.cg-clue-first { font-size: 25px; line-height: 1; font-weight: 800; font-stretch: 88%; letter-spacing: -.012em; }
+.cg-clue-pointer { display: flex; align-items: center; gap: 5px; margin-top: 5px; font: 560 15.5px/1.1 var(--hand); font-variation-settings: "BNCE" 24; color: var(--soft); }
+.cg-clue-line { margin-top: 2px; font-size: 17px; line-height: 20px; font-weight: 640; text-wrap: pretty; }
+.cg-links { display: grid; gap: 7px; }
+.cg-link { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.cg-link-head { flex: none; margin: -7px 0 -5px -6px; rotate: -4deg; }
+.cg-link-words { min-width: 0; font-size: 17px; line-height: 20px; font-weight: 560; font-stretch: 89%; }
+.cg-link-words b { font-weight: 780; }
+.cg-link-words .is-weak { color: var(--soft); }
+.cg-link-also { display: block; font: 560 13.5px/1.05 var(--hand); font-variation-settings: "BNCE" 24; color: var(--soft); }
+.cg-link-note { display: block; font-size: 13.5px; line-height: 17px; font-weight: 600; color: var(--soft); }
+.cg-clue-name { font-weight: 800; white-space: nowrap; }
+.cg-underlined { position: relative; display: inline-block; z-index: 0; }
+.cg-underline { position: absolute; z-index: -1; left: -1%; bottom: -.17em; width: 102%; height: .34em; color: var(--top); }
+
+.cg-search { position: relative; margin-top: 13px; }
+.cg-slot { height: 57px; margin: 0 2px; }
+.cg-input { width: 100%; height: 100%; padding: 1px 14px 0; font-size: 31px; font-weight: 780; font-stretch: 88%; letter-spacing: -.012em; text-align: center; color: var(--on-cream); caret-color: var(--on-cream); text-overflow: ellipsis; }
+.cg-input::placeholder { color: var(--on-cream); opacity: 1; }
+.cg-input:not(:placeholder-shown) { font-size: 26px; }
+.cg-ui .cg-input:focus-visible { outline: none; box-shadow: none; }
+.cg-input:focus::placeholder { opacity: .5; }
+.cg-slot:focus-within::after { content: ""; position: absolute; inset: 2px; border: 3px solid var(--on-cream); pointer-events: none; }
+
+.cg-moves { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 13px; }
+.cg-pass { flex: none; min-width: 92px; height: 48px; padding: 0 20px; text-align: center; font-size: 19px; font-weight: 760; color: var(--on-night); }
+.cg-reveal { flex: 0 1 226px; }
+.cg-reveal-button { display: grid; align-content: center; justify-items: center; gap: 1px; width: 100%; height: 70px; padding: 0 20px 1px; color: var(--on-top); text-align: center; }
+.cg-reveal-words { font-size: 22px; line-height: 1; font-weight: 800; font-stretch: 88%; letter-spacing: -.012em; white-space: nowrap; }
+.cg-reveal-price { font: 640 16px/1 var(--hand); font-variation-settings: "BNCE" 24; white-space: nowrap; }
+
+.cg-note { position: absolute; z-index: 5; left: 50%; bottom: calc(100% - 20px); translate: -50% 0; width: max-content; max-width: 92%; padding: 9px 15px; background: var(--night); color: var(--on-night); font-size: 15px; font-weight: 640; line-height: 1.2; text-align: center; animation: cg-rise 160ms var(--out); --from-y: 10px; }
+
+.cg-column { display: none; }

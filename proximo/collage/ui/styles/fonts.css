@@ -1,6 +1,11 @@
 /* Two families, both SIL Open Font License, served from this site. Only the alphabets a page needs are downloaded. */
 @import "@fontsource-variable/archivo/wdth.css";
 @import "@fontsource-variable/shantell-sans/bnce.css";
+/* Letters cut from other magazines. Fetched only when one of them is on the page. */
+@import "@fontsource/anton/latin-400.css";
+@import "@fontsource/abril-fatface/latin-400.css";
+@import "@fontsource/alfa-slab-one/latin-400.css";
+@import "@fontsource/bowlby-one/latin-400.css";
 
 /* Stand-ins with the same width, so nothing jumps when the real letters arrive. */
 @font-face { font-family: "cg-heavy-stand-in"; src: local("Arial Black"), local("Helvetica Neue Bold"), local("Arial Bold"), local("Roboto Bold"); size-adjust: 88%; ascent-override: 100%; descent-override: 24%; }

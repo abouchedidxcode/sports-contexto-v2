@@ -1,0 +1,14 @@
+/* Names that fit, stacked upwards from the line you type on. */
+.cg-suggestions { position: absolute; z-index: 6; left: -2px; right: -2px; bottom: calc(100% + 1px); display: flex; flex-direction: column-reverse; gap: 1px; }
+.cg-suggestion { display: flex; align-items: center; justify-content: space-between; gap: 10px; height: 46px; padding: 0 16px 1px; color: var(--on-cream); cursor: pointer; animation: cg-rise 130ms var(--out) backwards; animation-delay: calc(var(--row) * 18ms); --from-y: 12px; touch-action: manipulation; }
+.cg-suggestion.is-active { color: var(--on-top); }
+.cg-suggestion-name { overflow: hidden; font-size: 18.5px; line-height: 1.1; font-weight: 760; font-stretch: 90%; letter-spacing: -.006em; white-space: nowrap; text-overflow: ellipsis; }
+.cg-suggestion-sub { flex: none; font-size: 13px; font-weight: 600; color: var(--soft); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cg-suggestion.is-active .cg-suggestion-sub { color: var(--on-top); }
+.cg-suggestion-used { display: inline-flex; align-items: center; gap: 4px; flex: none; font: 560 14.5px/1 var(--hand); font-variation-settings: "BNCE" 24; }
+.cg-suggestion.is-used { cursor: default; }
+.cg-suggestion.is-used .cg-suggestion-sub { display: none; }
+.cg-suggestion-says { padding: 13px 16px; font-size: 15px; line-height: 1.2; font-weight: 640; color: var(--on-news); animation: cg-rise 130ms var(--out); --from-y: 10px; }
+.cg-suggestion-says.is-small { align-self: flex-start; padding: 6px 14px; font-size: 13px; }
+.cg-flights { position: absolute; inset: 0; z-index: 9; overflow: hidden; pointer-events: none; }
+.cg-flight { position: absolute; display: flex; align-items: center; padding: 0 16px 1px; font-size: 18.5px; font-weight: 760; font-stretch: 90%; color: var(--on-top); white-space: nowrap; will-change: transform, opacity; }

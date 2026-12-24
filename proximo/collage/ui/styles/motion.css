@@ -1,0 +1,30 @@
+/* Interface motion: transforms and opacity only, so it never holds up the stage. */
+@keyframes cg-slap {
+  0% { opacity: 0; transform: translate(var(--from-x, 0), var(--from-y, -30px)) rotate(var(--spin, 8deg)) scale(1.34); }
+  52% { opacity: 1; transform: translate(0, 0) rotate(-1deg) scale(.965); }
+  74% { transform: rotate(.5deg) scale(1.014); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes cg-rise { from { opacity: 0; transform: translateY(var(--from-y, 44px)) rotate(var(--spin, 0deg)); } to { opacity: 1; transform: none; } }
+@keyframes cg-hang { from { transform: translateY(-112%); } to { transform: none; } }
+@keyframes cg-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes cg-gone { to { opacity: 0; } }
+@keyframes cg-drop { to { opacity: 0; transform: translateY(var(--to-y, 70px)) rotate(var(--spin, 1.5deg)); } }
+@keyframes cg-lift { to { transform: translateY(-115%); } }
+@keyframes cg-peel { 30% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--to-x, -46px), -18px) rotate(var(--spin, -14deg)) scale(1.06); } }
+@keyframes cg-swipe { from { transform: translateX(-101%); } to { transform: none; } }
+/* Held on twos, the way paper trembles in stop motion. */
+@keyframes cg-tremble { 0%, 100% { transform: none; } 25% { transform: translate(.5px, -.4px) rotate(.5deg); } 50% { transform: translate(-.6px, .3px) rotate(-.45deg); } 75% { transform: translate(.3px, .5px) rotate(.3deg); } }
+
+/* A press answers in the same frame and lets go a little slower. */
+.cg-press { transition: transform 150ms var(--out), opacity 120ms linear; }
+.cg-press:not(:disabled):active { transform: translate(.6px, 1.6px) scale(.968); transition-duration: 0ms; }
+@media (hover: hover) and (pointer: fine) {
+  .cg-press:not(:disabled):hover { transform: translateY(-1.5px) rotate(-.35deg); }
+  .cg-press:not(:disabled):active { transform: translate(.6px, 1.6px) scale(.968); }
+}
+
+/* Without motion everything still appears and leaves, it only stops travelling. */
+.cg-calm :is(.cg-paper, .cg-press, .cg-hint, .cg-strip, .cg-clock, .cg-switches, .cg-dock, .cg-column, .cg-sheet, .cg-latest, .cg-suggestion, .cg-in, [class*="cg-"]) { animation-name: cg-fade !important; animation-duration: 120ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; }
+.cg-calm [data-leaving] :is([class*="cg-"]), .cg-calm [data-leaving][class*="cg-"] { animation-name: cg-gone !important; animation-duration: 100ms !important; animation-delay: 0ms !important; animation-fill-mode: forwards !important; }
+.cg-calm .cg-press, .cg-calm .cg-press:hover, .cg-calm .cg-press:active { transition: none; transform: none !important; }

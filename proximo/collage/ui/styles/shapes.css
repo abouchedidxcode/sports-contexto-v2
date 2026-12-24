@@ -1,0 +1,76 @@
+/* Short phones, and browsers with both toolbars out: the wall steps back a little. */
+@media (max-height: 740px) and (max-width: 899px) {
+  .cg-ui[data-shape="tall"] .cg-round { --strip: 74px; }
+  .cg-ui[data-shape="tall"] .cg-side { transform: scale(.84); transform-origin: 0 0; }
+  .cg-ui[data-shape="tall"] .cg-side.is-right { transform-origin: 100% 0; }
+  .cg-ui[data-shape="tall"] .cg-switches { scale: 1.19; transform-origin: 100% 0; margin-bottom: 9px; }
+  .cg-ui[data-shape="tall"] .cg-panel { padding-top: 21px; }
+  .cg-ui[data-shape="tall"] .cg-search { margin-top: 9px; }
+  .cg-ui[data-shape="tall"] .cg-slot { height: 52px; }
+  .cg-ui[data-shape="tall"] .cg-moves { margin-top: 9px; }
+  .cg-ui[data-shape="tall"] .cg-reveal-button { height: 62px; }
+}
+@media (max-height: 660px) and (max-width: 899px) {
+  .cg-ui[data-shape="tall"]:not([data-keyboard]) .cg-side { transform: scale(.72); }
+  .cg-ui[data-shape="tall"]:not([data-keyboard]) .cg-switches { scale: 1.39; margin-bottom: 18px; }
+}
+@media (max-width: 374px) {
+  .cg-strip-paper { padding-left: 8px; padding-right: 8px; }
+  .cg-input { font-size: 28px; }
+}
+
+/* The touch keyboard is open: the strip steps out, the wall gets smaller, and the sheet closes up on top of the keys. */
+.cg-strip-place { transition: transform 240ms var(--out); }
+.cg-ui[data-keyboard] .cg-strip-place { transform: translateY(-110%); visibility: hidden; transition: transform 180ms var(--out), visibility 0s 180ms; }
+.cg-ui[data-keyboard] .cg-side { top: calc(5px + var(--safe-top)); }
+.cg-ui[data-keyboard] .cg-side.is-left { transform: scale(.7); transform-origin: 0 0; }
+.cg-ui[data-keyboard] .cg-side.is-right { transform: scale(.7); transform-origin: 100% 0; }
+.cg-ui[data-keyboard] .cg-switches { scale: 1.43; transform-origin: 100% 0; margin-bottom: 21px; }
+.cg-ui[data-keyboard] .cg-dock { padding-top: 0; }
+.cg-ui[data-keyboard] .cg-panel { margin: 0; padding: 18px 13px 7px; }
+.cg-ui[data-keyboard] .cg-clue { order: 1; }
+.cg-ui[data-keyboard] .cg-kicker { display: none; }
+.cg-ui[data-keyboard] .cg-latest { order: 2; position: relative; bottom: auto; min-height: 62px; margin-top: 6px; }
+.cg-ui[data-keyboard] .cg-moves { order: 3; min-height: 66px; margin-top: 6px; }
+.cg-ui[data-keyboard] .cg-reveal-button { height: 62px; }
+.cg-ui[data-keyboard] .cg-search { order: 4; margin-top: 8px; }
+.cg-ui[data-keyboard] .cg-slot { height: 50px; }
+.cg-ui[data-keyboard] .cg-input { font-size: 25px; }
+.cg-ui[data-keyboard] .cg-clue-first { font-size: 22px; }
+.cg-ui[data-keyboard] :is(.cg-clue-line, .cg-link-words) { font-size: 16px; line-height: 18px; }
+.cg-ui[data-keyboard] .cg-links { gap: 3px; }
+.cg-ui[data-keyboard] .cg-round:not([data-guessed]) .cg-moves { margin-top: 74px; }
+.cg-ui[data-keyboard] [data-listed] :is(.cg-latest, .cg-moves) { opacity: 0; pointer-events: none; transition: opacity 70ms linear; }
+
+/* A phone on its side: the court on the left, the sheet as a column on the right. */
+.cg-ui[data-shape="low"] .cg-round { --strip: 72px; --dock: min(47vw, 410px); }
+.cg-ui[data-shape="low"] .cg-strip-place { right: var(--dock); }
+.cg-ui[data-shape="low"] .cg-side { transform: scale(.7); transform-origin: 0 0; }
+.cg-ui[data-shape="low"] .cg-side.is-right { right: calc(var(--dock) + 6px); transform-origin: 100% 0; }
+.cg-ui[data-shape="low"] .cg-switches { scale: 1.43; transform-origin: 100% 0; margin-bottom: 21px; }
+.cg-ui[data-shape="low"] .cg-dock { left: auto; top: 0; width: var(--dock); padding: 0; }
+.cg-ui[data-shape="low"] .cg-panel { justify-content: flex-end; height: 100%; margin: 0; padding: 14px calc(16px + var(--safe-right)) calc(12px + var(--safe-bottom)) 22px; }
+.cg-ui[data-shape="low"] .cg-clue { order: 1; margin-bottom: auto; }
+.cg-ui[data-shape="low"] .cg-latest { order: 2; position: relative; bottom: auto; margin: 6px 0 0 -4px; }
+.cg-ui[data-shape="low"] .cg-search { order: 3; }
+.cg-ui[data-shape="low"] .cg-moves { order: 4; margin-top: 10px; }
+.cg-ui[data-shape="low"] .cg-slot { height: 52px; }
+.cg-ui[data-shape="low"] .cg-reveal-button { height: 62px; }
+.cg-ui[data-shape="low"][data-keyboard] .cg-dock { top: auto; width: 100%; }
+.cg-ui[data-shape="low"][data-keyboard] .cg-panel { flex-direction: row; align-items: center; gap: 12px; height: auto; padding: 60px calc(12px + var(--safe-right)) 6px calc(12px + var(--safe-left)); }
+.cg-ui[data-shape="low"][data-keyboard] .cg-clue { flex: 1 1 44%; margin: 0; }
+.cg-ui[data-shape="low"][data-keyboard] .cg-search { position: static; flex: 1 1 56%; margin: 0; }
+.cg-ui[data-shape="low"][data-keyboard] :is(.cg-latest, .cg-moves) { position: absolute; top: 4px; min-height: 0; margin: 0; }
+.cg-ui[data-shape="low"][data-keyboard] .cg-latest { left: calc(10px + var(--safe-left)); right: 46%; }
+.cg-ui[data-shape="low"][data-keyboard] .cg-moves { right: calc(12px + var(--safe-right)); }
+.cg-ui[data-shape="low"][data-keyboard] .cg-suggestions { left: 8px; right: 8px; top: 9px; bottom: auto; flex-direction: row; gap: 6px; }
+.cg-ui[data-shape="low"][data-keyboard] .cg-suggestion { flex: 1 1 0; min-width: 0; padding: 0 11px; }
+.cg-ui[data-shape="low"][data-keyboard] .cg-suggestion-sub { display: none; }
+.cg-ui[data-shape="low"][data-keyboard] .cg-side { transform: scale(.52); }
+.cg-ui[data-shape="low"][data-keyboard] .cg-side.is-right { right: 8px; }
+
+/* Upright tablets: the same page, a little larger, and the sheet no wider than it has to be. */
+@media (min-width: 600px) {
+  .cg-ui[data-shape="tall"]:not([data-keyboard]) .cg-panel { width: min(100% - 40px, 620px); margin: 0 auto; padding-left: 34px; padding-right: 34px; }
+  .cg-ui[data-shape="tall"] .cg-round { --edge: 34px; }
+}

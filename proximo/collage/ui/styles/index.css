@@ -1,2 +1,10 @@
 @import "./fonts.css";
 @import "./base.css";
+@import "./motion.css";
+@import "./round.css";
+@import "./hints.css";
+@import "./search.css";
+@import "./guesses.css";
+@import "./pages.css";
+@import "./shapes.css";
+@import "./wide.css";

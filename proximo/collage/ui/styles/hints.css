@@ -1,0 +1,28 @@
+/* Hints: every kind has its own paper, its own shape and its own place on the wall. */
+.cg-hint { animation: cg-slap 270ms var(--out) backwards; }
+[data-entering] .cg-hint { animation-delay: calc(180ms + var(--order) * 80ms); }
+.is-right .cg-hint { --spin: -9deg; }
+.cg-hint-open { display: block; pointer-events: auto; }
+.cg-hint-art { display: block; }
+.cg-basics { display: flex; flex-direction: column; align-items: flex-start; }
+.cg-basics-word { display: block; padding: 11px 15px 10px; text-align: center; color: var(--on-clip); font-size: 25px; line-height: .98; font-weight: 760; font-stretch: 90%; letter-spacing: -.008em; }
+.cg-basics-word [data-line] { display: table; margin: 0 auto; }
+.cg-basics[data-lines="1"] .cg-basics-word { font-size: 31px; }
+.cg-basics[data-lines="3"] .cg-basics-word { font-size: 20px; }
+.cg-basics-years { display: block; margin: -4px 0 0 9px; padding: 5px 10px; font-size: 12.5px; line-height: 14px; font-weight: 680; color: var(--on-cream); white-space: nowrap; }
+.cg-teams { display: block; padding: 12px 11px 10px; }
+.cg-teams-row { display: grid; grid-template-columns: repeat(var(--row), auto); gap: 5px 3px; place-items: center; }
+.cg-teams-since { display: block; margin: -2px 0 3px 2px; font-size: 12.5px; line-height: 14px; font-weight: 700; color: var(--soft); }
+.cg-team { display: block; line-height: 0; }
+.cg-team-more { font-size: 20px; line-height: 1; font-weight: 800; }
+.cg-jersey { display: block; overflow: visible; }
+.cg-fact { display: flex; align-items: center; gap: 7px; max-width: 134px; padding: 16px 12px 10px; color: var(--on-news); }
+.cg-fact.is-slip { max-width: 136px; margin: -5px 0 0; padding: 7px 10px; gap: 5px; }
+.cg-fact-mark { flex: none; }
+.cg-fact-words { font-size: 14.5px; line-height: 1.08; font-weight: 740; font-stretch: 90%; text-wrap: balance; }
+.is-slip .cg-fact-words { font-size: 12.5px; font-weight: 700; }
+.cg-initials { display: flex; flex-direction: column; align-items: flex-end; }
+.cg-letters { display: inline-flex; align-items: center; gap: .04em; line-height: 1; }
+.cg-letter { display: grid; place-items: center; min-width: 1em; padding: .16em .2em .14em; line-height: 1; }
+.cg-letter-gap { width: .34em; }
+.cg-hint-plain { display: block; max-width: 138px; padding: 16px 12px 11px; font-size: 13.5px; line-height: 1.15; font-weight: 660; color: var(--on-cream); }
