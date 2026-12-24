@@ -1,5 +1,5 @@
 import { details } from "./ink";
-const projection=`
+const projection = `
 uniform vec4 box;
 const vec3 lamp=vec3(-.52,.72,.46);
 vec3 projectLamp(vec3 p){
@@ -8,12 +8,12 @@ vec3 projectLamp(vec3 p){
   vec3 up=cross(lamp,right);
   return vec3(dot(delta,right),dot(delta,up),-dot(delta,lamp))*(1.53/max(box.z,box.w));
 }`;
-export const shadowVertex=`
+export const shadowVertex = `
 precision highp float;
 in vec3 position;
 ${projection}
 void main(){ gl_Position=vec4(projectLamp(position),1.); }`;
-export const shadowFragment=`
+export const shadowFragment = `
 precision highp float;
 out vec4 shadow;
 void main(){ shadow=vec4(1.); }`;

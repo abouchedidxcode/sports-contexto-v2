@@ -1,6 +1,6 @@
 /** Brush cuts through the dot field. Coordinates live on each surface, so a crease
  * turns away with the knee and never stamps a straight line across a silhouette. */
-export const details=`
+export const details = `
 float pen(float d, float u, float pressure){
   float taper=max(0.,1.-u*u);
   float width=pressure*taper*(1.+.37*u);

@@ -9,17 +9,20 @@ import { Loft } from "@/collage/figure-b/loft";
 export class Contact {
   private readonly hands = new Loft();
   private readonly centre = new Vector3();
-  readonly mesh = new Mesh(this.hands.geometry,new ShaderMaterial({
-    colorWrite:false, side:DoubleSide,
-    uniforms:{centre:{value:this.centre},radius:{value:BALL_RADIUS}},
-    vertexShader:`
+  readonly mesh = new Mesh(
+    this.hands.geometry,
+    new ShaderMaterial({
+      colorWrite: false,
+      side: DoubleSide,
+      uniforms: { centre: { value: this.centre }, radius: { value: BALL_RADIUS } },
+      vertexShader: `
       uniform vec3 centre;
       varying vec3 offset;
       void main(){
         offset=position-centre;
         gl_Position=projectionMatrix*viewMatrix*vec4(position.xy,.034,1.);
       }`,
-    fragmentShader:`
+      fragmentShader: `
       varying vec3 offset;
       uniform float radius;
       void main(){
@@ -27,22 +30,23 @@ export class Contact {
         if(offset.z<sqrt(max(0.,d))-.026) discard;
         gl_FragColor=vec4(1.);
       }`,
-  }));
+    }),
+  );
 
-  constructor(){
-    this.mesh.frustumCulled=false;
-    this.mesh.renderOrder=2;
+  constructor() {
+    this.mesh.frustumCulled = false;
+    this.mesh.renderOrder = 2;
   }
 
-  set(rig:Rig):void {
-    if(!rig.ball) return;
+  set(rig: Rig): void {
+    if (!rig.ball) return;
     this.centre.set(...rig.ball.at);
-    const g=girthOf(rig.bones);
+    const g = girthOf(rig.bones);
     this.hands.clear();
-    for(const side of ["L","R"] as const) hand(this.hands,rig,side,g.wrist);
+    for (const side of ["L", "R"] as const) hand(this.hands, rig, side, g.wrist);
     this.hands.finish();
   }
-  dispose():void {
+  dispose(): void {
     this.hands.geometry.dispose();
     this.mesh.material.dispose();
   }

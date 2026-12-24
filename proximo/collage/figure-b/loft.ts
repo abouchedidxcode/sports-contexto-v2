@@ -1,4 +1,11 @@
-import { BufferGeometry, DynamicDrawUsage, InterleavedBuffer, InterleavedBufferAttribute, Uint16BufferAttribute, Vector3 } from "three";
+import {
+  BufferGeometry,
+  DynamicDrawUsage,
+  InterleavedBuffer,
+  InterleavedBufferAttribute,
+  Uint16BufferAttribute,
+  Vector3,
+} from "three";
 import type { Quat, Vec3 } from "../contract/figure";
 
 export const v = (point: Vec3): Vector3 => new Vector3(...point);
@@ -7,7 +14,11 @@ export const rotate = (q: Quat, x: number, y: number, z: number): Vector3 =>
 export const mix = (a: number, b: number, t: number): number => a + (b - a) * t;
 export const clamp = (x: number): number => Math.min(1, Math.max(0, x));
 export const hump = (x: number): number => Math.max(0, 1 - x * x) ** 2;
-export interface Axes { x: Vector3; y: Vector3; z: Vector3 }
+export interface Axes {
+  x: Vector3;
+  y: Vector3;
+  z: Vector3;
+}
 
 export function frame(a: Vector3, b: Vector3, forward = new Vector3(0, 0, 1)): Axes {
   const y = b.clone().sub(a).normalize();
@@ -17,7 +28,22 @@ export function frame(a: Vector3, b: Vector3, forward = new Vector3(0, 0, 1)): A
   return { x, y, z: y.clone().cross(x) };
 }
 
-export const enum Surface { Skin, Shirt, Shorts, FarShorts, Sock=7, Shoe, Waist, Finger, Sleeve, Tongue, Lace, Arm, Leg, Band }
+export const enum Surface {
+  Skin,
+  Shirt,
+  Shorts,
+  FarShorts,
+  Sock = 7,
+  Shoe,
+  Waist,
+  Finger,
+  Sleeve,
+  Tongue,
+  Lace,
+  Arm,
+  Leg,
+  Band,
+}
 
 const stride = 9;
 type Sculpt = (x: number, z: number, angle: number, point: Vector3) => void;
@@ -27,7 +53,7 @@ function circle(n: number): Float32Array {
   if (found) return found;
   const angles = new Float32Array(3 * (n + 1));
   for (let i = 0; i <= n; i++) {
-    const a = (i / n - .5) * Math.PI * 2;
+    const a = (i / n - 0.5) * Math.PI * 2;
     angles.set([Math.sin(a), Math.cos(a), a], i * 3);
   }
   circles.set(n, angles);
@@ -40,15 +66,15 @@ export class Loft {
   readonly data = new Float32Array(24000 * stride);
   private readonly stream = new InterleavedBuffer(this.data, stride).setUsage(DynamicDrawUsage);
   private readonly triangles = new Uint16BufferAttribute(144000, 1).setUsage(DynamicDrawUsage);
-  detail:"hero"|"court"|"small"="hero";
+  detail: "hero" | "court" | "small" = "hero";
   tension = 0;
-  readonly drape=[0,0];
+  readonly drape = [0, 0];
   count = 0;
   indices = 0;
   private start = 0;
   private n = 0;
   private kind = Surface.Skin;
-  direction=1;
+  direction = 1;
   private readonly p = new Vector3();
   loX = 0;
   loY = 0;
@@ -69,13 +95,19 @@ export class Loft {
     this.count = this.indices = 0;
   }
 
-  begin(sides: number, kind: Surface, orientation=1): void {
-    this.direction=orientation;
+  begin(sides: number, kind: Surface, orientation = 1): void {
+    this.direction = orientation;
     // The last is indexed by shoe pattern stations. All other rings can shed
     // subdivisions as they recede without changing the muscle profiles.
-    const fewer=this.detail==="small";
-    this.n=this.detail==="hero"||kind===Surface.Shoe?sides:
-      sides<=9?(fewer?5:6):Math.max(8,Math.round(sides*(fewer?.125:.188))*4);
+    const fewer = this.detail === "small";
+    this.n =
+      this.detail === "hero" || kind === Surface.Shoe
+        ? sides
+        : sides <= 9
+          ? fewer
+            ? 5
+            : 6
+          : Math.max(8, Math.round(sides * (fewer ? 0.116 : 0.16)) * 4);
     this.kind = kind;
     this.start = this.count;
   }
@@ -85,14 +117,16 @@ export class Loft {
     const { x, y, z } = axes;
     const { p, data } = this;
     for (let i = 0; i <= this.n; i++) {
-      const sx = samples[3 * i]!, sz = samples[3 * i + 1]!, angle = samples[3 * i + 2]!;
+      const sx = samples[3 * i]!,
+        sz = samples[3 * i + 1]!,
+        angle = samples[3 * i + 2]!;
       p.set(sx * w, 0, sz * d);
       if (sculpt) sculpt(sx, sz, angle, p);
       const k = this.count++ * stride;
-      const px = data[k] = origin.x + x.x * p.x + y.x * p.y + z.x * p.z;
-      const py = data[k + 1] = origin.y + x.y * p.x + y.y * p.y + z.y * p.z;
+      const px = (data[k] = origin.x + x.x * p.x + y.x * p.y + z.x * p.z);
+      const py = (data[k + 1] = origin.y + x.y * p.x + y.y * p.y + z.y * p.z);
       data[k + 2] = origin.z + x.z * p.x + y.z * p.y + z.z * p.z;
-      data[k + 6] = angle*this.direction;
+      data[k + 6] = angle * this.direction;
       data[k + 7] = t;
       data[k + 8] = this.kind;
       this.loX = Math.min(this.loX, px);
@@ -104,7 +138,8 @@ export class Loft {
 
   end(): void {
     const { data, n, count, start } = this;
-    const row = n + 1, indices = this.triangles.array;
+    const row = n + 1,
+      indices = this.triangles.array;
     let idx = this.indices;
     for (let j = start; j < count; j += row) {
       for (let i = 0; i <= n; i++) {
@@ -113,8 +148,12 @@ export class Loft {
         const right = (i === n ? j + 1 : vertex + 1) * stride;
         const top = (j === start ? vertex : vertex - row) * stride;
         const bottom = (j + row === count ? vertex : vertex + row) * stride;
-        const ax = data[right]! - data[left]!, ay = data[right + 1]! - data[left + 1]!, az = data[right + 2]! - data[left + 2]!;
-        const bx = data[bottom]! - data[top]!, by = data[bottom + 1]! - data[top + 1]!, bz = data[bottom + 2]! - data[top + 2]!;
+        const ax = data[right]! - data[left]!,
+          ay = data[right + 1]! - data[left + 1]!,
+          az = data[right + 2]! - data[left + 2]!;
+        const bx = data[bottom]! - data[top]!,
+          by = data[bottom + 1]! - data[top + 1]!,
+          bz = data[bottom + 2]! - data[top + 2]!;
         const k = vertex * stride;
         data[k + 3] = az * by - ay * bz;
         data[k + 4] = ax * bz - az * bx;

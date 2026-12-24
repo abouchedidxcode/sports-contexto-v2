@@ -8,110 +8,139 @@ import { Proof, extent } from "./proof";
 import { model } from "./models";
 import { benchmark } from "./bench";
 import { checks } from "./checks";
-import { windmill,stripSteps } from "./windmill";
+import { windmill, stripSteps } from "./windmill";
 import { keyDrawing } from "./keyframes";
 import { portrait } from "./portrait";
-import { viewpoint } from "./angle";
+import { guideHand, viewpoint } from "./angle";
 
-const sizes:Record<string,readonly [number,number]>={
-  roster:[2352,3108],finishes:[2352,3108],
-  seven:[2800,1400],"seven-news":[2800,1400],action:[2800,1800],
-  strip:[3200,700],phone:[1170,2532],single:[1300,1550],checks:[32,32],cost:[32,32],
+const sizes: Record<string, readonly [number, number]> = {
+  roster: [2352, 3108],
+  finishes: [2352, 3108],
+  seven: [2800, 1400],
+  "seven-news": [2800, 1400],
+  action: [2800, 1800],
+  strip: [3200, 700],
+  phone: [1170, 2532],
+  single: [1300, 1550],
+  checks: [32, 32],
+  cost: [32, 32],
 };
-const moves=createMoves();
-const choices:Partial<Record<MoveName,readonly [step:number,yaw:number]>>={
-  dunk:[17,-46],hook:[10,-8],jumper:[13,54],windmill:[14,-6],tomahawk:[14,8],block:[10,-24],slam:[10,12],
+const moves = createMoves();
+const choices: Partial<Record<MoveName, readonly [step: number, yaw: number]>> = {
+  dunk: [17, -46],
+  hook: [10, -8],
+  jumper: [13, 13],
+  windmill: [14, -6],
+  tomahawk: [14, 8],
+  block: [10, -24],
+  slam: [10, 12],
 };
 
-
-function action(name:MoveName,bones:Bones,strip:number|null):{rig:Rig;rise:number}{
-  const [step,angle]=choices[name]??[0,0];
-  const study=keyDrawing(name,bones,angle);
-  if(study) return {rig:study,rise:0};
-  const move=name==="windmill"?windmill:moves.move(name,{seed:.43});
-  const stop=move.beats.release!==undefined?move.beats.release+1:move.beats.contact??step;
-  const at=strip===null?stop:stripSteps[strip]!;
-  return {rig:viewpoint(move.pose(at,bones),angle),rise:move.travel(at,bones)[1]};
+function action(name: MoveName, bones: Bones, strip: number | null): { rig: Rig; rise: number } {
+  const [step, angle] = choices[name] ?? [0, 0];
+  const study = keyDrawing(name, bones, angle);
+  if (study) return { rig: study, rise: 0 };
+  const move = name === "windmill" ? windmill : moves.move(name, { seed: 0.43 });
+  const stop = move.beats.release !== undefined ? move.beats.release + 1 : (move.beats.contact ?? step);
+  const at = strip === null ? stop : stripSteps[strip]!;
+  const rig = viewpoint(move.pose(at, bones), angle);
+  if (name === "jumper") guideHand(rig);
+  return { rig, rise: move.travel(at, bones)[1] };
 }
 
 /** The example order lives only in the local Node capture script.
  * The development route defaults to a single portrait of a named player. */
-export async function sheet(canvas:HTMLCanvasElement,name:string,ids:readonly string[]):Promise<void> {
-  const proof=new Proof();
-  const factory=createFigureFactory({renderer:proof.renderer,quality:"high",random:()=>.5});
-  const ctx=canvas.getContext("2d")!;
-  [canvas.width,canvas.height]=sizes[name]??sizes.single!;
-  ctx.fillStyle="#1b1917";
-  ctx.fillRect(0,0,canvas.width,canvas.height);
-  try{
+export async function sheet(canvas: HTMLCanvasElement, name: string, ids: readonly string[]): Promise<void> {
+  const proof = new Proof();
+  const factory = createFigureFactory({ renderer: proof.renderer, quality: "high", random: () => 0.5 });
+  const ctx = canvas.getContext("2d")!;
+  [canvas.width, canvas.height] = sizes[name] ?? sizes.single!;
+  ctx.fillStyle = "#1b1917";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  try {
     await factory.ready;
-    if(name==="checks"){
-      canvas.dataset.checks=JSON.stringify(await checks(proof.renderer,factory));
-    }else if(name==="cost"){
-      const {look,paint}=await model("michael-jordan");
-      const bones=moves.bonesFor(look);
-      const move=moves.move("dunk",{seed:.43});
-      const source=Array.from({length:move.steps},(_,i)=>move.pose(i,bones));
-      canvas.dataset.cost=JSON.stringify(benchmark(proof.renderer,factory,look,paint,source));
-    }else{
-      const strip=name==="strip", phone=name==="phone", line=name.startsWith("seven");
-      const news=name==="seven-news"||phone;
-      const survey=name==="roster"||name==="finishes";
-      const total=strip?16:survey?COSTUMES.length:ids.length;
-      const seen:string[]=[];
-      const studies=await Promise.all(Array.from({length:total},async(_,i)=>{
-        const id=survey?COSTUMES[i]!.id:ids[strip?0:i]!;
-        const [{look,paint,costume},head]=await Promise.all([model(id),proof.heads.take(id)]);
-        if(head.photo) seen.push(id);
-        paint.skin=skinFor(head.skin,news||head.grey?"news":"colour");
-        const bones=moves.bonesFor(look);
-        if(head.photo) girthOf(bones).neck=head.neck*.5*TUNING.neckWide;
-        const finish=name==="finishes";
-        const study=():Rig=>{
-          const move=moves.move(finish?costume.finish:costume.stance,{hand:look.hand,seed:i/total});
-          const {release,contact,slam}=move.beats;
-          return move.pose(finish?release??contact??Math.max(0,(slam??2)-2):0,bones);
-        };
-        const {rig,rise}=survey||name==="single"?{rig:study(),rise:0}
-          :strip||name==="action"?action(costume.finish,bones,strip?i:null):{rig:portrait(i,bones),rise:0};
-        const figure=factory.figure(look,bones,paint,strip||phone||survey?"court":"hero");
-        const picture=figure.print(rig);
-        const box=extent(picture,rig,head);
-        return {id,head,rig,rise,figure,picture,box};
-      }));
-      const sum=studies.reduce((w,s)=>w+s.box.x1-s.box.x0,0);
-      const top=Math.max(...studies.map(s=>s.box.y1+s.rise));
-      const span=canvas.width;
-      const common=Math.min((span-36)/sum,(canvas.height-87)/top);
-      let start=(span-sum*common)/2;
-      for(const [i,{box,head,rig,figure,picture,id,rise}] of studies.entries()){
-        const {x0,x1,y0,y1}=box;
-        const count=survey?6:phone?2:name==="action"?4:1;
-        const rows=survey?6:phone?4:name==="action"?2:1;
-        const cell=span/count, height=canvas.height/rows;
-        const fit=Math.min((cell-18)/(x1-x0),(height-42)/(y1-y0));
-        let scale=survey?Math.min(157,fit):phone?Math.min(160,fit):fit;
-        let x=(i%count+.5)*cell-(x0+x1)*scale*.5;
-        let y=(Math.floor(i/count)+.5)*height+(y1+y0)*scale*.5;
-        if(i>=4&&name==="action") x+=cell/2;
-        if(i===6&&phone) x+=cell/2;
-        if(line||strip){
-          scale=common;
-          x=start-x0*scale;
-          y=(canvas.height+top*scale)*.5-rise*scale;
-          start+=(x1-x0)*scale;
+    if (name === "checks") {
+      canvas.dataset.checks = JSON.stringify(await checks(proof.renderer, factory));
+    } else if (name === "cost") {
+      const { look, paint } = await model("michael-jordan");
+      const head = await proof.heads.take(look.id);
+      paint.skin = skinFor(head.skin, "colour");
+      const bones = moves.bonesFor(look);
+      if (head.photo) girthOf(bones).neck = head.neck * 0.5 * TUNING.neckWide;
+      const move = moves.move("dunk", { seed: 0.43 });
+      const source = Array.from({ length: move.steps }, (_, i) => move.pose(i, bones));
+      canvas.dataset.cost = JSON.stringify(benchmark(proof.renderer, factory, look, paint, source, head));
+      proof.heads.drop(look.id);
+    } else {
+      const strip = name === "strip",
+        phone = name === "phone",
+        line = name.startsWith("seven");
+      const news = name === "seven-news" || phone;
+      const survey = name === "roster" || name === "finishes";
+      const total = strip ? 16 : survey ? COSTUMES.length : ids.length;
+      const seen: string[] = [],
+        scales: number[] = [];
+      const studies = await Promise.all(
+        Array.from({ length: total }, async (_, i) => {
+          const id = survey ? COSTUMES[i]!.id : ids[strip ? 0 : i]!;
+          const [{ look, paint, costume }, head] = await Promise.all([model(id), proof.heads.take(id)]);
+          if (head.photo) seen[i] = id;
+          paint.skin = skinFor(head.skin, news || head.grey ? "news" : "colour");
+          const bones = moves.bonesFor(look);
+          if (head.photo) girthOf(bones).neck = head.neck * 0.5 * TUNING.neckWide;
+          const finish = name === "finishes";
+          const study = (): Rig => {
+            const move = moves.move(finish ? costume.finish : costume.stance, { hand: look.hand, seed: i / total });
+            const { release, contact, slam } = move.beats;
+            return move.pose(finish ? (release ?? contact ?? Math.max(0, (slam ?? 2) - 2)) : 0, bones);
+          };
+          const { rig, rise } =
+            survey || name === "single"
+              ? { rig: study(), rise: 0 }
+              : strip || name === "action"
+                ? action(costume.finish, bones, strip ? i : null)
+                : { rig: portrait(i, bones), rise: 0 };
+          const figure = factory.figure(look, bones, paint, strip || phone || survey ? "court" : "hero");
+          const picture = figure.print(rig);
+          const box = extent(picture, rig, head);
+          return { id, head, rig, rise, figure, picture, box };
+        }),
+      );
+      const sum = studies.reduce((w, s) => w + s.box.x1 - s.box.x0, 0);
+      const top = Math.max(...studies.map((s) => s.box.y1 + s.rise));
+      const span = canvas.width;
+      const common = Math.min((span - 36) / sum, (canvas.height - 87) / top);
+      let start = (span - sum * common) / 2;
+      for (const [i, { box, head, rig, figure, picture, id, rise }] of studies.entries()) {
+        const { x0, x1, y0, y1 } = box;
+        const count = survey ? 6 : phone ? 2 : name === "action" ? 4 : 1;
+        const rows = survey ? 6 : phone ? 4 : name === "action" ? 2 : 1;
+        const cell = span / count,
+          height = canvas.height / rows;
+        const fit = Math.min((cell - 18) / (x1 - x0), (height - 42) / (y1 - y0));
+        let scale = survey ? Math.min(157, fit) : phone ? Math.min(160, fit) : fit;
+        let x = ((i % count) + 0.5) * cell - (x0 + x1) * scale * 0.5;
+        let y = (Math.floor(i / count) + 0.5) * height + (y1 + y0) * scale * 0.5;
+        if (i >= 4 && name === "action") x += cell / 2;
+        if (i === 6 && phone) x += cell / 2;
+        if (line || strip) {
+          scale = common;
+          x = start - x0 * scale;
+          y = (canvas.height + top * scale) * 0.5 - rise * scale;
+          start += (x1 - x0) * scale;
         }
-        const mono=head.grey;
-        proof.draw(ctx,picture,rig,head,x,y,scale,news||mono);
+        scales.push(+scale.toFixed(2));
+        const mono = head.grey;
+        proof.draw(ctx, picture, rig, head, x, y, scale, news || mono);
         proof.heads.drop(id);
         figure.dispose();
       }
-      canvas.dataset.photos=seen.join(",");
-      canvas.dataset.scale=String(common);
+      canvas.dataset.photos = seen.filter(Boolean).join(",");
+      canvas.dataset.scale = [...new Set(scales)].join(",");
     }
-  }finally{
+  } finally {
     factory.dispose();
     proof.dispose();
   }
-  canvas.dataset.ready="yes";
+  canvas.dataset.ready = "yes";
 }
