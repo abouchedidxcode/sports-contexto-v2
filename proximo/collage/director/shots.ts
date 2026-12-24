@@ -13,7 +13,7 @@ import type { Picture } from "./staging";
  */
 
 /** How much of the board has to be seen above the rim, and half its width. The strip at the top may cover the rest. */
-const BOARD_SEEN = RIM_HEIGHT + 0.9;
+export const BOARD_SEEN = RIM_HEIGHT + 0.9;
 const BOARD_HALF = 0.95;
 /** From the floor to the hair of the tallest player there is, and half the width of a figure with its tag. */
 const TALL = statureFor(231);
@@ -34,7 +34,7 @@ export interface CourtView {
   guess: Vector3 | null;
   /** Feet of a guess the player is pointing at in the list. */
   focus: Vector3 | null;
-  /** Feet of everybody close to the hoop. Whoever got that far is never cut off by the edge of the window. */
+  /** Feet of everybody on the court. Nobody is ever cut off by the edge of the window. */
   company: readonly Vector3[];
   /** How far down the court figures are standing, as a z. */
   front: number;
@@ -44,13 +44,13 @@ export interface CourtView {
   heat: number;
 }
 const EMPTY_COURT: CourtView = { guess: null, focus: null, company: [], front: 0, nearness: 0, heat: 0 };
-/** How much closer the camera gets in a round that is nearly solved. Whoever stands further out stays in the picture, too. */
+/** How much closer the camera gets in a round that is nearly solved, as far as the ones who stand further out let it. */
 const CLOSER = 0.42;
 
 const RADIANS = Math.PI / 180;
 /** Half the width of the rim with its bracket. */
 const RING = 0.36;
-const pool: Vector3[] = Array.from({ length: 48 }, () => new Vector3());
+const pool: Vector3[] = Array.from({ length: 160 }, () => new Vector3());
 const chosen: Vector3[] = [];
 const take = (x: number, y: number, z: number): void => { const point = pool[chosen.length]; if (point) chosen.push(point.set(x, y, z)); };
 const person = (feet: Vector3): void => { take(feet.x - PERSON, feet.y, feet.z); take(feet.x + PERSON, feet.y + TALL, feet.z); };
@@ -124,13 +124,15 @@ export function actionShot(frame: StageFrame, path: Path, { crop, during, hoop: 
   return shot;
 }
 
-/**
- * Somebody landed at half court. The camera drops in front of them and the lens opens wide: they stay as big as they were, and the hoop shoots away
- * into the distance. The target is the figure itself, so the way there is a real dolly zoom.
- */
-export function lonelyShot(frame: StageFrame, feet: Vector3): Shot {
-  const height = 8.4;
-  return { target: [feet.x * 0.55, feet.y + 3, feet.z], width: (height * freeWidth(frame)) / freeHeight(frame), height, pitch: 11, yaw: feet.x * -1.2, lens: 60 };
+/** Paper above the highest hair or hand in the picture that stays. */
+const AIR = 0.2;
+
+/** The picture beside the card: the whole player, shoes and all, with air above the hair. Seen from high enough that the rim hangs clear of the head. */
+export function foundShot(frame: StageFrame, boxes: readonly Box[]): Shot {
+  chosen.length = 0;
+  for (const box of boxes) around({ ...box, high: box.high + AIR });
+  const open = openness(frame);
+  return fitShot(chosen, { pitch: mix(24, 21, open), yaw: 0, lens: angleFor(frame).lens }, frame, 0.05);
 }
 
 /** Between two pictures. Angles, sizes and places all move together, so the way between them is a straight, calm line. */
@@ -156,7 +158,7 @@ export interface Accent {
   hold: number;
 }
 
-/** Near the rim the camera goes low and close. In between it mostly stays where it is. At half court it has a joke of its own (`lonelyShot`). */
+/** Near the rim the camera goes low and close. In between it mostly stays where it is. At half court it has a joke of its own (lonely.ts). */
 export const ACCENTS: Record<Zone, Accent> = {
   target: { push: 0.9, yaw: 0, pitch: -7, lens: 0, hold: 1 },
   rim: { push: 0.85, yaw: 7, pitch: -7, lens: 0, hold: 1.05 },

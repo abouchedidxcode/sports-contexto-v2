@@ -4,7 +4,7 @@ import { createWorld } from "../../world";
 import type { StageFrame } from "../../contract";
 import { createChoreographer } from "../choreographer";
 import { createCardCast, createCardWorld } from "./cards";
-import { coveredBy } from "./covered";
+import { coveredBy, layTheTable } from "./covered";
 import { playList } from "./script";
 
 /**
@@ -33,16 +33,8 @@ function frameNow(): StageFrame {
 }
 const measure = (stage: LabStage): void => stage.resize(frameNow());
 
-/** Sheets of paper where the interface will lie, so a picture is judged by what a player gets to see of it. */
-if (query.get("dock") === "1") {
-  const { top, right, bottom } = frameNow();
-  const sheets = [{ top: "0", left: "0", right: `${right}px`, height: `${Math.max(top - 6, 0)}px` }, { bottom: "0", left: "0", right: `${right}px`, height: `${Math.max(bottom - 6, 0)}px` }, { top: "0", bottom: "0", right: "0", width: `${Math.max(right - 6, 0)}px` }];
-  for (const place of sheets) {
-    const sheet = document.createElement("div");
-    Object.assign(sheet.style, { position: "fixed", background: "#efe6d3", zIndex: "2", ...place });
-    document.body.append(sheet);
-  }
-}
+if (query.get("dock") === "1") layTheTable(frameNow());
+
 const begin = (): LabStage => {
   const stage = createLabStage(canvas, parts, { quality: query.get("quality") === "auto" ? "auto" : "high", calm: query.get("calm") === "1" });
   measure(stage);

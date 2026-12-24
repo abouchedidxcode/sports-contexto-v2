@@ -1,6 +1,6 @@
 import type { AnswerView } from "../contract";
 import { followHero, HERO_SPOT } from "./hero";
-import { angleFor, openness, portraitShot } from "./shots";
+import { angleFor, foundShot, openness, portraitShot } from "./shots";
 import type { Show } from "./show";
 import type { Take } from "./take";
 import { TIMING } from "./timing";
@@ -20,7 +20,7 @@ export async function pass(show: Show, answer: AnswerView, take: Take): Promise<
   await show.within(beats.shown, TIMING.pass.peel + 1);
   take.show();
   log.mark("named");
-  operator.aim(() => portraitShot(rig.frame, HERO_SPOT, hero.tall, { pitch, yaw: 0, lens }, 0.1), 3);
+  operator.aim(() => foundShot(rig.frame, hero.rest), 3);
   await Promise.all([show.within(beats.done, 1.2), show.wait(TIMING.pass.rest)]);
   world.crowd("murmur", 0.3);
   log.mark("settled");

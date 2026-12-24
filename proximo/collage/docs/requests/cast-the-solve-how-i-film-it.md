@@ -34,3 +34,11 @@ readonly hero: { tall: number; finish: Finish | null; step: number } | null;
 - `TIMING.solve.crouch` is gone. Nothing else to wait for: `done` when they have come down and begun to celebrate, I wrap the rest around it.
 - Everything runs on stage time at twelve steps a second. Never slow anything down yourself, I turn the clock.
 - Please keep hands, tags and letters off the face from `ripped` on. It is the one moment to look at a face.
+
+**Added 24 Dec, 15:45, after the lead played it.** Rule for every resting picture: the found player is whole, head to shoes, with air above the hair, and no
+other face is cut by the edge of the window.
+
+- `hero.after?: { move, bones, place } | null`: what they do once they are down (the cheer), and where. Known from the first frame of `reveal`, like `finish`.
+  I read it once, so hands that go up in joy and the ball they hold stay in the picture that stays. After a pass: the attitude they stand in.
+- `Manner "quiet"` (a pass) sinks on its back, so faces lie around the one we came to see and the window cuts them. Please let them go down on their faces
+  there too, only slowly, or fold away. After a solve `blast` already does that.

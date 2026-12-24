@@ -3,7 +3,7 @@ import type { AnswerView, Shot } from "../contract";
 import { freeHeight, freeWidth } from "../engine/framing";
 import { followHero, HERO_SPOT, type Hero } from "./hero";
 import type { Trail } from "./moments";
-import { actionShot, angleFor, openness, portraitShot, scaleShot } from "./shots";
+import { actionShot, angleFor, foundShot, openness, portraitShot, scaleShot } from "./shots";
 import type { Show } from "./show";
 import { stagingFor, type Picture, type Staging } from "./staging";
 import type { Take } from "./take";
@@ -136,7 +136,7 @@ export async function solve(show: Show, answer: AnswerView, take: Take, keep: (w
   trail.close();
   /* The letters fall off the page and make room for the card. The player stays. */
   void word.letGo();
-  operator.aim(() => portraitShot(rig.frame, HERO_SPOT, hero.tall, { pitch: 17 - wide * 2, yaw: 0, lens }, 0.09), 3.4);
+  operator.aim(() => foundShot(rig.frame, hero.rest), 3.4);
 }
 
 /**

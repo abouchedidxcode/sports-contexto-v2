@@ -1,7 +1,8 @@
 import type { Vector3 } from "three";
 import type { Zone } from "@/lib/shared/types";
 import type { CrowdMood, Cue, GuessView, PickView } from "../contract";
-import { ACCENTS, landingShot, lonelyShot, LONELY_HOLD, mixShot, scaleShot } from "./shots";
+import { lonelyShot } from "./lonely";
+import { ACCENTS, landingShot, LONELY_HOLD, mixShot, scaleShot } from "./shots";
 import { roughSpot, type Show } from "./show";
 import type { Take } from "./take";
 import { IMPACT, LAST_TENTH, LOUDNESS, NOT_BEST, TIMING } from "./timing";

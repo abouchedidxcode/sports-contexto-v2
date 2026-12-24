@@ -4,7 +4,7 @@ import { damp } from "../engine/spring";
 import type { Show } from "./show";
 import { NEARNESS } from "./timing";
 
-/** Under this many seconds the hall claps along with the shot clock. */
+/** Under this many seconds the hall claps along with the shot clock. The ticks come from the clock itself. */
 const COUNTDOWN = 5;
 const TOLD = 0.015;
 
@@ -28,9 +28,7 @@ export function createMood(show: Show): Mood {
     const next = Math.floor(secondsLeft * 2);
     if (next === beat) return;
     beat = next;
-    const urgency = 1 - secondsLeft / COUNTDOWN;
-    show.cue("crowd.clap", { power: 0.35 + urgency * 0.5 });
-    if (next % 2 === 1) show.cue("clock.tick", { power: 0.5 + urgency * 0.5 });
+    show.cue("crowd.clap", { power: 0.35 + (1 - secondsLeft / COUNTDOWN) * 0.5 });
   };
 
   return {
