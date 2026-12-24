@@ -1,0 +1,1 @@
+export { createFigureFactory } from "./factory";
