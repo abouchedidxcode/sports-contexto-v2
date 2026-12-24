@@ -25,3 +25,9 @@ Newest at the bottom. "Owner" means the person asked for it. "Lead" means I chos
 | 2026-12-24 | Lead | Seven rounds are seven places (SCRIPT.md), not one arena in seven colours. |
 | 2026-12-24 | Lead | The thick cream border is reserved for players, ball, tags and stickers. Crowd and scenery are dark print. |
 | 2026-12-24 | Lead | Touching the court is allowed as a toy: figures wobble, the crowd ripples, a touched guess opens its line. It changes no rule. |
+| 2026-12-24 | Owner | Start with an example set of players in a very polished world. Do not make all available players. |
+| 2026-12-24 | Lead | The set is 36 players dressed by hand (`collage/set/costumes.ts`), three real chains made of 21 of them, one chain of seven finished first (EXAMPLE_SET.md). A switch, so the full game stays as it is. |
+| 2026-12-24 | Lead | The photo decides the uniform: a season in which the player looked like that, in that team's shirt. |
+| 2026-12-24 | Lead | The owner picks the figure style from a numbered sheet of the same seven players with real faces. Blind critics advise. |
+| 2026-12-24 | Lead | Photo heads are 0.62 m on the court (were 0.74), chosen from three sizes on real bodies. |
+| 2026-12-24 | Lead | Four test browsers at a time instead of six. The owner's computer comes first. |

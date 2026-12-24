@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Browser and render queue for a shared machine. At most six jobs run at once, first come first served.
+ * Browser and render queue for a shared machine. At most four jobs run at once, first come first served.
  *
  *   node collage/qa/slot.mjs [--minutes 4] -- <command> [args]            an ordinary job. The time limit covers the job, not the wait.
  *   node collage/qa/slot.mjs --quiet [--patience 3] -- <command> [args]   a timing run: nothing else from the queue runs beside it.
@@ -15,7 +15,7 @@ import { appendFileSync, closeSync, mkdirSync, openSync, readFileSync, readdirSy
 import os from "node:os";
 import { join } from "node:path";
 
-const SLOTS = Number(process.env.COLLAGE_SLOTS ?? 6);
+const SLOTS = Number(process.env.COLLAGE_SLOTS ?? 4);
 const HOME = process.env.COLLAGE_QUEUE_DIR ?? join(os.tmpdir(), "proximo-collage-slots");
 const CALM = { processor: 35, graphics: 25, seconds: 3, patience: Number(process.env.COLLAGE_CALM_SECONDS ?? 45) };
 

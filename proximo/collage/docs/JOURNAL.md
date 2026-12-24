@@ -1,5 +1,14 @@
 # Development journal
 
+## 24 December 2026, 15:00 · Thirty-six people instead of two thousand
+The owner stopped us at the right moment: "We need to just start with an example set." Until then the plan was a body for all 2,435 players, right on average and looked at by nobody. Now there are 36, each one matched by eye: the photo decides the season, the season decides the cut and the shirt. McAdoo's black-and-white photo from the seventies gets a Buffalo shirt, late Vince Carter gets Memphis, Payton and Kemp get their Seattle green.
+
+A search through the real puzzle engine found three valid chains made only of icons. The first runs from Abdul-Jabbar to Yao Ming. So the first version is a real game with real clues in which everybody who can walk onto the court has been looked at.
+
+One trap avoided: the browser gets the list of 36, never the chains. Those are answers and stay on the server. A test guards it.
+
+Also learned: photo heads at a third of the figure make bobbleheads. A quarter keeps the face readable and the body an athlete's.
+
 ## 24 December 2026, 14:43 · Seven real builds without heads
 Twenty minutes after the switch to code, a stranger could name most of seven headless bodies: Bogues, Iverson, Jordan, Durant, O'Neal, Yao, Bol. Shorts alone tell the decade. The first torn-paper court stands too, printed pale until a guess lights a band up.
 

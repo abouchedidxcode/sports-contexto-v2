@@ -3,7 +3,7 @@
 `APP` is `proximo-repo/proximo`. `PROJECT` is the folder above the repo clone.
 
 ## Read first
-BAR.md, ART.md, FIGURES.md, SCRIPT.md, COPY.md, the contract in `collage/contract/`, and `proximo/AGENTS.md`. Then OWNER_APPROACH.md, sections 3 to 6: what the owner praised and rejected before.
+BAR.md, ART.md, FIGURES.md, SCRIPT.md, COPY.md, the contract in `collage/contract/`, and `proximo/AGENTS.md`. Then EXAMPLE_SET.md (who is in the first version).
 
 ## Who owns what
 | Stream | Paths (only this stream edits them) |

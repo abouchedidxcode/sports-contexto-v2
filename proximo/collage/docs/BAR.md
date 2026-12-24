@@ -13,6 +13,7 @@ Proximo Hoops, the daily "guess the NBA player" chain, as a 3D basketball magazi
 - "Something 3D would be awesome. Something kind of like arcadey would be great."
 - "a much, much better engaging visual representation of this game"
 - "i like the idea, but lets mix up the colors"
+- "We need to just start with an example set. [...] Let's not go all out on making all available players. Let's just have a very very polished world with just a subset of players to begin with." (EXAMPLE_SET.md: 36 players, one chain of seven perfect first)
 - Earlier, about this same game: "make an elite out of the world interactive experience that follows these same rules but is instead a visual masterpiece of a game. use three JS, very mobile friendly"
 - Earlier, about this same game: "you're making these way too fast and without proper thinking and effort, do not change the wording, do not change the rules, i just want something mindblowing, and graphical, and themed to the game"
 - Earlier, about invented words on screen: "what do you mean whos in the shadow?"
@@ -45,6 +46,7 @@ These outrank every critic. A critic may say a choice is carried out badly. A cr
 - With a phone keyboard open the hoop, the mystery player, the newest guess, the clue, the suggestions and the input all stay visible.
 - 60 frames a second on a mid-range phone from the last four years and on an ordinary laptop. Pixel ratio capped at 2 on phones. Fewer than 120 draw calls and 150k triangles in a normal round with 12 guesses. Worst frame during a slap or page turn under 34 ms on this Mac, no visible hitch.
 - First visit: cover on screen within 2.5 s and 2.5 MB on a normal phone connection; a full game under 9 MB, faces loaded only when needed.
+- Memory is the quiet killer: an earlier three.js game of the owner passed every emulated phone and crashed on a real iPhone at about 1,035 MB, and ran at 618. A whole seven-round game stays under 450 MB for the page's process and under 160 MB of textures and buffers on the graphics card, measured in WebKit, and does not grow from round to round. No multisampling on phones with a pixel ratio of 2 or more.
 - GPU context loss, a missing texture, a slow or refused request, a tab in the background and a rotated phone are all survived.
 
 ## Everyone can play
