@@ -2,6 +2,7 @@ import { OrthographicCamera, Scene, SRGBColorSpace, TextureLoader, WebGLRenderer
 import { createHeadBook, type Head } from "@/collage/cast/heads";
 import type { FigurePicture, Rig } from "@/collage/contract/figure";
 import { createPaperKit } from "@/collage/paper";
+import { Contact } from "./contact";
 import { basketball } from "./ball";
 
 export interface Extent {x0:number;x1:number;y0:number;y1:number}
@@ -26,6 +27,7 @@ export class Proof {
   private readonly cache=new Map<string,Texture>();
   private readonly loader=new TextureLoader();
   private readonly ball=basketball();
+  private readonly contact=new Contact();
   readonly heads=createHeadBook({progress:1,
     async json<T>(path:string):Promise<T|null>{
       const response=await fetch("/collage/"+path);
@@ -53,7 +55,7 @@ export class Proof {
     camera.updateProjectionMatrix();
     this.renderer.setSize(w,h,false);
     this.renderer.setClearColor(0,0);
-    const dots=Math.max(3.3/scale,.0138);
+    const dots=Math.max(3.12/scale,.01053);
     const base={dots,castShadow:false,receiveShadow:false,thickness:0,crease:.24};
     const piece=this.paper.piece({...base,shape:pic.shape,height:pic.height,origin:pic.origin,
       print:{flats:pic.flats,plate:pic.ink,news:Number(news),slip:.109}});
@@ -71,18 +73,26 @@ export class Proof {
       print:{flats:this.ball.flats,plate:this.ball.ink,slip:.067}}):null;
     if(ball&&rig.ball){
       const {at,turn,held}=rig.ball;
-      ball.object.position.set(at[0],at[1],held?-.033:.079);
+      const behind=held==="both"?at[2]<rig.at.chest[2]:held&&at[2]<rig.at[`wrist${held}`][2]-.08;
+      ball.object.position.set(at[0],at[1],behind?-.033:held?.029:at[2]<rig.at.chest[2]?-.026:.079);
       ball.object.rotation.z=turn[0]*.74+.19;
+      if(held&&!behind){
+        this.contact.set(rig);
+        this.scene.add(this.contact.mesh);
+        ball.object.traverse(part=>{part.renderOrder=3;});
+      }
       this.scene.add(ball.object);
     }
     this.renderer.render(this.scene,this.camera);
     ctx.drawImage(this.renderer.domElement,x+x0*scale,y-y1*scale,w,h);
+    this.contact.mesh.removeFromParent();
     piece.dispose();
     face?.dispose();
     ball?.dispose();
   }
 
   dispose():void {
+    this.contact.dispose();
     this.heads.dispose();
     for(const texture of this.cache.values()) texture.dispose();
     this.ball.flats.dispose();

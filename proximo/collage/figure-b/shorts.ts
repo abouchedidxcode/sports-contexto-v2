@@ -4,8 +4,8 @@ import { clamp, frame, hump, Loft, rotate, Surface, v } from "./loft";
 import { pleat } from "./jersey";
 
 export const lengths:Record<Cut,readonly [leg:number,flare:number,band:number,vent:number]>={
-  belted:[.43,1.18,.048,.074],short:[.335,1.188,.033,.127],loose:[.727,1.209,.044,.169],
-  baggy:[1.066,1.292,.052,.089],slim:[.688,1.113,.041,.129],
+  belted:[.43,1.18,.048,.074],short:[.335,1.188,.033,.127],loose:[.692,1.182,.044,.169],
+  baggy:[1.019,1.217,.052,.089],slim:[.688,1.113,.041,.129],
 };
 
 /** A single waistband above two joined half-patterns. Each begins flat at the centre
@@ -33,19 +33,22 @@ export function shorts(mesh:Loft,rig:Rig,cut:Cut,g:Girth):void {
     const lift=clamp(1-pelvis.y.dot(thigh.y));
     const spread=thigh.y.dot(pelvis.x)*s;
     const extension=Math.min(length,.98);
-    const hem=hip.clone().lerp(knee,extension).lerp(v(at[`ankle${side}`]),Math.max(0,length-1));
-    const radius=g.thigh*flare;
+    const hem=hip.clone().lerp(knee,extension).lerp(v(at[`ankle${side}`]),Math.max(0,length-.98));
+    const radius=g.thigh*flare*(1-.107*clamp((bones.mass-.45)*2));
     const point=hip.clone();
     const fullness=flare-.95;
     const angle=thigh.x.dot(pelvis.x);
     const sidePull=clamp(spread*1.3+lift*.49);
+    // Slack on the forward leg gathers where the thigh pushes out of the hips.
+    const sag=(thigh.y.dot(pelvis.z)*.165+spread*.052+.025*s)*(1-.36*clamp((.61-length)*3.5));
+    mesh.drape[side==="L"?0:1]=sag;
     const widthLimit=hem.clone().sub(hips).dot(pelvis.x)*s;
-    const tight=clamp((radius-widthLimit+.017)/radius);
+    const tight=clamp((radius-widthLimit+.023)/radius);
     const pressed=clamp((.61-length)*3.5);
-    mesh.begin(40,Surface.Shorts,s);
+    mesh.begin(40,side==="L"?Surface.Shorts:Surface.FarShorts,s);
     for(let i=0;i<=30;i++){
       const t=Math.min(1,i/28);
-      const open=clamp((t-.145+.131*sidePull)*1.343);
+      const open=clamp((t-.14+.131*sidePull)*1.52);
       const free=open*open*(3-2*open);
       const low=1-free;
       const cutback=i===29?.975:i===30?.927:1;
@@ -63,15 +66,19 @@ export function shorts(mesh:Loft,rig:Rig,cut:Cut,g:Girth):void {
         const u=x*s;
         const inner=Math.min(0,u);
         const seam=clamp(-inner*1.17);
-        const foldDir=t+.246*u+.068*u*u;
+        const slant=t+sag*(u-.35);
+        const foldDir=slant+.246*u+.068*u*u;
         const elastic=pleat(foldDir-.476,.064)*hump((u+.38)*1.14);
-        const diagonals=pleat(t-.25-.212*u,.057)*hump((u-.587)*1.6)+.7*pleat(t-.607+.256*u,.051)*hump((u+.54)*1.43);
+        const diagonals=pleat(slant-.25-.212*u,.057)*hump((u-.587)*1.6)+.7*pleat(slant-.607+.256*u,.051)*hump((u+.54)*1.43);
+        const gather=pleat(slant-.592+.21*u+.061*u*u,.038)*hump((u+.15)*1.3)
+          +pleat(slant-.283-.1*u,.042)*hump((u-.651)*2.4);
+        const pleated=pleat(u-.57+.37*t+.081*s,.104)*hump((t-.687)*2.2);
         const vertical=pleat(u+.295+.319*t,.154)*hump((t-.7)*1.81)+.54*pleat(u-.58+.126*t,.102)*hump((t-.8)*1.888);
-        const folds=g.thigh*((.058+.089*lift)*elastic+.097*diagonals+fullness*.355*vertical+
+        const folds=g.thigh*((.076+.13*lift)*elastic+.145*diagonals+fullness*.475*vertical+.103*gather+.116*pleated+
           .036*Math.sin(a*8+t*3.97+s)*belly);
         const crotch=low*seam*hump((t-.441)*2.43)*(.018+t*.016);
         const ventRise=vent*hump((a-s*1.57)*2.92);
-        const flareY=t*t*(ventRise+.083*inner+.038*Math.sin(a*3+.489*s)+.052*u*lift);
+        const flareY=t*t*(ventRise-.049*inner+.038*Math.sin(a*3+.489*s)+.052*u*lift+sag*(.45+.65*u));
         const lengthOffset=(i===30?.025:0)-flareY;
         const flatten=tight*clamp(angle)*seam;
         point.copy(thigh.x).multiplyScalar(x*(w*(1.-flatten)+folds)).addScaledVector(thigh.z,z*(d+folds))
@@ -80,13 +87,13 @@ export function shorts(mesh:Loft,rig:Rig,cut:Cut,g:Girth):void {
         const hDepth=depth+(g.hipDeep*1.09-depth)*belly*(z<0?1.25:1);
         // 6/40 of a turn is where the centre seam leaves the front panel. Draw the
         // rest inside the garment, then release it around each thigh near the hem.
-        const arc=Math.asin(u);
-        const phase=(arc+.9424778)*.625;
-        const across=Math.sin(Math.max(0,phase));
-        const inside=clamp(1+phase*2.546);
-        const x0=s*across*(hWidth+folds)+offset.dot(pelvis.x)*across*.53;
-        const z0=(hDepth+folds*across)*Math.cos(Math.max(0,phase))*Math.sign(z)*inside;
-        const seamEase=clamp((t-.306+.25*sidePull)*1.5);
+        const arc=Math.asin(Math.min(1,Math.max(-1,u)));
+        const phase=(arc+.965)*.62;
+        const across=Math.sin(phase);
+        const inside=clamp(1+(phase+.168)*7);
+        const x0=s*(across*(hWidth+folds)-.0012)+offset.dot(pelvis.x)*across*.53;
+        const z0=(hDepth+folds*across)*Math.cos(phase)*Math.sign(z)*inside;
+        const seamEase=clamp((t-.359+.207*sidePull)*1.66);
         const openX=free*(1-seam)+seam*seamEase;
         p.x=openX*point.dot(pelvis.x)+(1-openX)*(x0-offset.dot(pelvis.x));
         p.y=free*point.dot(pelvis.y)+crotch;

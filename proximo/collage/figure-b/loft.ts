@@ -17,7 +17,7 @@ export function frame(a: Vector3, b: Vector3, forward = new Vector3(0, 0, 1)): A
   return { x, y, z: y.clone().cross(x) };
 }
 
-export const enum Surface { Skin, Shirt, Shorts, Trim, Pipe, Ink, Paper, Sock, Shoe, Waist, Finger, Sleeve, Tongue, Lace, Arm, Leg, Band }
+export const enum Surface { Skin, Shirt, Shorts, FarShorts, Sock=7, Shoe, Waist, Finger, Sleeve, Tongue, Lace, Arm, Leg, Band }
 
 const stride = 9;
 type Sculpt = (x: number, z: number, angle: number, point: Vector3) => void;
@@ -41,6 +41,7 @@ export class Loft {
   private readonly stream = new InterleavedBuffer(this.data, stride).setUsage(DynamicDrawUsage);
   private readonly triangles = new Uint16BufferAttribute(144000, 1).setUsage(DynamicDrawUsage);
   tension = 0;
+  readonly drape=[0,0];
   count = 0;
   indices = 0;
   private start = 0;

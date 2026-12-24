@@ -69,13 +69,21 @@ export function limb(mesh:Loft,rig:Rig,side:Side,g:Girth,isArm:boolean,cover:num
   const bend=clamp((1-top.y.dot(bottom.y))*.677);
   const r=isArm?g.upperArm:g.knee;
   const sign=side==="L"?1:-1;
+  const thumb=isArm?rotate(turn[`wrist${side}`],0,0,1):bottom.z;
+  const pronation=Math.atan2(thumb.dot(bottom.x),thumb.dot(bottom.z));
   mesh.begin(24,isArm?(sleeve?Surface.Sleeve:Surface.Arm):Surface.Leg,sign);
   for(const [t,w,d,o] of (isArm?arm:leg)){
     const centre=t<1?a.clone().lerp(b,t):b.clone().lerp(c,t-1);
     const blend=clamp((t-.846)/.308);
-    const axes:Axes=blend===0?top:blend===1?bottom:{
+    let axes:Axes=blend===0?top:blend===1?bottom:{
       x:top.x,y:top.y.clone().lerp(bottom.y,blend).normalize(),z:top.z.clone().lerp(bottom.z,blend).normalize(),
     };
+    if(isArm&&t>1.22){
+      const twist=pronation*clamp((t-1.22)*1.232);
+      const lateral=bottom.x.clone().multiplyScalar(Math.cos(twist)).addScaledVector(bottom.z,-Math.sin(twist));
+      const forward=bottom.z.clone().multiplyScalar(Math.cos(twist)).addScaledVector(bottom.x,Math.sin(twist));
+      axes={x:lateral,y:bottom.y,z:forward};
+    }
     const endMass=isArm?g.wrist/.555:g.ankle/.67;
     const end=clamp((t-1.27)*1.67);
     const hidden=isArm?1:clamp((t-.43*cover)/(.44*cover));

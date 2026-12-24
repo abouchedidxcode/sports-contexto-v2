@@ -37,6 +37,7 @@ layout(location=0) out vec4 flats;
 layout(location=1) out vec4 photo;
 uniform vec3 skin, jersey, trim, piping;
 uniform float tension;
+uniform vec2 drape;
 uniform vec4 wear;
 uniform sampler2D typeMask, shadowMap;
 ${projection}
@@ -72,7 +73,10 @@ void main(){
       area=.2;
       colour=edge<.042 ? piping : edge<.121 ? trim : jersey;
       if(abs(side-1.57)<(vintage?.16:.37) && t>.414) colour=abs(side-1.57)<(vintage?.082:.233)?trim:piping;
-      if(period==3 && mod(a*11.,1.)<.054 && edge>.19) colour=mix(colour,piping,.63);
+      if(period==3&&edge>.19){
+        float pin=abs(fract(a*8.75)-.5);
+        colour=mix(colour,piping,.43*(1.-smoothstep(.012,.019+.5*fwidth(a)*8.75,pin)));
+      }
       line=1.-smoothstep(.009,.024,edge);
       vec2 uv=vec2(.5+.692*a,.5-(t-.416-.125*a*a)*4.68);
       vec4 word=texture(typeMask,uv);
@@ -82,7 +86,7 @@ void main(){
       applique=word.a;
     }
   }
-  if(part==2){
+  if(part==2||part==3){
     area=.4;
     colour=t>1. ? black : t>.944 ? piping : t>.90 ? trim : jersey;
     if(abs(side-1.57)<.29 && t<.95) colour=abs(side-1.57)<.19?trim:piping;
@@ -141,6 +145,12 @@ void main(){
       colour=t<.127?bone:t<.199?trim:black;
       if(side<.865&&t>.189)colour=jersey;
     }
+    if(t<0.){
+      float grip=fract(side*4.71+abs(t+.693)*1.82);
+      colour=side>2.38||side<.934||t<-.67?trim:black;
+      line=max(1.-step(.237,grip),step(-.054,t));
+    }
+    if(!vintage&&t>.038&&t<.094&&side>2.034&&side<2.804) colour=trim;
   }
   if(part==12){ area=.8; colour=t>.84?jersey:trim; line=1.-smoothstep(.024,.04,abs(t-.84)); }
   if(part==12&&vintage) colour=bone;
@@ -149,16 +159,35 @@ void main(){
   line=max(line,contour(part,a,t));
   vec3 n=normalize(N);
   if(n.z<0.) n=-n;
-  float l=dot(n,normalize(vec3(-.66,.82,.57)));
-  float shade=1.-smoothstep(-.5,.94,l);
+  float l=dot(n,normalize(vec3(-.69,.77,.525)));
+  // The photo projects a short shadow under the jaw. Its right edge
+  // reaches down over the collar while the left clavicle catches the key.
+  float jaw=0.;
+  if(part==1){
+    float ellipse=length(vec2((a-.096)*1.65,(t+.103-.073*a)*4.62));
+    jaw=(1.-smoothstep(.724,1.02,ellipse))*.752;
+  }
+  float shade=1.-smoothstep(-.426,.96,l);
   shade=mix(shade, smoothstep(.38,.62,shade),.36);
-  if(area==.2||area==.4) shade=pow(shade,2.04)*.688;
+  if(area==.2||area==.4) shade=pow(shade,1.48)*.812;
   if(area==.8||area==.6) shade*=.61;
   if(part==13) shade*=.14;
   float occluded=shadowAt(P,l);
-  shade=mix(shade,max(shade,.787),occluded*(area==0.?.58:.32));
+  shade=mix(shade,max(shade,.787),occluded*(area==0.?.77:.52));
+  shade=max(shade,jaw);
+  // Bright planes of skin and small rims on the folded jersey catch a
+  // second, lighter spot tint. No view-dependent or glossy component.
+  float sun=smoothstep(.545,.895,l)*(1.-occluded)*(1.-jaw);
+  if(area==0.) colour=mix(colour,bone,sun*.155);
+  if(area==.2||area==.4) colour=mix(colour,bone,.157*sun*(1.-applique));
   shade*=1.-applique*.76;
-  line=max(line,smoothstep(.79,.98,shade)*.79);
+  // Fine tooth on the middle values of the negative. The dots are entirely
+  // downstream in the stock shader, and the garment plate stays discrete.
+  vec3 grain=fract(gl_FragCoord.xyx*vec3(.1031,.103,.0973));
+  grain+=dot(grain,grain.yzx+33.33);
+  float speck=fract((grain.x+grain.y)*grain.z)-.5;
+  shade=clamp(shade+.135*speck,0.,1.);
+  line=max(line,smoothstep(.764,.958,shade)*.88);
   flats=vec4(colour,float(area==0.));
   photo=vec4(line,shade,area,1.);
 }`;
@@ -177,7 +206,7 @@ layout(location=1) out vec4 ink;
 uniform sampler2D dye, raw, depths;
 uniform vec2 lineSize;
 void main(){
-  vec4 here=texture(raw,st);
+  vec4 here=texelFetch(raw,ivec2(gl_FragCoord.xy),0);
   float d=texture(depths,st).r;
   float width=.58+here.g*.48;
   float line=here.r;

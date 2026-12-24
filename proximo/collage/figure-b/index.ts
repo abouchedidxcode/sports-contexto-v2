@@ -3,7 +3,8 @@ import {
 } from "three";
 import type { CreateFigureFactory, Figure, FigurePicture, Paint, Rig, Vec3 } from "../contract/figure";
 import type { Point } from "../contract/paper";
-import { boxFor, Scissors, type Box } from "./cut";
+import { borderFor, boxFor, Scissors, type Box } from "./cut";
+import { girthOf } from "../moves/bones";
 import { body } from "./body";
 import { eras } from "./gear";
 import { Loft } from "./loft";
@@ -17,7 +18,7 @@ function anchors(rig: Rig, box: Box): FigurePicture["anchors"] {
       angle: Math.atan2(point[0]-base[0],point[1]-base[1]), size:size/box.height };
   }
   return {
-    neck: pin(at.head,at.neck,bones.shoulders*.37),
+    neck: pin(at.head,at.neck,girthOf(bones).neck*2),
     chest: pin(at.chest,at.waist,bones.shoulders),
     handL: pin(at.wristL,at.elbowL,bones.hand), handR: pin(at.wristR,at.elbowR,bones.hand),
     footL: pin(at.ankleL,at.kneeL,bones.foot), footR: pin(at.ankleR,at.kneeR,bones.foot),
@@ -40,7 +41,7 @@ export const createFigureFactory: CreateFigureFactory = ({renderer}) => {
   const model = new Mesh(loft.geometry,new RawShaderMaterial({
     glslVersion:GLSL3, side:DoubleSide, blending:NoBlending,
     vertexShader:vertex,fragmentShader:lighting,
-    uniforms:{ wear:{value:wear}, typeMask:{value:null}, shadowMap:{value:map.depthTexture}, tension:{value:0}, box:{value:bounds}, skin:{value:skin}, jersey:{value:jersey}, trim:{value:trim}, piping:{value:piping} },
+    uniforms:{ wear:{value:wear}, typeMask:{value:null}, shadowMap:{value:map.depthTexture}, drape:{value:loft.drape},tension:{value:0}, box:{value:bounds}, skin:{value:skin}, jersey:{value:jersey}, trim:{value:trim}, piping:{value:piping} },
   }));
   const quad = new Mesh(new PlaneGeometry(2,2),new RawShaderMaterial({
     glslVersion:GLSL3,depthTest:false,depthWrite:false,blending:NoBlending,
@@ -96,11 +97,11 @@ export const createFigureFactory: CreateFigureFactory = ({renderer}) => {
         print(rig): FigurePicture {
           body(loft,rig,look);
           wear.set(eras[look.cut],Number(look.gear.includes("legSleeves")),Number(look.gear.includes("kneePads")),Number(look.gear.includes("undershirt")));
-          const border=(bones.body+bones.head)*.026;
+          const border=borderFor(bones.body+bones.head);
           const box=boxFor(loft,2*border);
           const shape=scissors.cut(loft,box,border);
           model.material.uniforms.typeMask!.value=type;
-          expose(box,paint,negatives.get(detail)!,target,border*(detail==="hero"?.10:detail==="court"?.123:.15));
+          expose(box,paint,negatives.get(detail)!,target,border*(detail==="hero"?.135:detail==="court"?.164:.19));
           last=rig;
           return {shape,width:box.width,height:box.height,origin:[-box.left/box.width,1+box.bottom/box.height],
             anchors:anchors(rig,box),flats:target.textures[0]!,ink:target.textures[1]!};

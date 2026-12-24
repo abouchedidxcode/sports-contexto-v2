@@ -2,7 +2,7 @@
 import { MOVE_NAMES, type Look, type MoveName } from "../contract/figure";
 import { createMoves } from "../moves";
 import { body } from "./body";
-import { boxFor, Scissors } from "./cut";
+import { borderFor, boxFor, Scissors } from "./cut";
 import { Loft } from "./loft";
 import type { Point } from "../contract/paper";
 
@@ -35,13 +35,13 @@ function inspect(look:Look,name:MoveName):{steps:number;misses:Miss[];maxCorners
   for(let step=0;step<move.steps;step++){
     const rig=move.pose(step,bones);
     body(model,rig,look);
-    const margin=(bones.body+bones.head)*.026, box=boxFor(model,margin*2);
-    const {outline}=scissors.cut(model,box,margin);
+    const margin=borderFor(bones.body+bones.head), box=boxFor(model,margin*2);
+    const {outline,holes}=scissors.cut(model,box,margin);
     maxCorners=Math.max(maxCorners,outline.length);
     if(outline.length<4||outline.some(([x,y])=>!(x>=0&&y>=0&&x<=1&&y<=1))) throw new Error("Cut outside the backing sheet");
-    for(let k=0;k<model.count*9;k+=9*9){
+    for(let k=0;k<model.count*9;k+=9){
       const x=(model.data[k]!-box.left)/box.width, y=1-(model.data[k+1]!-box.bottom)/box.height;
-      if(!Number.isFinite(x+y)||outside(outline,x,y)){
+      if(!Number.isFinite(x+y)||outside(outline,x,y)||holes?.some(loop=>!outside(loop,x,y))){
         misses.push({id:look.id,name,step,kind:model.data[k+8]!});
         break;
       }

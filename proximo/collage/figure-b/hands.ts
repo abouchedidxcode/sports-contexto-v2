@@ -4,7 +4,7 @@ import { frame, hump, Loft, rotate, Surface, v, type Axes } from "./loft";
 
 type Gesture = readonly [spread:number,base:number,middle:number,tip:number,thumb:number,opposition:number];
 const gestures:Record<HandShape,Gesture>={
-  relaxed:[.20,.28,.73,1.15,.49,.61],
+  relaxed:[.33,.214,.615,1.18,.445,.296],
   open:[1.00,-.09,.023,.16,.93,.24],
   flat:[.48,0,.058,.1,.78,.18],
   hold:[.72,.28,.61,.89,.88,.68],
@@ -47,6 +47,8 @@ export function hand(mesh:Loft,rig:Rig,side:Side,wristRadius:number):void {
   const shape=rig[`hand${side}`], sign=side==="L"?1:-1;
   const length=rig.bones.hand;
   const down=rotate(q,0,-1,0), forward=rotate(q,-sign,0,0);
+  // Relaxed fingers trail the thigh. Pronation brings the thumb forward of the index.
+  if(shape==="relaxed") forward.applyAxisAngle(down,sign*(side==="L"?.426:.638));
   const axes=frame(wrist,wrist.clone().add(down),forward);
   axes.x.multiplyScalar(sign);
   const {x,y,z}=axes;
@@ -54,12 +56,12 @@ export function hand(mesh:Loft,rig:Rig,side:Side,wristRadius:number):void {
   const scale=.94+.17*rig.bones.mass;
   const r=wristRadius/length;
   mesh.begin(20,Surface.Skin);
-  for(const [t,w,d] of [[-.055,r*.7,r*.56],[.01,r*1.14,r*.85],[.14,.212,.128],[.29,.235,.123],
+  for(const [t,w,d] of [[-.055,r*.7,r*.56],[.01,r*1.14,r*.85],[.14,.197,.12],[.29,.224,.117],
     [.42,.236,.114],[.503,.223,.085],[.542,.184,.059],[.549,.11,.023]] as const){
     const centre=wrist.clone().addScaledVector(y,t*length);
     mesh.ring(centre,axes,w*length,d*length,t,(sx,sz,_a,p):void=>{
       p.y+=length*(.022*sx-.055*sx*sx)*t*2;
-      p.z+=length*(.028*sx*sx+.043*hump((sx-.55)*1.8)*hump((t-.245)*3.95)*Math.max(sz,0));
+      p.z+=length*(.036*sx*sx+.043*hump((sx-.55)*1.8)*hump((t-.245)*3.95)*Math.max(sz,0));
     });
   }
   mesh.end();
@@ -70,7 +72,7 @@ export function hand(mesh:Loft,rig:Rig,side:Side,wristRadius:number):void {
     const base=wrist.clone().addScaledVector(x,length*u*.109).addScaledVector(y,length*(.482+.013*u-.014*u*u))
       .addScaledVector(z,length*.014*u*u);
     const dir=y.clone().multiplyScalar(Math.cos(spreadAngle)).addScaledVector(x,Math.sin(spreadAngle));
-    const offset=(shape==="relaxed"?.14:shape==="open"?.054:.017)*-u;
+    const offset=(shape==="relaxed"?.136:shape==="open"?.054:.017)*-u;
     const bends=shape==="point"&&i===3 ? [-.07,.017,.053] : [bend+offset,curl+offset,tip+offset];
     digit(mesh,base,dir,z,bends,length*lengths[i]!,length*widths[i]!*scale);
   }
@@ -79,5 +81,5 @@ export function hand(mesh:Loft,rig:Rig,side:Side,wristRadius:number):void {
   const dir=x.clone().multiplyScalar(Math.sin(abduct)).addScaledVector(y,Math.cos(abduct));
   const folded=shape==="point"||shape==="fist"||shape==="grip";
   const toward=folded ? z.clone().addScaledVector(x,-.72).normalize() : z;
-  digit(mesh,thumbBase,dir,toward,[oppose*.72,oppose*.97,oppose+(folded?.77:.12)],length*.433,length*.074*scale);
+  digit(mesh,thumbBase,dir,toward,[oppose*.72,oppose*.97,oppose+(folded?.77:.12)],length*.443,length*.064*scale);
 }
