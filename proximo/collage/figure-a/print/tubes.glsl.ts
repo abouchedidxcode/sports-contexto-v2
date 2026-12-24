@@ -80,7 +80,7 @@ void main() {
   if (part % 16 == 7 && r4.w < 0.14) {
     float a = aTurn * TAU;
     vec3 down = cross(r1.xyz, r2.xyz);
-    place += down * (sin(2.0 * a + uWave.x) * 0.5 + sin(5.0 * a + uWave.y) * 0.32 + sin(9.0 * a + uWave.z) * 0.18) * uDroop * (1.0 - r4.w / 0.14);
+    place += down * (0.45 + sin(2.0 * a + uWave.x) * 0.5 + sin(5.0 * a + uWave.y) * 0.32 + sin(9.0 * a + uWave.z) * 0.18) * uDroop * (1.0 - r4.w / 0.14);
   }
   vPlace = place;
   vNormal = n;
@@ -93,5 +93,7 @@ void main() {
   if (far >= reach * 0.995 && reach > 0.001) weight = 0.0;
   float back = kind == 3 ? 0.003 : kind == 2 ? 0.006 : kind == 5 || kind == 6 ? 0.03 : kind == 7 ? 0.012 : kind == 8 ? 0.009 : 0.014;
   gl_Position = toLine(place, n, weight, r4.x, back);
+  /* A shirt lies on the shoulder, so where both are at the same distance the shirt wins and its edge stays whole. */
+  if (uHull.x <= 0.0 && kind == 7) gl_Position.z -= 0.0055;
 }
 `;

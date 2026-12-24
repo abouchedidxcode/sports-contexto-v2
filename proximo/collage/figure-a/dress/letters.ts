@@ -1,4 +1,4 @@
-import { CanvasTexture, LinearFilter, Vector3, type Texture, type Vector4 } from "three";
+import { CanvasTexture, LinearFilter, LinearMipmapLinearFilter, Vector3, type Texture, type Vector4 } from "three";
 import type { Paint } from "../../contract";
 import { cloth, rgb } from "../print/colour";
 
@@ -51,7 +51,7 @@ export function letterTexture(code: string): Texture {
     }
   }
   const texture = new CanvasTexture(canvas);
-  texture.minFilter = LinearFilter; texture.magFilter = LinearFilter; texture.generateMipmaps = false;
+  texture.minFilter = LinearMipmapLinearFilter; texture.magFilter = LinearFilter; texture.anisotropy = 4;
   return texture;
 }
 

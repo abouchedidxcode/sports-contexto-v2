@@ -26,7 +26,7 @@ export function plateUniforms(flesh: Texture, rings: Texture): Uniforms {
     uWave: { value: new Vector3(0.4, 1.9, 4.1) }, uFold: { value: new Float32Array(FOLD_LIMIT * 12) }, uFolds: { value: [0, 0] },
     uSkin: { value: new Vector3() }, uJersey: { value: new Vector3() }, uTrim: { value: new Vector3() }, uPiping: { value: new Vector3() }, uSock: { value: new Vector3() }, uPaper: { value: new Vector3(0.957, 0.914, 0.816) },
     uNeck: { value: new Vector4() }, uStrap: { value: [new Vector4(), new Vector4()] }, uChest: { value: new Matrix4() }, uChestSize: { value: new Vector4() },
-    uTrims: { value: new Vector4() }, uLegs: { value: new Vector4() }, uBelt: { value: new Vector4() }, uDroop: { value: 0 }, uLetters: { value: blank }, uLettered: { value: 0 }, uLetter: { value: new Vector4() }, uLine: { value: 0.012 }, uSockRib: { value: new Vector4() },
+    uTrims: { value: new Vector4() }, uLegs: { value: new Vector4() }, uBelt: { value: new Vector4() }, uDroop: { value: 0 }, uLetters: { value: blank }, uLettered: { value: 0 }, uLetter: { value: new Vector4() }, uLine: { value: 0.012 }, uSockRib: { value: new Vector4() }, uGear: { value: new Vector4() }, uBand: { value: new Vector3() }, uSleeve: { value: new Vector3() },
   };
 }
 

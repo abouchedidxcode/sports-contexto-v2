@@ -10,3 +10,7 @@ export const cloth = (hex: string, into: Vector3): void => {
   const light = into.x * 0.299 + into.y * 0.587 + into.z * 0.114;
   if (light < DARKEST) into.addScalar((DARKEST - light) * 0.75);
 };
+
+/** 0 black to 1 white, the way a black and white film sees a colour. */
+export const lightOf = (hex: string): number => [0.299, 0.587, 0.114].reduce((sum, share, i) => sum + (share * parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16)) / 255, 0);
+export const PAPER = "#f4e9d0";

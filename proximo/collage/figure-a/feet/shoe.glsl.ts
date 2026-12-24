@@ -49,13 +49,10 @@ void main() {
   if (vPiece == 1) {
     vec3 colour = uRubber; float ink = 0.0;
     if (vSpot.x < 1.02) {
-      ink = max(ink, stroke((vSpot.x - 0.34) * 0.1 * unit, line * 0.8, pixel) * step(model == 0 ? 2.0 : 0.0, 1.0));
+      if (model != 0) ink = max(ink, stroke((vSpot.x - 0.34) * 0.1 * unit, line * 0.8, pixel));
       if (model == 0 && vSpot.x > 0.3 && vSpot.x < 0.56) colour = uPanel;
       if (model >= 2 && vSpot.x > 0.36 && p.z < 0.06) colour = uPanel;
       if (model >= 2) ink = max(ink, stroke((p.z - 0.06 + (vSpot.x - 0.36) * 0.09) * unit, line * 0.8, pixel) * step(0.34, vSpot.x));
-      if (model == 4) ink = max(ink, step(0.5, fract(p.z * 30.0)) * step(vSpot.x, 0.3) * 0.0);
-      /* Ridges on the bumper. */
-      if (p.z > 0.64 && vSpot.x > 0.4 && model != 4) ink = max(ink, stroke((fract(p.x * 13.0) - 0.5) / 13.0 * unit, line * 0.55, pixel));
     }
     leave(colour, 0.0, n, SHOES, ink, vPlace.z, 1.0, 0.0); return;
   }
@@ -73,7 +70,8 @@ void main() {
   else if (model <= 3) {
     ink = max(ink, stroke((p.z - 0.5 + side * side * 4.0) * unit, line * 0.85, pixel));
     if (model == 1 || model == 2) { vec2 hole = fract(vec2(p.x, p.z) * 27.0) - 0.5; if (p.z > 0.44 && p.z < 0.6 && side < 0.075 && up > 0.5) ink = max(ink, 1.0 - smoothstep(0.16, 0.26, length(hole))); }
-    float guard = (cos((vSpot.y - 0.75) * 6.2831853) + 0.12 - 1.5 * smoothstep(0.6, 0.75, p.z)) * 0.12;
+    /* One low line all the way around the front, like the seam above a mudguard. */
+    float guard = p.y - 0.125 + 0.05 * smoothstep(0.35, 0.72, p.z);
     if (model >= 2 && p.z > 0.16 && guard < 0.0) colour = uPanel;
     if (model >= 2 && p.z > 0.16) ink = max(ink, stroke(guard * unit, line * 0.8, pixel));
   } else {

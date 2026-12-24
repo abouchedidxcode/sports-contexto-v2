@@ -3,18 +3,17 @@ import type { FigurePicture, MoveName, Rig, StageFrame, Vec3 } from "../../contr
 import { lensFor } from "../../cast/seats/lens";
 import { restShot } from "../../director/shots";
 import { Bench, PrintedFigure, type Detail, type Size } from "../figure";
+import { Skeleton } from "../body/skeleton";
 import { Printer } from "../print/printer";
 import { attitude } from "./attitudes";
-import { hold, invite, type Guest } from "./company";
+import { hold, invite, MOVES, type Guest } from "./company";
 import { Sheet } from "./sheet";
-
-export const SEVEN = ["kareem-abdul-jabbar", "bob-mcadoo", "michael-jordan", "vince-carter", "tracy-mcgrady", "dikembe-mutombo", "yao-ming"] as const;
 
 interface Drawn { guest: Guest; rig: Rig; travel: Vec3; picture: FigurePicture; figure: PrintedFigure; low: Float32Array; high: Float32Array }
 const SIZES: Record<Detail, Size> = { hero: [1024, 1280, 1.5], court: [512, 640, 1.75], small: [224, 280, 2] };
 const BINS = 90; const BIN = 0.06;
 /** Cream borders may lie on each other by this much, metres. */
-const TOUCH = 0.1;
+const TOUCH = 0.13;
 
 /** Prints somebody and measures how far cut-out and head reach to both sides of the feet, slice by slice, in metres. */
 function draw(printer: Printer, bench: Bench, guest: Guest, rig: Rig, travel: Vec3, detail: Detail): Drawn {
@@ -57,7 +56,9 @@ function row(page: Sheet, people: readonly Drawn[], most: number, floor: number,
   for (const one of people) one.figure.dispose();
 }
 
-const listed = (query: URLSearchParams): string[] => query.get("only")?.split(",") ?? [...SEVEN];
+/** Who stands on the page and how is asked for from outside. No list of people lives in a file the browser loads. */
+const listed = (query: URLSearchParams): string[] => query.get("only")?.split(",") ?? [];
+const standing = (query: URLSearchParams, guest: Guest, i: number): Rig => attitude(query.get("poses")?.split(",")[i] ?? "", guest.bones) ?? hold(guest, guest.stance, 0.3).rig;
 
 /** Everybody next to each other, one floor, one scale. */
 export async function seven(renderer: WebGLRenderer, wide: number, tall: number, query: URLSearchParams): Promise<void> {
@@ -65,7 +66,7 @@ export async function seven(renderer: WebGLRenderer, wide: number, tall: number,
   const page = new Sheet(renderer, wide, tall);
   const printer = new Printer(renderer, 2); const bench = new Bench(printer);
   const scale = Number(query.get("scale") ?? (tall * 0.76) / 2.5);
-  const people = guests.map((guest) => draw(printer, bench, guest, attitude(guest.look.id, guest.bones) ?? hold(guest, guest.stance, 0.3).rig, [0, 0, 0], (query.get("detail") ?? "hero") as Detail));
+  const people = guests.map((guest, i) => draw(printer, bench, guest, standing(query, guest, i), [0, 0, 0], (query.get("detail") ?? "hero") as Detail));
   row(page, people, scale, tall * 0.075, query.get("news") === "1" ? 1 : 0, query.get("heads") !== "0");
 }
 
@@ -85,14 +86,29 @@ export async function action(renderer: WebGLRenderer, wide: number, tall: number
   row(page, people, Number(query.get("scale") ?? (tall * 0.76) / 2.5), tall * 0.05, query.get("news") === "1" ? 1 : 0, true);
 }
 
+/** Shares of a move at which the body has changed by equal amounts, so no drawing looks like its neighbour. */
+function evenly(guest: Guest, name: MoveName, amount: number): number[] {
+  const skeleton = new Skeleton(); const { steps } = MOVES.move(name, { hand: guest.look.hand, seed: 0.3 });
+  let before: number[] | null = null; const way: number[] = [];
+  for (let step = 0; step < steps; step++) {
+    const { rig, travel } = hold(guest, name, step / (steps - 1), { seed: 0.3 });
+    skeleton.pose(rig);
+    const now = [skeleton.left, skeleton.right].flatMap((limb) => [limb.wrist, limb.elbow, limb.knee, limb.ankle].flatMap((frame) => [frame.at[0] as number, (frame.at[1] as number) + travel[1] * 0.4, frame.at[2] as number]));
+    const change = before ? Math.sqrt(now.reduce((sum, value, i) => sum + (value - ((before as number[])[i] as number)) ** 2, 0)) : 0;
+    way.push((way[way.length - 1] ?? 0) + change); before = now;
+  }
+  const total = way[way.length - 1] as number;
+  return Array.from({ length: amount }, (_, i) => Math.max(0, way.findIndex((value) => value >= (total * i) / (amount - 1) - 1e-6)) / (steps - 1));
+}
+
 /** One move in held drawings, from the first step to the landing. */
 export async function strip(renderer: WebGLRenderer, wide: number, tall: number, query: URLSearchParams): Promise<void> {
-  const [guest] = await invite([query.get("who") ?? "vince-carter"]);
+  const [guest] = await invite(listed(query));
   if (!guest) return;
   const page = new Sheet(renderer, wide, tall);
   const printer = new Printer(renderer, 2); const bench = new Bench(printer);
   const name = (query.get("move") ?? "windmill") as MoveName; const amount = Number(query.get("n") ?? 16);
-  const people = Array.from({ length: amount }, (_, i) => { const { rig, travel } = hold(guest, name, i / (amount - 1), { seed: 0.3 }); return draw(printer, bench, guest, rig, travel, "court"); });
+  const people = evenly(guest, name, amount).map((share) => { const { rig, travel } = hold(guest, name, share, { seed: 0.3 }); return draw(printer, bench, guest, rig, travel, "court"); });
   row(page, people, Number(query.get("scale") ?? tall / 4.9), tall * 0.07, query.get("news") === "1" ? 1 : 0, true);
 }
 
@@ -111,7 +127,7 @@ export async function phone(renderer: WebGLRenderer, wide: number, tall: number,
   SPOTS.forEach(([x, z], i) => {
     const guest = guests[order[i] ?? i];
     if (!guest) return;
-    const rig = attitude(guest.look.id, guest.bones) ?? hold(guest, guest.stance, 0.3).rig;
+    const rig = standing(query, guest, order[i] ?? i);
     const one = draw(printer, bench, guest, rig, [0, 0, 0], (query.get("detail") ?? "court") as Detail);
     const seen = lens.see(x, 0, z);
     const place = { x: seen.x * ratio, y: tall - seen.y * ratio, scale: seen.scale * ratio, news: query.get("news") === "0" ? 0 : 1, seed: i + 1, dot: 0.0185 };

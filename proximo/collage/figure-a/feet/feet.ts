@@ -4,13 +4,12 @@ import { FOOT, TOE_HEIGHT } from "../../moves/bones";
 import type { Frame } from "../body/frame";
 import type { Skeleton } from "../body/skeleton";
 import type { Printer, Uniforms } from "../print/printer";
-import { rgb } from "../print/colour";
+import { lightOf, PAPER, rgb } from "../print/colour";
 import { shoeGeometry } from "./build";
 import { LASTS, type ShoeName } from "./last";
 import { SHOE_FRAGMENT, SHOE_VERTEX } from "./shoe.glsl";
 
 const NAMES = ["canvas", "court", "tower", "pump", "knit"] as const;
-const PAPER = "#f4e9d0";
 /** A shoe is drawn a little shorter than the foot of the bones, which are generous. */
 export const SHOE_SIZE = 0.87;
 
@@ -64,15 +63,13 @@ export class Feet {
     const bright = name === "knit";
     const light = lightOf(paint.jersey) > 0.8;
     const team = light ? paint.trim : paint.jersey;
-    set("uUpper", bright ? team : name === "tower" && lightOf(paint.trim) < 0.2 ? "#1c1a19" : PAPER);
-    set("uPanel", bright ? (light ? "#1c1a19" : paint.trim) : name === "tower" && lightOf(paint.trim) < 0.2 ? team : team);
-    set("uRubber", PAPER);
-    set("uLace", bright ? PAPER : name === "tower" && lightOf(paint.trim) < 0.2 ? PAPER : PAPER);
+    const boots = name === "tower" && lightOf(paint.trim) < 0.2;
+    set("uUpper", bright ? team : boots ? "#1c1a19" : PAPER);
+    set("uPanel", !bright ? team : light ? "#1c1a19" : paint.trim);
+    set("uRubber", PAPER); set("uLace", PAPER);
     const model = NAMES.indexOf(name);
     (this.uniforms.uShoe?.value as Vector4).set(model, LASTS[name].laces, foot, name === "canvas" || name === "tower" ? 0.93 : 0.86);
   }
 
   dispose(): void { for (const geometry of this.made.values()) geometry.dispose(); this.material.dispose(); }
 }
-
-const lightOf = (hex: string): number => [0.299, 0.587, 0.114].reduce((sum, share, i) => sum + (share * parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16)) / 255, 0);

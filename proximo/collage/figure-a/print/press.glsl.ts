@@ -52,6 +52,13 @@ void main() {
   ivec2 texel = ivec2(at * uSize.zw);
   vec4 form = texelFetch(uForm, texel, 0); vec4 deep = texelFetch(uDepth, texel, 0);
   if (deep.r < 0.002) { form = texture(uForm, at); deep = texture(uDepth, at); }
+  /* A line wherever one cloth ends and another, or skin, begins. */
+  float reach = uLine * 0.3 / uSize.x * uSize.z; float border = 0.0;
+  for (int i = 0; i < 12; i++) {
+    float a = float(i) * 0.5236; ivec2 spot = texel + ivec2(round(vec2(cos(a), sin(a)) * reach));
+    if (texelFetch(uDepth, spot, 0).r > 0.002 && abs(texelFetch(uForm, spot, 0).b - form.b) > 0.1) border += 1.0 / 12.0;
+  }
+  ink = max(ink, smoothstep(0.12, 0.4, border));
   vec3 n = vec3(form.xy * 2.0 - 1.0, 0.0);
   n.z = sqrt(max(0.02, 1.0 - dot(n.xy, n.xy)));
   float z = distanceAt(deep);

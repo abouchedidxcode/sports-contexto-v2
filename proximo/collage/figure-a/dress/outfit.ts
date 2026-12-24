@@ -1,4 +1,4 @@
-import type { Cut } from "../../contract";
+import type { Cut, Look } from "../../contract";
 
 /** What each period wears. Lengths are shares of the bone they cover, so the same cut fits everybody. */
 export interface Outfit {
@@ -58,3 +58,18 @@ export const OUTFITS: Record<Cut, Outfit> = {
     socks: { top: 0.5, stripes: 1, slouch: 0, tint: "paper" }, shoe: "knit",
   },
 };
+
+/** Things worn over the skin. `sleeve` is the arm that wears one: 0 nobody, 1 left, 2 right. */
+export interface Worn { bands: boolean; sleeve: 0 | 1 | 2; pads: boolean; tights: boolean; shirt: boolean }
+export const BARE: Worn = { bands: false, sleeve: 0, pads: false, tights: false, shirt: false };
+
+export function wornBy(look: Look): Worn {
+  const has = (name: Look["gear"][number]): boolean => look.gear.includes(name);
+  return { bands: has("wristbands"), sleeve: has("armSleeve") ? (look.hand === "L" ? 1 : 2) : 0, pads: has("kneePads"), tights: has("legSleeves"), shirt: has("undershirt") };
+}
+
+/** The clothes of a period, with the socks of this player. */
+export function outfitOf(look: Look): Outfit {
+  const base = OUTFITS[look.cut];
+  return look.gear.includes("longSocks") ? { ...base, socks: { ...base.socks, top: Math.max(base.socks.top, 0.9) } } : base;
+}
