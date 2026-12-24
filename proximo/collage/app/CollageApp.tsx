@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { createSound } from "../audio";
 import type { Quality, Sound, Stage, StageFrame } from "../contract";
 import { Interface } from "../ui";
@@ -8,7 +8,8 @@ import { withTouch } from "./touch";
 import { useGame } from "./useGame";
 import { exposeProbe } from "./probe";
 
-interface Parts { stage: Stage; sound: Sound }
+type Touched = RefObject<((guessId: string) => void) | null>;
+interface Parts { stage: Stage; sound: Sound; touched: Touched }
 
 const queryValue = (name: string): string | null => new URLSearchParams(window.location.search).get(name);
 const wantsCalm = (): boolean => queryValue("calm") === "1" || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -21,6 +22,7 @@ const wantedQuality = (): Quality | "auto" => {
 export function CollageApp(): React.ReactElement {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [parts, setParts] = useState<Parts | null>(null);
+  const touched: Touched = useRef(null);
   const [calm, setCalm] = useState(false);
 
   useEffect(() => {
@@ -29,8 +31,10 @@ export function CollageApp(): React.ReactElement {
     const reduced = wantsCalm();
     setCalm(reduced);
     const sound = withTouch(createSound());
-    const stage = createStageProxy(async () => (await import("../stage")).createStage({ canvas: surface, calm: reduced, quality: wantedQuality() }, sound));
-    setParts({ stage, sound });
+    const stage = createStageProxy(async () => (await import("../stage")).createStage({
+      canvas: surface, calm: reduced, quality: wantedQuality(), onGuess: (guessId) => touched.current?.(guessId),
+    }, sound));
+    setParts({ stage, sound, touched });
     const wake = (): void => { void sound.unlock(); };
     window.addEventListener("pointerdown", wake);
     window.addEventListener("keydown", wake);
@@ -54,8 +58,9 @@ export function CollageApp(): React.ReactElement {
   );
 }
 
-function Playing({ stage, sound, calm }: Parts & { calm: boolean }): React.ReactElement {
+function Playing({ stage, sound, touched, calm }: Parts & { calm: boolean }): React.ReactElement {
   const { view, actions } = useGame(stage, sound, calm);
+  useEffect(() => { touched.current = actions.focusGuess; });
   const onFrame = useRef((frame: StageFrame): void => stage.resize(frame)).current;
   useEffect(() => exposeProbe(stage, sound, view), [stage, sound, view]);
   return <Interface view={view} actions={actions} sound={sound} onFrame={onFrame} />;

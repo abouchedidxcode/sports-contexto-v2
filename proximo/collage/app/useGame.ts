@@ -29,6 +29,7 @@ export function useGame(stage: Stage, sound: Sound, calm: boolean): Game {
   const [asking, setAsking] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const [muted, setMuted] = useState(false);
+  const [focused, setFocused] = useState<string | null>(null);
   const firstVisit = useCallback((): void => setHelp("title"), []);
   const runs = useRuns(firstVisit);
   const run = where === "practice" ? runs.practice : runs.daily;
@@ -72,6 +73,8 @@ export function useGame(stage: Stage, sound: Sound, calm: boolean): Game {
     if (nextId && !live.guesses.some((guess) => guess.guessId === nextId)) void submit(nextId);
   }, [run.busy, live, submit, pending]);
   useEffect(() => { queue.current = []; }, [where, run.state.current, run.error]);
+  /* A new guess or a new page takes the attention back from the one being looked at. */
+  useEffect(() => { setFocused(null); }, [where, run.state.current, pending.length]);
 
   const state = useMemo(() => (playing && !complete ? gateState(run.state, shown) : run.state), [playing, complete, run.state, shown]);
   const round = complete ? null : state.rounds[state.current - 1] ?? null;
@@ -115,7 +118,7 @@ export function useGame(stage: Stage, sound: Sound, calm: boolean): Game {
     review: (index) => setReviewing(index),
     toggleSound: () => { const next = !muted; setMuted(next); sound.setMuted(next); store.set(SOUND_KEY, !next); },
     typing: (letters) => stage.mood({ typing: letters }),
-    focusGuess: (guessId) => { stage.send({ type: "focus", guessId }); },
+    focusGuess: (guessId) => { setFocused(guessId); stage.send({ type: "focus", guessId }); },
     skip: () => stage.skip(),
   };
 
@@ -129,7 +132,7 @@ export function useGame(stage: Stage, sound: Sound, calm: boolean): Game {
     info, state, round, meta, latest: round?.guesses[round.guesses.length - 1] ?? null, pending, entering, clock,
     stakes: stakesFor(live ? clockHints(live) : 0, live?.hints.length ?? 0), nextHint: nextLevel, score: totalPoints(state),
     closest: round && round.guesses.length > 0 ? Math.min(...round.guesses.map((guess) => guess.rank)) : null,
-    items: runs.items, guessed, solved, busy: run.busy, error: run.error, note, stats: runs.daily.stats, asking, help, statsOpen, reviewing, muted, calm,
+    items: runs.items, guessed, focused, solved, busy: run.busy, error: run.error, note, stats: runs.daily.stats, asking, help, statsOpen, reviewing, muted, calm,
   };
   return { view, actions };
 }

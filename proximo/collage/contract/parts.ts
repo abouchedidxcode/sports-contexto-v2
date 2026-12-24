@@ -26,6 +26,8 @@ export interface Crowd extends StagePart {
   mood(mood: CrowdMood, power?: number): void;
   /** Shot clock pressure, 0 to 1. */
   heat(level: number): void;
+  /** Somebody touched the stands here: the people around it hop up, neighbours a moment later. */
+  poke?(at: Vector3): void;
 }
 
 /** A paper basketball: a cut-out that is printed again for every turn. */

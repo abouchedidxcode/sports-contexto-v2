@@ -1,4 +1,4 @@
-import type { Vector3 } from "three";
+import type { Raycaster, Vector3 } from "three";
 import type { Zone } from "@/lib/shared/types";
 import type { Motion, StageClock, StageContext, StagePart } from "./engine";
 import type { AnswerView, Beats, GuessView, HintResult, PickView, RoundView, StageEvent } from "./views";
@@ -29,6 +29,8 @@ export interface World extends StagePart {
   heat(level: number): void;
   /** Floor height at a point, so feet always touch paper. */
   floorAt(x: number, z: number): number;
+  /** Somebody touched the paper here: a small dent, a lifted corner, people nearby look up. A toy, it changes nothing in the game. */
+  poke?(at: Vector3): void;
 }
 
 /** Everyone made of paper: the guesses, the mystery player, the line-up. */
@@ -58,6 +60,11 @@ export interface Cast extends StagePart {
   /** Stand these players shoulder to shoulder at a point (the end of the chain). */
   lineUp(chain: readonly AnswerView[], at: Vector3): Motion;
   readonly count: number;
+  /**
+   * Somebody touched the picture along this ray. Whoever is hit wobbles on their pin and answers with a small gesture. Gives the guess id,
+   * "mystery" for the mystery player (same few gestures for everybody, nothing that depends on the answer) or null for nobody.
+   */
+  poke?(ray: Raycaster): string | null;
 }
 
 /** Turns game events into a show with the world, the cast, the camera and the sound. */

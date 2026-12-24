@@ -114,6 +114,8 @@ export interface StageOptions {
   calm: boolean;
   quality: Quality | "auto";
   onProgress?: (share: number) => void;
+  /** The player touched one of the guesses on the court, standing or flat. The interface opens its line in the list. */
+  onGuess?: (guessId: string) => void;
 }
 
 export interface Stage {

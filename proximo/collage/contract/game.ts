@@ -56,6 +56,8 @@ export interface GameView {
   closest: number | null;
   items: SearchItem[] | null;
   guessed: ReadonlySet<string>;
+  /** The guess the player points at, in the list or by touching it on the court. Its line in the list is open. */
+  focused: string | null;
   /** Player id to the round in which it was solved or passed. */
   solved: ReadonlyMap<string, number>;
   busy: boolean;
@@ -95,7 +97,7 @@ export interface GameActions {
   toggleSound(): void;
   /** Report how many letters are typed, so the mystery player can listen. */
   typing(letters: number): void;
-  /** Point the stage at a guess in the list. */
+  /** Point at a guess: its line opens and the stage shows where it stands. Null lets go. */
   focusGuess(guessId: string | null): void;
   /** Hurry the running sequence. */
   skip(): void;
