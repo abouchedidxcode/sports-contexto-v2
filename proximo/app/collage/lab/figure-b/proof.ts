@@ -1,64 +1,93 @@
-import { Camera, GLSL3, Mesh, PlaneGeometry, RawShaderMaterial, WebGLRenderer } from "three";
-import type { FigurePicture } from "@/collage/contract/figure";
-import { quadVertex } from "@/collage/figure-b/shaders";
+import { OrthographicCamera, Scene, SRGBColorSpace, TextureLoader, WebGLRenderer, type Texture } from "three";
+import { createHeadBook, type Head } from "@/collage/cast/heads";
+import type { FigurePicture, Rig } from "@/collage/contract/figure";
+import { createPaperKit } from "@/collage/paper";
+import { basketball } from "./ball";
 
-const screen = `
-precision highp float;
-in vec2 st;
-uniform sampler2D plates, paint;
-uniform float pitch, news;
-out vec4 colour;
-float randomAt(vec2 p){
-  vec3 v=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));
-  v+=dot(v,v.yzx+33.33);
-  return fract((v.x+v.y)*v.z);
+export interface Extent {x0:number;x1:number;y0:number;y1:number}
+export function extent(pic:FigurePicture,rig:Rig,head:Head|null):Extent {
+  const left=-pic.width*pic.origin[0], bottom=pic.height*(pic.origin[1]-1);
+  const [x,y]=rig.at.head;
+  const {ball}=rig;
+  const w=head?head.height*head.shape.aspect*.53:0;
+  return {
+    x0:Math.min(left,x-w,ball?ball.at[0]-.25:Infinity),
+    x1:Math.max(left+pic.width,x+w,ball?ball.at[0]+.25:-Infinity),
+    y0:Math.min(bottom,ball?ball.at[1]-.25:Infinity),
+    y1:Math.max(bottom+pic.height,y+(head?head.height*head.pin[1]-head.reach:0),ball?ball.at[1]+.25:-Infinity),
+  };
 }
-void main(){
-  vec4 line=texture(plates,st);
-  vec4 dye=texture(paint,st);
-  vec3 ink=vec3(.074,.061,.058);
-  vec3 stock=vec3(.973,.916,.808);
-  vec2 pixel=gl_FragCoord.xy;
-  float grit=randomAt(pixel);
-  vec2 screen=mat2(.85,.527,-.527,.85)*pixel/pitch;
-  float grid=.5+.25*(cos(6.283*screen.x)+cos(6.283*screen.y));
-  float density=clamp(line.g*.98+.105*(grit-.5),0.,1.);
-  float dots=smoothstep(grid-.06,grid+.06,density);
-  vec3 base=mix(dye.rgb,stock,news*dye.a);
-  vec3 shaded=mix(base,ink,mix(dots,density,.12));
-  colour=vec4(mix(shaded,ink,line.r)+(grit-.5)*.095,line.a);
-}`;
 
 export class Proof {
-  readonly renderer = new WebGLRenderer({alpha:true,premultipliedAlpha:false,preserveDrawingBuffer:true});
-  private readonly camera=new Camera();
-  private readonly mesh=new Mesh(new PlaneGeometry(2,2),new RawShaderMaterial({
-    vertexShader:quadVertex,fragmentShader:screen,glslVersion:GLSL3,
-    uniforms:{plates:{value:null},paint:{value:null},pitch:{value:0},news:{value:0}},
-  }));
+  readonly renderer = new WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});
+  private readonly camera=new OrthographicCamera(-1,1,1,-1,.01,20);
+  private readonly scene=new Scene();
+  private readonly paper=createPaperKit({renderer:this.renderer,scene:this.scene,quality:"high",calm:true,random:()=>.41});
+  private readonly cache=new Map<string,Texture>();
+  private readonly loader=new TextureLoader();
+  private readonly ball=basketball();
+  readonly heads=createHeadBook({progress:1,
+    async json<T>(path:string):Promise<T|null>{
+      const response=await fetch("/collage/"+path);
+      return response.ok?await response.json():null;
+    },
+    texture:async(path):Promise<Texture|null>=>{
+      const found=this.cache.get(path);
+      if(found) return found;
+      const photo=await this.loader.loadAsync("/collage/"+path).catch(()=>null);
+      if(photo){
+        photo.colorSpace=SRGBColorSpace;
+        this.cache.set(path,photo);
+      }
+      return photo;
+    },
+    release:(path):void=>{this.cache.get(path)?.dispose();this.cache.delete(path);},
+  });
 
-  draw(ctx:CanvasRenderingContext2D,pic:FigurePicture,x:number,y:number,scale:number,news:boolean):void {
-    const w=pic.width*scale,h=pic.height*scale;
-    const u=this.mesh.material.uniforms;
-    u.plates!.value=pic.ink;
-    u.paint!.value=pic.flats;
-    u.pitch!.value=Math.max(3.3,scale*.014);
-    u.news!.value=Number(news);
-    this.renderer.setSize(Math.ceil(w),Math.ceil(h),false);
-    this.mesh.frustumCulled=false;
-    this.renderer.render(this.mesh,this.camera);
-    const left=x-w*pic.origin[0],top=y-h*pic.origin[1];
-    ctx.fillStyle="#f6ead1";
-    ctx.beginPath();
-    for(const [s,t] of pic.shape.outline) ctx.lineTo(left+s*w,top+t*h);
-    ctx.closePath();
-    ctx.fill();
-    ctx.drawImage(this.renderer.domElement,left,top,w,h);
+  draw(ctx:CanvasRenderingContext2D,pic:FigurePicture,rig:Rig,head:Head|null,x:number,y:number,scale:number,news:boolean):void {
+    const {x0,x1,y0,y1}=extent(pic,rig,head);
+    const w=Math.ceil((x1-x0)*scale),h=Math.ceil((y1-y0)*scale);
+    const camera=this.camera;
+    camera.position.z=4;
+    camera.left=x0;camera.right=x1;camera.bottom=y0;camera.top=y1;
+    camera.updateProjectionMatrix();
+    this.renderer.setSize(w,h,false);
+    this.renderer.setClearColor(0,0);
+    const dots=Math.max(3.3/scale,.0138);
+    const base={dots,castShadow:false,receiveShadow:false,thickness:0,crease:.24};
+    const piece=this.paper.piece({...base,shape:pic.shape,height:pic.height,origin:pic.origin,
+      print:{flats:pic.flats,plate:pic.ink,news:Number(news),slip:.109}});
+    this.scene.add(piece.object);
+    const face=head?this.paper.piece({...base,shape:head.shape,height:head.height,origin:head.pin,
+      print:{photo:head.photo,ink:head.ink,news:Number(news),slip:0}}):null;
+    if(face&&head){
+      const {neck}=pic.anchors;
+      face.object.position.set((neck.at[0]-pic.origin[0])*pic.width-Math.sin(neck.angle)*head.reach,
+        (pic.origin[1]-neck.at[1])*pic.height-Math.cos(neck.angle)*head.reach,.04);
+      face.object.rotation.z=head.tilt-neck.angle;
+      this.scene.add(face.object);
+    }
+    const ball=rig.ball?this.paper.piece({...base,shape:this.ball.shape,height:.505,origin:[.5,.5],
+      print:{flats:this.ball.flats,plate:this.ball.ink,slip:.067}}):null;
+    if(ball&&rig.ball){
+      const {at,turn,held}=rig.ball;
+      ball.object.position.set(at[0],at[1],held?-.033:.079);
+      ball.object.rotation.z=turn[0]*.74+.19;
+      this.scene.add(ball.object);
+    }
+    this.renderer.render(this.scene,this.camera);
+    ctx.drawImage(this.renderer.domElement,x+x0*scale,y-y1*scale,w,h);
+    piece.dispose();
+    face?.dispose();
+    ball?.dispose();
   }
 
   dispose():void {
-    this.mesh.geometry.dispose();
-    this.mesh.material.dispose();
+    this.heads.dispose();
+    for(const texture of this.cache.values()) texture.dispose();
+    this.ball.flats.dispose();
+    this.ball.ink.dispose();
+    this.paper.dispose();
     this.renderer.dispose();
   }
 }

@@ -5,6 +5,7 @@ import type { CreateFigureFactory, Figure, FigurePicture, Paint, Rig, Vec3 } fro
 import type { Point } from "../contract/paper";
 import { boxFor, Scissors, type Box } from "./cut";
 import { body } from "./body";
+import { eras } from "./gear";
 import { Loft } from "./loft";
 import { lettering } from "./type";
 import { shadowVertex, shadowFragment, vertex, lighting, quadVertex, develop } from "./shaders";
@@ -35,10 +36,11 @@ export const createFigureFactory: CreateFigureFactory = ({renderer}) => {
     vertexShader:shadowVertex,fragmentShader:shadowFragment,uniforms:{box:{value:bounds}},
   }));
   shadow.frustumCulled=false;
+  const wear = new Vector4();
   const model = new Mesh(loft.geometry,new RawShaderMaterial({
     glslVersion:GLSL3, side:DoubleSide, blending:NoBlending,
     vertexShader:vertex,fragmentShader:lighting,
-    uniforms:{ typeMask:{value:null}, shadowMap:{value:map.depthTexture}, tension:{value:0}, box:{value:bounds}, skin:{value:skin}, jersey:{value:jersey}, trim:{value:trim}, piping:{value:piping} },
+    uniforms:{ wear:{value:wear}, typeMask:{value:null}, shadowMap:{value:map.depthTexture}, tension:{value:0}, box:{value:bounds}, skin:{value:skin}, jersey:{value:jersey}, trim:{value:trim}, piping:{value:piping} },
   }));
   const quad = new Mesh(new PlaneGeometry(2,2),new RawShaderMaterial({
     glslVersion:GLSL3,depthTest:false,depthWrite:false,blending:NoBlending,
@@ -93,6 +95,7 @@ export const createFigureFactory: CreateFigureFactory = ({renderer}) => {
         look,bones,
         print(rig): FigurePicture {
           body(loft,rig,look);
+          wear.set(eras[look.cut],Number(look.gear.includes("legSleeves")),Number(look.gear.includes("kneePads")),Number(look.gear.includes("undershirt")));
           const border=(bones.body+bones.head)*.026;
           const box=boxFor(loft,2*border);
           const shape=scissors.cut(loft,box,border);

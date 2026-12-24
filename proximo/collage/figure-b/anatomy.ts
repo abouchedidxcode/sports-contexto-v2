@@ -8,8 +8,8 @@ type Section = readonly [station:number, width:number, depth:number, centre:numb
 /** Profiles in units of the biceps / knee. Station one is the hinge, two the far end.
  * Off-centre sections make an asymmetric silhouette even before the muscle passes. */
 const arm:Section[]=[
-  [-.246,.07,.04,-.03],[-.218,.62,.58,0],[-.154,.985,.954,0],[-.074,1.164,1.141,0],
-  [.04,1.223,1.215,0],[.116,1.224,1.201,-.01],[.212,1.182,1.146,-.013],[.3,1.069,1.061,-.046],
+  [-.198,.04,.04,0],[-.17,.592,.581,0],[-.122,.895,.883,0],[-.068,1.07,1.062,0],
+  [.04,1.158,1.166,0],[.116,1.183,1.197,-.01],[.212,1.182,1.146,-.013],[.3,1.069,1.061,-.046],
   [.38,.974,1.058,-.053],[.473,.948,1.113,-.016],[.588,.921,1.128,-.012],[.66,.902,1.102,-.034],
   [.748,.824,1.009,-.059],[.838,.723,.844,-.092],[.9,.72,.768,-.069],[.95,.764,.735,-.052],
   [1,.773,.74,-.02],[1.046,.783,.744,.019],[1.113,.836,.813,.033],[1.19,.852,.881,.051],
@@ -60,7 +60,7 @@ function quads(p:Vector3,t:number,u:number,z:number,bend:number,r:number):void {
 
 /** Carry one ring continuously across each hinge, rotating its plane through the
  * bend. Compress the inside of the bend while keeping the outer elbow / patella. */
-export function limb(mesh:Loft,rig:Rig,side:Side,g:Girth,isArm:boolean,cover=0):void {
+export function limb(mesh:Loft,rig:Rig,side:Side,g:Girth,isArm:boolean,cover:number,sleeve:boolean):void {
   const { turn,at,bones }=rig;
   const root=isArm?`shoulder${side}` as const:`hip${side}` as const;
   const joint=isArm?`elbow${side}` as const:`knee${side}` as const;
@@ -69,7 +69,7 @@ export function limb(mesh:Loft,rig:Rig,side:Side,g:Girth,isArm:boolean,cover=0):
   const bend=clamp((1-top.y.dot(bottom.y))*.677);
   const r=isArm?g.upperArm:g.knee;
   const sign=side==="L"?1:-1;
-  mesh.begin(24,isArm?Surface.Arm:Surface.Leg,sign);
+  mesh.begin(24,isArm?(sleeve?Surface.Sleeve:Surface.Arm):Surface.Leg,sign);
   for(const [t,w,d,o] of (isArm?arm:leg)){
     const centre=t<1?a.clone().lerp(b,t):b.clone().lerp(c,t-1);
     const blend=clamp((t-.846)/.308);

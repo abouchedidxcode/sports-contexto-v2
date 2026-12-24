@@ -17,7 +17,7 @@ export function frame(a: Vector3, b: Vector3, forward = new Vector3(0, 0, 1)): A
   return { x, y, z: y.clone().cross(x) };
 }
 
-export const enum Surface { Skin, Shirt, Shorts, Trim, Pipe, Ink, Paper, Sock, Shoe, Waist, Finger, Sleeve, Tongue, Lace, Arm, Leg }
+export const enum Surface { Skin, Shirt, Shorts, Trim, Pipe, Ink, Paper, Sock, Shoe, Waist, Finger, Sleeve, Tongue, Lace, Arm, Leg, Band }
 
 const stride = 9;
 type Sculpt = (x: number, z: number, angle: number, point: Vector3) => void;

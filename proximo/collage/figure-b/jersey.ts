@@ -18,6 +18,12 @@ export function jersey(mesh:Loft,rig:Rig,look:Look,g:Girth):void {
 
   const neckAxes=frame(chin,top,high);
   const shoulder=v(at.shoulderL).sub(v(at.shoulderR)).normalize();
+  const trunk=frame(top,waist,high);
+  const acromion=(side:"L"|"R"):readonly [number,number,number]=>{
+    const delta=v(at[`shoulder${side}`]).sub(top);
+    return [delta.dot(trunk.x),delta.dot(trunk.y)-g.shoulder*.932,delta.dot(trunk.z)];
+  };
+  const shoulderL=acromion("L"), shoulderR=acromion("R");
   const twist=low.dot(shoulder);
   const left=clamp(.44+(at.elbowL[1]-at.shoulderL[1])/bones.upperArm);
   const right=clamp(.44+(at.elbowR[1]-at.shoulderR[1])/bones.upperArm);
@@ -41,7 +47,7 @@ export function jersey(mesh:Loft,rig:Rig,look:Look,g:Girth):void {
     const taper=clamp((t-.35)/.49);
     const bunch=hump((t-.87)/.15);
     const volume=1+.048*loose;
-    let w=mix(g.chestWide,g.waistWide,taper)*volume+.011*chestVolume+(.011+.012*loose)*bunch;
+    let w=mix(g.chestWide,g.waistWide,taper)*volume*(1-.064*(1-loose)*hump((t-.16)*3.65))+.011*chestVolume+(.011+.012*loose)*bunch;
     let d=(mix(g.chestDeep,g.waistDeep,taper)*volume+.014*chestVolume+(.009+.011*loose)*bunch);
     if(i<5){
       w*=([.56,.81,.933,.986,1] as const)[i]!;
@@ -51,11 +57,16 @@ export function jersey(mesh:Loft,rig:Rig,look:Look,g:Girth):void {
       const lateral=Math.abs(x);
       const rise=x>0?left:right;
       const upper=hump(t*2.27);
-      p.y+=span*upper*(.018*lateral-.084*rise*x*x-.044*hump((lateral-.72)*2.4));
+      const cap=x>0?shoulderL:shoulderR;
+      const reach=upper*clamp((lateral-.16)*1.29);
+      p.y+=reach*(cap[1]-.042*span+.026*span*x*x)-span*.029*hump((lateral-.494)*2.15)*upper;
+      p.z+=cap[2]*reach;
+      p.x+=reach*(cap[0]-(x>0?.5:-.5)*span);
+      p.y-=span*.039*rise*x*x*hump((t-.262)*4.26);
       p.y+=span*.019*bunch*Math.sin(3*a+5*t);
       const collarbone=hump((t-.09+.059*lateral)*24)*hump((lateral-.37)*2.04);
       const pectoral=hump((x>0?x-.44:x+.44)*2)*hump((t-.35+.07*lateral)*4);
-      p.z+=span*z*(.023*collarbone+.045*pectoral-.009*hump(x*13)*chestVolume)*Math.max(0,z);
+      p.z+=span*z*(.019*collarbone+.035*pectoral-.009*hump(x*13)*chestVolume)*Math.max(0,z);
       // From armpit to waistband, change direction with shoulder pull and twist through the spine.
       const ttl=t+x*pull;
       const sweep=hump((x+.35)*1.19);

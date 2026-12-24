@@ -37,6 +37,7 @@ layout(location=0) out vec4 flats;
 layout(location=1) out vec4 photo;
 uniform vec3 skin, jersey, trim, piping;
 uniform float tension;
+uniform vec4 wear;
 uniform sampler2D typeMask, shadowMap;
 ${projection}
 ${details}
@@ -59,14 +60,19 @@ void main(){
   int part=int(C.z+.5);
   vec3 colour=skin;
   float area=0., line=0., applique=0.;
+  int period=int(wear.x);
+  bool vintage=period<2;
   if(part==1&&t>=-.06){
-    float collar=length(vec2(a,t*2.3));
-    float arm=abs(side-1.57)+t*t*4.82+.077;
-    float edge=min(collar-.47-.362*max(0.,.122-t)*5.,arm-.52);
+    float collar=length(vec2(a,t*(vintage?2.72:2.3)));
+    if(period==4) collar=.58*collar+.42*(side+2.42*t);
+    float arm=abs(side-1.57)+t*t*3.51-.08;
+    float edge=min(collar-(vintage?.406:.466)-.155*max(0.,.099-t)*7.,arm-(vintage?.664:.52));
+    if(wear.w>.5 && side>.51){colour=bone;area=.2;}
     if(edge>0.){
       area=.2;
-      colour=edge<.045 ? piping : edge<.116 ? trim : jersey;
-      if(abs(side-1.57)<.25 && t>.35) colour=trim;
+      colour=edge<.042 ? piping : edge<.121 ? trim : jersey;
+      if(abs(side-1.57)<(vintage?.16:.37) && t>.414) colour=abs(side-1.57)<(vintage?.082:.233)?trim:piping;
+      if(period==3 && mod(a*11.,1.)<.054 && edge>.19) colour=mix(colour,piping,.63);
       line=1.-smoothstep(.009,.024,edge);
       vec2 uv=vec2(.5+.692*a,.5-(t-.416-.125*a*a)*4.68);
       vec4 word=texture(typeMask,uv);
@@ -82,8 +88,42 @@ void main(){
     if(abs(side-1.57)<.29 && t<.95) colour=abs(side-1.57)<.19?trim:piping;
     line=1.-smoothstep(.002,.012,abs(t-.9));
   }
-  if(part==9){ area=.4; colour=t<.12||t>.89?black:trim; }
-  if(part==7){ area=.6; colour=t<.68?trim:bone; }
+  if(part==9){
+    area=.4; colour=t<.12||t>.89?black:trim;
+    if(period==0){
+      colour=bone;
+      if(t>.12&&t<.86)colour=black;
+      if(abs(fract(a*1.37+.5)-.5)<.058)colour=jersey;
+      if(side<.174&&t>.085&&t<.93) colour=side>.12||t<.232||t>.769?bone:trim;
+      line=step(.166,side)*step(side,.19);
+    }else if(vintage) colour=t<.19||t>.76?bone:jersey;
+    else if(period==4) colour=t<.2?trim:jersey;
+  }
+  if(part==7){
+    area=.6; colour=bone;
+    if(period==1){
+      if((t>.036&&t<.103)||(t>.179&&t<.224)) colour=jersey;
+      if(t>.123&&t<.157)colour=trim;
+    }else if(period==0){ if(t<.054||t>.114&&t<.164)colour=trim; }
+    else if(period==4) colour=black;
+    else if(t<.093)colour=trim;
+    line=max(1.-smoothstep(.012,.038,t),.15*step(.89,cos(39.*a)));
+  }
+  if(part==16){ area=1.; colour=t<.13||t>.88?trim:bone; line=.22*step(.75,cos(74.*t)); }
+  if(part==11&&t>.432&&t<1.925){
+    area=.6; colour=t<.48||t>1.87?trim:bone;
+    line=max(step(t,.453),step(1.903,t));
+  }
+  if((part==14||part==11)&&wear.w>.5&&t<.526){
+    area=.2; colour=t>.475?trim:bone;
+  }
+  if(part==15){
+    if(wear.y>.5&&t<1.84){ area=.6; colour=t>1.716?trim:vec3(.164,.149,.144); }
+    if(wear.z>.5&&t>.79&&t<1.267){
+      area=.6; colour=t<.858||t>1.186?trim:black;
+      if(length(vec2(a,(t-1.)*5.))<.813) colour=vec3(.183,.163,.14);
+    }
+  }
   if(part==8){
     area=.8;
     float panel=.31+.23*smoothstep(.16,.82,side)+.24*smoothstep(1.31,2.,side);
@@ -92,9 +132,19 @@ void main(){
     if(t>.13 && side>1.97 && t<.27+.56*smoothstep(2.1,2.8,side)) colour=trim;
     if(t>.13 && side<.58) colour=jersey;
     line=max(1.-smoothstep(.007,.025,seam),1.-smoothstep(.004,.014,abs(t-.131)));
+    if(vintage){
+      colour=period==0?bone:t>.13?jersey:bone;
+      if(side<.763 && t>.13) colour=bone;
+      if(t>.132&&t<.181) colour=trim;
+      line=1.-smoothstep(.006,.024,abs(t-.126));
+    }else if(period==4){
+      colour=t<.127?bone:t<.199?trim:black;
+      if(side<.865&&t>.189)colour=jersey;
+    }
   }
   if(part==12){ area=.8; colour=t>.84?jersey:trim; line=1.-smoothstep(.024,.04,abs(t-.84)); }
-  if(part==13){ area=.8; colour=bone; }
+  if(part==12&&vintage) colour=bone;
+  if(part==13){ area=.8; colour=vintage?black:bone; }
   line=max(line,garmentInk(part,a,t,tension));
   line=max(line,contour(part,a,t));
   vec3 n=normalize(N);

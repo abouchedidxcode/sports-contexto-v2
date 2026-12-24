@@ -22,13 +22,11 @@ float garmentInk(int part,float a,float t,float pull){
     line=f;
   }
   if(part==2){
-    float diagonal=t-.25-.212*x;
-    float f=pen(t+.246*x+.068*x*x-.478,(x+.38)*1.62,.017);
-    f=max(f,pen(diagonal,(x-.587)*2.47,.012));
-    f=max(f,pen(t-.607+.256*x,(x+.541)*2.31,.018));
-    f=max(f,pen(t-.77+.031*x-.17*x*x,(x+.633)*3.43,.011));
-    f=max(f,pen(x-.58+.126*t,(t-.776)*6.29,.017));
-    f=max(f,pen(t-.295-.161*x,(x-.521)*3.86,.008));
+    float s=t+pull*x*.54;
+    float f=pen(s-.354+.137*x+.072*x*x,(x+.33)*1.86,.014);
+    f=max(f,pen(s-.324-.12*x,(x-.61)*2.63,.014));
+    f=max(f,pen(s-.635+.34*x+.126*x*x,(x+.495)*1.57,.021));
+    f=max(f,pen(x-.51+.198*t,(t-.696)*4.82,.031));
     line=f;
   }
   return line;
