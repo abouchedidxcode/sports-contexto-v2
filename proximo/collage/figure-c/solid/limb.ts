@@ -28,17 +28,23 @@ const CAP = 5;
 /** A ray may not go further than this many times the widest radius, so it never comes out on the far side of the other pipe. */
 const FURTHEST = 1.75;
 
+/** How many of the rings belong to the first pipe, its caps included. */
+export const firstPipe = (rings: number, cap: boolean): number => {
+  const start = cap ? CAP : 0;
+  return start + Math.round((rings - start - CAP * 2) * 0.52) + CAP;
+};
+
 export function layLimb(rails: Rails, patch: Patch, rings: number, line: LimbLine): void {
   const { root, middle, end, fronts, cap, over, from } = line;
   const [up, low] = [sub(middle, root), sub(end, middle)];
   const start = cap ? CAP : 0;
-  const open = rings - start - CAP * 2;
-  const first = Math.round(open * 0.52);
+  const split = firstPipe(rings, cap);
+  const first = split - start - CAP;
   const past = over / Math.max(0.01, size(low));
   let index = 0;
   /** One ring at `at` on the limb, its rays leaning by `lean` radians along the bone. */
   const ring = (at: number, lean: number): void => {
-    const upper = index < start + first + CAP;
+    const upper = index < split;
     const bone = upper ? up : low;
     const along = unit(bone);
     const place = upper ? reach(root, bone, at) : reach(middle, bone, at - 1);
@@ -57,6 +63,6 @@ export function layLimb(rails: Rails, patch: Patch, rings: number, line: LimbLin
   for (let step = 0; step < first; step++) ring(from + (1 - from) * (step / (first - 1)), 0);
   for (let step = 1; step <= CAP; step++) ring(1, step * quarter);
   for (let step = 0; step < CAP; step++) ring(1, (step - CAP) * quarter);
-  const second = open - first;
+  const second = rings - split - CAP;
   for (let step = 0; step < second; step++) ring(1 + (1 + past) * (step / (second - 1)), 0);
 }

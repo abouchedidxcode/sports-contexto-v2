@@ -201,8 +201,9 @@ void main() {
     else { tone = vec3(0.13, 0.12, 0.12); float knee = length(vec2((vAlong - 1.0) * bone, vTurn.x * 0.05)); ink = max(ink, stroke(knee - 0.045, pen)); }
   }
   vec3 dark = tones(n, normalize(vNormal), vAt, bare ? 0.72 : 0.44, bare ? 1.0 : 0.8);
-  /* The photo covers most of the neck and brings its own shade. */
-  if (vPatch == ${patchIndex("neck")}) dark.x *= 0.3;
+  /* The photo covers most of the neck and brings its own shade: ours runs out from the collar up. */
+  float throat = vPatch == ${patchIndex("neck")} ? 1.0 : vPatch == ${patchIndex("torso")} ? smoothstep(uNeckTop - 0.075, uNeckTop + 0.005, (uChest * vec4(vAt, 1.0)).y) : 0.0;
+  dark.x *= 1.0 - 0.7 * throat;
   /* Light on skin is the skin's own colour, brighter and a little warmer, in fine specks. */
   if (bare) tone = mix(tone, min(tone * 1.42 + vec3(0.10, 0.075, 0.05), vec3(1.0, 0.95, 0.86)), specks(vAt.xy, dark.z) * uLit);
   /* Feathering: brush strokes round the limb that run out of the black into the light. */
