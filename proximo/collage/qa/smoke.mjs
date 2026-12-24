@@ -1,4 +1,4 @@
-/** Plays one random chain through the real cover: guesses, a hint, passes, page turns and the final score. Prints what happened. */
+/** Plays one random chain through the real cover: guesses, a hint, passes, page turns and the final score. Prints what happened. The names are in the example set and never an answer there. */
 import { chromium } from "@playwright/test";
 
 const base = process.env.COLLAGE_URL ?? "http://localhost:3310/collage";
@@ -15,7 +15,7 @@ const guess = async (name) => { await page.fill(id("cg-input"), name); await pag
 for (let round = 1; round <= 7; round++) {
   await page.waitForSelector(id("cg-round"), { timeout: 20_000 });
   if (round === 1) {
-    for (const name of ["LeBron James", "Tim Duncan", "Bill Russell"]) await guess(name);
+    for (const name of ["Larry Bird", "Kobe Bryant", "Magic Johnson"]) await guess(name);
     await page.waitForFunction(() => window.__collage.guesses().length >= 3 || window.__collage.screen() !== "round", null, { timeout: 20_000 });
     process.stdout.write(`guesses ${JSON.stringify(await page.evaluate(() => window.__collage.guesses()))}\n`);
     const before = await page.locator(id("cg-hint-card")).count();
