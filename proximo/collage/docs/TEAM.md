@@ -35,6 +35,7 @@ Need something in another stream's files? Write `collage/docs/requests/<to>-<sho
 - Keep the tree compiling: run `npx tsc --noEmit -p .` before each commit. If someone else's file is broken for a moment, wait a minute and look again before reporting it.
 - Strict TypeScript, no `any`, no `console.log`, files under 300 lines, explicit return types, meaningful names.
 - The shared dev server runs at http://localhost:3310. Do not start another one in this folder and never run `next build` here.
+  If it does not answer for more than a minute, anybody may run `python3 <project>/preview/dev-up.py`. It does nothing while the server is alive and brings it back otherwise.
 
 ## Browsers and heavy work
 - Test browsers are headless, muted and use the GPU: `--headless=new --mute-audio --use-angle=metal --enable-gpu --ignore-gpu-blocklist`. No window ever opens on the owner's screen and no sound ever plays.
