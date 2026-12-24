@@ -24,12 +24,14 @@ export interface Spread {
   dress(round: number): Promise<void>;
   /** Finish at once, whatever it costs. */
   hurry(): void;
-  /** Stand in front of this page. */
-  against(wall: Leaf): void;
+  /** Stand in front of this page. `short` while it moves: the black paper then ends at the hem. */
+  against(wall: Leaf, short?: boolean): void;
   /** Pop-ups, 0 flat to 1 standing: the stands, the hoop, the people. */
   rise(stands: number, hoop: number, people: number): void;
-  /** Only the floor stays when the rest is covered by a turning page. */
+  /** Hoop and people. They are not drawn while a page covers them. */
   standing(visible: boolean): void;
+  /** The wall and everything that stands in front of it. */
+  walled(visible: boolean): void;
   mood(mood: CrowdMood, power?: number): void;
   heat(level: number): void;
   update(clock: StageClock): void;
@@ -41,14 +43,16 @@ export function createSpread(stage: StageContext, shade: Shade, name: string): S
   root.name = name;
   root.visible = false;
   const pops = new Group();
+  const walls = new Group();
   const floor = new Leaf();
   const court = createCourt(shade);
   const arena = build(() => createArena(stage, shade), emptyArena, `${name} arena`);
   const hoop = build(() => createHoop(stage), emptyHoop, `${name} hoop`);
   const crowd = build(() => createCrowd(stage), emptyCrowd, `${name} crowd`);
   court.bind(floor);
-  pops.add(arena.root, hoop.root, crowd.root);
-  root.add(court.mesh, pops);
+  pops.add(hoop.root, crowd.root);
+  walls.add(arena.root);
+  root.add(court.mesh, walls, pops);
   let round = 0;
   /** What is left to do for the round that is being drawn, one piece a frame. */
   let work: (() => void)[] = [];
@@ -85,9 +89,10 @@ export function createSpread(stage: StageContext, shade: Shade, name: string): S
       warmed = true;
       settle();
     },
-    against(wall) { arena.bind(floor, wall); },
+    against(wall, short = false) { arena.bind(floor, short ? { ...wall, uniforms: wall.short.uniforms } as Leaf : wall); },
     rise(stands, board, people) { arena.rise(stands); hoop.rise(board); crowd.rise(people); },
     standing(visible) { pops.visible = visible; },
+    walled(visible) { walls.visible = visible; },
     mood: (mood, power) => crowd.mood(mood, power),
     heat(level) { court.heat(level); arena.heat(level); crowd.heat(level); },
     update(clock) {

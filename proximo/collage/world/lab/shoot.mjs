@@ -29,6 +29,7 @@ for (const step of JSON.parse(list)) {
   if (answer !== null) process.stdout.write(`${step.name}: ${JSON.stringify(answer)}\n`);
   if (step.strip) {
     const [total, rate] = step.strip;
+    await page.evaluate(() => window.__stage.advance(1));
     for (let i = 0, at = 0; at <= total; i++, at = Math.round((i * 1000) / rate)) {
       if (i > 0) await page.evaluate((ms) => window.__stage.advance(ms), Math.round((i * 1000) / rate) - Math.round(((i - 1) * 1000) / rate));
       await picture(`${step.name}-${String(at).padStart(4, "0")}`);

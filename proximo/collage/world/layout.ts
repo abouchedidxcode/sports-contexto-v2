@@ -9,6 +9,8 @@ export const PAGE_LENGTH = 22.4;
 export const FREE_Z = SPINE_Z + PAGE_LENGTH;
 /** Half the width of an open spread, flaps included. */
 export const WING_X = 15;
+/** Height on the wall where its black paper ends while a page turns. Above it the back of the page is printed. */
+export const HEM = 12.7;
 /** The coloured floor around the court ends here, behind and beside it the page is black. */
 export const APRON_X = 9.9;
 export const APRON_Z = -3.5;

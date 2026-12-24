@@ -1,5 +1,5 @@
 import { Vector2, Vector3, Vector4, type IUniform } from "three";
-import { SPINE_Z } from "../layout";
+import { HEM, SPINE_Z } from "../layout";
 
 /**
  * How a page bends. A page is a strip with an angle for every distance from the binding: 0 lies on the desk, 90 degrees stands upright, more
@@ -11,6 +11,8 @@ const LAST = 28.15;
 const STEP = (LAST - FIRST) / (NODES - 1);
 /** Distance from the binding of every node. */
 export const nodeAt = (node: number): number => FIRST + node * STEP;
+/** The black paper of a wall ends here, a hand above its torn hem. */
+const HEM_NODE = Math.ceil((HEM + 0.3 - FIRST) / STEP);
 
 export interface LeafUniforms { readonly [name: string]: IUniform; uCurl: IUniform<Vector3[]>; uLeaf: IUniform<Vector4>; uGates: IUniform<Vector2> }
 
@@ -64,6 +66,10 @@ export class Leaf {
   };
   /** Goes up whenever the surface changed. */
   version = 0;
+  /** The same page for a shorter sheet glued to its back: everything beyond this distance from the binding is folded away to nothing. */
+  readonly short: { readonly uniforms: LeafUniforms } = {
+    uniforms: { uCurl: { value: Array.from({ length: NODES }, () => new Vector3()) }, uLeaf: this.uniforms.uLeaf, uGates: this.uniforms.uGates },
+  };
 
   constructor() { this.flat(); }
 
@@ -105,6 +111,8 @@ export class Leaf {
     }
     this.uniforms.uLeaf.value.set(Math.sin(this.lean), Math.cos(this.lean), this.middle, this.lift);
     this.uniforms.uGates.value.copy(this.gates);
+    const last = curl[HEM_NODE] as Vector3;
+    this.short.uniforms.uCurl.value.forEach((node, i) => node.copy(i > HEM_NODE ? last : curl[i] as Vector3));
     this.version++;
     return this;
   }
@@ -133,7 +141,7 @@ export class Leaf {
 }
 
 /** Let a shader follow this page. `name` as given to `leafShader`. */
-export function follow(uniforms: { [name: string]: IUniform }, leaf: Leaf, name = ""): void {
+export function follow(uniforms: { [name: string]: IUniform }, leaf: { readonly uniforms: LeafUniforms }, name = ""): void {
   uniforms[`uCurl${name}`] = leaf.uniforms.uCurl;
   uniforms[`uLeaf${name}`] = leaf.uniforms.uLeaf;
   uniforms[`uGates${name}`] = leaf.uniforms.uGates;

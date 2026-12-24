@@ -10,7 +10,7 @@ import { STRAY } from "./tears";
 interface Ring { segments: number; sweep: number; legs: boolean }
 
 /** The mid-range sheet follows the three-point line: an arc in front, straight legs to the baseline. */
-const RINGS: readonly Ring[] = [
+export const RINGS: readonly [Ring, Ring, Ring, Ring, Ring, Ring] = [
   { segments: 0, sweep: 0, legs: false },
   { segments: 48, sweep: 80, legs: false },
   { segments: 58, sweep: 114, legs: false },

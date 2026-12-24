@@ -1,10 +1,10 @@
 import { Group, Matrix4, Vector3 } from "three";
 import type { AnswerView, Motion, StageClock, StageContext } from "../../contract";
-import { MYSTERY_Z, RIM_HEIGHT } from "../../contract";
+import { MYSTERY_Z, paletteFor, RIM_HEIGHT } from "../../contract";
 import { clamp01, mix, within } from "../../engine/ease";
 import { TIMING } from "../../director/timing";
 import { createDesk } from "../desk/desk";
-import { FREE_Z, SPINE_Z, WING_X } from "../layout";
+import { FREE_Z, HEM, SPINE_Z, WING_X } from "../layout";
 import type { Shade } from "../print/shade";
 import type { BookState, WorldBeat, WorldMoment } from "../types";
 import { createCover, type Cover } from "./cover";
@@ -75,6 +75,8 @@ export function createBook(stage: StageContext, shade: Shade): Book {
   const show = (spread: Spread): void => {
     spread.root.visible = true;
     spread.standing(true);
+    spread.walled(true);
+    spread.court.moving(false);
     spread.floor.gates.set(0, 0);
     spread.floor.flat();
     spread.against(back);
@@ -90,6 +92,7 @@ export function createBook(stage: StageContext, shade: Shade): Book {
     ready(spread, round);
     other().root.visible = false;
     state = "open";
+    spread.court.announce(paletteFor(round), closedHalf(stage));
     const total = TIMING.open;
     const half = closedHalf(stage);
     lid.middle = spread.floor.middle = half;
@@ -105,9 +108,11 @@ export function createBook(stage: StageContext, shade: Shade): Book {
       cover.pose(lid, 0);
       spread.floor.gates.set(Math.PI * left, Math.PI * right);
       spread.floor.flat();
-      spread.against(lid);
+      spread.against(lid, true);
       spread.court.slide(within(seconds, 0.42, 1.45));
       spread.court.gloom(fold.lean, fold.at, 0.6 * (1 - within(share, 0.45, 0.6)));
+      spread.court.moving(true);
+      spread.walled(true);
       spread.standing(share > 0.3);
       spread.rise(swingUp(seconds, 0.86, 1.18), swingUp(seconds, 0.95, 1.25), swingUp(seconds, 0.98, 1.34));
       desk.book(mix(half, WING_X, clamp01(1 - (left + right) / 2)), FREE_Z, 1);
@@ -125,19 +130,24 @@ export function createBook(stage: StageContext, shade: Shade): Book {
     const [old, next] = [here(), other()];
     if (next.round !== round) void next.dress(round);
     next.hurry();
+    old.court.announce(paletteFor(round));
     front = 1 - front;
     const total = TIMING.turn;
     return perform(total, (share) => {
       const seconds = share * total;
-      if (share >= 1) { show(next); old.root.visible = false; old.floor.flat(); return; }
+      if (share >= 1) { show(next); old.root.visible = false; old.court.moving(false); old.floor.flat(); return; }
       old.root.visible = next.root.visible = true;
       throwPage(old.floor, share, total, PAGE_THROW, fold);
       old.floor.lift = 0.05;
       old.floor.settle();
+      old.court.moving(true);
+      next.court.moving(true);
       old.standing(seconds < 0.52);
+      old.walled(seconds < 0.52);
       old.rise(fallDown(seconds, 0.08, 0.5), fallDown(seconds, 0.04, 0.42), fallDown(seconds, 0.06, 0.46));
       next.floor.flat();
-      next.against(old.floor);
+      next.against(old.floor, true);
+      next.walled(fold.at < HEM + 1.5);
       next.standing(seconds > 0.45);
       next.rise(swingUp(seconds, 0.86, 1.16), swingUp(seconds, 0.92, 1.25), swingUp(seconds, 0.98, 1.32));
       next.court.slide(within(seconds, 0.3, 1.35));

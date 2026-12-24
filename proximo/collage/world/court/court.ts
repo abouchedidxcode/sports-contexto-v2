@@ -2,13 +2,14 @@ import { CustomBlending, DoubleSide, Mesh, OneMinusSrcAlphaFactor, ShaderMateria
 import type { Palette, StageClock, Vec3, Zone } from "../../contract";
 import { BASELINE_Z, COURT_HALF_WIDTH } from "../../contract";
 import { follow, leafShader, type Leaf } from "../book/leaf";
-import { FREE_Z, outerOf, SHEET_COUNT, SHEET_STEP, SHEETS, SPINE_Z, WING_X } from "../layout";
+import { FREE_Z, HEM, outerOf, SHEET_COUNT, SHEET_STEP, SHEETS, SPINE_Z, WING_X } from "../layout";
 import { rgb } from "../print/colour";
+import { backUniforms, dressBack } from "../print/back";
 import type { Shade } from "../print/shade";
 import { courtDesign, DRAWINGS, FLOOR_KINDS } from "./designs";
 import { COURT_FRAGMENT, INKS } from "./print";
 import { courtGeometry, reachOf, turnOf } from "./sheets";
-import { COURT_VERTEX } from "./surface";
+import { COURT_SHADOW, COURT_VERTEX } from "./surface";
 import { createTears, ROW, ROWS, type Tears } from "./tears";
 
 const DENTS = 6;
@@ -20,6 +21,10 @@ export interface Court {
   dress(palette: Palette, round: number): void;
   /** Follow the bending of this page. */
   bind(page: Leaf): void;
+  /** Print the back of the page in the colours of what comes next. `flaps`: the page has flaps this far from the middle and no wall on its back. */
+  announce(palette: Palette, flaps?: number): void;
+  /** Paper is on its way: it throws a real shadow until this is called with false. */
+  moving(yes: boolean): void;
   /** Wake every band up to this one. `now` skips the show. */
   reach(zone: Zone | null, now?: boolean): void;
   stomp(at: Vector3 | Vec3, power: number): void;
@@ -47,19 +52,22 @@ export function createCourt(shade: Shade): Court {
   let next = 0;
   let heat = 0;
 
+  const back = backUniforms();
   const uniforms: { [name: string]: IUniform } = {
     ...shade.uniforms,
     uTears: { value: tears.texture }, uOuter: { value: outers }, uWake: { value: wake }, uAir: { value: new Vector4() }, uDents: { value: dents },
     uInkA: { value: vectors(INKS) }, uInkB: { value: vectors(INKS) }, uStyle: { value: Array.from({ length: INKS }, () => new Vector4()) },
     uFloor: { value: new Vector4(0, 0.56, 0, 0) }, uRays: { value: 24 }, uCracks: { value: Array.from({ length: 3 }, () => new Vector4()) }, uCream: { value: new Vector3(1, 1, 1) }, uTorn: { value: new Vector2() },
-    uSlide: { value: slides }, uBack: { value: new Vector3() }, uGloom: { value: new Vector4(0, 1, 0, 0) },
+    uSlide: { value: slides }, uGloom: { value: new Vector4(0, 1, 0, 0) }, uMiddle: { value: 100 }, ...back,
   };
   const material = new ShaderMaterial({
     uniforms, vertexShader: COURT_VERTEX(leafShader()), fragmentShader: COURT_FRAGMENT(shade.glsl), transparent: true, side: DoubleSide,
     blending: CustomBlending, blendSrc: SrcAlphaFactor, blendDst: OneMinusSrcAlphaFactor,
   });
+  const shadow = new ShaderMaterial({ uniforms, vertexShader: COURT_VERTEX(leafShader(), true), fragmentShader: COURT_SHADOW, side: DoubleSide });
   const geometry = courtGeometry();
   const mesh = new Mesh(geometry, material);
+  mesh.customDepthMaterial = shadow;
   mesh.name = "court";
   mesh.frustumCulled = false;
   mesh.renderOrder = -10;
@@ -81,12 +89,17 @@ export function createCourt(shade: Shade): Court {
       design.cracks.forEach((crack, i) => (uniforms.uCracks?.value as Vector4[])[i]?.set(...crack));
       (uniforms.uCream?.value as Vector3).set(...rgb(palette.cream));
       (uniforms.uTorn?.value as Vector2).set(...design.torn);
-      (uniforms.uBack?.value as Vector3).set(...rgb(palette.spot2));
       wake.fill(0);
       goal.fill(0);
       for (const dent of dents) dent.set(0, 0, 0, 0);
     },
     bind(page) { follow(uniforms, page); },
+    announce(palette, flaps = 0) { dressBack(back, palette); back.uHem.value = flaps > 0 ? 0 : HEM; (uniforms.uMiddle as IUniform).value = flaps > 0 ? flaps : 100; },
+    moving(yes) {
+      mesh.castShadow = yes;
+      /* The kit redraws its shadows when a caster has moved. Bending cannot be seen from outside, a hair's breadth can. */
+      mesh.position.y = yes && mesh.position.y === 0 ? 1e-5 : 0;
+    },
     reach(zone, now = false) {
       const top = zone === null ? -1 : ZONE_SHEET[zone];
       for (let i = 0; i < SHEET_COUNT; i++) { goal[i] = i <= top ? 1 : 0; if (now || zone === null) wake[i] = goal[i] ?? 0; }
@@ -130,6 +143,6 @@ export function createCourt(shade: Shade): Court {
       }
       for (const dent of dents) if (dent.z > 0) dent.w += clock.delta;
     },
-    dispose() { geometry.dispose(); material.dispose(); tears.dispose(); mesh.removeFromParent(); },
+    dispose() { geometry.dispose(); material.dispose(); shadow.dispose(); tears.dispose(); mesh.removeFromParent(); },
   };
 }

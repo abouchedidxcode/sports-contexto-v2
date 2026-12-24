@@ -1,6 +1,8 @@
 import { COURT_HALF_WIDTH, BASELINE_Z } from "../../contract";
-import { LINES, SHEET_COUNT } from "../layout";
-import { CORE_WIDTH, FLOOR_EDGES, INK_LINES, LAY, RIPPED } from "./surface";
+import { LINES, PAGE_LENGTH, SHEET_COUNT } from "../layout";
+import { PAGE_BACK } from "../print/back";
+import { RIPPED } from "../print/ripped";
+import { CORE_WIDTH, FLOOR_EDGES, INK_LINES, LAY } from "./surface";
 
 const num = (value: number): string => value.toFixed(4);
 export const INKS = SHEET_COUNT + 1;
@@ -79,7 +81,8 @@ uniform vec4 uAir;
 uniform vec4 uDents[6];
 uniform vec4 uCracks[3];
 uniform vec3 uCream;
-uniform vec3 uBack;
+uniform float uMiddle; // half the width between the flaps
+uniform vec2 uSlide[${SHEET_COUNT}];
 uniform vec4 uGloom;  // place, direction and strength of the dark under a lifting page
 varying vec2 vAt;
 varying vec3 vWorld;
@@ -90,6 +93,7 @@ ${FLOOR_EDGES}
 ${INK_LINES}
 ${BOARDS}
 ${RIPPED}
+${PAGE_BACK}
 
 float edgeOf(float distance, float soft) { return clamp(distance / max(soft, 1e-4) + 0.5, 0.0, 1.0); }
 
@@ -115,11 +119,15 @@ void main() {
   float calm = own == 3 ? 0.22 : 1.0;
   if (inside < -0.12 || alpha <= 0.0) discard;
   if (!gl_FrontFacing) {
-    /* The back of a flap: plain stock with a wide stripe of the second colour. */
+    /* The back of the page. Flaps are printed across, everything else along the free edge. */
     if (own > 0) discard;
-    float stripe = edgeOf(0.55 - abs(abs(at.x) - 11.0), fwidth(at.x));
-    vec3 back = pkInk(pkPaper(uCream * 0.94, 1.0), uBack, max(stripe, edgeOf(abs(at.x) - 12.6, fwidth(at.x))));
-    pkFinish(pkShade(back, pkLight(vWorld, -normalize(vFace)), at), 1.0);
+    float past = abs(at.x) - uMiddle;
+    vec4 back = past > 0.0 ? pageBack(at, at.y - 4.0, ${num(PAGE_LENGTH - 9.8)} + past, at.x < 0.0 ? 5.0 : 9.0) : pageBack(at, at.x, at.y - SPINE, 0.0);
+    if (inside < width + 0.32) { vec4 torn = ripped(back.rgb, inside, at, width, calm); back = vec4(torn.rgb, back.a * torn.a); }
+    if (back.a < 0.01) discard;
+    vec3 other = -normalize(vFace);
+    back.rgb *= 1.0 + (dot(other, pkToLight) - 0.55) * 0.5;
+    pkFinish(pkShade(back.rgb, pkLight(vWorld, other), at), back.a);
     return;
   }
 
@@ -138,18 +146,18 @@ void main() {
   float seam = (1.0 - smoothstep(0.006, 0.014 + seamSoft, board.y)) * min(1.0, 0.016 / seamSoft);
   wet *= 1.0 - seam * mix(0.16, 0.36, style.y);
 
-  float awake = 1.0;
+  float awake = 1.0, outward = 0.5;
   if (ink < ${SHEET_COUNT}) {
     float outer = uOuter[ink], inner = ink < ${SHEET_COUNT - 1} ? uOuter[ink + 1] : 0.0;
-    float along = clamp((reach - inner) / (outer - inner), 0.0, 1.0) + (pkGrain.w - 0.5) * 0.16;
-    awake = smoothstep(0.0, 0.16, uWake[ink] * 1.32 - along * 1.05 - 0.05);
+    outward = clamp((reach - inner) / (outer - inner), 0.0, 1.0);
+    awake = smoothstep(0.0, 0.16, uWake[ink] * 1.32 - (outward + (pkGrain.w - 0.5) * 0.16) * 1.05 - 0.05);
   }
   vec3 solid = pkInk(bare, wet, 1.0);
   vec3 tone = solid;
   if (awake < 0.995) {
-    /* Not reached yet: printed once, thin, with the dots of the plate still open. */
-    vec3 tint = pkInk(bare, mix(uCream, wet, 0.66), 1.0);
-    tone = mix(pkScreen(tint, solid, 0.42, at, 0.118), solid, awake);
+    /* Not reached yet: printed once, thin, with the dots of the plate still open, closing toward the rip. Dots are drawn long, the view squeezes them round. */
+    vec3 tint = pkInk(bare, mix(uCream, wet, 0.70), 1.0);
+    tone = mix(pkScreen(tint, solid, 0.10 + 0.62 * outward * outward, at * vec2(1.0, 0.5), 0.105), solid, awake);
   }
 
   if (own == 0) {
@@ -210,7 +218,7 @@ void main() {
     vec4 rip = tearAt(own + 1, turnAt(toward));
     float cover = uOuter[own + 1] + rip.x - reachOn(own + 1, toward);
     float loose = 0.5 + 0.5 * uWake[own + 1];
-    under = smoothstep(-0.16 - 0.26 * rip.b * loose, 0.02, cover) * (0.42 + 0.26 * rip.b * loose);
+    under = smoothstep(-0.16 - 0.26 * rip.b * loose, 0.02, cover) * (0.42 + 0.26 * rip.b * loose) * (1.0 - smoothstep(0.05, 0.5, abs(uSlide[own + 1].x)));
   }
   tone *= 1.0 - under * (0.85 + 0.3 * pkGrain.w);
   for (int i = 0; i < 6; i++) {
@@ -225,7 +233,7 @@ void main() {
     tone *= 1.0 - 0.10 * dent.z * smoothstep(0.75, 0.2, far);
   }
   tone *= 1.0 + (dot(n, pkToLight) - pkToLight.y) * 0.55;
-  light *= 1.0 - uGloom.w * exp(-max(dot(at, uGloom.xy) - uGloom.z, 0.0) * 0.55);
+  light *= 1.0 - uGloom.w * exp(-max(dot(vWorld.xz, uGloom.xy) - uGloom.z, 0.0) * 0.85);
   tone = pkShade(tone, light, at);
   pkFinish(tone, alpha);
 }`;

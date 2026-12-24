@@ -1,5 +1,6 @@
 import { BASELINE_Z, COURT_HALF_WIDTH, HALF_COURT_Z, MYSTERY_Z } from "../../contract";
-import { APRON_X, APRON_Z, FREE_Z, LINES, SHEET_COUNT, WING_X } from "../layout";
+import { APRON_X, APRON_Z, FREE_Z, HEM, LINES, SHEET_COUNT, SPINE_Z, WING_X } from "../layout";
+import { RINGS } from "./sheets";
 import { CORE, ROW, ROWS, STRAY } from "./tears";
 
 const num = (value: number): string => value.toFixed(4);
@@ -18,12 +19,21 @@ vec4 tearAt(int row, float share) {
   return vec4((t.r - 0.5) * 2.0 * STRAY, t.g, t.b, t.a);
 }`;
 
-export const COURT_VERTEX = (page: string): string => /* glsl */ `
+/** The back of a turning page above the hem lies in front of the black sheet that is glued to it, however differently the two are cut into triangles. */
+const BACK_FIRST = /* glsl */ `
+  vec4 seen = viewMatrix * placed;
+  gl_Position = projectionMatrix * seen;
+  float back = own == 0 ? smoothstep(0.0, 0.12, -dot(normalize(vFace), normalize(cameraPosition - vWorld))) * smoothstep(${num(HEM - 2)}, ${num(HEM - 1.2)}, at.y - (${num(SPINE_Z)})) : 0.0;
+  if (back > 0.0) { vec4 nearer = projectionMatrix * (seen + vec4(0.0, 0.0, 0.22 * back, 0.0)); gl_Position.z = nearer.z / nearer.w * gl_Position.w; }`;
+
+/** `shadow` lays the moving paper out on the floor the way the kit draws its shadows. */
+export const COURT_VERTEX = (page: string, shadow = false): string => /* glsl */ `
 attribute float sheet;
 uniform float uWake[${SHEET_COUNT}];
 uniform vec4 uAir;       // stage time held in twelfths, heat, page is moving, breath
 uniform vec4 uDents[6];  // x, z, power, age in seconds
 uniform vec2 uSlide[${SHEET_COUNT}]; // how far a band still is from its place, and its turn
+${shadow ? "uniform vec4 pkSunArea;\nuniform vec4 pkSunSlope;" : ""}
 varying vec2 vAt;
 varying vec3 vWorld;
 varying vec3 vFace;
@@ -33,6 +43,12 @@ ${page}
 void main() {
   int own = int(sheet + 0.5);
   vec2 at = position.xz;
+  /* At rest a band is a ring, because the next one covers its middle. On its way in it has to be a whole sheet, back to the baseline. */
+  if (own > 0 && own < ${SHEET_COUNT - 1} && uSlide[own].x != 0.0 && reachOn(own, at) < uOuter[own + 1] - ${num(STRAY + 0.3)}) {
+    float turn = atan(at.x, at.y - MIDDLE.y);
+    at = own < 3 ? vec2(clamp(turn / (own == 1 ? ${num(RINGS[1].sweep * Math.PI / 180)} : ${num(RINGS[2].sweep * Math.PI / 180)}), -1.0, 1.0) * ${num(COURT_HALF_WIDTH + 0.03)}, ${num(BASELINE_Z - 0.03)})
+      : own == 3 && at.y < MIDDLE.y ? vec2(at.x * 0.001, at.y) : mix(MIDDLE, at, 0.001);
+  }
   vAt = at;
   vSheet = sheet;
   float height = position.y;
@@ -69,7 +85,8 @@ void main() {
   vFace = mat3(modelMatrix) * face;
   vec4 placed = modelMatrix * vec4(world, 1.0);
   vWorld = placed.xyz;
-  gl_Position = projectionMatrix * viewMatrix * placed;
+  ${shadow ? "" : BACK_FIRST}
+  ${shadow ? "gl_Position = vec4((placed.xz - pkSunSlope.xy * placed.y - pkSunArea.xy) * pkSunArea.z * 2.0, 0.98 - clamp(placed.y / pkSunSlope.w, 0.0, 1.0) * 1.9, 1.0);" : ""}
 }`;
 
 /** Ink lines of the court. Returns the distance to the middle of the nearest line, thick ones pull it a little closer. */
@@ -129,25 +146,19 @@ float apronEdge(vec2 at, out float core) {
 
 export const CORE_WIDTH = `mix(${num(CORE.least)}, ${num(CORE.most)}, core)`;
 
-/**
- * A rip through thick paper. The printed skin comes off further in than the paper itself, between them the pulp lies open: lumpy, pale, with a
- * second thin ply here and there. `far` is the distance inside the rip, `calm` 1 for a rip and near 0 for a scissor cut. Alpha is the paper that is left.
- */
-export const RIPPED = /* glsl */ `
-vec4 ripped(vec3 printed, float far, vec2 at, float width, float calm) {
-  float broad = texture2D(pkStock, at * 0.29 + 0.13).a - 0.5;
-  float lump = texture2D(pkStock, at.yx * 0.79 + 0.37).a - 0.5;
-  float lit = texture2D(pkStock, at.yx * 0.79 + 0.37 + vec2(0.017, -0.017)).a - 0.5;
-  float nib = texture2D(pkStock, at * 2.1 + 0.71).a - 0.5;
-  float outer = far + (lump * 0.085 + nib * 0.034 + pkGrain.x * 0.007) * calm;
-  float inner = far - width + (broad * 0.17 + lump * 0.12 + nib * 0.045 + pkGrain.x * 0.012) * calm;
-  float soften = max(fwidth(far), 0.003);
-  float keep = clamp(outer / soften + 0.5, 0.0, 1.0);
-  float skin = clamp(inner / soften + 0.5, 0.0, 1.0);
-  float ply = clamp((inner + width * 0.42 + lit * 0.13) / (soften + 0.01) + 0.5, 0.0, 1.0);
-  vec3 pulp = vec3(0.945, 0.935, 0.910) * (0.95 + (lump - lit) * 0.78 + nib * 0.10 + pkGrain.x * 0.035);
-  pulp *= mix(0.86, 1.0, smoothstep(0.0, 0.055, outer));
-  pulp = mix(pulp, pulp * mix(vec3(1.0), printed, 0.16) * 1.03, ply);
-  pulp *= 1.0 - 0.24 * smoothstep(-0.05, 0.0, inner);
-  return vec4(mix(clamp(pulp, 0.0, 1.0), printed, skin), keep);
+/** What throws a shadow: paper that is on its way, well above the floor. Paper that lies there does not shade itself. */
+export const COURT_SHADOW = /* glsl */ `
+uniform vec4 pkSunSlope;
+varying vec2 vAt;
+varying vec3 vWorld;
+flat varying float vSheet;
+${LAY}
+${FLOOR_EDGES}
+void main() {
+  if (vWorld.y < 0.1) discard;
+  int own = int(vSheet + 0.5);
+  float core;
+  float inside = own == 0 ? pageEdge(vAt, core) : min(uOuter[own] + tearAt(own, turnAt(vAt)).x - reachOn(own, vAt), ${num(COURT_HALF_WIDTH)} - abs(vAt.x));
+  if (inside < 0.0) discard;
+  gl_FragColor = vec4(1.0, clamp(vWorld.y / pkSunSlope.w, 0.0, 1.0), 0.0, 1.0);
 }`;
