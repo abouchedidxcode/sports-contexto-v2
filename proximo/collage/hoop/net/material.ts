@@ -42,6 +42,8 @@ varying float vKind;
 varying float vAlong;
 varying float vFade;
 varying vec3 vPlace;
+/* 1 inside an oval, with a soft edge of one pixel. */
+float inside(vec2 at) { float far = dot(at, at); return clamp((1.0 - far) / max(fwidth(far), 0.0001) + 0.5, 0.0, 1.0); }
 void main() {
   float kind = floor(vKind + 0.5);
   pkTouch(kind < 1.5 || kind > 3.5 ? vPlace.xy * 1.3 + vec2(vPlace.z, 0.0) : vec2(vAlong, vSide * vHalf) * 1.7);
@@ -62,11 +64,11 @@ void main() {
     alpha *= 1.0 - 0.35 * smoothstep(0.55, 1.1, pkGrain.x);
   } else if (kind < 3.5) {
     colour = pkPaper(uRope, 0.15) * mix(0.72, 1.0, vFade);
-    /* Links of a chain: every second one is seen from its edge. */
-    float link = abs(fract(vAlong * 15.0) - 0.5) * 2.0;
-    float chain = uChain * smoothstep(0.30, 0.52, link);
-    colour = mix(colour, uInk, chain * smoothstep(0.42, 0.62, abs(vSide)));
-    colour = mix(colour, uInk, uChain * 0.75 * (1.0 - smoothstep(0.06, 0.16, link)));
+    /* A chain: one link lies flat with a hole in it, the next is seen from its edge. */
+    float along = fract(vAlong * 15.0);
+    float flat_ = inside(vec2((along - 0.35) / 0.35, vSide)) * (1.0 - inside(vec2((along - 0.35) / 0.2, vSide / 0.42)));
+    float steel = max(flat_, inside(vec2((along - 0.82) / 0.2, vSide / 0.5)));
+    colour = mix(colour, uInk, uChain * (1.0 - steel));
   } else {
     colour = pkInk(pkPaper(uPaper, 0.2), uSpot, 1.0 - 0.7 * smoothstep(0.62, 1.2, pkGrain.x));
     float shade = smoothstep(-0.02, 0.2, vPlace.x) * smoothstep(0.14, 0.34, vPlace.z) * 0.3;

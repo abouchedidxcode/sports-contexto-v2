@@ -29,7 +29,7 @@ const stage = (): StageContext => ({
 });
 
 const moved = (net: NetSwing, rest: Float32Array): number => net.knots.reduce((most, value, i) => Math.max(most, Math.abs(value - (rest[i] as number))), 0);
-const hanging = (): { net: NetSwing; rest: Float32Array } => { const net = new NetSwing(); net.shape({ long: 1, wide: 1 }); return { net, rest: net.knots.slice() }; };
+const hanging = (): { net: NetSwing; rest: Float32Array } => { const net = new NetSwing(); net.shape({ long: 1, wide: 1, deep: 1 }); return { net, rest: net.knots.slice() }; };
 const bottom = (net: NetSwing): number => { let sum = 0; for (let hook = 0; hook < HOOKS; hook++) sum += net.knots[((ROWS - 1) * HOOKS + hook) * 3 + 1] as number; return sum / HOOKS; };
 
 describe("paper hoop", () => {

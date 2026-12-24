@@ -124,7 +124,7 @@ const fan: BoardPlan = (() => {
       for (const [x, y] of [[-0.62, 2.68], [0.62, 2.68], [-0.98, 3.28], [0.98, 3.28], [-0.36, 3.94], [0.36, 3.94]] as const) { pen.wipe("spot2", arc(x, y, 0.03, 0.03, 0, 360, 10), 0); pen.line(round(arc(x, y, 0.03, 0.03, 0, 330, 9)), 0.011, { seed: `bolt${x}${y}` }); }
       const scrapes: [Point, Point][] = [[[0.7, 3.72], [0.96, 3.5]], [[0.66, 3.6], [0.84, 3.43]], [[-0.92, 3.02], [-0.7, 2.86]]];
       scrapes.forEach(([a, b], i) => pen.line([a, b], 0.014, { plate: "spot2", wipe: true, nib: "brush", dry: 0.9, seed: `scrape${i}` }));
-      target(pen, "fan", 0.44);
+      target(pen, "fan", 0.44, true);
     },
   };
 })();

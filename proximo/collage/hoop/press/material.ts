@@ -73,6 +73,8 @@ void main() {
 export interface Inks { paper: string; ink: string; spot1: string; spot2: string; /** Dots on bare paper. */ dot: string; /** Light on glass. */ shine: string }
 
 export interface PressLook {
+  /** The dots never come closer than this. Something with much shade needs dots that are easy to tell apart. */
+  least: number;
   /** Where on the big sheet of paper this was cut. */
   place: readonly [number, number];
   /** Catches the shadows of what stands in front of it. */
@@ -91,7 +93,7 @@ export interface PressMaterial {
 export function pressMaterial(shade: PaperShade | undefined, plates: { fine: Texture; tone: Texture }, look: PressLook): PressMaterial {
   if (!shade) { const plain = new MeshBasicMaterial(); return { material: plain, ink: () => undefined, size: () => undefined, dispose: () => plain.dispose() }; }
   const colours = { uPaper: { value: new Vector3() }, uInk: { value: new Vector3() }, uSpot1: { value: new Vector3() }, uSpot2: { value: new Vector3() }, uDot: { value: new Vector3() }, uShine: { value: new Vector3() } };
-  const pitch = { value: pitchFor(1688) };
+  const pitch = { value: Math.max(look.least, pitchFor(1688)) };
   const material = new ShaderMaterial({
     uniforms: { ...shade.uniforms, ...colours, uFine: { value: plates.fine }, uTone: { value: plates.tone }, uSheet: { value: new Vector2(SHEET.width, SHEET.height) }, uPlace: { value: new Vector2(...look.place) }, uPitch: pitch, uSlack: { value: look.shaded ? 0.075 : 1000 } },
     vertexShader: VERTEX, fragmentShader: `${shade.glsl}\n${FRAGMENT}`, side: DoubleSide,
@@ -106,7 +108,7 @@ export function pressMaterial(shade: PaperShade | undefined, plates: { fine: Tex
       printColour(inks.dot, colours.uDot.value);
       printColour(inks.shine, colours.uShine.value);
     },
-    size(tall) { pitch.value = pitchFor(tall); },
+    size(tall) { pitch.value = Math.max(look.least, pitchFor(tall)); },
     dispose: () => material.dispose(),
   };
 }

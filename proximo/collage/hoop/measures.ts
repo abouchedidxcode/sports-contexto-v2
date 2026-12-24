@@ -7,8 +7,6 @@ import { BOARD_Z, RIM_HEIGHT, RIM_RADIUS } from "../contract/court";
 export const RIM = {
   y: RIM_HEIGHT,
   radius: RIM_RADIUS,
-  /** How far it reaches to the front and to the back. A drawn ring is flatter than a real one: the approved picture looks into it from only eleven degrees. */
-  depth: RIM_RADIUS * 0.76,
   /** Half the thickness of the tube with its ink lines, and of the coloured band between them. */
   half: 0.037,
   band: 0.0205,
@@ -30,6 +28,13 @@ export const CARD = { board: 0.05, stand: 0.045, plate: 0.018, slope: 0.021 } as
  * the approved picture. There the hoop is high up in the window, seen from about 16 degrees.
  */
 export const hung = (y: number): number => 2.6 + (y - 2.505) * 0.952;
+
+/**
+ * A drawing is made to be looked at from one place. The approved pictures look into the ring from eleven degrees. Up there at the top of the window a phone
+ * looks into it from sixteen, so the ring is flatter than a real one, a wide window from ten, so it is deeper and the board hangs higher behind it.
+ */
+export interface Sight { /** Depth of ring and net against their width. */ deep: number; /** How much higher the board hangs. */ lift: number }
+export const sightFor = (window: { width: number; height: number } | undefined): Sight => (window && window.width > window.height ? { deep: 1.2, lift: 0.078 } : { deep: 0.76, lift: 0 });
 
 /** How far the colours sit off the black, to the lower right. */
 export const SLIP = [0.009, -0.011] as const;

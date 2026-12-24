@@ -8,7 +8,7 @@ export interface HoopModel {
   /** Width of the tower and of its foot, 1 is the big arena. */
   slim: number;
   foot: number;
-  net: NetPlan;
+  net: Omit<NetPlan, "deep">;
   board(palette: Palette): Inks;
   ropes(palette: Palette): NetInks;
   /** Torn paper rays behind the board. */

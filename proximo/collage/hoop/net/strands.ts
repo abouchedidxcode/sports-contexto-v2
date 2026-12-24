@@ -88,8 +88,9 @@ export class Strands {
       const shown = Math.cos(turn) > reach - 0.02 ? 1 : 0.95 - 0.8 * ease(0.9, BACK_ROWS, row);
       const at = this.#ropeFrom + (rope * ROPE + i) * 4;
       const core = BACK.rope + (FRONT.rope - BACK.rope) * front;
-      /* Behind the corners the ink runs out before the rope does. */
-      const closing = Math.cos(turn) < -0.03 && row > ROWS - 3.01 ? ease(-0.262, -0.14, Math.cos(turn)) : 1;
+      /* Behind both corners, and where the outermost loop is seen from its side, the ink runs out before the rope does. */
+      const behind = Math.cos(turn) < -0.03 && row > ROWS - 3.01 ? ease(-0.262, -0.14, Math.cos(turn)) : 1;
+      const closing = behind * (row > ROWS - 2 && Math.abs(Math.sin(turn)) > 0.96 ? 1 - ease(ROWS - 1.7, ROWS - 1.05, row) : 1);
       const ink = core + ((BACK.ink + (FRONT.ink - BACK.ink) * front) * outline - core) * closing;
       const along = row < 1 ? row * 0.3 : 0.3 + (row - 1) * 0.1;
       set(at, -1, ink, KIND.ink, along + rope, shown); set(at + 1, 1, ink, KIND.ink, along + rope, shown);
@@ -112,8 +113,8 @@ export class Strands {
   }
 
   /** Draw this pose. Knots are measured from the middle of the rim. */
-  write(knots: Float32Array, bend: Bend): void {
-    this.#ring(bend);
+  write(knots: Float32Array, bend: Bend, deep: number): void {
+    this.#ring(bend, deep);
     for (let rope = 0; rope < HOOKS * 2; rope++) this.#rope(rope, knots);
     this.#hem(knots);
     this.#place.needsUpdate = true;
@@ -129,19 +130,19 @@ export class Strands {
     }
   }
 
-  #ring(bend: Bend): void {
+  #ring(bend: Bend, deep: number): void {
     for (let i = 0; i <= RING; i++) {
-      ringPoint(((i + 0.5) % RING) / RING, this.#flat);
+      ringPoint(((i + 0.5) % RING) / RING, deep, this.#flat);
       bend(this.#flat.x, 0, this.#flat.z, this.#spot);
       const nextX = this.#spot.x;
       const nextY = this.#spot.y;
       const nextZ = this.#spot.z;
-      ringPoint(((i - 0.5 + RING) % RING) / RING, this.#flat);
+      ringPoint(((i - 0.5 + RING) % RING) / RING, deep, this.#flat);
       bend(this.#flat.x, 0, this.#flat.z, this.#spot);
       const wx = nextX - this.#spot.x;
       const wy = nextY - this.#spot.y;
       const wz = nextZ - this.#spot.z;
-      ringPoint(i / RING, this.#flat);
+      ringPoint(i / RING, deep, this.#flat);
       bend(this.#flat.x, 0, this.#flat.z, this.#spot);
       this.#put(i * 4, 4, this.#spot.x, this.#spot.y, this.#spot.z, wx, wy, wz);
     }
@@ -214,7 +215,11 @@ export class Strands {
       const z = knots[knot + 2] as number;
       /* Both corners are cut off at an angle. */
       const lean = i < 2 ? (i - 2) * 0.017 : i > 10 ? (i - 10) * 0.016 : 0;
-      this.#cut(7 + i, x, y + 0.02, z, x + lean, y - (loop ? (TIP[i >> 1] as number) : i === 1 || i === 11 ? 0.142 : 0.122));
+      /* Between two loops the scissors stay close under both of them, wherever the net has been thrown. */
+      const left = (7 * HOOKS + ((i >> 1) + 8) % HOOKS) * 3 + 1;
+      const right = (7 * HOOKS + ((i >> 1) + 9) % HOOKS) * 3 + 1;
+      const under = loop ? y - (TIP[i >> 1] as number) : Math.min(((knots[left] as number) + (knots[right] as number)) / 2 - (i === 1 || i === 11 ? 0.06 : 0.042), y - 0.05);
+      this.#cut(7 + i, x, y + 0.02, z, x + lean, under);
     }
     for (let i = 0; i < HEM; i++) {
       const from = i * 5;

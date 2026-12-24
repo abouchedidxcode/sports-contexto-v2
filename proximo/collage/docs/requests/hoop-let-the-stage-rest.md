@@ -9,3 +9,5 @@ Today it never gets there, because `update` in `collage/hoop/index.ts` calls `st
 Below that leave the net alone, it hangs still. `swish`, `rattle` and `pull` wake everything up again, as they do now. A tiny breeze is fine as long as it goes with `clock.stepped` and does not ask for `wake`.
 
 Everybody else, the same rule: `wake` is for movement you can see and that is not in `motions`.
+
+Done by hoop, 24 December: nothing is written and nobody is woken while the net hangs still and no spring swings. `tests/collage/hoop-net.test.ts` keeps it that way.

@@ -9,7 +9,7 @@ import { boardFor, drawPlate, PLATE } from "./drawing/board";
 import { burst } from "./drawing/rays";
 import { box } from "./drawing/shapes";
 import { standFor } from "./drawing/stand";
-import { CARD, hung, LAYER, NET_ORDER, RIM } from "./measures";
+import { CARD, hung, LAYER, NET_ORDER, RIM, sightFor } from "./measures";
 import { modelFor } from "./models";
 import { netMaterial } from "./net/material";
 import { Strands } from "./net/strands";
@@ -32,7 +32,6 @@ const FIELD = {
 const flat = (field: Field): Field => ({ ...field, x: field.x + field.width / 2, y: field.y + field.height / 2, scale: 0 });
 /** The board turns around its lower edge, where the arm of the stand holds it. */
 const BOARD_FOOT = 2.6;
-const onBoard = (y: number): number => hung(y) - BOARD_FOOT;
 const PHYSICS = 1 / 120;
 /** How far the ring bends down and the board leans forward when somebody hangs on it, in radians. */
 const DIP = 0.34;
@@ -52,8 +51,8 @@ export const createHoop: CreateHoop = (stage: StageContext): Hoop => {
   fold.add(stand, board);
 
   const plates = createPlates();
-  const boardPress = pressMaterial(paper.shade, plates, { place: [3.1, 7.7], shaded: true });
-  const standPress = pressMaterial(paper.shade, plates, { place: [11.3, 2.9], shaded: false });
+  const boardPress = pressMaterial(paper.shade, plates, { place: [3.1, 7.7], shaded: true, least: 0 });
+  const standPress = pressMaterial(paper.shade, plates, { place: [11.3, 2.9], shaded: false, least: 0.041 });
   const netPress = netMaterial(paper.shade);
   const presses = [boardPress, standPress, netPress];
   const swinging = new NetSwing();
@@ -91,9 +90,10 @@ export const createHoop: CreateHoop = (stage: StageContext): Hoop => {
     return { outline: inset(outline, margin), z: z + thickness / 2 + 0.004, field, raise, dots };
   };
   const dip = swingOf(17, 0.2);
-  const roll = swingOf(21, 0.16);
+  const roll = swingOf(21, 0.11);
   const lean = swingOf(12, 0.22);
-  const sway = swingOf(19, 0.14);
+  const sway = swingOf(19, 0.1);
+  let sight = sightFor(undefined);
   let pulled = 0;
   let share = 1;
   let due = 0;
@@ -122,10 +122,12 @@ export const createHoop: CreateHoop = (stage: StageContext): Hoop => {
     fold.scale.z = Math.max(0.03, up * up);
     board.rotation.set(late + lean.at * 0.5 + sway.at * 0.35, 0, sway.at * 0.6);
     stand.rotation.set(lean.at * 0.16, 0, sway.at * 0.08);
-    strands.write(swinging.knots, bend);
+    strands.write(swinging.knots, bend, sight.deep);
   };
 
   const dress = (palette: Palette, round: number): void => {
+    sight = sightFor(stage.rig?.frame);
+    const onBoard = (y: number): number => hung(y) + sight.lift - BOARD_FOOT;
     const model = modelFor(round);
     const plan = boardFor(round);
     const legs = standFor(model.slim, model.foot);
@@ -154,13 +156,13 @@ export const createHoop: CreateHoop = (stage: StageContext): Hoop => {
     }
     boardPrint.geometry = printedSheet(areas);
     standPrint.geometry = printedSheet([
-      lay(towerCard, legs.tower, FIELD.tower, 0, CARD.stand, { dots: 1.25, margin: 0.004 }),
-      lay(baseCard, legs.base, FIELD.base, LAYER.base - LAYER.tower, CARD.stand, { dots: 1.25, margin: 0.004 }),
+      lay(towerCard, legs.tower, FIELD.tower, 0, CARD.stand, { margin: 0.004 }),
+      lay(baseCard, legs.base, FIELD.base, LAYER.base - LAYER.tower, CARD.stand, { margin: 0.004 }),
     ]);
     boardPress.ink(model.board(palette));
     standPress.ink({ ...model.board(palette), spot2: palette.spot2 });
     netPress.ink(model.ropes(palette));
-    swinging.shape(model.net);
+    swinging.shape({ ...model.net, deep: sight.deep });
     stale = true;
   };
 
