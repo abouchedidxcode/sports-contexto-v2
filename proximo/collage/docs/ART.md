@@ -20,9 +20,12 @@ The approved pictures above, and the generated drawings in `<project>/art-src/`,
 
 1. **Everything is paper.** Every object has a cut or torn edge and a small real thickness. Nothing looks like plastic, glass, metal or a web page.
 2. **Cut-outs have a thick cream border**, about 2.5 to 4 percent of the figure's height, slightly faceted like scissor cuts, never a perfect smooth offset.
+   The thick cream border means "this is a player" (or the ball, a tag, a sticker that matters). The crowd, the stands and the arena never get
+   one per person or per thing: they are dark printed photographs on long strips with one thin, dirty cut or torn edge.
 3. **Torn edges show pale paper fibre** and drop a small soft shadow. Light comes from the upper left everywhere, in 3D and in the interface.
 4. **Ink first.** Black contour lines with changing weight. Spot colour sits slightly off the line, like a cheap two-colour press.
 5. **Shade is halftone dots or hatching**, never airbrush gradients. Dots belong to the paper, so they move with it and never crawl on the screen.
+   Little fill light, strong cast shadows, black that is really black. Without them a paper world looks washed out.
 6. **Few colours, turned up.** Cream paper, ink black and two loud spot colours per round. Team colours may appear on jerseys. Each round changes the two spots.
 7. **Matte always.** No gloss, bloom, glow, lens flare, neon, wet floor or glass. "Glow" is drawn as halftone or torn coloured paper.
 8. **Black construction paper** behind the court, with folds, scratches and scuffs.
