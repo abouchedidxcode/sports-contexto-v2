@@ -1,9 +1,8 @@
 import { Vector3 } from "three";
 import type { Zone } from "@/lib/shared/types";
-import type { AnswerView, Cast, Cue, CueOptions, GuessView, RoundView, StageContext, StageFrame, World } from "../contract";
-import { MYSTERY_Z, rankDistance } from "../contract";
+import { MYSTERY_Z, rankDistance, type Cast, type Cue, type CueOptions, type GuessView, type RoundView, type Shot, type StageContext, type World } from "../contract";
 import type { Log } from "./log";
-import type { Moment } from "./moments";
+import { createTrail, type Heard, type Moment, type Trail } from "./moments";
 import { createOperator, type Operator } from "./operator";
 import { courtShot, type CourtView } from "./shots";
 import { createTempo, type Tempo } from "./tempo";
@@ -31,74 +30,75 @@ export interface Show {
   readonly operator: Operator;
   readonly log: Log;
   readonly court: Court;
-  /** Settles after this much stage time. Group "show" by default. */
-  wait(seconds: number, group?: string): Promise<void>;
+  /** Settles after this much stage time. */
+  wait(seconds: number): Promise<void>;
   /** The same promise, but never later than this much stage time. A part that forgets to answer costs a moment, never the game. */
   within(work: Promise<void>, seconds: number): Promise<void>;
   cue(cue: Cue, options?: CueOptions): void;
   /** The camera goes to the playing picture. */
   home(stiffness?: number): void;
-  playing(): ReturnType<typeof courtShot>;
+  playing(): Shot;
   /** Tells every moment of the cast and the world to whoever is interested. Returns a function that stops it. */
-  hear(heard: (moment: Moment) => void): () => void;
+  hear(heard: Heard): () => void;
   tell(moment: Moment): void;
+  trail(): Trail;
+  /** From here on nothing that waits ever goes on, so no script can touch a stage that is gone. */
+  dispose(): void;
 }
 
-export const freshCourt = (): Court => ({ open: false, round: 0, best: null, spots: new Map(), newest: null, focus: null });
+const freshCourt = (): Court => ({ open: false, round: 0, best: null, spots: new Map(), newest: null, focus: null });
+/** Where exactly somebody stands is the cast's business and comes with the slap. How far away is enough until then. */
+export const roughSpot = (guess: GuessView): Vector3 => new Vector3(0, 0, MYSTERY_Z + rankDistance(guess.rank, guess.zone));
 
-const feetOf = (guess: GuessView): Vector3 => new Vector3(0, 0, MYSTERY_Z + rankDistance(guess.rank, guess.zone));
-
-/** Sets the memory of the court to a round as the game describes it. Where exactly somebody stands is the cast's business, how far is enough here. */
+/** Sets the memory of the court to a round as the game describes it. */
 export function remember(court: Court, round: RoundView): void {
   court.round = round.index;
   court.spots.clear();
-  court.focus = null;
-  court.newest = null;
-  court.best = null;
+  [court.focus, court.newest, court.best] = [null, null, null];
   for (const guess of round.guesses) {
-    court.spots.set(guess.id, feetOf(guess));
+    court.spots.set(guess.id, roughSpot(guess));
     court.newest = guess.id;
     if (guess.best) court.best = guess.zone;
   }
 }
 
+/** In fast-forward the sounds would pile up into noise, so they get out of the way. */
+const RUSHED_POWER = 0.3;
+
 export function createShow(stage: StageContext, world: World, cast: Cast, log: Log): Show {
   const { clock, motions, rig, sound } = stage;
   const court = freshCourt();
   const tempo = createTempo(clock, () => stage.calm);
-  const operator = createOperator(rig, () => stage.calm);
-  const listeners = new Set<(moment: Moment) => void>();
+  const operator = createOperator(rig, motions, () => stage.calm);
+  const listeners = new Set<Heard>();
   const view: CourtView = { guess: null, focus: null, front: 0, nearness: 0, heat: 0 };
+  const hear = (heard: Heard): (() => void) => { listeners.add(heard); return () => { listeners.delete(heard); }; };
+  let gone = false;
+  const alive = <Value>(work: Promise<Value>): Promise<Value> => work.then((value) => (gone ? new Promise<Value>(() => undefined) : value));
 
-  const playing = (): ReturnType<typeof courtShot> => {
+  const playing = (): Shot => {
     let front = 0;
     for (const feet of court.spots.values()) front = Math.max(front, feet.z);
     view.guess = court.newest ? court.spots.get(court.newest) ?? null : null;
     view.focus = court.focus ? court.spots.get(court.focus) ?? null : null;
     view.front = front;
-    view.nearness = court.best ? NEARNESS[court.best] : 0;
-    view.heat = stage.mood.paused ? 0 : stage.mood.heat;
-    return courtShot(rig, wantedFrame(rig.frame), view);
+    /* Calm mode keeps one picture for the whole round, because every change of it would be a cut. */
+    view.nearness = court.best && !stage.calm ? NEARNESS[court.best] : 0;
+    view.heat = stage.mood.paused || stage.calm ? 0 : stage.mood.heat;
+    return courtShot(rig.frame, view);
   };
 
   return {
-    stage, world, cast, tempo, operator, log, court, playing,
-    wait: (seconds, group = "show") => motions.wait(seconds, group).done,
+    stage, world, cast, tempo, operator, log, court, playing, hear,
+    wait: (seconds) => alive(motions.wait(seconds, "show").done),
     within(work, seconds) {
       const limit = motions.wait(seconds, "limit");
-      return Promise.race([work.catch((error: unknown) => stage.report(error, "a promise on the stage")).finally(() => limit.cancel()), limit.done]);
+      return alive(Promise.race([work.catch((error: unknown) => stage.report(error, "a promise on the stage")).finally(() => limit.cancel()), limit.done]));
     },
-    /* In fast-forward the sounds would pile up into noise, so they get out of the way. */
-    cue(name, options = {}) { sound.play(name, tempo.rushing ? { ...options, power: (options.power ?? 0.6) * 0.3 } : options); },
+    cue(name, options = {}) { sound.play(name, tempo.rushing ? { ...options, power: (options.power ?? 0.6) * RUSHED_POWER } : options); },
     home(stiffness = 5) { operator.aim(playing, stiffness); },
-    hear(heard) { listeners.add(heard); return () => { listeners.delete(heard); }; },
     tell(moment) { for (const heard of [...listeners]) heard(moment); },
+    trail: () => createTrail(hear, motions, alive),
+    dispose() { gone = true; listeners.clear(); },
   };
 }
-
-/** The rig glides to a new window frame; the pictures are composed for where it is going. */
-let latest: StageFrame | null = null;
-export const noteFrame = (frame: StageFrame): void => { latest = frame; };
-const wantedFrame = (now: StageFrame): StageFrame => (latest && latest.width === now.width && latest.height === now.height ? latest : now);
-
-export type { AnswerView };

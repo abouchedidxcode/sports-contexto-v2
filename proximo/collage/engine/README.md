@@ -40,11 +40,15 @@ motions.run(0.5, (share) => { sheet.position.y = 3 * (1 - share); }, { ease: sla
 ## Camera
 `rig.move(shot, seconds)` glides, 0 cuts. Moves may overlap: a new one grows out of the old one. `rig.fit(points, angle)` gives the closest shot that
 shows all the points inside the part of the window the interface leaves free. `rig.kick` is one knock, `rig.shake` is rumble. **Only the director moves
-the camera in the game.** In your lab, do what you like.
+the camera in the game.** In your lab, do what you like. The picture people play in is `restShot(frame)` from `collage/director/shots.ts`: compose for that one.
 
 ## Assets
 `assets.texture("art/bodies/dunk-ink.webp", { colour: false })` gives a texture that is decoded and already on the graphics card, or null. Same path, same texture.
 `release(path)` frees it.
+
+## Nothing pops in late
+`stage.warm(object)` draws everything under an object once where nobody sees it, spread over frames, also while it is hidden: programs, geometry and pictures are then on
+the graphics card, and showing it costs nothing. Call it for the next page while the current one is being played, and for a body before it flies. It resolves when all of it has been drawn.
 
 ## Resting
 After five quiet seconds the camera stops breathing and only the twelve held poses a second are drawn. Motions, flying paper, camera moves and events wake the

@@ -1,9 +1,9 @@
-import type { CreateFigureFactory, Moves } from "../contract";
-import { blankFigures, blankMoves } from "./blank";
+import type { CreateFigureFactory } from "../contract";
+import { blankFigures } from "./blank";
 
 /**
- * Where bodies and movement come from. Until `collage/figure` and `collage/moves` exist the plain ones stand in. This file is the only place that
- * changes when they arrive.
+ * Where bodies and movement come from. Until `collage/figure` has a winner the plain cards stand in. This file is the only place that changes when
+ * it arrives.
  */
 export const createFigures: CreateFigureFactory = () => blankFigures();
-export const createMoves = (): Moves => blankMoves();
+export { createMoves } from "../moves";

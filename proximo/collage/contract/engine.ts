@@ -129,6 +129,11 @@ export interface StageContext {
   readonly moves: Moves;
   /** Keep drawing every frame for this long. Only needed for movement that does not go through `motions` (a net swinging by its own physics). */
   wake(seconds: number): void;
+  /**
+   * Draw everything under this object once where nobody sees it, spread over frames, so its programs, geometry and pictures are on the graphics
+   * card and showing it later costs nothing. Works while it is hidden. For the next page, the next body, anything that would otherwise pop in.
+   */
+  warm(root: Object3D): Promise<void>;
   /** Tell somebody that something went wrong and carry on. Repeats are counted, not flooded. */
   report(error: unknown, where: string): void;
 }

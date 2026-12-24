@@ -20,7 +20,8 @@ const LOOK = { yaw: 2.1, pitch: 1.1 } as const;
 const BREATH = { yaw: 0.16, pitch: 0.11, roll: 0.07 } as const;
 const SHAKE_FADE = 2.7;
 
-export const HOME_SHOT: Shot = { target: [0, 1.1, 4.4], width: 10, height: 12, pitch: 34, yaw: 0, lens: 24 };
+/** The playing picture on a phone, for labs without a director. The real one is worked out from the window by `restShot` in collage/director/shots.ts. */
+export const HOME_SHOT: Shot = { target: [0, 1.1, 4.74], width: 6.1, height: 8.7, pitch: 23, yaw: 0, lens: 19 };
 
 export interface DrivenRig extends CameraRig {
   update(clock: StageClock): void;

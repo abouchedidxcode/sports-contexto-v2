@@ -6,9 +6,9 @@ import type { Zone } from "@/lib/shared/types";
  */
 export const TIMING = {
   /** Printing and cutting a player out. The throw never leaves earlier than this after the pick, however fast the server answers. */
-  cut: 0.3,
+  cut: 0.26,
   /** From leaving the scissors to the slap. Close ones take longer because they are worth watching. */
-  flight: { target: 0.5, rim: 0.56, paint: 0.5, midrange: 0.46, three: 0.44, deep: 0.42, far: 0.46 } satisfies Record<Zone, number>,
+  flight: { target: 0.5, rim: 0.52, paint: 0.5, midrange: 0.46, three: 0.44, deep: 0.42, far: 0.48 } satisfies Record<Zone, number>,
   /** From the slap to standing in the final pose. */
   settle: 0.55,
   /** Taking a cut-out back when the request did not go through. */
@@ -41,12 +41,33 @@ export const TIMING = {
     /** Between two letters of the word. */
     letter: 0.065,
     /** The hero frame stands still. */
-    hero: 0.75,
+    hero: 0.72,
   },
   pass: { peel: 1.35, rest: 0.55 },
 } as const;
 
-/** How loud each zone is, 0 to 1. Everything that answers a landing (shake, dust, crowd, sound) is scaled from this. */
+/** How loud each zone is, 0 to 1. Everything that answers a landing (dust, crowd, sound) is scaled from this. */
 export const LOUDNESS: Record<Zone, number> = { target: 1, rim: 0.94, paint: 0.7, midrange: 0.46, three: 0.32, deep: 0.2, far: 0.14 };
 /** How much closer the camera stays once this zone has been reached, 0 to 1. */
 export const NEARNESS: Record<Zone, number> = { target: 1, rim: 1, paint: 0.72, midrange: 0.46, three: 0.24, deep: 0.1, far: 0 };
+/** A guess that is not the closest so far still lands, only quieter. */
+export const NOT_BEST = 0.6;
+
+/** What a landing does to the camera and to time. Only what is really close shakes anything: a camera that answers every knock is tiring. */
+export interface Impact {
+  /** Seconds the picture stands still on contact. */
+  freeze: number;
+  kick: number;
+  shake: number;
+}
+export const IMPACT: Record<Zone, Impact> = {
+  target: { freeze: 0.11, kick: 1.1, shake: 0.6 },
+  rim: { freeze: 0.075, kick: 0.9, shake: 0.5 },
+  paint: { freeze: 0.045, kick: 0.5, shake: 0.22 },
+  midrange: { freeze: 0, kick: 0.18, shake: 0 },
+  three: { freeze: 0, kick: 0, shake: 0 },
+  deep: { freeze: 0, kick: 0, shake: 0 },
+  far: { freeze: 0, kick: 0, shake: 0 },
+};
+/** Time slows for the last stretch of a flight to the rim: from this share of it, to this rate. */
+export const LAST_TENTH = { from: 0.89, rate: 0.3 } as const;

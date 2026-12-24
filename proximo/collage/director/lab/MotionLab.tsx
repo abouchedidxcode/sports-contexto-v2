@@ -1,36 +1,39 @@
 "use client";
-import { Color, Group, Vector3 } from "three";
+import { useRef, useState } from "react";
 import { LabCanvas } from "../../engine/LabCanvas";
-import { slap } from "../../engine/ease";
-import type { LabStage } from "../../engine/lab";
-import { BASELINE_Z, BOARD_Z, COURT_HALF_WIDTH, HALF_COURT_Z, MYSTERY_Z, RIM_HEIGHT } from "../../contract";
+import type { LabParts, LabStage } from "../../engine/lab";
+import { createCast } from "../../cast";
+import { createWorld } from "../../world";
+import { createChoreographer } from "../choreographer";
+import { createCardCast, createCardWorld } from "./cards";
+import { playList } from "./script";
 
-/** Bare cards on a bare court: only the clock, the camera and the easing on trial. */
-function dress(stage: LabStage): void {
-  const { paper, scene, motions } = stage.context;
-  scene.background = new Color("#1b1917");
-  const court = new Group();
-  const floor = paper.piece({ width: COURT_HALF_WIDTH * 2, height: HALF_COURT_Z - BASELINE_Z, print: { paper: "#f2661f" }, castShadow: false });
-  floor.object.rotation.x = -Math.PI / 2;
-  floor.object.position.set(0, 0, HALF_COURT_Z);
-  const board = paper.piece({ width: 1.9, height: 1.2, print: { paper: "#f4e9d0" } });
-  board.object.position.set(0, RIM_HEIGHT - 0.15, BOARD_Z);
-  const mystery = paper.piece({ width: 0.9, height: 2.35, print: { blackout: 1 } });
-  mystery.object.position.set(0, 0, MYSTERY_Z);
-  court.add(floor.object, board.object, mystery.object);
-  scene.add(court);
-  const standing = [new Vector3(-1.4, 3.95, BOARD_Z), new Vector3(1.4, 3.95, BOARD_Z), new Vector3(-3.4, 0, 12.4), new Vector3(3.4, 0, 12.4)];
-  void stage.rig.move(stage.rig.fit(standing, { pitch: 31, yaw: 0, lens: 24 }), 0);
-  const card = paper.piece({ width: 0.9, height: 2.2, print: { paper: "#1a7fc4" } });
-  scene.add(card.object);
-  const land = (): void => {
-    const to = new Vector3(-2.4 + stage.context.random() * 4.8, 0, 3 + stage.context.random() * 8);
-    void motions.run(0.7, (share) => { card.object.position.set(to.x, (1 - share) * 4, to.z + (1 - share) * 5); card.object.rotation.x = (1 - share) * 1.4; }, { ease: slap }).done
-      .then(() => { stage.rig.kick(0.6); return motions.wait(0.9).done; }).then(land);
-  };
-  land();
-}
+const WORDS = ["cover", "open:1", "g:900", "g:300", "g:80", "g:30", "g:9", "g:4", "worse:500", "hint:1", "solve:1", "solve:7", "pass:1", "turn:2", "turn:7", "finale"] as const;
+const asked = (name: string): string | null => (typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get(name));
 
+/** The director on trial. `?real=1` uses the real world and cast, `?play=open,g:4,solve:1` runs a list, `?calm=1` is reduced motion. */
 export function MotionLab(): React.ReactElement {
-  return <LabCanvas parts={{}} onStage={dress} />;
+  const stage = useRef<LabStage | null>(null);
+  const [parts] = useState<LabParts>(() => (asked("real") === "1" ? { world: createWorld, cast: createCast, choreographer: createChoreographer } : { world: createCardWorld, cast: createCardCast, choreographer: createChoreographer }));
+  const onStage = (next: LabStage): void => {
+    stage.current = next;
+    const { innerWidth: width, innerHeight: height } = window;
+    const wide = width > height;
+    next.resize({ width, height, top: wide ? 76 : height * 0.14, right: wide ? width * 0.3 : 0, bottom: wide ? 24 : height * 0.29, left: 0, keyboard: asked("keyboard") === "1" });
+    if (asked("calm") === "1") next.setCalm(true);
+    const list = asked("play");
+    if (list) void playList(next, list, (seconds) => next.motions.wait(seconds).done);
+  };
+  const play = (word: string): void => { if (stage.current) void playList(stage.current, word, (seconds) => (stage.current as LabStage).motions.wait(seconds).done); };
+  return (
+    <>
+      <LabCanvas parts={parts} options={{ quality: "high" }} onStage={onStage} />
+      {asked("bare") !== "1" && (
+        <nav style={{ position: "fixed", left: 8, right: 8, bottom: 8, display: "flex", flexWrap: "wrap", gap: 4 }}>
+          {WORDS.map((word) => <button key={word} type="button" onClick={() => play(word)} style={{ font: "12px system-ui", padding: "6px 8px" }}>{word}</button>)}
+          <button type="button" onClick={() => stage.current?.skip()} style={{ font: "12px system-ui", padding: "6px 8px" }}>hurry</button>
+        </nav>
+      )}
+    </>
+  );
 }

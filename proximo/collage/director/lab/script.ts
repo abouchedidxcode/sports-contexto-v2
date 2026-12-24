@@ -1,0 +1,50 @@
+import type { Zone } from "@/lib/shared/types";
+import type { AnswerView, GuessView, RoundView, Stage, StageEvent } from "../../contract";
+
+/** Made-up rounds for the lab: enough of everything, nobody real. */
+export const someone = (id: string, group: "G" | "F" | "C" = "F"): GuessView => ({ id, name: id, team: "BOS", group, rank: 0, zone: "far", order: 1, best: true, fits: 0 });
+export const guessOf = (id: string, rank: number, best = true): GuessView => ({ ...someone(id), rank, zone: zoneOf(rank), best });
+export const answerOf = (round: number, how: "solved" | "passed" = "solved"): AnswerView => ({
+  id: `star-${round}`, name: `star-${round}`, team: "BOS", group: "F", round, how, points: how === "solved" ? 100 : 0,
+  tier: how === "solved" ? ["SWISH", "BUCKET", "WORKED IT", "LATE CLOCK"][(round - 1) % 4] ?? null : null, foresight: 0, links: [],
+});
+export const roundOf = (index: number): RoundView => ({ index, title: "", guesses: [], hints: [], links: [], chain: Array.from({ length: index - 1 }, (_, i) => answerOf(i + 1)), answer: null });
+
+export function zoneOf(rank: number): Zone {
+  if (rank <= 1) return "target";
+  if (rank <= 5) return "rim";
+  if (rank <= 15) return "paint";
+  if (rank <= 40) return "midrange";
+  if (rank <= 120) return "three";
+  return rank <= 400 ? "deep" : "far";
+}
+
+/** `?play=open,g:900,g:80,g:4,hint,solve:1,turn:2` runs a list of events one after the other. A number alone waits that many seconds. */
+export function eventsFor(word: string): readonly (StageEvent | number)[] {
+  const [name = "", value = ""] = word.split(":");
+  const count = Number(value) || 1;
+  if (name !== "" && Number.isFinite(Number(name))) return [Number(name)];
+  switch (name) {
+    case "cover": return [{ type: "cover", chain: [] }];
+    case "open": return [{ type: "open", round: roundOf(count) }];
+    case "turn": return [{ type: "turn", round: roundOf(count) }];
+    case "g": { const guess = guessOf(`guess-${count}`, count); return [{ type: "throw", pick: guess }, 0.08, { type: "land", guess }]; }
+    case "worse": { const guess = guessOf(`guess-${count}`, count, false); return [{ type: "throw", pick: guess }, 0.08, { type: "land", guess }]; }
+    case "hint": return [{ type: "hint", from: "clock", hint: { level: count, label: "", text: "" } }];
+    case "solve": return [{ type: "throw", pick: { ...someone(`star-${count}`) } }, 0.08, { type: "reveal", answer: answerOf(count) }];
+    case "pass": return [{ type: "reveal", answer: answerOf(count, "passed") }];
+    case "finale": return [{ type: "finale", chain: Array.from({ length: 7 }, (_, i) => answerOf(i + 1)), total: 700, band: "" }];
+    default: return [];
+  }
+}
+
+/** Plays a list. `wait` is given stage seconds, so a capture with a clock of its own can play it too. */
+export async function playList(stage: Stage, list: string, wait: (seconds: number) => Promise<void>): Promise<void> {
+  for (const word of list.split(",")) {
+    for (const event of eventsFor(word.trim())) {
+      if (typeof event === "number") { await wait(event); continue; }
+      const beats = stage.send(event);
+      if (event.type !== "throw") await beats.done;
+    }
+  }
+}

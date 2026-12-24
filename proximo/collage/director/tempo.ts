@@ -12,41 +12,46 @@ export interface Tempo {
   slow(rate: number, seconds: number, back?: number): void;
   /** Back to normal speed now. */
   clear(): void;
-  /** Fast-forward for as long as this says so. */
-  rush(until: () => boolean): void;
+  /** Fast-forward for as long as `needed` says so. Holds and slow motion asked for meanwhile are left out. */
+  rush(needed: () => boolean): void;
   readonly rushing: boolean;
   update(): void;
 }
 
 export function createTempo(clock: StageClock, calm: () => boolean): Tempo {
-  let [frozen, slowRate, slowLeft, back, backLeft] = [0, 1, 0, 0, 0];
-  let finished: (() => boolean) | null = null;
+  let [frozen, slowRate, slowLeft, back, backLeft] = [0, 1, 0, 1, 0];
+  let hurried: (() => boolean) | null = null;
 
   const apply = (): void => {
-    if (finished) { clock.rate = RUSH; return; }
-    if (frozen > 0) { clock.rate = 0; return; }
-    clock.rate = slowLeft > 0 ? slowRate : backLeft > 0 ? mix(1, slowRate, (backLeft / back) ** 1.6) : 1;
+    if (hurried) clock.rate = RUSH;
+    else if (frozen > 0) clock.rate = 0;
+    else clock.rate = slowLeft > 0 ? slowRate : backLeft > 0 ? mix(1, slowRate, (backLeft / back) ** 1.6) : 1;
   };
+  const clear = (): void => { [frozen, slowLeft, backLeft] = [0, 0, 0]; apply(); };
 
   return {
-    get rushing() { return finished !== null; },
-    freeze(seconds) { if (!calm()) { frozen = Math.max(frozen, seconds); apply(); } },
+    clear,
+    get rushing() { return hurried !== null; },
+    freeze(seconds) {
+      if (calm() || hurried) return;
+      frozen = Math.max(frozen, seconds);
+      apply();
+    },
     slow(rate, seconds, ease = 0.18) {
-      if (calm()) return;
+      if (calm() || hurried) return;
       slowRate = slowLeft > 0 ? Math.min(slowRate, rate) : rate;
       slowLeft = Math.max(slowLeft, seconds);
       back = Math.max(ease, 0.001);
       backLeft = back;
       apply();
     },
-    clear() { [frozen, slowLeft, backLeft] = [0, 0, 0]; apply(); },
-    rush(until) { finished = until; [frozen, slowLeft, backLeft] = [0, 0, 0]; apply(); },
+    rush(needed) { hurried = needed; clear(); },
     update() {
-      if (finished?.()) finished = null;
+      if (hurried && !hurried()) hurried = null;
       let left = clock.real;
-      const used = Math.min(frozen, left);
-      frozen -= used;
-      left -= used;
+      const held = Math.min(frozen, left);
+      frozen -= held;
+      left -= held;
       const slowed = Math.min(slowLeft, left);
       slowLeft -= slowed;
       left -= slowed;

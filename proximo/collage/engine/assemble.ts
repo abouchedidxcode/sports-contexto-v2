@@ -1,7 +1,7 @@
 import { Color, Scene } from "three";
 import {
   COVER_PALETTE, paletteFor, type Cast, type Choreographer, type CreateCast, type CreateChoreographer, type CreateFigureFactory, type CreateWorld, type FigureFactory, type Moves,
-  type PaperKit, type Palette, type Quality, type Sound, type Stage, type StageContext, type StageEvent, type StageFrame, type StageMood, type StageOptions, type World,
+  type PaperKit, type Palette, type Quality, type Sound, type Stage, type StageContext, type StageEvent, type StageFrame, type StageMood, type StageOptions, type StageProbe, type World,
 } from "../contract";
 import { createAssets, type DrivenAssets } from "./assets";
 import { blankFigures, blankMoves } from "./blank";
@@ -18,6 +18,7 @@ import { createRandom } from "./random";
 import { report } from "./report";
 import { createRig, type DrivenRig } from "./rig";
 import { createScreen, type Screen } from "./screen";
+import { createWarmer } from "./warmer";
 import { emptyCast, emptyChoreographer, emptyWorld } from "./still";
 import type { PaperStage } from "../paper";
 
@@ -46,13 +47,19 @@ export interface OpenStage extends Stage {
   readonly loop: Loop;
   /** Milliseconds between the last drawn frames, oldest first. */
   gaps(): number[];
+  /** Moves the clock on by hand, with `?clock=manual`. */
+  advance(ms: number): Promise<void>;
 }
 
+/** What a director can tell tests, beyond the contract. */
+interface Witness { readonly beats?: StageProbe["beats"]; spots?: () => StageProbe["spots"] }
 /** Optional extras the paper kit offers to the engine. */
 interface Tunable { tune?: (quality: Quality) => void; restore?: () => void }
 
 const SEED = 1995;
 const READY_LIMIT_MS = 4_000;
+/** Milliseconds a frame may spend on drawing ahead: a little while something moves, more while nothing does. */
+const WARM_MS = { moving: 2, still: 7 } as const;
 /** One live stage per canvas. React mounts twice while developing and the first stage must let go before the second takes over. */
 const live = new WeakMap<HTMLCanvasElement, () => void>();
 
@@ -78,6 +85,7 @@ export function assemble(options: StageOptions, sound: Sound, parts: StageParts,
   assets.onProgress = options.onProgress ?? null;
   const meter = createMeter();
   scene.add(rig.camera);
+  const warmer = createWarmer(screen.renderer, scene, rig.camera, () => screen.lost);
 
   const random = createRandom(SEED);
   const quality = { get quality() { return governor.level.quality; }, get calm() { return calm; } };
@@ -91,6 +99,7 @@ export function assemble(options: StageOptions, sound: Sound, parts: StageParts,
     get calm() { return quality.calm; },
     get palette() { return palette; },
     wake: (seconds) => loop.wake(seconds),
+    warm: (root) => { loop.wake(1); return warmer.warm(root); },
   };
 
   const loop: Loop = createLoop({
@@ -103,9 +112,9 @@ export function assemble(options: StageOptions, sound: Sound, parts: StageParts,
       parts: () => { world.update(clock); cast.update(clock); paper.update(clock); },
       camera: () => rig.update(clock),
     }),
-    draw() { assets.update(); screen.draw(scene, rig.camera); },
+    draw() { assets.update(); warmer.update(motions.busy ? WARM_MS.moving : WARM_MS.still); screen.draw(scene, rig.camera); },
     late(gap) { if (governor.frame(gap)) { applyLevel(); paper.tune?.(governor.level.quality); } },
-    pump: () => { const loading = assets.busy; assets.update(); return loading; },
+    pump: () => { const loading = assets.busy || warmer.busy; assets.update(); return loading; },
   });
 
   const applyLevel = (): void => {
@@ -114,6 +123,7 @@ export function assemble(options: StageOptions, sound: Sound, parts: StageParts,
   };
 
   const { world, cast, choreographer } = buildParts(context, parts);
+  const witness: Witness = choreographer as Choreographer & Witness;
   scene.add(world.root, cast.root);
 
   const measure = (): void => {
@@ -141,6 +151,7 @@ export function assemble(options: StageOptions, sound: Sound, parts: StageParts,
     look.dispose();
     for (const part of [choreographer, cast, world, figures, paper]) part.dispose();
     motions.dispose();
+    warmer.dispose();
     assets.dispose();
     scene.clear();
     screen.dispose();
@@ -155,7 +166,7 @@ export function assemble(options: StageOptions, sound: Sound, parts: StageParts,
 
   loop.start();
   return {
-    context, world, cast, choreographer, clock, motions, rig, screen, assets, governor, loop, ready, dispose, gaps: meter.history,
+    context, world, cast, choreographer, clock, motions, rig, screen, assets, governor, loop, ready, dispose, gaps: meter.history, advance: (ms) => loop.advance(ms),
     send(event) { dress(event); loop.wake(3); return choreographer.play(event); },
     skip() { loop.wake(3); choreographer.hurry(); },
     resize(frame) { wanted = { ...frame }; measure(); },
@@ -163,7 +174,8 @@ export function assemble(options: StageOptions, sound: Sound, parts: StageParts,
     setCalm(next) { calm = next; rig.setCalm(next); loop.wake(1); },
     probe: () => ({
       drawCalls: screen.counts.calls, triangles: screen.counts.triangles, textures: screen.counts.textures, fps: meter.fps, worstFrameMs: meter.worst,
-      quality: governor.level.quality, figures: cast.count, busy: motions.busy || assets.busy,
+      quality: governor.level.quality, figures: cast.count, busy: motions.busy || assets.busy, beats: witness.beats ?? [],
+      spots: witness.spots?.() ?? { hoop: null, mystery: null, newest: null },
     }),
   };
 }

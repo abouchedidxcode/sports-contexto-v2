@@ -1,35 +1,114 @@
-import type { Beats, CreateChoreographer, StageEvent } from "../contract";
-import { LOUDNESS } from "./timing";
+import type { AnswerView, Beats, Choreographer, CreateChoreographer, StageBeat, StageEvent } from "../contract";
+import { scoreTheBook } from "./foley";
+import { pinHint } from "./hints";
+import { createLandings } from "./landing";
+import { createLanes } from "./lanes";
+import { createLog } from "./log";
+import { listenTo } from "./moments";
+import { createMood } from "./mood";
+import { createPages } from "./pages";
+import { pass } from "./pass";
+import { createShow } from "./show";
+import { solve } from "./solve";
+import { findSpots, type Spots } from "./spots";
+import { atOnce } from "./take";
+import type { Word } from "./word";
 
-const over = Promise.resolve();
-const both = (done: Promise<void>): Beats => ({ shown: done, done });
+/** What tests may ask the director. */
+export interface Witness {
+  readonly beats: readonly StageBeat[];
+  spots(): Spots;
+}
 
-/** First version: every event reaches the world and the cast in the right order. The show itself comes next. */
-export const createChoreographer: CreateChoreographer = (stage, world, cast) => {
+/**
+ * Turns what happened in the game into a show. It decides who is on when and hands the work to one script per event. The scripts only ever wait
+ * for stage time and for contacts, so hurrying is nothing but a faster clock, and every sequence ends in the same place however it got there.
+ */
+export const createChoreographer = ((stage, world, cast): Choreographer & Witness => {
+  const log = createLog();
+  const show = createShow(stage, world, cast, log);
+  const { court, operator, tempo } = show;
+  const landings = createLandings(show);
+  const pages = createPages(show);
+  const mood = createMood(show);
+  const lanes = createLanes({ landed: landings.landed, flying: () => landings.inTheAir > 0, rush: tempo.rush, report: stage.report });
+  const score = scoreTheBook(show);
+  const stops = [listenTo(cast, show.tell), listenTo(world, ({ moment, power, at }) => score(moment, power, at.x))];
+  let word: Word | null = null;
+  let onCover = false;
+  const seen = { width: 0, height: 0, top: 0, right: 0, bottom: 0, left: 0, heat: 0, calm: false, keyboard: false };
+
+  const sweep = (): void => { word?.dispose(); word = null; };
+  const page = (name: string, turnIt: () => Promise<void>, opensCourt: boolean): Beats => {
+    onCover = name === "cover";
+    return lanes.scene(name, async () => { sweep(); landings.letGo(null); await turnIt(); court.open = opensCourt; }, opensCourt);
+  };
+  const cover = (chain: readonly AnswerView[]): Beats => {
+    if (!onCover) return page("cover", () => pages.cover(chain), false);
+    /* Sent again because a saved game arrived: the players change on the cover that is already there. */
+    const { done } = world.cover(chain);
+    return { shown: done, done };
+  };
+
   const play = (event: StageEvent): Beats => {
     switch (event.type) {
-      case "cover": cast.clear(); return both(world.cover(event.chain).done);
-      case "open": return both(world.open(event.round).done.then(() => cast.place(event.round)));
-      case "turn": cast.clear(); return both(world.turn(event.round).done.then(() => cast.place(event.round)));
-      case "throw": cast.cut(event.pick); return { shown: over, done: over };
-      case "return": return both(cast.putBack(event.pick).done);
-      case "land": {
-        const beats = cast.land(event.guess);
-        void beats.shown.then(() => {
-          const loud = LOUDNESS[event.guess.zone];
-          stage.rig.kick(loud);
-          stage.rig.shake(loud * 0.5);
-          stage.sound.play(loud > 0.6 ? "paper.slapBig" : "paper.slap", { power: loud });
-          world.reach(event.guess.zone);
-          world.crowd(loud > 0.8 ? "jump" : loud > 0.45 ? "lean" : "murmur", loud);
-        });
-        return beats;
-      }
-      case "hint": stage.sound.play("hint.drop"); return { shown: over, done: over };
-      case "reveal": return cast.reveal(event.answer);
-      case "finale": cast.clear(); return both(world.finale(event.chain, event.total, event.band).done);
-      case "focus": cast.focus(event.guessId); return { shown: over, done: over };
+      case "cover": return cover(event.chain);
+      case "open": return page("open", () => pages.open(event.round), true);
+      case "turn": return page("turn", () => pages.turn(event.round), true);
+      case "finale": return page("finale", () => pages.finale(event), false);
+      case "throw":
+        landings.throwPick(event.pick);
+        void lanes.court();
+        return atOnce();
+      case "land": return lanes.aside("landing", async (take) => { if (await lanes.court()) await landings.land(event.guess, take); });
+      case "return": return lanes.aside("return", (take) => landings.putBack(event.pick, take));
+      case "hint": return lanes.aside("hint", async (take) => {
+        const quiet = (): boolean => lanes.running === null && landings.inTheAir === 0 && court.open;
+        if (lanes.running !== "reveal" && await lanes.court()) await pinHint(show, event.hint, take, quiet);
+      });
+      case "reveal": return lanes.scene("reveal", async (take) => {
+        const { answer } = event;
+        landings.letGo(answer.how === "solved" ? answer.id : null);
+        court.open = false;
+        if (answer.how === "solved") await solve(show, answer, take, (next) => { sweep(); word = next; });
+        else await pass(show, answer, take);
+      });
+      case "focus":
+        cast.focus(event.guessId);
+        court.focus = event.guessId;
+        if (court.open && landings.inTheAir === 0) show.home(5);
+        return atOnce();
     }
   };
-  return { play, hurry: () => undefined, update: () => undefined, dispose: () => undefined };
-};
+
+  /** True on the frames in which the window, the interface or the shot clock changed what the picture has to hold. */
+  const changed = (): boolean => {
+    const { frame } = stage.rig;
+    const heat = stage.mood.paused ? 0 : stage.mood.heat;
+    const same = frame.width === seen.width && frame.height === seen.height && frame.top === seen.top && frame.right === seen.right && frame.bottom === seen.bottom
+      && frame.left === seen.left && frame.keyboard === seen.keyboard && heat === seen.heat && stage.calm === seen.calm;
+    if (!same) { Object.assign(seen, frame); seen.heat = heat; seen.calm = stage.calm; }
+    return !same;
+  };
+
+  return {
+    play,
+    hurry: lanes.hurry,
+    update(clock) {
+      lanes.update(clock.real);
+      tempo.update();
+      if (changed()) operator.refresh();
+      landings.update();
+      mood.update(clock, landings.inHand > 0);
+      operator.update(clock);
+    },
+    dispose() {
+      show.dispose();
+      for (const stop of stops) stop();
+      lanes.dispose();
+      sweep();
+    },
+    get beats() { return log.beats; },
+    spots: () => findSpots(stage, court),
+  };
+}) satisfies CreateChoreographer;
