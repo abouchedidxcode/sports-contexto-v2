@@ -1,7 +1,7 @@
-import type { Bones, Rig, Side } from "../../contract";
+import type { Bones, Rig, Side, Vec3 } from "../../contract";
 import type { Girth } from "./girth";
 import type { Flesh, Spindle } from "./flesh";
-import { dot, frame, lerp, point, reach, scale, smooth, sub, unit, type Frame, type V3 } from "./vector";
+import { dot, frame, lerp, point, reach, scale, size, smooth, steer, sub, unit, type Frame, type V3 } from "./vector";
 
 /** One arm as the anatomist sees it. `out` is away from the body, `front` the side the forearm folds to. */
 export interface ArmPose {
@@ -11,11 +11,18 @@ export interface ArmPose {
   upper: Frame;
   lower: Frame;
   hand: Frame;
+  /** Shoulder to elbow, metres. */
+  long: number;
   /** 0 straight, 1 folded. */
   fold: number;
   /** 0 hanging, 1 straight up. */
   lift: number;
 }
+
+const measured = (arm: Omit<ArmPose, "long" | "fold" | "lift">): ArmPose => ({
+  ...arm, long: size(sub(arm.lower.at, arm.upper.at)),
+  fold: smooth(0.1, 2.4, Math.acos(Math.min(1, Math.max(-1, dot(arm.upper.y, arm.lower.y))))), lift: 0.5 - 0.5 * dot(arm.upper.y, arm.chest.y),
+});
 
 export function armPose(rig: Rig, side: Side): ArmPose {
   const sign = side === "L" ? 1 : -1;
@@ -23,16 +30,22 @@ export function armPose(rig: Rig, side: Side): ArmPose {
   const upper = frame(rig.at[`shoulder${side}`], rig.turn[`shoulder${side}`], sign);
   const lower = frame(rig.at[`elbow${side}`], rig.turn[`elbow${side}`], sign);
   const hand = frame(rig.at[`wrist${side}`], rig.turn[`wrist${side}`], sign);
-  const fold = smooth(0.1, 2.4, Math.acos(Math.min(1, Math.max(-1, dot(upper.y, lower.y)))));
-  const lift = 0.5 - 0.5 * dot(upper.y, chest.y);
-  return { side, sign, chest, upper, lower, hand, fold, lift };
+  return measured({ side, sign, chest, upper, lower, hand });
+}
+
+/** The same arm with elbow and wrist somewhere else. The bones turn with them, the hand keeps its direction. */
+export function moveArm(arm: ArmPose, elbow: Vec3, wrist: Vec3): ArmPose {
+  const { side, sign, chest, upper, lower, hand } = arm;
+  return measured({
+    side, sign, chest, upper: steer(upper, sub(lower.at, upper.at), sub(elbow, upper.at), upper.at), lower: steer(lower, sub(hand.at, lower.at), sub(wrist, elbow), elbow),
+    hand: { ...hand, at: [wrist[0], wrist[1], wrist[2]] },
+  });
 }
 
 /** The muscles that belong to the trunk and the arm at once. Both sheets are wrapped around them, so shoulder and arm are one skin. */
-export function shoulderSpindles(arm: ArmPose, bones: Bones, girth: Girth): Spindle[] {
-  const { chest, upper, lift } = arm;
+export function shoulderSpindles(arm: ArmPose, girth: Girth): Spindle[] {
+  const { chest, upper, lift, long } = arm;
   const wide = girth.upperArm;
-  const long = bones.upperArm;
   const cap = girth.shoulder;
   const tight = 1 + lift * 0.28;
   const top = (x: number, y: number, z: number): V3 => reach(reach(reach(upper.at, chest.x, x * cap), chest.y, y * cap), chest.z, z * cap);
@@ -47,9 +60,8 @@ export function shoulderSpindles(arm: ArmPose, bones: Bones, girth: Girth): Spin
 
 /** From the elbow side: biceps, triceps, brachialis, the forearm in its two masses, elbow and wrist bones. */
 export function armSpindles(arm: ArmPose, bones: Bones, girth: Girth): Spindle[] {
-  const { upper, lower, hand, fold } = arm;
+  const { upper, lower, hand, fold, long } = arm;
   const wide = girth.upperArm;
-  const long = bones.upperArm;
   const fore = girth.forearm;
   const wrist = girth.wrist;
   const reachOf = bones.forearm;
@@ -79,7 +91,6 @@ export function armSpindles(arm: ArmPose, bones: Bones, girth: Girth): Spindle[]
 }
 
 export function fillArm(flesh: Flesh, arm: ArmPose, bones: Bones, girth: Girth): void {
-  flesh.addAll(shoulderSpindles(arm, bones, girth));
+  flesh.addAll(shoulderSpindles(arm, girth));
   flesh.addAll(armSpindles(arm, bones, girth));
 }
-export const between = (from: Frame, to: Frame): V3 => sub(to.at, from.at);

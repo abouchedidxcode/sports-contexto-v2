@@ -3,6 +3,7 @@ import { createMoves } from "../moves";
 import { HEAD_RISE } from "../moves/bones";
 import type { WebGLRenderTarget } from "three";
 import { PATTERNS } from "./cloth/tailor";
+import { layOn } from "./cloth/touch";
 import { traceBody } from "./cut/outline";
 import { Scissors } from "./cut/scissors";
 import { plates, type PlateSize } from "./press/copy";
@@ -36,7 +37,7 @@ export const createFigureFactory: CreateFigureFactory = ({ renderer, quality }) 
     const print = (rig: Rig): FigurePicture => {
       target ??= plates(size);
       last = rig;
-      const body = poseBody(rig);
+      const body = layOn(poseBody(rig), rig, cut);
       scissors.clear();
       traceBody(scissors, body, cut, 0.3);
       const out = scissors.cut(border, border * 0.2);
@@ -44,7 +45,7 @@ export const createFigureFactory: CreateFigureFactory = ({ renderer, quality }) 
       const at = (place: Vec3): Point => [(place[0] - out.left) / out.width, 1 - (place[1] - out.bottom) / out.height];
       return {
         shape: out.shape, width: out.width, height: out.height, origin: at([0, 0, 0]),
-        flats: target.textures[0] as FigurePicture["flats"], ink: target.textures[1] as FigurePicture["ink"], anchors: anchorsOf(body, at, out.height),
+        flats: target.textures[0] as FigurePicture["flats"], ink: target.textures[1] as FigurePicture["ink"], anchors: anchorsOf(body, at, out.height), ball: body.ball !== null,
       };
     };
     const made: Figure = {

@@ -30,7 +30,7 @@ export class Plates {
     uSkin: { value: new Vector3() }, uJersey: { value: new Vector3() }, uTrim: { value: new Vector3() }, uPiping: { value: new Vector3() }, uCloth: { value: new Vector3() },
     uStripes: { value: 0 }, uLimbs: { value: new Vector2() }, uCovers: { value: Array.from({ length: 12 }, () => new Vector4()) }, uCuffs: { value: [new Vector4(), new Vector4()] },
     uFoldRows: { value: new Vector4() }, uHem: { value: new Vector4() }, uChest: { value: new Matrix4() }, uNeck: { value: new Vector4() }, uNeckTop: { value: 0 }, uHemAt: { value: 0 }, uArmhole: { value: new Vector4() },
-    uShorts: { value: new Vector4() }, uTrims: { value: new Vector4() }, uBand: { value: new Vector4() }, uRimAt: { value: new Vector4() }, uCode: { value: null as Texture | null }, uCodeAt: { value: new Vector4() }, uFill: { value: new Vector3() }, uRim: { value: new Vector3() },
+    uShorts: { value: new Vector4() }, uTrims: { value: new Vector4() }, uBand: { value: new Vector4() }, uCode: { value: null as Texture | null }, uCodeAt: { value: new Vector4() }, uFill: { value: new Vector3() }, uRim: { value: new Vector3() },
   };
 
   /** The three small textures changed. */

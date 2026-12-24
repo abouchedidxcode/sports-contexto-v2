@@ -170,7 +170,6 @@ uniform vec3 uTrim;
 uniform vec3 uPiping;
 uniform vec4 uTrims;      // jersey trim, hem band, side stripe, side panel (metres)
 uniform vec4 uBand;       // waistband height, belt, reach of the side panel, spare
-uniform vec4 uRimAt;      // direction of the spine and height of the waistband's upper edge along it
 uniform sampler2D uCode;
 uniform vec4 uCodeAt;     // middle above the chest joint, half width, half height, arch. No width, no letters
 uniform vec3 uFill;
@@ -233,7 +232,8 @@ void main() {
     tone = mix(tone, uPiping, step(edge, uTrims.y));
     line = max(line, stroke(edge - uTrims.y, pen * 0.55));
     line = max(line, stroke(edge, pen * 1.5));
-    float top = uRimAt.w - dot(vAt, uRimAt.xyz);
+    /* Measured along the cloth, so the band stays a band when somebody bends over it. */
+    float top = vAlong * uShorts.x;
     if (top < uBand.x) {
       tone = uTrim;
       float rib = abs(fract(atan(vTurn.y, vTurn.x) * 14.0) - 0.5);

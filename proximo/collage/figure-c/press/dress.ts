@@ -6,7 +6,7 @@ import { PATTERNS, type Pattern } from "../cloth/tailor";
 import type { Posed } from "../solid/body";
 import { GRID } from "../solid/patches";
 import { collarOf, layTrunk } from "../solid/trunk";
-import { dot, reach, sub, unit } from "../solid/vector";
+import { dot, smooth } from "../solid/vector";
 import type { Plates } from "./plates";
 
 export const INK = "#17120f";
@@ -49,7 +49,9 @@ export function dressCloth(plates: Plates, body: Posed, cut: Pattern): void {
   const first = folds.count;
   solid.open("jersey", 4.6 / girth.chestDeep);
   solid.flesh.addAll(jerseySpindles(trunk, arms, bones, girth, cut));
-  layTrunk(solid.rails, "jersey", GRID.jersey[0], trunk, bones, girth, girth.chestDeep * (cut.ease + cut.blouse) * 0.5, bones.waist * (cut.rise - 1) - 0.006);
+  /* Tucked in behind the waistband. Somebody who bends over gets a longer shirt, or one could look into the shorts from above. */
+  const bent = smooth(0.05, 0.25, 1 - dot(trunk.hips.y, trunk.chest.y));
+  layTrunk(solid.rails, "jersey", GRID.jersey[0], trunk, bones, girth, girth.chestDeep * (cut.ease + cut.blouse) * 0.5, bones.waist * (cut.rise - 1 - 0.3 * bent) - 0.006);
   const trousers = [trouser(legs[0], bones, girth, cut), trouser(legs[1], bones, girth, cut)] as const;
   let long = 0;
   for (const patch of ["shortsL", "shortsR"] as const) {
@@ -62,9 +64,7 @@ export function dressCloth(plates: Plates, body: Posed, cut: Pattern): void {
   uniforms.uFoldRows.value.set(0, first, first, folds.count - first);
   uniforms.uHem.value.set(girth.thigh * cut.wave, 6, 0.7, 0);
 
-  const { chest, hips, waist } = trunk;
-  const spine = unit(sub(waist.at, hips.at));
-  uniforms.uRimAt.value.set(spine[0], spine[1], spine[2], dot(reach(hips.at, spine, bones.waist * cut.rise), spine));
+  const { chest } = trunk;
   const inverse = uniforms.uChest.value;
   inverse.makeBasis({ ...vector(chest.x) } as Vector3, { ...vector(chest.y) } as Vector3, { ...vector(chest.z) } as Vector3).setPosition(chest.at[0], chest.at[1], chest.at[2]).invert();
   const half = bones.shoulders * 0.5;

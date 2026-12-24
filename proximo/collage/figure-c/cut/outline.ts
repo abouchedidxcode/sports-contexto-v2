@@ -3,7 +3,7 @@ import { trouser } from "../cloth/shorts";
 import type { Pattern } from "../cloth/tailor";
 import type { Posed } from "../solid/body";
 import { aboveOf, seenFrom } from "../shoe/view";
-import { FOOT } from "../solid/girth";
+import { BALL_RADIUS, FOOT } from "../solid/girth";
 import { collarOf } from "../solid/trunk";
 import { lerp, point, reach } from "../solid/vector";
 import type { Scissors } from "./scissors";
@@ -33,6 +33,7 @@ export function traceBody(scissors: Scissors, body: Posed, cut: Pattern, punch: 
     stroke(arm.lower.at, lerp(arm.lower.at, arm.hand.at, 0.4), girth.forearm * 1.05, girth.forearm * 1.1);
     stroke(lerp(arm.lower.at, arm.hand.at, 0.4), arm.hand.at, girth.forearm * 1.1, girth.wrist * 1.1);
   }
+  if (body.ball) scissors.add(body.ball.at, body.ball.at, BALL_RADIUS, BALL_RADIUS);
   for (const hand of hands) for (const finger of hand.fingers) {
     const [one, two, three, tip] = finger.joints;
     const [r0, r1, r2, r3] = finger.radii;

@@ -204,8 +204,11 @@ void main() {
   /* The photo covers most of the neck and brings its own shade: ours runs out from the collar up. */
   float throat = vPatch == ${patchIndex("neck")} ? 1.0 : vPatch == ${patchIndex("torso")} ? smoothstep(uNeckTop - 0.075, uNeckTop + 0.005, (uChest * vec4(vAt, 1.0)).y) : 0.0;
   dark.x *= 1.0 - 0.7 * throat;
+  /* Under the chin no lamp shines: skin keeps the tone that was measured in the photo, or a pale patch would show where the photo ends. */
+  vec3 breast = (uChest * vec4(vAt, 1.0)).xyz;
+  float under = vPatch == ${patchIndex("neck")} ? 1.0 : vPatch == ${patchIndex("torso")} ? smoothstep(uNeckTop - 0.17, uNeckTop - 0.03, breast.y) * smoothstep(uNeck.x * 1.7, uNeck.x * 0.9, abs(breast.x)) : 0.0;
   /* Light on skin is the skin's own colour, brighter and a little warmer, in fine specks. */
-  if (bare) tone = mix(tone, min(tone * 1.42 + vec3(0.10, 0.075, 0.05), vec3(1.0, 0.95, 0.86)), specks(vAt.xy, dark.z) * uLit);
+  if (bare) tone = mix(tone, min(tone * 1.42 + vec3(0.10, 0.075, 0.05), vec3(1.0, 0.95, 0.86)), specks(vAt.xy, dark.z) * uLit * (1.0 - under));
   /* Feathering: brush strokes round the limb that run out of the black into the light. */
   int limb = vPatch - ${patchIndex("armL")};
   if (bare && limb >= 0 && limb <= 3) {

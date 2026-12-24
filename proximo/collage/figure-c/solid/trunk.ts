@@ -35,7 +35,7 @@ export function trunkSpindles(trunk: TrunkPose, arms: readonly [ArmPose, ArmPose
   for (const arm of arms) {
     const { sign, upper, lift } = arm;
     const side = (x: number, y: number, z: number): V3 => point(chest, sign * x, y, z);
-    const bone = (x: number, share: number, z: number): V3 => point(upper, x * girth.upperArm, -share * bones.upperArm, z * girth.upperArm);
+    const bone = (x: number, share: number, z: number): V3 => point(upper, x * girth.upperArm, -share * arm.long, z * girth.upperArm);
     const cap = reach(reach(upper.at, arm.chest.y, girth.shoulder * 0.42), arm.chest.x, girth.shoulder * 0.1);
     list.push(
       /* Collarbone. */

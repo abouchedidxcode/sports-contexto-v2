@@ -50,6 +50,14 @@ export interface Frame { at: V3; x: V3; y: V3; z: V3 }
 export const frame = (at: Vec3, turn: Quat, mirror: 1 | -1 = 1): Frame => ({
   at: [at[0], at[1], at[2]], x: rotate(turn, [mirror, 0, 0]), y: rotate(turn, [0, 1, 0]), z: rotate(turn, [0, 0, 1]),
 });
+/** The same place turned the shortest way that brings one direction to another, and put down at `at`. */
+export const steer = (base: Frame, from: Vec3, to: Vec3, at: Vec3): Frame => {
+  const [one, two] = [unit(from), unit(to)];
+  const axis = cross(one, two);
+  const share = 1 / Math.max(1e-3, 1 + dot(one, two));
+  const turned = (v: V3): V3 => { const side = cross(axis, v); return reach(add(v, side), cross(axis, side), share); };
+  return { at: [at[0], at[1], at[2]], x: turned(base.x), y: turned(base.y), z: turned(base.z) };
+};
 export const point = (base: Frame, x: number, y: number, z: number): V3 => [
   base.at[0] + base.x[0] * x + base.y[0] * y + base.z[0] * z,
   base.at[1] + base.x[1] * x + base.y[1] * y + base.z[1] * z,

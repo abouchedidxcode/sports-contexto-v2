@@ -1,7 +1,8 @@
 import type { Bones, Rig } from "../../contract";
-import { armPose, armSpindles, fillArm, shoulderSpindles, type ArmPose } from "./arm";
+import { armPose, fillArm, shoulderSpindles, type ArmPose } from "./arm";
 import { Flesh } from "./flesh";
 import { girthOf, type Girth } from "./girth";
+import type { BallPose } from "./grip";
 import { fillHand, handPose, layHand, type HandPose } from "./hand";
 import { legPose, legSpindles, type LegPose } from "./leg";
 import { layLimb } from "./limb";
@@ -13,6 +14,8 @@ import { collarOf, layNeck, layTrunk, trunkPose, trunkSpindles, type TrunkPose }
 export interface Posed {
   bones: Bones; girth: Girth; trunk: TrunkPose;
   arms: [ArmPose, ArmPose]; legs: [LegPose, LegPose]; hands: [HandPose, HandPose];
+  /** The ball when it is printed together with the hands that hold it. */
+  ball: BallPose | null;
 }
 
 export const poseBody = (rig: Rig): Posed => {
@@ -20,7 +23,7 @@ export const poseBody = (rig: Rig): Posed => {
   const arms: [ArmPose, ArmPose] = [armPose(rig, "L"), armPose(rig, "R")];
   return {
     bones, girth: girthOf(bones), trunk: trunkPose(rig), arms, legs: [legPose(rig, "L"), legPose(rig, "R")],
-    hands: [handPose(arms[0], bones, rig.handL), handPose(arms[1], bones, rig.handR)],
+    hands: [handPose(arms[0], bones, rig.handL), handPose(arms[1], bones, rig.handR)], ball: null,
   };
 };
 
@@ -52,7 +55,7 @@ export class Solid {
     const trunkMuscles = trunkSpindles(trunk, arms, bones, girth);
     this.open("torso", 5.2 / girth.chestDeep);
     flesh.addAll(trunkMuscles);
-    for (const arm of arms) flesh.addAll(shoulderSpindles(arm, bones, girth));
+    for (const arm of arms) flesh.addAll(shoulderSpindles(arm, girth));
     layTrunk(rails, "torso", GRID.torso[0], trunk, bones, girth, 0, -bones.waist * 0.2);
     this.open("neck", 6.5 / (collarOf(bones) * 0.8));
     flesh.addAll(trunkMuscles.filter((_, index) => index > 1));
@@ -87,4 +90,3 @@ export class Solid {
     this.close();
   }
 }
-export { armSpindles };

@@ -58,7 +58,7 @@ export class Copier {
   sheet({ width, height }: PlateSize): WebGLRenderTarget {
     const name = `${width}x${height}`;
     let sheet = this.sheets.get(name);
-    if (!sheet) { sheet = new WebGLRenderTarget(width, height, { count: 2, samples: 4, colorSpace: NoColorSpace }); this.sheets.set(name, sheet); }
+    if (!sheet) { sheet = new WebGLRenderTarget(width, height, { count: 2, samples: 0, colorSpace: NoColorSpace }); this.sheets.set(name, sheet); }
     return sheet;
   }
 

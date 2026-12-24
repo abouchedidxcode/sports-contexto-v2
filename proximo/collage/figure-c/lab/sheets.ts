@@ -68,7 +68,8 @@ async function run(): Promise<void> {
     const picture = figure.print(rig);
     const x = place === "" ? (room * (index + 0.5)) / people.length : Number(place);
     const y = Number(floor) + move.travel(Number(step), bones)[1];
-    const held = rig.ball;
+    /* A ball in the hands is part of the drawing already. */
+    const held = picture.ball ? null : rig.ball;
     /* A ball far behind the back lies under everybody. One in a hand lies on the figure with the fingers printed over it. */
     const behind = held !== null && held.at[2] < rig.at.chest[2] - (held.held ? 0.34 : 0.05);
     const over = (side: Side): boolean => held !== null && !behind && (held.held === side || held.held === "both") && held.at[2] - rig.at[`wrist${side}`][2] < 0.3;

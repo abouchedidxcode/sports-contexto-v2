@@ -28,7 +28,7 @@ export function jerseySpindles(trunk: TrunkPose, arms: readonly [ArmPose, ArmPos
     { from: reach(rim, waist.y, bones.waist * 0.34 + blouse * 0.5), to: point(chest, 0, -rise * 0.4, 0), start: hang, end: wide * 0.8 + ease * 1.3, flat: waist.z, thin: (girth.waistDeep * 1.04 + ease + blouse * 0.6) / hang },
     { from: reach(rim, waist.y, -bones.waist * 0.4), to: reach(rim, waist.y, bones.waist * 0.1), start: girth.waistWide * 0.8, end: girth.waistWide * 0.88, flat: waist.z, thin: girth.waistDeep / girth.waistWide },
     ...kept.map(thicker),
-    ...arms.flatMap((arm) => shoulderSpindles(arm, bones, girth)).map(thicker),
+    ...arms.flatMap((arm) => shoulderSpindles(arm, girth)).map(thicker),
   ];
 }
 

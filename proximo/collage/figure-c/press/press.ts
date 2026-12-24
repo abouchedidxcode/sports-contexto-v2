@@ -2,7 +2,7 @@ import {
   BackSide, BufferGeometry, Color, DepthTexture, DoubleSide, FrontSide, GLSL3, LessEqualCompare, Matrix4, Mesh, OrthographicCamera, RawShaderMaterial, Scene, SphereGeometry,
   UnsignedIntType, Vector3, Vector4, WebGLRenderTarget, type IUniform, type Side as Facing, type WebGLRenderer,
 } from "three";
-import type { Cut, Look, Paint, Rig } from "../../contract";
+import type { Cut, Look, Paint, Rig, Vec3 } from "../../contract";
 import { PATTERNS } from "../cloth/tailor";
 import { CLOTH_FRAGMENT, CLOTH_HULL_FRAGMENT, CLOTH_HULL_VERTEX, CLOTH_VERTEX, CLOTH_SHADOW_FRAGMENT } from "../glsl/cloth";
 import { SHOE_FRAGMENT, SHOE_HULL_FRAGMENT, SHOE_HULL_VERTEX, SHOE_VERTEX } from "../glsl/shoe";
@@ -10,11 +10,12 @@ import { HULL_FRAGMENT, HULL_VERTEX, SHADOW_FRAGMENT, SKIN_FRAGMENT, SKIN_VERTEX
 import { SHOES, shoeGeometry } from "../shoe/last";
 import { aboveOf } from "../shoe/view";
 import type { Posed } from "../solid/body";
-import { FOOT, TOE_HEIGHT } from "../solid/girth";
+import { BALL_RADIUS, FOOT, TOE_HEIGHT } from "../solid/girth";
 import { CLOTH, PATCHES, type Patch } from "../solid/patches";
 import { cross, dot, frame, unit, type Frame } from "../solid/vector";
-import { dressCloth, dressLimbs, dressPaint, shoePaint, tone } from "./dress";
 import { Copier } from "./copy";
+import { dressCloth, dressLimbs, dressPaint, shoePaint, tone } from "./dress";
+import { Leather } from "./leather";
 import { lampFor } from "./lamp";
 import { Plates } from "./plates";
 import { sheetGeometry } from "./sheets";
@@ -42,6 +43,7 @@ export class Press {
   private readonly lasts = new Map<Cut, BufferGeometry>();
   private readonly shoes: [ShoeParts, ShoeParts];
   private readonly head: Mesh;
+  private readonly leather: Leather;
   private readonly materials: RawShaderMaterial[] = [];
   readonly copier: Copier;
   /** Skin first, then cloth, for every grain that was needed. */
@@ -64,6 +66,7 @@ export class Press {
       "precision highp float; in vec3 position; uniform mat4 uLamp; uniform mat4 modelMatrix; void main() { gl_Position = uLamp * modelMatrix * vec4(position, 1.0); }", SHADOW_FRAGMENT, DoubleSide));
     this.head.frustumCulled = false;
     this.dark.add(this.head);
+    this.leather = new Leather(shared, (...given) => this.make(...given), this.scene, this.dark);
   }
 
   private sheet(grain: Grain): readonly [BufferGeometry, BufferGeometry] {
@@ -153,10 +156,13 @@ export class Press {
     const right = unit(cross([0, 1, 0], back));
     const up = cross(back, right);
     let [l, r, b, t, n, f] = [9, -9, 9, -9, 9, -9];
-    for (const at of Object.values(rig.at)) {
+    const hold = (at: Vec3, room: number): void => {
       const x = dot(at, right), y = dot(at, up), z = dot(at, back);
-      l = Math.min(l, x); r = Math.max(r, x); b = Math.min(b, y); t = Math.max(t, y); n = Math.min(n, z); f = Math.max(f, z);
-    }
+      l = Math.min(l, x - room); r = Math.max(r, x + room); b = Math.min(b, y - room); t = Math.max(t, y + room); n = Math.min(n, z - room); f = Math.max(f, z + room);
+    };
+    for (const at of Object.values(rig.at)) hold(at, 0);
+    for (const { lower, hand } of body.arms) { hold(lower.at, 0); hold(hand.at, 0); }
+    if (body.ball) hold(body.ball.at, BALL_RADIUS * 0.6);
     const hand = body.bones.hand + 0.12;
     const width = Math.max(r - l + hand * 2, 0.5), height = t - b + hand * 2 + 0.2, deep = f - n + 1.4;
     const [cx, cy, cz] = [(l + r) / 2, (b + t) / 2 + 0.1, (n + f) / 2];
@@ -183,6 +189,7 @@ export class Press {
     dressPaint(plates, paint);
     this.lace(rig, look, paint);
     this.aim(body, rig);
+    this.leather.put(body.ball);
     plates.uniforms.uDefined.value = 1.75 - rig.bones.mass * 0.9;
     plates.uniforms.uView.value.set(2 / view.width, 2 / view.height, view.left + view.width / 2, view.bottom + view.height / 2);
     plates.send();
@@ -206,6 +213,7 @@ export class Press {
     this.plates.dispose();
     this.copier.dispose();
     this.shadow.dispose();
+    this.leather.dispose();
     for (const pair of this.sheets.values()) for (const geometry of pair) geometry.dispose();
     for (const material of this.materials) material.dispose();
     for (const geometry of this.lasts.values()) geometry.dispose();
