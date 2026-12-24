@@ -8,6 +8,7 @@ import type { Plan } from "./plan";
 import { range, type Rings } from "./rings";
 import type { Limb, Skeleton } from "./skeleton";
 import { trunkFlesh } from "./trunk";
+import { waistband } from "../dress/cloth";
 import { BARE, type Outfit, type Worn } from "../dress/outfit";
 
 /** Where each group of muscles starts and ends in the list. */
@@ -137,13 +138,15 @@ export class Skin {
     }
   }
 
-  /** A finger that dives into the hips from behind must not come out in front. */
+  /** A finger that dives into the cloth of the hips from behind must not come out in front. Seen from above the shorts are two circles and what lies between. */
   private hide(rings: Rings, first: number, amount: number, skeleton: Skeleton): void {
-    const { hips, build } = skeleton; const u = build.muscle; let sunk = false;
+    const { hips, build, rig } = skeleton; const u = build.muscle; const top = waistband(rig); let sunk = false;
     for (let i = first; i < first + amount; i++) {
       const x = rings.middle(i, 0); const y = rings.middle(i, 1); const z = rings.middle(i, 2);
       const up = hips.local(1, x, y, z);
-      if (up > -0.12 * u && up < 0.2 * u && Math.hypot(hips.local(0, x, y, z) / (0.116 * u), hips.local(2, x, y, z) / (0.09 * u)) < 1) sunk = true;
+      /* Above the waistband the body gets narrow. */
+      const middle = rig.bones.hips * 0.35 * Math.min(1, Math.max(0.3, 1 + (top - up) / (0.04 * u)));
+      if (up > -0.12 * u && up < 0.2 * u && Math.hypot(Math.max(0, Math.abs(hips.local(0, x, y, z)) - middle), hips.local(2, x, y, z)) < 0.084 * u) sunk = true;
       if (sunk) rings.close(i);
     }
   }
