@@ -22,7 +22,7 @@ vec3 bendPaper(vec3 p, inout vec3 n) {
 }`;
 
 export const PRINT_VERTEX = /* glsl */ `
-attribute float part;
+attribute vec2 rim;
 varying vec2 vUv;
 varying vec2 vPaper;
 varying vec3 vNormalW;
@@ -34,7 +34,7 @@ void main() {
   vec3 p = bendPaper(position, n);
   vUv = uv;
   vPaper = position.xy;
-  vPart = part;
+  vPart = rim.x;
   vec4 world = modelMatrix * vec4(p, 1.0);
   vWorld = world.xyz;
   vNormalW = normalize(mat3(modelMatrix) * n);
@@ -46,6 +46,9 @@ export const PRINT_FRAGMENT = /* glsl */ `
 uniform sampler2D uInk;
 uniform sampler2D uKey;
 uniform sampler2D uPhoto;
+uniform sampler2D uFlats;
+uniform sampler2D uPlate;
+uniform float uFigure;
 uniform vec4 uHas; // ink, key, photo, photo is stored as light
 uniform vec3 uPaper;
 uniform vec3 uBack;
@@ -101,6 +104,18 @@ void main() {
       tone = mix(tone, uSpot1, first);
       tone = mix(tone, uSpot2, second);
       tone = mix(tone, mix(uSpot3, printed, uMix.x), skin);
+    }
+    if (uFigure > 0.5) {
+      vec2 off = vec2(0.0042, -0.003) * uMix.z;
+      vec4 plate = texture2D(uPlate, vUv);
+      vec4 flats = texture2D(uFlats, vUv + off);
+      float body = texture2D(uPlate, vUv + off).a;
+      float light = dot(flats.rgb, vec3(0.3, 0.55, 0.15)) * (1.0 - plate.g * 0.7);
+      vec3 news = mix(paper, uInkTone, screenTone(vPaper, 1.0 - smoothstep(0.06, 0.9, light), 0.03) * 0.92);
+      vec3 natural = mix(flats.rgb * (1.0 - plate.g * 0.45), uInkTone, screenTone(vPaper, plate.g * 0.5, 0.03) * 0.5);
+      vec3 spot = mix(flats.rgb, uInkTone, screenTone(vPaper, plate.g * 0.85, 0.03) * 0.92);
+      tone = mix(tone, mix(spot, mix(natural, news, uMix.x), flats.a), body);
+      tone = mix(tone, uInkTone, plate.r);
     }
     if (uHas.z > 0.5) {
       vec4 photo = texture2D(uPhoto, vUv);

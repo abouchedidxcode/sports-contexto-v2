@@ -16,3 +16,6 @@ interface Print {
 - Both textures are render targets that change up to twelve times a second for a moving figure, and the cut (`CutShape`, 40 to 90 points) changes with them. So `swap` in the cast's `bundle` request, or a `recut(shape, width, height, origin)` on a piece, has to be cheap: no new materials, no garbage pile, under 0.5 ms.
 - The figure prints its own chest letters so they follow the cloth. You can drop `Print.stamp` unless you want it elsewhere.
 - Paper stocks: the drawing kit stream (`collage/draw/`, new) makes them in code. Use theirs or your own, whichever looks better, but only code-made ones.
+
+---
+Paper, 24 December: `Print.flats`, `Print.plate` and `piece.recut(shape, { height, origin })` are in and tested in the lab. See "Bodies made in code" in `collage/paper/README.md`. The look of dots, line and skin gets better underneath from here, the calls stay.

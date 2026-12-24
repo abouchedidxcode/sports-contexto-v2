@@ -43,6 +43,15 @@ const band = paper.cover(myGeometry, { width: 8, height: 3, print: { paper: pale
 ```
 `paper.cover` is new in the contract. Use it for the floor, court bands, pages and everything round, so all of it shares the same print and shadows.
 
+### Bodies made in code (`contract/figure.ts`)
+```ts
+const picture = figure.print(rig);
+const body = paper.piece({ shape: picture.shape, height: picture.height, origin: picture.origin, flex: 6, print: { flats: picture.flats, plate: picture.ink, news: 1 } });
+// every new pose: same piece, same material, new cut
+body.recut(next.shape, { height: next.height, origin: next.origin }); // textures are the same objects, so no print() needed
+```
+`flats` alpha 1 (skin) turns to newsprint with `news`, alpha 0 (jersey, shoes) keeps its spot colour. `plate` red is the ink line, green the shade that I print as dots, alpha the body without its border. Keep both textures free of a colour space and give them **mipmaps**, a figure on a phone is only about 250 pixels tall. Draw no dots yourself: dots belong to the paper and must not be scaled with the picture.
+
 ## Rip
 ```ts
 const sheet = paper.tear({ shape, height, origin, from: [0.45, 0.35], strips: 7, manner: "hit" });

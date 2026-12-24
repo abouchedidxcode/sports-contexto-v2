@@ -6,6 +6,7 @@ import type { Quality } from "../contract/views";
 import { createFlock } from "./burst/flock";
 import type { Flock } from "./burst/flock";
 import { tapeShape } from "./cut/outline";
+import { SheetStore } from "./cut/store";
 import { createLetters, createTag, jerseyPlate, rewriteTag } from "./letter/words";
 import type { PressRoom } from "./piece";
 import { createPiece } from "./piece";
@@ -32,21 +33,12 @@ const SHARE: Record<Quality, number> = { low: 0.4, mid: 0.7, high: 1 };
 
 export function createPaperKit(stage: PaperStage): PaperKit {
   const shared: SharedInk = { uLight: { value: KEY_LIGHT.clone() } };
-  const geometries = new Map<string, { geometry: BufferGeometry; users: number }>();
+  const sheets = new SheetStore();
   const pieces = new Set<Piece>();
   const room: PressRoom = {
     shared,
     random: () => stage.random(),
-    geometry(key, build) {
-      let held = geometries.get(key);
-      if (!held) { held = { geometry: build(), users: 0 }; geometries.set(key, held); }
-      held.users++;
-      return held.geometry;
-    },
-    release(key) {
-      const held = geometries.get(key);
-      if (held && --held.users <= 0) { held.geometry.dispose(); geometries.delete(key); }
-    },
+    sheets,
     track: (piece) => { pieces.add(piece); },
     untrack: (piece) => { pieces.delete(piece); },
   };
@@ -63,6 +55,7 @@ export function createPaperKit(stage: PaperStage): PaperKit {
       object, width: options.width, height: options.height,
       print: (next) => ink.print(next),
       bend: (across, along, twist = 0) => ink.bend(along / options.width, across / options.height, twist / options.height, 0),
+      recut: () => undefined,
       dispose: () => { object.removeFromParent(); ink.material.dispose(); pieces.delete(piece); },
     };
     pieces.add(piece);
@@ -95,8 +88,7 @@ export function createPaperKit(stage: PaperStage): PaperKit {
       for (const piece of [...pieces]) piece.dispose();
       for (const flock of flocks.values()) flock.dispose();
       for (const plate of plates.values()) plate.dispose();
-      for (const held of geometries.values()) held.geometry.dispose();
-      geometries.clear();
+      sheets.clear();
       flocks.clear();
       plates.clear();
     },

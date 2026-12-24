@@ -35,6 +35,10 @@ export interface Print {
   lift: number;
   /** Colour of the ink plate. Default is the ink black of the palettes. */
   inkTone?: string;
+  /** Flat colours of a figure made in code, ready mixed print values. Alpha 1: natural colour (skin), turns black and white with `news`. Alpha 0: spot ink, stays. */
+  flats?: Texture | null;
+  /** Goes with `flats`. Red: ink line, 0 none to 1 black. Green: shade, 0 lit to 1 black, printed as dots. Alpha: the figure without its cream border. */
+  plate?: Texture | null;
 }
 
 export interface PieceOptions {
@@ -65,6 +69,11 @@ export interface Piece {
   print(next: Partial<Print>): void;
   /** Curl around the horizontal and vertical middle, and twist, in radians. Cheap enough for every step. */
   bend(across: number, along: number, twist?: number): void;
+  /**
+   * Cut this piece again from another picture, such as the next held pose. Same paper and print settings, no new material, cheap enough for
+   * twelve times a second. `width` and `height` follow. Not for pieces made with `cover`.
+   */
+  recut(shape: CutShape, size: { height: number; origin?: Point }): void;
   dispose(): void;
 }
 

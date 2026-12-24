@@ -33,7 +33,7 @@ export function printMaterial(shared: SharedInk, print: Print, back: Stock, seed
   const uniforms = {
     ...shared,
     uInk: { value: null as Texture | null }, uKey: { value: null as Texture | null }, uPhoto: { value: null as Texture | null },
-    uHas: { value: new Vector4() }, uMix: { value: new Vector4() }, uBend: { value: new Vector4() }, uSeed: { value: seed }, uFlat: { value: flat ? 1 : 0 },
+    uFlats: { value: null as Texture | null }, uPlate: { value: null as Texture | null }, uFigure: { value: 0 }, uHas: { value: new Vector4() }, uMix: { value: new Vector4() }, uBend: { value: new Vector4() }, uSeed: { value: seed }, uFlat: { value: flat ? 1 : 0 },
     uPaper: { value: new Vector3() }, uBack: { value: printColour(STOCK_TINT[back], new Vector3()) }, uInkTone: { value: printColour(INK, new Vector3()) },
     uSpot1: { value: new Vector3() }, uSpot2: { value: new Vector3() }, uSpot3: { value: new Vector3() },
   };
@@ -44,6 +44,9 @@ export function printMaterial(shared: SharedInk, print: Print, back: Stock, seed
     if (next.ink !== undefined) { uniforms.uInk.value = next.ink; uniforms.uHas.value.x = next.ink ? 1 : 0; }
     if (next.key !== undefined) { uniforms.uKey.value = next.key; uniforms.uHas.value.y = next.key ? 1 : 0; }
     if (next.photo !== undefined) { uniforms.uPhoto.value = next.photo; uniforms.uHas.value.z = next.photo ? 1 : 0; uniforms.uHas.value.w = next.photo ? isLight(next.photo) : 0; }
+    if (next.flats !== undefined) uniforms.uFlats.value = next.flats;
+    if (next.plate !== undefined) uniforms.uPlate.value = next.plate;
+    uniforms.uFigure.value = uniforms.uFlats.value && uniforms.uPlate.value ? 1 : 0;
     if (next.spots !== undefined) { printColour(next.spots[0], uniforms.uSpot1.value); printColour(next.spots[1], uniforms.uSpot2.value); printColour(next.spots[2], uniforms.uSpot3.value); }
     if (next.news !== undefined) uniforms.uMix.value.x = next.news;
     if (next.blackout !== undefined) uniforms.uMix.value.y = next.blackout;
