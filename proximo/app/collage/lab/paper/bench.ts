@@ -99,7 +99,7 @@ export function startBench(canvas: HTMLCanvasElement, name: string, query: URLSe
   };
   aim();
   window.addEventListener("resize", aim);
-  void (SCENES[name] ?? SCENES["figures"] as BenchScene)(bench).then((next) => {
+  void Promise.resolve(paper.ready).then(() => (SCENES[name] ?? SCENES["figures"] as BenchScene)(bench)).then((next) => {
     if (!live) return;
     update = next;
     advance(0);

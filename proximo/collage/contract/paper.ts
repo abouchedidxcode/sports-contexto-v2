@@ -175,6 +175,8 @@ export interface PaperKit {
   rewrite(tag: Piece, text: string): void;
   /** A word in letters cut from different magazines. Each letter is its own piece, so they can land one by one. */
   letters(word: string, options: LetterOptions): { object: Object3D; letters: Piece[] };
+  /** Settles when the typefaces of tags and letters are here, or will not come. Nothing has to wait: plates are drawn again when they arrive. */
+  readonly ready?: Promise<void>;
   /** Block lettering for a jersey chest, as an ink texture (franchise codes only). */
   jerseyText(code: string): Texture;
   /** Flying paper. Pooled and capped by quality. */

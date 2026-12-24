@@ -1,37 +1,63 @@
 import { CanvasTexture, LinearFilter, LinearMipmapLinearFilter, NoColorSpace } from "three";
+import { fontOf, whenFacesArrive } from "./faces";
+import type { Face } from "./faces";
 
-/** A picture drawn on a 2D canvas and used as an ink plate: white paper, black ink. */
-export interface Plate { readonly canvas: HTMLCanvasElement; readonly pen: CanvasRenderingContext2D; readonly texture: CanvasTexture }
+export type Pen = CanvasRenderingContext2D;
+export interface Box { x: number; y: number; width: number; height: number }
 
-export function createPlate(width: number, height: number): Plate {
+/** A small picture drawn on a 2D canvas and used as a printing plate. It is drawn again when the typefaces arrive. */
+export interface Plate { readonly texture: CanvasTexture; dispose(): void }
+
+export function createPlate(width: number, height: number, ground: string, paint: (pen: Pen, width: number, height: number) => void): Plate {
   const canvas = document.createElement("canvas");
   canvas.width = Math.max(2, Math.round(width));
   canvas.height = Math.max(2, Math.round(height));
   const pen = canvas.getContext("2d");
   if (!pen) throw new Error("no 2d canvas");
-  pen.fillStyle = "#ffffff";
-  pen.fillRect(0, 0, canvas.width, canvas.height);
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = NoColorSpace;
   texture.generateMipmaps = true;
   texture.minFilter = LinearMipmapLinearFilter;
   texture.magFilter = LinearFilter;
   texture.anisotropy = 4;
-  return { canvas, pen, texture };
+  const draw = (): void => {
+    pen.setTransform(1, 0, 0, 1, 0, 0);
+    pen.fillStyle = ground;
+    pen.fillRect(0, 0, canvas.width, canvas.height);
+    paint(pen, canvas.width, canvas.height);
+    texture.needsUpdate = true;
+  };
+  draw();
+  const forget = whenFacesArrive(draw);
+  return { texture, dispose: () => { forget(); texture.dispose(); } };
 }
 
-/** Write one line as large as the box allows, in the middle. */
-export function writeCentred(plate: Plate, text: string, font: (size: number) => string, box: { x: number; y: number; width: number; height: number }, ink = "#000000"): void {
-  const { pen } = plate;
-  let size = box.height * 1.3;
-  pen.font = font(size);
-  let measured = pen.measureText(text);
-  const tall = (): number => measured.actualBoundingBoxAscent + measured.actualBoundingBoxDescent || size;
-  size *= Math.min(box.width / Math.max(1, measured.width), box.height / tall());
-  pen.font = font(size);
-  measured = pen.measureText(text);
-  pen.fillStyle = ink;
+let ruler: Pen | null = null;
+/** How wide a letter is for its height, in its own typeface. */
+export function proportion(text: string, face: Face): number {
+  ruler ??= document.createElement("canvas").getContext("2d");
+  if (!ruler) return 0.7;
+  ruler.font = fontOf(face, 100);
+  const seen = ruler.measureText(text);
+  const wide = seen.actualBoundingBoxLeft + seen.actualBoundingBoxRight;
+  const high = seen.actualBoundingBoxAscent + seen.actualBoundingBoxDescent;
+  return high > 0 ? wide / high : 0.7;
+}
+
+/** Set the pen so that the text fills the box as far as its proportions allow. Gives the point to write it at, for `textAlign` left. */
+export function fitText(pen: Pen, text: string, face: Face, box: Box): { x: number; y: number; size: number } {
+  pen.textAlign = "left";
   pen.textBaseline = "alphabetic";
-  pen.textAlign = "center";
-  pen.fillText(text, box.x + box.width / 2, box.y + box.height / 2 + (measured.actualBoundingBoxAscent - measured.actualBoundingBoxDescent) / 2);
+  pen.font = fontOf(face, 100);
+  let seen = pen.measureText(text);
+  const wide = Math.max(1, seen.actualBoundingBoxLeft + seen.actualBoundingBoxRight);
+  const high = Math.max(1, seen.actualBoundingBoxAscent + seen.actualBoundingBoxDescent);
+  const size = 100 * Math.min(box.width / wide, box.height / high);
+  pen.font = fontOf(face, size);
+  seen = pen.measureText(text);
+  return {
+    x: box.x + box.width / 2 + (seen.actualBoundingBoxLeft - seen.actualBoundingBoxRight) / 2,
+    y: box.y + box.height / 2 + (seen.actualBoundingBoxAscent - seen.actualBoundingBoxDescent) / 2,
+    size,
+  };
 }

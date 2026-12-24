@@ -7,7 +7,9 @@ import { createFlock } from "./burst/flock";
 import type { Flock } from "./burst/flock";
 import { tapeShape } from "./cut/outline";
 import { SheetStore } from "./cut/store";
-import { createLetters, createTag, jerseyPlate, rewriteTag } from "./letter/words";
+import { loadFaces } from "./letter/faces";
+import { createTag, rewriteTag } from "./letter/tag";
+import { createLetters, jerseyPlate } from "./letter/words";
 import { Halo } from "./light/halo";
 import { createSun, registerCaster } from "./light/sun";
 import type { PressRoom } from "./piece";
@@ -79,6 +81,7 @@ export function createPaperKit(stage: PaperStage): PaperKit {
 
   return {
     shade,
+    ready: loadFaces(),
     piece: (options) => createPiece(room, options),
     cover,
     tear: (options) => createTear(room, options),
@@ -92,7 +95,7 @@ export function createPaperKit(stage: PaperStage): PaperKit {
     jerseyText(code) {
       let plate = plates.get(code);
       if (!plate) { plate = jerseyPlate(code); plates.set(code, plate); }
-      return plate;
+      return plate.texture;
     },
     burst(kind, at, options = {}) {
       let flock = flocks.get(kind);

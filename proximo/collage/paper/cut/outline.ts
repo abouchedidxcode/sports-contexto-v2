@@ -18,6 +18,7 @@ export function rippedSheet(width: number, height: number, torn: readonly Side[]
   const outline: Point[] = [];
   const flags: boolean[] = [];
   const sides: readonly Side[] = ["top", "right", "bottom", "left"];
+  const inwards: Record<Side, Point> = { top: [0, 1], right: [-1, 0], bottom: [0, -1], left: [1, 0] };
   sides.forEach((side, index) => {
     const from = RECTANGLE[index] as Point;
     const to = RECTANGLE[(index + 1) % 4] as Point;
@@ -26,11 +27,15 @@ export function rippedSheet(width: number, height: number, torn: readonly Side[]
     const [length, depth] = flat ? [width, height] : [height, width];
     const steps = Math.min(28, Math.max(4, Math.round(length / (swing * 2.4))));
     const [slow, quick] = [wander(random() * 1e9), wander(random() * 1e9)];
-    const inward: Point = side === "top" ? [0, 1] : side === "right" ? [-1, 0] : side === "bottom" ? [0, -1] : [1, 0];
+    const inward = inwards[side];
+    const before = sides[(index + 3) % 4] as Side;
+    /* Corners never survive a rip on both sides: they come off round. */
+    const round = torn.includes(before) ? swing * (0.7 + random() * 0.6) : 0;
     for (let i = 0; i < steps; i++) {
       const share = i / steps;
       const along = (share * length) / swing;
       const into = ((slow(along / 9) * 0.5 + 0.5) * 0.75 + (quick(along / 3) * 0.5 + 0.5) * 0.25) * (swing / depth);
+      if (i === 0 && round) { const [ax, ay] = inwards[before]; outline.push([from[0] + (inward[0] + ax) * (round / width), from[1] + (inward[1] + ay) * (round / height)]); flags.push(true); continue; }
       outline.push([from[0] + (to[0] - from[0]) * share + inward[0] * into, from[1] + (to[1] - from[1]) * share + inward[1] * into]);
       flags.push(true);
     }

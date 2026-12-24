@@ -15,8 +15,9 @@ import type { Random } from "./seed";
 export const CARD = 0.045;
 const BEVEL = 0.022;
 const BASE: Point = [0.5, 1];
-/** How dark the soft shadow right behind a sheet is. */
+/** How dark the soft shadow right behind a thick card and behind thin paper is. */
 const HALO = 0.62;
+const HALO_THIN = 0.5;
 
 /** Only the kit itself makes these. */
 export interface SheetOptions extends PieceOptions {
@@ -65,7 +66,7 @@ export function createPiece(room: PressRoom, options: SheetOptions): Piece {
   const ripped = torn.length && !options.shape ? rippedSheet(width, height, torn, Math.max(fibre * 1.3, small * 0.06), seed) : null;
   const shape: CutShape = options.shape ?? { aspect: width / height, outline: ripped?.outline ?? RECTANGLE };
   const sizeOf = (wide: number, high: number, from: Point): CutSize => ({
-    width: wide, height: high, origin: from, thickness, flex, bevel: thickness > 0 ? Math.min(BEVEL, high * 0.035) : 0,
+    width: wide, height: high, origin: from, thickness, flex, bevel: thickness > 0 ? Math.min(BEVEL, thickness * 0.5, high * 0.035) : 0,
     ...(ripped ? { fibre, lift: fibre * 0.45, torn: (index: number): boolean => ripped.torn[index] === true } : {}),
   });
   let key: string | null = [options.shape ? keyOf(options.shape) : `sheet-${torn.length ? seed : "plain"}-${width}`, height, origin[0], origin[1], thickness, flex].join("|");
@@ -79,7 +80,7 @@ export function createPiece(room: PressRoom, options: SheetOptions): Piece {
   object.receiveShadow = options.receiveShadow ?? true;
   const dark = casts ? room.sun.casterMaterial(ink.bend) : null;
   if (dark) registerCaster(object, () => sheet.lean, dark);
-  const strength = options.halo ?? (casts && thickness > 0 ? HALO : 0);
+  const strength = options.halo ?? (casts && thickness > 0 ? (thickness < CARD * 0.6 ? HALO_THIN : HALO) : 0);
   const soft: HaloPiece | null = strength > 0 ? { object, bend: ink.bend, half: thickness / 2, strength, lean: () => sheet.lean } : null;
   if (soft) room.halo.add(soft);
   const curl = { across: 0, along: 0, twist: 0 };

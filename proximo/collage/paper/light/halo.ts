@@ -9,7 +9,7 @@ const ROOM = SIDE * SIDE;
 /** Air around a silhouette inside its tile, in world units and as a share of the silhouette, so soft edges never run into the next one. */
 const AIR = 0.075;
 const AIR_SHARE = 0.03;
-/** How soft the edge is and how far it falls away from the light, in world units. */
+/** How soft the edge is and how far it falls away from the light, in world units, behind a thick card. Thin paper lies closer: half of it. */
 const SOFT = 0.03;
 const FALL = 0.042;
 
@@ -26,12 +26,13 @@ void main() {
   mat4 world = modelMatrix * instanceMatrix;
   vec3 light = normalize(pkToLight * mat3(world));
   vec3 p = vec3(box.xy + position.xy * box.zw, 0.0);
-  p.xy -= clamp(light.xy / max(light.z, 0.3), vec2(-2.2), vec2(2.2)) * ${FALL};
+  float thick = mix(0.5, 1.0, smoothstep(0.012, 0.028, place.z));
+  p.xy -= clamp(light.xy / max(light.z, 0.3), vec2(-2.2), vec2(2.2)) * ${FALL} * thick;
   p.z = -place.z;
   vec3 n = vec3(0.0, 0.0, 1.0);
   p = bendBy(curl, p, n);
   vUv = place.xy + position.xy / float(${SIDE});
-  vec2 soft = float(${SOFT}) / box.zw * float(${DOTS});
+  vec2 soft = ${SOFT} * mix(0.75, 1.0, thick) / box.zw * float(${DOTS});
   vSoft = vec3(max(soft, vec2(1.0)) * 0.8 / float(${SIDE * DOTS}), max(log2(min(soft.x, soft.y)), 0.0));
   vStrength = place.w;
   gl_Position = projectionMatrix * viewMatrix * world * vec4(p, 1.0);
