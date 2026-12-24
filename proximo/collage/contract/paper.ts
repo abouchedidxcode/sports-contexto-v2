@@ -1,4 +1,4 @@
-import type { Object3D, Texture, Vector3 } from "three";
+import type { BufferGeometry, Object3D, Texture, Vector3 } from "three";
 import type { Palette } from "./palettes";
 import type { StageClock } from "./engine";
 
@@ -33,6 +33,8 @@ export interface Print {
   slip: number;
   /** 0 to 1, brightens the print when it is chosen, reached or celebrated. */
   lift: number;
+  /** Colour of the ink plate. Default is the ink black of the palettes. */
+  inkTone?: string;
 }
 
 export interface PieceOptions {
@@ -87,6 +89,17 @@ export interface Tear {
   dispose(): void;
 }
 
+/** Paper wrapped over your own geometry. */
+export interface CoverOptions {
+  /** Real size of the whole picture in world units, so fibre and dots come out the right size. */
+  width: number;
+  height: number;
+  back?: Stock;
+  print?: Partial<Print>;
+  castShadow?: boolean;
+  receiveShadow?: boolean;
+}
+
 export interface LetterOptions {
   /** Height of a letter in world units. */
   size: number;
@@ -98,6 +111,11 @@ export type BurstKind = "dust" | "scraps" | "confetti" | "dots";
 export interface PaperKit {
   piece(options: PieceOptions): Piece;
   tear(options: TearOptions): Tear;
+  /**
+   * Print on a shape you built yourself (a court band, a turning page, a hoop). Needs `position`, `normal` and `uv`; `uv` 0 to 1 is the
+   * picture, y up. Paper fibre and dots follow `uv` scaled by `width` and `height` in world units. You keep the geometry and dispose it.
+   */
+  cover(geometry: BufferGeometry, options: CoverOptions): Piece;
   /** A strip of masking tape, origin in the middle. */
   tape(length: number, options?: { width?: number; tint?: string }): Piece;
   /** A torn scrap with handwriting on it, such as "#38". */
