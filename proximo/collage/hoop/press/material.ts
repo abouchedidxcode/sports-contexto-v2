@@ -84,8 +84,8 @@ export interface PressLook {
 export interface PressMaterial {
   readonly material: Material;
   ink(inks: Inks): void;
-  /** Height of the picture in pixels, right before it is drawn. */
-  size(tall: number): void;
+  /** The picture in pixels, right before it is drawn. */
+  size(width: number, height: number): void;
   dispose(): void;
 }
 
@@ -93,7 +93,7 @@ export interface PressMaterial {
 export function pressMaterial(shade: PaperShade | undefined, plates: { fine: Texture; tone: Texture }, look: PressLook): PressMaterial {
   if (!shade) { const plain = new MeshBasicMaterial(); return { material: plain, ink: () => undefined, size: () => undefined, dispose: () => plain.dispose() }; }
   const colours = { uPaper: { value: new Vector3() }, uInk: { value: new Vector3() }, uSpot1: { value: new Vector3() }, uSpot2: { value: new Vector3() }, uDot: { value: new Vector3() }, uShine: { value: new Vector3() } };
-  const pitch = { value: Math.max(look.least, pitchFor(1688)) };
+  const pitch = { value: Math.max(look.least, pitchFor(780, 1688)) };
   const material = new ShaderMaterial({
     uniforms: { ...shade.uniforms, ...colours, uFine: { value: plates.fine }, uTone: { value: plates.tone }, uSheet: { value: new Vector2(SHEET.width, SHEET.height) }, uPlace: { value: new Vector2(...look.place) }, uPitch: pitch, uSlack: { value: look.shaded ? 0.075 : 1000 } },
     vertexShader: VERTEX, fragmentShader: `${shade.glsl}\n${FRAGMENT}`, side: DoubleSide,
@@ -108,7 +108,7 @@ export function pressMaterial(shade: PaperShade | undefined, plates: { fine: Tex
       printColour(inks.dot, colours.uDot.value);
       printColour(inks.shine, colours.uShine.value);
     },
-    size(tall) { pitch.value = Math.max(look.least, pitchFor(tall)); },
+    size(width, height) { pitch.value = Math.max(look.least, pitchFor(width, height)); },
     dispose: () => material.dispose(),
   };
 }

@@ -77,7 +77,7 @@ export const createHoop: CreateHoop = (stage: StageContext): Hoop => {
   net.position.set(0, RIM.y - BOARD_FOOT, -LAYER.board);
   net.renderOrder = NET_ORDER;
   const canvas = new Vector2();
-  const measure: Mesh["onBeforeRender"] = (renderer) => { const tall = renderer.getDrawingBufferSize(canvas).y; for (const press of presses) press.size(tall); };
+  const measure: Mesh["onBeforeRender"] = (renderer) => { renderer.getDrawingBufferSize(canvas); for (const press of presses) press.size(canvas.x, canvas.y); };
   for (const mesh of [boardPrint, standPrint, net]) mesh.onBeforeRender = measure;
   board.add(boardPrint, net);
   stand.add(standPrint);

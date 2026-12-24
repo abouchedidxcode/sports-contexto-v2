@@ -29,7 +29,7 @@ export const createBall: CreateBall = (stage: StageContext): Ball => {
   const face = new Mesh(disc, print.material);
   face.position.z = CARD / 2 + 0.004;
   const canvas = new Vector2();
-  face.onBeforeRender = (renderer) => { print.size(renderer.getDrawingBufferSize(canvas).y); };
+  face.onBeforeRender = (renderer) => { renderer.getDrawingBufferSize(canvas); print.size(canvas.x, canvas.y); };
   const streaks = speedStrokes(paper.shade, BALL_RADIUS);
   const trail = new Mesh(streaks.geometry, streaks.material);
   trail.position.z = -CARD;

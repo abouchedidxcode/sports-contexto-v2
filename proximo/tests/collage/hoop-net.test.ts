@@ -92,9 +92,10 @@ describe("boards", () => {
   });
 
   it("print in dots that a window can show, and never finer than the approved picture", () => {
-    expect(pitchFor(1688)).toBeCloseTo(0.0327, 3);
-    expect(pitchFor(400)).toBe(0.056);
-    expect(pitchFor(9000)).toBe(0.026);
+    expect(pitchFor(780, 1688)).toBeCloseTo(0.0314, 3);
+    expect(pitchFor(1440, 900)).toBeCloseTo(0.0478, 3);
+    expect(pitchFor(300, 400)).toBe(0.056);
+    expect(pitchFor(1170, 2532)).toBe(0.026);
   });
 });
 

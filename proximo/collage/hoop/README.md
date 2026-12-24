@@ -5,7 +5,7 @@
 | File | What is in it |
 |---|---|
 | `index.ts` | Puts the layers together. `dress`, `rise`, `swish`, `rattle`, `pull`. |
-| `measures.ts` | Sizes and depths of the layers, read off the approved picture. |
+| `measures.ts` | Sizes and depths of the layers, read off the approved picture. `sightFor`: a phone looks into the ring from higher up than a wide window, so ring and board are drawn a little differently for each. Chosen in `dress`. |
 | `models.ts` | What is different from round to round, besides the board: tower, foot, net, inks. |
 | `springs.ts` | The spring under the ring, the board and the tower. |
 | `drawing/` | The pictures: seven boards, the plate, the stand, the paper rays of the final. World units, y up. |
@@ -20,5 +20,5 @@
 
 The ball needs no help to fall through: it is solid, ring and net are see-through and write no depth, so the front of the net lies over it and the back behind it.
 
-Change a drawing in `drawing/`, look at it on `/collage/lab/hoop?round=4&view=goal`, then in its place on `/collage/lab/world`.
+Change a drawing in `drawing/`, look at it on `/collage/lab/hoop?round=4&view=goal`, then in its place on `/collage/lab/hoop?round=4&view=play&place=1`, which is the page of the round without the book around it.
 Everything is drawn again in `dress` (11 to 24 ms). While nothing moves nothing is written and the stage may rest.

@@ -82,8 +82,8 @@ export interface NetInks { paper: string; ink: string; rope: string; rim: string
 export interface NetMaterial {
   readonly material: Material;
   ink(inks: NetInks): void;
-  /** Height of the picture in pixels, right before it is drawn. */
-  size(tall: number): void;
+  /** The picture in pixels, right before it is drawn. */
+  size(width: number, height: number): void;
   dispose(): void;
 }
 
@@ -100,7 +100,7 @@ export function netMaterial(shade: PaperShade | undefined): NetMaterial {
       printColour(inks.rim, colours.uSpot.value);
       colours.uChain.value = inks.chain ? 1 : 0;
     },
-    size(tall) { colours.uTall.value = tall; },
+    size(_width, height) { colours.uTall.value = height; },
     dispose: () => material.dispose(),
   };
 }

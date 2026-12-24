@@ -58,13 +58,13 @@ void main() {
 /** The dots on the ball are finer than on the board, it is so much smaller. */
 const DOTS = 0.84;
 
-export interface BallPrint { readonly material: Material; readonly turn: Matrix3; ink(palette: Palette): void; size(tall: number): void; dispose(): void }
+export interface BallPrint { readonly material: Material; readonly turn: Matrix3; ink(palette: Palette): void; size(width: number, height: number): void; dispose(): void }
 
 export function ballPrint(shade: PaperShade | undefined, radius: number): BallPrint {
   const turn = new Matrix3();
   if (!shade) { const plain = new MeshBasicMaterial(); return { material: plain, turn, ink: () => undefined, size: () => undefined, dispose: () => plain.dispose() }; }
   const colours = { uPaper: { value: new Vector3() }, uInk: { value: new Vector3() }, uSpot: { value: new Vector3() } };
-  const pitch = { value: DOTS * pitchFor(1688) };
+  const pitch = { value: DOTS * pitchFor(780, 1688) };
   const material = new ShaderMaterial({ uniforms: { ...shade.uniforms, ...colours, uPitch: pitch, uTurn: { value: turn }, uRadius: { value: radius }, uPlace: { value: [5.3, 1.7] } }, vertexShader: VERTEX, fragmentShader: `${shade.glsl}\n${FRAGMENT}` });
   return {
     material, turn,
@@ -73,7 +73,7 @@ export function ballPrint(shade: PaperShade | undefined, radius: number): BallPr
       printColour(palette.ink, colours.uInk.value);
       printColour(ORANGE, colours.uSpot.value);
     },
-    size(tall) { pitch.value = DOTS * pitchFor(tall); },
+    size(width, height) { pitch.value = DOTS * pitchFor(width, height); },
     dispose: () => material.dispose(),
   };
 }
