@@ -1,10 +1,11 @@
 import {
-  Camera, Color, DepthTexture, DoubleSide, GLSL3, LinearMipmapLinearFilter, Mesh, NoBlending, PlaneGeometry, RawShaderMaterial, Vector4, WebGLRenderTarget,
+  Camera, Color, DepthTexture, DoubleSide, GLSL3, LinearMipmapLinearFilter, Mesh, NoBlending, PlaneGeometry, RawShaderMaterial, Scene, Vector4, WebGLRenderTarget,
 } from "three";
 import type { CreateFigureFactory, Figure, FigurePicture, Paint, Rig, Vec3 } from "../contract/figure";
 import type { Point } from "../contract/paper";
 import { borderFor, boxFor, Scissors, type Box } from "./cut";
 import { girthOf } from "../moves/bones";
+import { copyRig, openRig, type OpenRig } from "../moves/rig";
 import { body } from "./body";
 import { eras } from "./gear";
 import { Loft } from "./loft";
@@ -49,10 +50,13 @@ export const createFigureFactory: CreateFigureFactory = ({renderer}) => {
     uniforms:{ dye:{value:null}, raw:{value:null}, depths:{value:null}, lineSize:{value:[0,0]} },
   }));
   model.frustumCulled = quad.frustumCulled = false;
+  const warm = new Scene().add(shadow,model,quad);
+  const ready=renderer.compileAsync(warm,camera).then(():void=>{ warm.clear(); });
   const negatives = new Map<string,WebGLRenderTarget>();
   const live = new Map<Figure,()=>void>();
 
   function expose(box:Box,paint:Paint,negative:WebGLRenderTarget,output:WebGLRenderTarget,weight:number): void {
+    const face=renderer.getActiveCubeFace(),level=renderer.getActiveMipmapLevel();
     const oldTarget=renderer.getRenderTarget(), auto=renderer.autoClear, alpha=renderer.getClearAlpha();
     renderer.getClearColor(saved);
     try {
@@ -78,20 +82,21 @@ export const createFigureFactory: CreateFigureFactory = ({renderer}) => {
       renderer.setRenderTarget(output);
       renderer.render(quad,camera);
     } finally {
-      renderer.setRenderTarget(oldTarget);
+      renderer.setRenderTarget(oldTarget,face,level);
       renderer.setClearColor(saved,alpha);
       renderer.autoClear=auto;
     }
   }
 
   return {
-    ready: Promise.resolve(),
+    ready,
     figure(look,bones,paint,detail="court"): Figure {
       const [width,height]=sizes[detail];
       if(!negatives.has(detail)) negatives.set(detail,new WebGLRenderTarget(width,height,{count:2,depthTexture:new DepthTexture(width,height)}));
       const target = new WebGLRenderTarget(width,height,{count:2,depthBuffer:false,generateMipmaps:true,minFilter:LinearMipmapLinearFilter});
       const type=lettering(paint.code);
-      let last: Rig | undefined;
+      const last=openRig(undefined,bones);
+      let printed=false;
       const figure: Figure = {
         look,bones,
         print(rig): FigurePicture {
@@ -102,13 +107,16 @@ export const createFigureFactory: CreateFigureFactory = ({renderer}) => {
           const shape=scissors.cut(loft,box,border);
           model.material.uniforms.typeMask!.value=type;
           expose(box,paint,negatives.get(detail)!,target,border*(detail==="hero"?.135:detail==="court"?.164:.19));
-          last=rig;
+          // The moves solver is allowed to overwrite the same rig on its next step.
+          // Save a private pose for context restoration, without per-frame allocations.
+          if(last!==rig) copyRig(rig as OpenRig,last);
+          printed=true;
           return {shape,width:box.width,height:box.height,origin:[-box.left/box.width,1+box.bottom/box.height],
             anchors:anchors(rig,box),flats:target.textures[0]!,ink:target.textures[1]!};
         },
         dispose(): void { live.delete(figure); target.dispose(); type.dispose(); },
       };
-      live.set(figure,(): void=>{ if(last) figure.print(last); });
+      live.set(figure,(): void=>{ if(printed) figure.print(last); });
       return figure;
     },
     restore(): void { for(const rebuild of live.values()) rebuild(); },

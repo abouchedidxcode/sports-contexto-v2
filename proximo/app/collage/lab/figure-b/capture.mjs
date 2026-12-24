@@ -25,11 +25,7 @@ try {
       await page.route(url,route=>route.fulfill({status:200,contentType:"text/html",body:"<!doctype html><canvas></canvas>"}));
       await page.route("**/collage/faces/**",async route=>{
         const path=new URL(route.request().url()).pathname;
-        let bytes=await readFile("public"+path).catch(()=>null);
-        if(!bytes&&!contest&&path.endsWith("faces.json")){
-          const built=JSON.parse(await readFile("../../art-src/faces/work/built.json","utf8"));
-          bytes=JSON.stringify({v:"interim",items:Object.fromEntries(Object.values(built).map(([id,row])=>[id,row]))});
-        }
+        const bytes=await readFile("public"+path).catch(()=>null);
         await route.fulfill({status:200,contentType:path.endsWith(".json")?"application/json":"image/webp",body:bytes??"null"});
       });
       await page.goto(url);
@@ -38,7 +34,9 @@ try {
       const canvas=page.locator('canvas[data-ready="yes"]');
       await canvas.waitFor({timeout:45000});
       process.stdout.write(name+" photos "+await canvas.getAttribute("data-photos")+"\n");
-      if(name==="cost"){
+      if(name==="checks"){
+        process.stdout.write(await canvas.getAttribute("data-checks")+"\n");
+      }else if(name==="cost"){
         const result=JSON.parse(await canvas.getAttribute("data-cost"));
         const out=await build({entryPoints:["collage/figure-b/index.ts"],external:["three"],bundle:true,format:"esm",minify:true,write:false});
         const source=out.outputFiles[0].contents;

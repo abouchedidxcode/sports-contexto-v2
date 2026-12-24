@@ -11,6 +11,8 @@ const roster:Entry[]=[
   ["yao-ming",90,310,"HOU","baggy","post",["kneePads"]],
   ["manute-bol",91,200,"WAS","short","tower",["longSocks"]],
   ["james-harden",77,220,"HOU","slim","handler",["armSleeve"]],
+  ["dikembe-mutombo",86,245,"DEN","loose","tower",["kneePads"]],
+  ["gary-payton",76,180,"SEA","loose","stopper",["wristbands"]],
 ];
 export function model(i:number):{look:Look;paint:Paint}{
   const [id,height,weight,code,cut,style,gear]=roster[i]!;
