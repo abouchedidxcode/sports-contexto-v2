@@ -13,7 +13,7 @@
 
 .cg-guesses { color: var(--on-news); }
 .cg-guesses-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding-bottom: 7px; border-bottom: 4px solid var(--on-news); }
-.cg-guesses-title { font-size: 27px; line-height: .9; font-weight: 880; font-stretch: 84%; letter-spacing: -.014em; }
+.cg-guesses-title { white-space: nowrap; font-size: 27px; line-height: .9; font-weight: 880; font-stretch: 84%; letter-spacing: -.014em; }
 .cg-guesses-title b { font: 620 .84em/1 var(--hand); font-variation-settings: "BNCE" 24; }
 .cg-sort { display: flex; margin: -12px -8px -12px 0; }
 .cg-sort button { min-height: 44px; padding: 0 9px; font-size: 14.5px; font-weight: 640; color: var(--soft); text-decoration: none; }
@@ -25,10 +25,12 @@
 .cg-line-rank[data-long] { font-size: 16.5px; width: 3.63em; }
 .cg-line-words { flex: 1; min-width: 0; }
 .cg-line-name { display: block; font-size: 17px; line-height: 1.1; font-weight: 740; font-stretch: 90%; }
-.cg-line-why { display: block; margin-top: 2px; font-size: 13.5px; line-height: 1.2; font-weight: 580; }
+.cg-line-why { display: block; margin-top: 2px; font-size: 13.5px; line-height: 1.2; font-weight: 580; font-stretch: 91%; }
+.cg-line-why b { font-weight: 740; }
 .cg-line-why .term-weak { color: var(--soft); }
 .cg-line .cg-match { margin-top: 3px; }
 .cg-line-zone { flex: none; font-size: 13px; font-weight: 640; color: var(--soft); }
 .cg-line.is-latest .cg-line-name { font-weight: 850; }
-.cg-line.is-latest .cg-line-rank { position: relative; z-index: 0; }
-.cg-line.is-latest .cg-line-rank::before { content: ""; position: absolute; z-index: -1; left: -5px; top: -5px; width: calc(100% - 8px); height: calc(100% + 9px); background: var(--top); clip-path: polygon(2% 12%, 97% 0, 100% 86%, 4% 100%); }
+.cg-line.is-pointed .cg-line-button { background: rgba(255, 250, 240, .5); }
+.cg-line.is-latest .cg-line-rank span { position: relative; z-index: 0; }
+.cg-line.is-latest .cg-line-rank span::before { content: ""; position: absolute; z-index: -1; inset: -4px -6px -4px -5px; background: var(--top); clip-path: polygon(2% 12%, 97% 0, 100% 86%, 4% 100%); }

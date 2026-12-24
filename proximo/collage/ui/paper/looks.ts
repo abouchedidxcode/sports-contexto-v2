@@ -23,8 +23,8 @@ export interface TapeSpot { corner: "tl" | "tr" | "bl" | "br" | "top"; long?: nu
 
 /** What a piece of paper looks like. The painter for each kind is in `painters`. */
 export type Look =
-  /** The big cream sheet the game is played on. */
-  | { kind: "panel"; tape?: readonly TapeSpot[]; staples?: boolean; bottom?: "torn" | "flush" }
+  /** The big sheet along the bottom, cream unless told otherwise. */
+  | { kind: "panel"; tone?: ToneName; tape?: readonly TapeSpot[]; staples?: boolean; bottom?: "torn" | "flush" }
   /** A strip that comes out of one side of the window. */
   | { kind: "strip"; from?: "top" | "right"; tone?: ToneName }
   /** A torn scrap in any colour. `hug` follows the lines of its text. */

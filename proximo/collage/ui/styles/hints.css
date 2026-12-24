@@ -9,7 +9,7 @@
 .cg-basics-word [data-line] { display: table; margin: 0 auto; }
 .cg-basics[data-lines="1"] .cg-basics-word { font-size: 31px; }
 .cg-basics[data-lines="3"] .cg-basics-word { font-size: 20px; }
-.cg-basics-years { display: block; margin: -4px 0 0 9px; padding: 5px 10px; font-size: 12.5px; line-height: 14px; font-weight: 680; color: var(--on-cream); white-space: nowrap; }
+.cg-basics-years { display: block; margin: 1px 0 0 9px; padding: 5px 10px; font-size: 12.5px; line-height: 14px; font-weight: 680; color: var(--on-cream); white-space: nowrap; }
 .cg-teams { display: block; padding: 12px 11px 10px; }
 .cg-teams-row { display: grid; grid-template-columns: repeat(var(--row), auto); gap: 5px 3px; place-items: center; }
 .cg-teams-since { display: block; margin: -2px 0 3px 2px; font-size: 12.5px; line-height: 14px; font-weight: 700; color: var(--soft); }

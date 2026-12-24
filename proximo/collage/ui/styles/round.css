@@ -37,6 +37,9 @@
 .cg-worth b { font: inherit; font-weight: 760; }
 .cg-worth small { display: block; margin-top: 2px; font-size: 11.5px; line-height: 13px; font-weight: 600; color: var(--soft); }
 
+/* Sound and menu, the same corner on every screen. */
+.cg-corner { position: absolute; z-index: 7; top: calc(8px + var(--safe-top)); right: calc(10px + var(--safe-right)); }
+.cg-ui[data-shape="wide"] .cg-corner { top: 14px; right: 18px; }
 .cg-switches { display: flex; gap: 4px; pointer-events: auto; animation: cg-slap 280ms var(--out) 60ms backwards; }
 .cg-switch { display: grid; place-items: center; width: 44px; height: 44px; color: var(--on-cream); }
 
@@ -65,7 +68,7 @@
 .cg-input::placeholder { color: var(--on-cream); opacity: 1; }
 .cg-input:not(:placeholder-shown) { font-size: 26px; }
 .cg-ui .cg-input:focus-visible { outline: none; box-shadow: none; }
-.cg-input:focus::placeholder { opacity: .5; }
+.cg-input:focus::placeholder { opacity: .66; }
 .cg-slot:focus-within::after { content: ""; position: absolute; inset: 2px; border: 3px solid var(--on-cream); pointer-events: none; }
 
 .cg-moves { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 13px; }

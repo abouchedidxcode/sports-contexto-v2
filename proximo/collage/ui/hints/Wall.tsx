@@ -12,8 +12,8 @@ export const Wall = memo(function Wall({ hints, sizes, onOpen, children, switche
   hints: readonly HintResult[]; sizes: ClipSizes; onOpen: (level: number) => void;
   /** The clock, first thing on the left. */
   children: React.ReactNode;
-  /** Sound and menu, first thing on the right. */
-  switches: React.ReactNode;
+  /** Sound and menu, first thing on the right. Wide windows keep them in the corner instead. */
+  switches?: React.ReactNode;
 }): React.ReactElement {
   const { play } = useTools();
   const seen = useRef(hints.length);

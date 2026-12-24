@@ -10,11 +10,20 @@
 @keyframes cg-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes cg-gone { to { opacity: 0; } }
 @keyframes cg-drop { to { opacity: 0; transform: translateY(var(--to-y, 70px)) rotate(var(--spin, 1.5deg)); } }
+@keyframes cg-sink { to { transform: translateY(104%); } }
+@keyframes cg-shove { to { transform: translateX(104%); } }
 @keyframes cg-lift { to { transform: translateY(-115%); } }
 @keyframes cg-peel { 30% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--to-x, -46px), -18px) rotate(var(--spin, -14deg)) scale(1.06); } }
 @keyframes cg-swipe { from { transform: translateX(-101%); } to { transform: none; } }
 /* Held on twos, the way paper trembles in stop motion. */
 @keyframes cg-tremble { 0%, 100% { transform: none; } 25% { transform: translate(.5px, -.4px) rotate(.5deg); } 50% { transform: translate(-.6px, .3px) rotate(-.45deg); } 75% { transform: translate(.3px, .5px) rotate(.3deg); } }
+
+/* The page of a round comes apart in the order it was put together, and is gone before the next thing needs the room. */
+[data-leaving] .cg-strip { animation: cg-lift 210ms cubic-bezier(.5, 0, .75, 0) forwards; }
+[data-leaving] .cg-dock { animation: cg-sink 220ms cubic-bezier(.5, 0, .75, 0) forwards; }
+[data-leaving] .cg-side.is-left > * { animation: cg-peel 220ms ease-in forwards; }
+[data-leaving] .cg-side.is-right > * { animation: cg-peel 220ms ease-in forwards; --to-x: 46px; --spin: 13deg; }
+[data-leaving] .cg-column { animation: cg-shove 220ms cubic-bezier(.5, 0, .75, 0) forwards; }
 
 /* A press answers in the same frame and lets go a little slower. */
 .cg-press { transition: transform 150ms var(--out), opacity 120ms linear; }

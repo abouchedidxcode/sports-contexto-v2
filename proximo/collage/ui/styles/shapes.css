@@ -3,7 +3,7 @@
   .cg-ui[data-shape="tall"] .cg-round { --strip: 74px; }
   .cg-ui[data-shape="tall"] .cg-side { transform: scale(.84); transform-origin: 0 0; }
   .cg-ui[data-shape="tall"] .cg-side.is-right { transform-origin: 100% 0; }
-  .cg-ui[data-shape="tall"] .cg-switches { scale: 1.19; transform-origin: 100% 0; margin-bottom: 9px; }
+  .cg-ui[data-shape="tall"] .cg-side .cg-switches { scale: 1.19; transform-origin: 100% 0; margin-bottom: 9px; }
   .cg-ui[data-shape="tall"] .cg-panel { padding-top: 21px; }
   .cg-ui[data-shape="tall"] .cg-search { margin-top: 9px; }
   .cg-ui[data-shape="tall"] .cg-slot { height: 52px; }
@@ -12,7 +12,7 @@
 }
 @media (max-height: 660px) and (max-width: 899px) {
   .cg-ui[data-shape="tall"]:not([data-keyboard]) .cg-side { transform: scale(.72); }
-  .cg-ui[data-shape="tall"]:not([data-keyboard]) .cg-switches { scale: 1.39; margin-bottom: 18px; }
+  .cg-ui[data-shape="tall"]:not([data-keyboard]) .cg-side .cg-switches { scale: 1.39; margin-bottom: 18px; }
 }
 @media (max-width: 374px) {
   .cg-strip-paper { padding-left: 8px; padding-right: 8px; }
@@ -25,7 +25,7 @@
 .cg-ui[data-keyboard] .cg-side { top: calc(5px + var(--safe-top)); }
 .cg-ui[data-keyboard] .cg-side.is-left { transform: scale(.7); transform-origin: 0 0; }
 .cg-ui[data-keyboard] .cg-side.is-right { transform: scale(.7); transform-origin: 100% 0; }
-.cg-ui[data-keyboard] .cg-switches { scale: 1.43; transform-origin: 100% 0; margin-bottom: 21px; }
+.cg-ui[data-keyboard] .cg-side .cg-switches { scale: 1.43; transform-origin: 100% 0; margin-bottom: 21px; }
 .cg-ui[data-keyboard] .cg-dock { padding-top: 0; }
 .cg-ui[data-keyboard] .cg-panel { margin: 0; padding: 18px 13px 7px; }
 .cg-ui[data-keyboard] .cg-clue { order: 1; }
@@ -47,7 +47,7 @@
 .cg-ui[data-shape="low"] .cg-strip-place { right: var(--dock); }
 .cg-ui[data-shape="low"] .cg-side { transform: scale(.7); transform-origin: 0 0; }
 .cg-ui[data-shape="low"] .cg-side.is-right { right: calc(var(--dock) + 6px); transform-origin: 100% 0; }
-.cg-ui[data-shape="low"] .cg-switches { scale: 1.43; transform-origin: 100% 0; margin-bottom: 21px; }
+.cg-ui[data-shape="low"] .cg-side .cg-switches { scale: 1.43; transform-origin: 100% 0; margin-bottom: 21px; }
 .cg-ui[data-shape="low"] .cg-dock { left: auto; top: 0; width: var(--dock); padding: 0; }
 .cg-ui[data-shape="low"] .cg-panel { justify-content: flex-end; height: 100%; margin: 0; padding: 14px calc(16px + var(--safe-right)) calc(12px + var(--safe-bottom)) 22px; }
 .cg-ui[data-shape="low"] .cg-clue { order: 1; margin-bottom: auto; }

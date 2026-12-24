@@ -12,7 +12,7 @@ const FULL = chain.state as unknown as GauntletState & { rounds: Recorded[] };
 export const ITEMS = chain.items as unknown as SearchItem[];
 const METAS = roundMeta();
 const INFO: GauntletInfo = { ref: { mode: "daily", n: 412 }, number: 412, date: "2026-12-24", rounds: chain.rounds, hintCount: 4, shotClockSeconds: 24, nextResetIso: null };
-const STATS: Stats = { completed: 23, streak: 6, bestScore: 1180, scored: 23, totalScore: 16_740, grades: { ROTATION: 4, STARTER: 8, "ALL-STAR": 9, "THOUSAND CLUB": 2 } } as unknown as Stats;
+const STATS: Stats = { completed: 23, lastCompletedDaily: 411, streak: 6, bestScore: 1180, scored: 23, totalScore: 16_740, grades: { ROTATION: 4, STARTER: 8, "ALL-STAR": 9, "THOUSAND CLUB": 2 } } as unknown as Stats;
 
 const wholeNumber = (query: URLSearchParams, name: string, otherwise: number): number => (query.has(name) ? Number(query.get(name)) : otherwise);
 

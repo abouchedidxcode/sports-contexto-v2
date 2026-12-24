@@ -19,20 +19,23 @@ export interface GuessListProps {
   titled?: "h2" | "h3";
 }
 
-function Line({ guess, latest, open, onOpen }: { guess: GuessResult; latest: boolean; open: boolean; onOpen: () => void }): React.ReactElement {
+interface LineProps { guess: GuessResult; latest: boolean; pointed: boolean; roomy: boolean; onOpen: () => void }
+
+function Line({ guess, latest, pointed, roomy, onOpen }: LineProps): React.ReactElement {
+  const open = roomy || latest || pointed;
   const line = useRef<HTMLLIElement>(null);
-  useEffect(() => { if (open) line.current?.scrollIntoView({ block: "nearest" }); }, [open]);
+  useEffect(() => { if (latest || pointed) line.current?.scrollIntoView({ block: "nearest" }); }, [latest, pointed]);
   const fits = fitsLine(guess);
   return (
-    <li ref={line} className={`cg-line${latest ? " is-latest" : ""}${open ? " is-open" : ""}`} data-testid={TEST_ID.guessRow}>
-      <button type="button" className="cg-line-button" aria-expanded={open} onClick={onOpen}>
-        <b className="cg-line-rank" data-long={guess.rank >= 1000 || undefined}>{rankText(guess.rank)}</b>
+    <li ref={line} className={`cg-line${latest ? " is-latest" : ""}${pointed ? " is-pointed" : ""}`} data-testid={TEST_ID.guessRow}>
+      <button type="button" className="cg-line-button" aria-expanded={roomy ? undefined : open} aria-pressed={roomy ? pointed : undefined} onClick={onOpen}>
+        <b className="cg-line-rank" data-long={guess.rank >= 1000 || undefined}><span>{rankText(guess.rank)}</span></b>
         <span className="cg-line-words">
           <span className="cg-line-name">{guess.guessName}</span>
-          {open && <span className="cg-line-why"><Terms terms={reasonTerms(whyText(guess))} /></span>}
+          {open && <span className="cg-line-why">{roomy && <><b>{zoneText(guess)}</b> · </>}<Terms terms={reasonTerms(whyText(guess))} /></span>}
           {open && fits && <span className="cg-match"><Mark name="check" size={14} />{fits}</span>}
         </span>
-        <span className="cg-line-zone">{zoneText(guess)}</span>
+        {!roomy && <span className="cg-line-zone">{zoneText(guess)}</span>}
       </button>
     </li>
   );
@@ -55,7 +58,7 @@ export const GuessList = memo(function GuessList({ guesses, latestId, focused, r
       </div>
       <ol className="cg-lines">
         {inOrder(guesses, order).map((guess) => (
-          <Line key={guess.guessId} guess={guess} latest={guess.guessId === latestId} open={roomy || guess.guessId === latestId || guess.guessId === focused} onOpen={() => toggle(guess)} />
+          <Line key={guess.guessId} guess={guess} latest={guess.guessId === latestId} pointed={guess.guessId === focused} roomy={roomy} onOpen={() => toggle(guess)} />
         ))}
       </ol>
     </section>

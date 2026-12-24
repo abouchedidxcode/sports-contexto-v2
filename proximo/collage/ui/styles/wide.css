@@ -27,29 +27,30 @@
 .cg-ui[data-shape="wide"] .is-slip .cg-fact-words { font-size: 16px; }
 .cg-ui[data-shape="wide"] .cg-hint-plain { max-width: 230px; font-size: 17px; }
 .cg-ui[data-shape="wide"] .cg-switch { width: 50px; height: 50px; }
-.cg-ui[data-shape="wide"] .cg-switches { position: fixed; z-index: 6; top: 14px; right: 18px; gap: 7px; }
+.cg-ui[data-shape="wide"] .cg-switches { gap: 7px; }
 
 .cg-ui[data-shape="wide"] .cg-dock { right: var(--column); padding: 0 24px; }
-.cg-ui[data-shape="wide"] .cg-panel { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px 20px; width: min(100%, 880px); margin: 0 auto; padding: 26px 34px 24px; }
-.cg-ui[data-shape="wide"] .cg-clue { grid-column: 1 / -1; }
-.cg-ui[data-shape="wide"] .cg-search { margin: 0; }
-.cg-ui[data-shape="wide"] .cg-moves { margin: 0; gap: 16px; }
-.cg-ui[data-shape="wide"] .cg-slot { height: 68px; }
-.cg-ui[data-shape="wide"] .cg-input { font-size: clamp(28px, 2.7vw, 38px); }
+/* The clue on the left, what you do about it on the right. The names rise over the court and never cover the clue. */
+.cg-ui[data-shape="wide"] .cg-panel { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); align-items: center; gap: 13px 30px; width: min(100%, 860px); margin: 0 auto; padding: 27px 32px 22px 36px; }
+.cg-ui[data-shape="wide"] .cg-clue { grid-column: 1; grid-row: 1 / span 2; }
+.cg-ui[data-shape="wide"] .cg-search { grid-column: 2; grid-row: 1; margin: 0; }
+.cg-ui[data-shape="wide"] .cg-moves { grid-column: 2; grid-row: 2; margin: 0; gap: 16px; }
+.cg-ui[data-shape="wide"] .cg-slot { height: 66px; }
+.cg-ui[data-shape="wide"] .cg-input { font-size: clamp(28px, 2.7vw, 37px); }
 .cg-ui[data-shape="wide"] .cg-input:not(:placeholder-shown) { font-size: clamp(25px, 2.3vw, 32px); }
-.cg-ui[data-shape="wide"] .cg-pass { height: 54px; min-width: 98px; font-size: 20px; }
-.cg-ui[data-shape="wide"] .cg-reveal { flex: none; width: clamp(204px, 17vw, 244px); }
-.cg-ui[data-shape="wide"] .cg-reveal-button { height: 80px; }
+.cg-ui[data-shape="wide"] .cg-pass { height: 52px; min-width: 96px; font-size: 20px; }
+.cg-ui[data-shape="wide"] .cg-reveal { flex: 1; max-width: 262px; }
+.cg-ui[data-shape="wide"] .cg-reveal-button { height: 76px; }
 .cg-ui[data-shape="wide"] .cg-reveal-words { font-size: clamp(21px, 1.75vw, 25px); }
 .cg-ui[data-shape="wide"] .cg-kicker { font-size: 17px; }
-.cg-ui[data-shape="wide"] .cg-clue-first { font-size: 34px; }
-.cg-ui[data-shape="wide"] .cg-clue-pointer { font-size: 18px; }
-.cg-ui[data-shape="wide"] :is(.cg-clue-line, .cg-link-words) { font-size: 21px; line-height: 25px; }
-.cg-ui[data-shape="wide"] .cg-link-note { display: inline; font-size: 16px; }
-.cg-ui[data-shape="wide"] .cg-link-also { display: inline; margin-right: 8px; font-size: 16px; }
-.cg-ui[data-shape="wide"] .cg-links[data-count="2"] { grid-template-columns: 1fr 1fr; gap: 18px; }
-.cg-ui[data-shape="wide"] .cg-links[data-count="2"] .cg-link-words { font-size: 18px; line-height: 21px; }
-.cg-ui[data-shape="wide"] .cg-links[data-count="2"] :is(.cg-link-note, .cg-link-also) { display: block; font-size: 14.5px; line-height: 18px; }
+.cg-ui[data-shape="wide"] :is(.cg-clue-line, .cg-link-words) { font-size: 22px; line-height: 25px; }
+.cg-ui[data-shape="wide"] .cg-clue-line { margin-top: 5px; }
+.cg-ui[data-shape="wide"] .cg-links { margin-top: 4px; gap: 9px; }
+.cg-ui[data-shape="wide"] .cg-link { gap: 12px; }
+.cg-ui[data-shape="wide"] .cg-link-note { margin-top: 3px; font-size: 16px; line-height: 20px; }
+.cg-ui[data-shape="wide"] .cg-link-also { font-size: 15px; }
+.cg-ui[data-shape="wide"] .cg-links[data-count="2"] .cg-link-words { font-size: 18px; line-height: 20px; }
+.cg-ui[data-shape="wide"] .cg-links[data-count="2"] .cg-link-note { margin-top: 0; font-size: 14px; line-height: 17px; }
 .cg-ui[data-shape="wide"] .cg-suggestion { height: 50px; }
 .cg-ui[data-shape="wide"] .cg-suggestion-name { font-size: 20px; }
 .cg-ui[data-shape="wide"] .cg-suggestion-sub { font-size: 14.5px; }
@@ -57,8 +58,10 @@
 .cg-ui[data-shape="wide"] .cg-column { position: absolute; z-index: 3; top: 78px; right: 0; bottom: 26px; display: block; width: var(--column); animation: cg-rise 360ms var(--out) 160ms backwards; --from-y: 60px; pointer-events: none; }
 .cg-column-paper { max-height: 100%; padding: 24px 20px 24px 24px; pointer-events: auto; color: var(--on-news); }
 .cg-column .cg-guesses { display: flex; flex-direction: column; max-height: calc(100vh - 160px); }
+@media (max-width: 1240px) { .cg-column .cg-guesses-title { font-size: 23px; } .cg-column .cg-sort button { padding: 0 7px; font-size: 13.5px; } }
 .cg-column-empty { font-size: 18px; line-height: 1.24; font-weight: 640; text-wrap: balance; }
-.cg-column .cg-line-zone { font-size: 13px; }
+.cg-column .cg-line-name { font-size: 18.5px; }
+.cg-column .cg-line-why { font-size: 14px; }
 
 /* Laptops and tablets on their side have less height for the same wall. */
 @media (max-height: 820px) {

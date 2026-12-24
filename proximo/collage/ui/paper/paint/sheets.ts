@@ -11,7 +11,7 @@ export function panel(job: Job, look: Extract<Look, { kind: "panel" }>): void {
   const flush = look.bottom !== "torn";
   const height = flush ? job.height + 16 : job.height;
   const corners: Spot[] = [[1, 3], [job.width - 2, 1], [job.width, height], [0, height]];
-  press(job.back, job.scale, { width: job.width, height }, paper(job, { corners, kinds: ["torn", "torn", flush ? "flush" : "torn", "torn"], tint: job.theme.cream.paper, tear: { depth: 10, fibre: 5.4 }, lift: 1.5, age: 1, creases: 2 }));
+  press(job.back, job.scale, { width: job.width, height }, paper(job, { corners, kinds: ["torn", "torn", flush ? "flush" : "torn", "torn"], tint: toneOf(job.theme, look.tone ?? "cream").paper, tear: { depth: 10, fibre: 5.4 }, lift: 1.5, age: 1, creases: 2 }));
   if (look.staples) {
     staple(job.back, [15, 15], -45, job.scale);
     staple(job.back, [job.width - 16, 14], 45, job.scale);

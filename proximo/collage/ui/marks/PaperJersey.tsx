@@ -1,5 +1,5 @@
 import { memo, useId } from "react";
-import { franchiseJersey } from "@/components/arcade/jerseyTrim";
+import { franchiseJersey, type JerseyColors } from "@/components/arcade/jerseyTrim";
 import { layOut } from "@/components/arcade/jerseyLettering";
 import { contrast, mix } from "../paper/ink";
 
@@ -10,12 +10,23 @@ const ARMS = "M19 4Q18 16.4 9 20.6M45 4Q46 16.4 55 20.6";
 const CAP: Readonly<Record<number, number>> = { 1: 2.3, 2: 1.95, 3: 1.62 };
 const CHEST_WIDTH = 37;
 const INK = "#17120f";
+const NEWSPRINT: JerseyColors = { body: "#b9ad94", trim: "#17120f", trim2: "#ddd0b4" };
+
+export interface PaperJerseyProps {
+  /** The site's code of the team, for its colours. */
+  team: string;
+  label: string;
+  size?: number;
+  /** Newsprint, for a passed player. */
+  grey?: boolean;
+  /** Other colours than the team's, for a player dressed by hand. */
+  colours?: JerseyColors;
+}
 
 /** A jersey cut from paper: flat team colours, ink outline a little off the colour, halftone shade on the side away from the light. */
-export const PaperJersey = memo(function PaperJersey({ team, label, size = 40, grey = false }: { team: string; label: string; size?: number; grey?: boolean }): React.ReactElement {
+export const PaperJersey = memo(function PaperJersey({ team, label, size = 40, grey = false, colours }: PaperJerseyProps): React.ReactElement {
   const id = useId().replace(/[^a-zA-Z0-9]/g, "");
-  const colours = franchiseJersey(team);
-  const { body, trim, trim2 } = grey ? { body: "#b9ad94", trim: "#17120f", trim2: "#ddd0b4" } : colours;
+  const { body, trim, trim2 } = grey ? NEWSPRINT : colours ?? franchiseJersey(team);
   const letterInk = contrast("#fffaf0", body) >= 3 ? "#fffaf0" : INK;
   const { glyphs, width } = layOut(label.slice(0, 3));
   const tall = CAP[Math.min(3, Math.max(1, label.length))] ?? 1.62;

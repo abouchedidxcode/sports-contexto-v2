@@ -33,7 +33,7 @@ export interface DockProps extends DockView {
 
 /** How many names fit above the line you type on. */
 function roomFor(view: View): number {
-  if (view.shape === "wide") return view.height >= 720 ? 7 : 5;
+  if (view.shape === "wide") return 5;
   if (view.shape === "low") return 3;
   return view.height >= 560 ? 4 : 3;
 }
