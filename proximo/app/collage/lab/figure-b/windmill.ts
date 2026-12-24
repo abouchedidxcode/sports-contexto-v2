@@ -129,7 +129,7 @@ export const windmill = cook({
       head: [0, -8, -5],
       R: air(0.924, 0.687, -0.122, {
         fingers: [0.55, 0.886, 0.071],
-        palm: [-0.89, 0.56, 0.24],
+        palm: [-0.89, 0.56, -0.681],
         elbow: [1, 0.14, -0.28],
         shape: "palm",
       }),

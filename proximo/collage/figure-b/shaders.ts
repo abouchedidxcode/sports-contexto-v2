@@ -222,12 +222,6 @@ void main(){
   photo=vec4(line,shade,area,1.);
 }`;
 
-export const quadVertex = `
-precision highp float;
-in vec3 position;
-out vec2 st;
-void main(){ st=position.xy*.5+.5; gl_Position=vec4(position.xy,0.,1.); }`;
-
 export const develop = `
 precision highp float;
 in vec2 st;

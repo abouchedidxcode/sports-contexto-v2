@@ -17,7 +17,7 @@ export function boxFor(mesh: Loft, margin: number): Box {
 }
 
 export function borderFor(stature: number): number {
-  return 0.0189 * stature;
+  return 0.0169 * stature;
 }
 
 /** Walk every edge with the stock on the right. Marking the eastbound
@@ -115,7 +115,7 @@ export class Scissors {
         if (mask[point + leftCell[direction]!]) direction = (direction + 3) % 4;
         else if (!mask[point + right[direction]!]) direction = (direction + 1) % 4;
       } while ((point !== start || direction !== 0) && path.length < w * h);
-      if (Math.abs(area) < 57 || path.length < 12) continue;
+      if (Math.abs(area) < 24 || path.length < 12) continue;
       this.smooth(w);
       if (area > 0) {
         if (!outline.length) this.snip(0, path.length, outline, w, h);

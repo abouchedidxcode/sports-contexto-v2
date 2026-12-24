@@ -1,8 +1,8 @@
 import { OrthographicCamera, Scene, SRGBColorSpace, TextureLoader, WebGLRenderer, type Texture } from "three";
 import { createHeadBook, type Head } from "@/collage/cast/heads";
-import type { FigurePicture, Rig } from "@/collage/contract/figure";
+import type { FigurePicture, Rig, Vec3 } from "@/collage/contract/figure";
 import { createPaperKit } from "@/collage/paper";
-import { PhotoPress } from "@/collage/figure-b/photo";
+import { FIGURE_DOTS, PhotoPress } from "@/collage/figure-b/photo";
 import { TUNING } from "@/collage/cast/tuning";
 import { Contact } from "./contact";
 import { basketball } from "./ball";
@@ -106,7 +106,7 @@ export class Proof {
     camera.updateProjectionMatrix();
     this.renderer.setSize(w, h, false);
     this.renderer.setClearColor(0, 0);
-    const dots = 0.0124;
+    const dots = FIGURE_DOTS;
     const base = { dots, castShadow: false, receiveShadow: false, thickness: 0, crease: 0.24 };
     const piece = this.paper.piece({
       ...base,
@@ -153,10 +153,13 @@ export class Proof {
       : null;
     if (ball && rig.ball) {
       const { at, turn, held } = rig.ball;
-      const behind = held === "both" ? at[2] < rig.at.chest[2] : held && at[2] < rig.at[`wrist${held}`][2] - 0.08;
-      ball.object.position.set(at[0], at[1], behind ? -0.033 : held ? 0.029 : at[2] < rig.at.chest[2] ? -0.026 : 0.079);
+      const behind =
+        held && at[2] < rig.at.chest[2] && Math.abs(at[0] - rig.at.chest[0]) < rig.bones.shoulders * 0.7 && at[1] < rig.at.head[1];
+      const close = (p: Vec3): boolean => Math.hypot(at[0] - p[0], at[1] - p[1], at[2] - p[2]) < 0.25 + rig.bones.hand;
+      const touch = held || close(rig.at.wristL) || close(rig.at.wristR);
+      ball.object.position.set(at[0], at[1], behind ? -0.033 : touch ? 0.029 : at[2] < rig.at.chest[2] ? -0.026 : 0.079);
       ball.object.rotation.z = turn[0] * 0.74 + 0.19;
-      if (held && !behind) {
+      if (touch && !behind) {
         this.contact.set(rig);
         this.scene.add(this.contact.mesh);
         ball.object.traverse((part) => {

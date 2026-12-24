@@ -14,7 +14,7 @@ import {
 } from "three";
 import type { FigurePicture } from "../contract/figure";
 import type { Point } from "../contract/paper";
-import { quadVertex } from "./shaders";
+import { quadVertex } from "./quad";
 
 // Separate the supplied photograph into the same pigments as the figure.
 // Keep the complete photograph at its native dimensions. Its eyes, hair
@@ -72,6 +72,9 @@ void main(){
   ink.b=0.;
 }`;
 
+/** Use a common pitch for the paper carrying the body and the one carrying the face. */
+export const FIGURE_DOTS = 0.0124;
+
 export interface Seat {
   x: number;
   y: number;
@@ -117,9 +120,6 @@ export class PhotoPress {
 
   expose(renderer: WebGLRenderer, image: Texture, seat: Seat, body: FigurePicture, news: boolean): { flats: Texture; plate: Texture } {
     const { width: w, height: h } = image.image as { width: number; height: number };
-    const previous = renderer.getRenderTarget(),
-      face = renderer.getActiveCubeFace(),
-      level = renderer.getActiveMipmapLevel();
     this.target.setSize(w, h);
     this.process.frustumCulled = false;
     this.process.material.uniforms.image!.value = image;
@@ -133,13 +133,22 @@ export class PhotoPress {
       width = (height * w) / h;
     this.root.set(body.origin[0] + x / body.width, 1 - body.origin[1] + y / body.height);
     this.axes.set((c * width) / body.width, (-s * height) / body.width, (s * width) / body.height, (c * height) / body.height);
+    this.restore(renderer);
+    return { flats: this.target.textures[0]!, plate: this.target.textures[1]! };
+  }
+
+  /** Re-expose after the factory has restored the plate under the chin. */
+  restore(renderer: WebGLRenderer): void {
+    if (!this.process.material.uniforms.image!.value) return;
+    const previous = renderer.getRenderTarget(),
+      face = renderer.getActiveCubeFace(),
+      level = renderer.getActiveMipmapLevel();
     try {
       renderer.setRenderTarget(this.target);
       renderer.render(this.process, this.camera);
     } finally {
       renderer.setRenderTarget(previous, face, level);
     }
-    return { flats: this.target.textures[0]!, plate: this.target.textures[1]! };
   }
 
   dispose(): void {

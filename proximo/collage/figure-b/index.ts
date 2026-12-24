@@ -22,7 +22,8 @@ import { body } from "./body";
 import { eras } from "./gear";
 import { Loft } from "./loft";
 import { lettering } from "./type";
-import { shadowVertex, shadowFragment, vertex, lighting, quadVertex, develop } from "./shaders";
+import { quadVertex } from "./quad";
+import { shadowVertex, shadowFragment, vertex, lighting, develop } from "./shaders";
 
 function anchors(rig: Rig, box: Box): FigurePicture["anchors"] {
   const { at, bones } = rig;

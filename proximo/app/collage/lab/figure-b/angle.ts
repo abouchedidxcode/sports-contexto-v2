@@ -1,4 +1,5 @@
 import { Euler, Quaternion, Vector3 } from "three";
+import { BALL_RADIUS } from "@/collage/moves";
 import { JOINTS, type Quat, type Rig, type Vec3 } from "@/collage/contract/figure";
 
 /** A photographer can step to one side. Rotate the entire solved rig about
@@ -27,4 +28,15 @@ export function guideHand(rig: Rig): void {
     rig.at[name] = new Vector3(...rig.at[name]).sub(root).applyQuaternion(rotation).add(root).toArray();
     rig.turn[name] = new Quaternion(...rig.turn[name]).premultiply(rotation).toArray();
   }
+}
+
+/** Turn the leather with the forearm, keeping the solved wrist and fingertips on the same axis. */
+export function turnPalm(rig: Rig, radians: number): void {
+  if (!rig.ball) return;
+  const wrist = new Vector3(...rig.at.wristR);
+  const turn = new Quaternion(...rig.turn.wristR);
+  turn.multiply(new Quaternion().setFromAxisAngle(new Vector3(0, -1, 0), radians));
+  rig.turn.wristR = turn.toArray();
+  const hand = rig.bones.hand;
+  rig.ball.at = new Vector3(BALL_RADIUS + hand * 0.1, -0.55 * hand, 0).applyQuaternion(turn).add(wrist).toArray();
 }

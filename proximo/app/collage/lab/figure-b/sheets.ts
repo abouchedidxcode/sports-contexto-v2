@@ -2,16 +2,16 @@ import { createFigureFactory } from "@/collage/figure-b";
 import { COSTUMES } from "@/collage/set/costumes";
 import { skinFor } from "@/collage/cast/skin";
 import { TUNING } from "@/collage/cast/tuning";
-import { createMoves, girthOf } from "@/collage/moves";
+import { createMoves, girthOf, mannerOf } from "@/collage/moves";
 import type { Bones, MoveName, Rig } from "@/collage/contract/figure";
 import { Proof, extent } from "./proof";
 import { model } from "./models";
 import { benchmark } from "./bench";
 import { checks } from "./checks";
 import { windmill, stripSteps } from "./windmill";
-import { keyDrawing } from "./keyframes";
+import { hook } from "./keyframes";
 import { portrait } from "./portrait";
-import { guideHand, viewpoint } from "./angle";
+import { guideHand, turnPalm, viewpoint } from "./angle";
 
 const sizes: Record<string, readonly [number, number]> = {
   roster: [2352, 3108],
@@ -27,24 +27,25 @@ const sizes: Record<string, readonly [number, number]> = {
 };
 const moves = createMoves();
 const choices: Partial<Record<MoveName, readonly [step: number, yaw: number]>> = {
-  dunk: [17, -46],
-  hook: [10, -8],
+  dunk: [14, -24],
+  hook: [11, -8],
   jumper: [13, 13],
   windmill: [14, -6],
-  tomahawk: [14, 8],
-  block: [10, -24],
-  slam: [10, 12],
+  tomahawk: [17, -8],
+  block: [10, -19],
+  slam: [13, 17],
 };
 
 function action(name: MoveName, bones: Bones, strip: number | null): { rig: Rig; rise: number } {
-  const [step, angle] = choices[name] ?? [0, 0];
-  const study = keyDrawing(name, bones, angle);
-  if (study) return { rig: study, rise: 0 };
-  const move = name === "windmill" ? windmill : moves.move(name, { seed: 0.43 });
-  const stop = move.beats.release !== undefined ? move.beats.release + 1 : (move.beats.contact ?? step);
-  const at = strip === null ? stop : stripSteps[strip]!;
+  const { like, still } = mannerOf(name);
+  const [step, angle] = choices[like] ?? [0, 0];
+  if (like === "hook") return { rig: hook(bones, angle), rise: 0 };
+  const move = like === "windmill" ? windmill : moves.move(name, { seed: 0.43 });
+  const at = strip === null ? (like === "jumper" ? move.beats.release! + 1 : step || still) : stripSteps[strip]!;
   const rig = viewpoint(move.pose(at, bones), angle);
-  if (name === "jumper") guideHand(rig);
+  if (like === "jumper") guideHand(rig);
+  if (like === "tomahawk") turnPalm(rig, 2.02);
+  if (like === "block") turnPalm(rig, -1.95);
   return { rig, rise: move.travel(at, bones)[1] };
 }
 
@@ -60,7 +61,9 @@ export async function sheet(canvas: HTMLCanvasElement, name: string, ids: readon
   try {
     await factory.ready;
     if (name === "checks") {
-      canvas.dataset.checks = JSON.stringify(await checks(proof.renderer, factory));
+      const head = await proof.heads.take("michael-jordan");
+      canvas.dataset.checks = JSON.stringify(await checks(proof.renderer, factory, head));
+      proof.heads.drop("michael-jordan");
     } else if (name === "cost") {
       const { look, paint } = await model("michael-jordan");
       const head = await proof.heads.take(look.id);
@@ -91,8 +94,7 @@ export async function sheet(canvas: HTMLCanvasElement, name: string, ids: readon
           const finish = name === "finishes";
           const study = (): Rig => {
             const move = moves.move(finish ? costume.finish : costume.stance, { hand: look.hand, seed: i / total });
-            const { release, contact, slam } = move.beats;
-            return move.pose(finish ? (release ?? contact ?? Math.max(0, (slam ?? 2) - 2)) : 0, bones);
+            return move.pose(finish ? mannerOf(costume.finish).still : 0, bones);
           };
           const { rig, rise } =
             survey || name === "single"

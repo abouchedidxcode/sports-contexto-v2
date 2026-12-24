@@ -97,7 +97,7 @@ try {
         result.letteringBytesPerFigure = Math.ceil((256 * 112 * 4 * 4) / 3);
         result.sharedGeometryBytes = 24000 * 9 * 4 + 144000 * 2;
         result.method =
-          "40 warm-ups and 200 samples on each tier. Wall time of synchronous Figure.print and time including a blocking one-pixel ink readback reported separately. Prior work drained before every sample. Mesh, scissors on a fixed mesh and optional head submission measured separately as means over 200 calls. Each negative and the lamp are shared, outputs are per figure. Geometry upload excludes driver overhead.";
+          "40 warm-ups and 200 samples on each tier. Wall time of synchronous Figure.print and time including a blocking one-pixel ink readback reported separately. Prior work drained before every sample. Mesh, scissors on a fixed mesh and optional head submission measured separately as means over 200 calls. The optional head pass is also drained per sample. Each negative and the lamp are shared, outputs are per figure. Geometry upload excludes driver overhead.";
         const json = JSON.stringify(result, null, 2) + "\n";
         await writeFile(folder + "/cost.json", json);
         process.stdout.write(json);

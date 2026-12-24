@@ -66,7 +66,7 @@ function digit(
       const offset = move.subVectors(centre, ball);
       const distance = offset.length();
       const pinch = clamp((0.135 - Math.abs(distance - BALL_RADIUS)) / 0.072);
-      contact.addScaledVector(offset, clamp(t * 1.89) * pinch * ((BALL_RADIUS + radius * 0.78) / distance - 1));
+      contact.addScaledVector(offset, clamp(t * 1.89) * pinch * ((BALL_RADIUS + radius * 0.78) / Math.max(distance, 0.001) - 1));
     }
     mesh.ring(contact, axes, r * radius, r * radius * (t > 0.88 ? 0.85 : 1.09), t);
     last = t;
@@ -92,10 +92,18 @@ export function hand(mesh: Loft, rig: Rig, side: Side, wristRadius: number): voi
     // a hand further on, is tangent to the leather instead of pointing away.
     const centre = ball.clone().sub(wrist);
     const distance = centre.length();
-    const angle = Math.atan2(centre.dot(forward), centre.dot(down));
-    const contact = Math.acos(clamp((length * 0.52) / distance));
-    const bend = Math.max(-0.584, Math.min(0.584, angle - contact));
-    down.multiplyScalar(Math.cos(bend)).addScaledVector(forward, Math.sin(bend));
+    if (distance > 0.001 && distance < length + BALL_RADIUS) {
+      const radial = centre.divideScalar(distance);
+      const sideward = down.clone().multiplyScalar(0.64).addScaledVector(forward, -0.36);
+      sideward.addScaledVector(radial, -sideward.dot(radial));
+      if (sideward.lengthSq() > 0.00001) {
+        sideward.normalize();
+        const across = clamp((BALL_RADIUS + length * 0.094) / distance);
+        const along = Math.sqrt(Math.max(0, 1 - across * across));
+        down.copy(radial).multiplyScalar(along).addScaledVector(sideward, across);
+        forward.copy(radial).multiplyScalar(across).addScaledVector(sideward, -along);
+      }
+    }
   }
   const axes = frame(wrist, wrist.clone().add(down), forward);
   axes.x.multiplyScalar(sign);

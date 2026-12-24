@@ -15,6 +15,8 @@ interface Timing {
   vertices: number;
   geometryUploadBytes: number;
   photoMeanMs: number;
+  photoReadbackMedianMs: number;
+  photoPlatesBytes: number;
   p95Ms: number;
   worstMs: number;
   includingReadbackMedianMs: number;
@@ -91,11 +93,11 @@ export function benchmark(
     const cutMeanMs = mean(() => {
       scissors.cut(mesh, boxFor(mesh, 2 * border), border);
     });
-    const snap = (): void => {
-      if (!head.photo) return;
+    const snap = (): WebGLRenderTarget => {
+      if (!head.photo) throw new Error("Missing benchmark photo");
       const rig = poses[0]!,
         angle = picture.anchors.neck.angle;
-      press.expose(
+      const photoTarget = press.expose(
         renderer,
         head.photo,
         {
@@ -108,17 +110,34 @@ export function benchmark(
         },
         picture,
         false,
-      );
+      ).plate.renderTarget;
+      if (!(photoTarget instanceof WebGLRenderTarget)) throw new Error("No film render target");
+      return photoTarget;
     };
     figure.print(poses[0]!);
-    snap();
-    drain();
-    const photoMeanMs = mean(snap);
-    drain();
+    const film = snap();
+    const drainFilm = (): void => renderer.readRenderTargetPixels(film, 0, 0, 1, 1, pixel, 0, 1);
+    drainFilm();
+    const exposed: number[] = [],
+      finished: number[] = [];
+    for (let i = 0; i < 240; i++) {
+      const begin = performance.now();
+      snap();
+      const duration = performance.now() - begin;
+      drainFilm();
+      if (i >= 40) {
+        exposed.push(duration);
+        finished.push(performance.now() - begin);
+      }
+    }
+    finished.sort((a, b) => a - b);
+    const photoMeanMs = +(exposed.reduce((sum, v) => sum + v, 0) / exposed.length).toFixed(4);
     timings[detail] = {
       meshMeanMs,
       cutMeanMs,
       photoMeanMs,
+      photoReadbackMedianMs: +((finished[99]! + finished[100]!) * 0.5).toFixed(3),
+      photoPlatesBytes: mipBytes(film.width, film.height),
       vertices: mesh.count,
       geometryUploadBytes: mesh.count * 36 + mesh.indices * 2,
       medianMs: +((posesMs[99]! + posesMs[100]!) * 0.5).toFixed(3),

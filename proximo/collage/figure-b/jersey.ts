@@ -26,6 +26,9 @@ export function jersey(mesh: Loft, rig: Rig, look: Look, g: Girth): void {
   const high = rotate(turn.chest, 0, 0, 1),
     low = rotate(turn.hips, 0, 0, 1);
 
+  // Cast fits the transverse diameter from the photo. Looking down the throat
+  // the depth is limited by the ribcage, even when the photo includes trapezius.
+  const neckDepth = Math.min(neck, g.chestDeep * 0.59);
   const neckAxes = frame(chin, top, high);
   const shoulder = v(at.shoulderL).sub(v(at.shoulderR)).normalize();
   const trunk = frame(top, waist, high);
@@ -52,8 +55,8 @@ export function jersey(mesh: Loft, rig: Rig, look: Look, g: Girth): void {
     [0.19, 1.053, 1.07],
   ] as const) {
     const start = top.clone().lerp(chin, t);
-    mesh.ring(start, neckAxes, neck * w, g.neck * d, -t * 0.32, (_x, z, a, p): void => {
-      p.z += g.neck * 0.105 * hump((Math.abs(a) - 0.46 - t * 0.63) * 3) * z;
+    mesh.ring(start, neckAxes, neck * w, neckDepth * d, -t * 0.32, (_x, z, a, p): void => {
+      p.z += neckDepth * 0.105 * hump((Math.abs(a) - 0.46 - t * 0.63) * 3) * z;
     });
   }
   const rows = mesh.detail === "hero" ? 40 : mesh.detail === "court" ? 32 : 24;
@@ -75,7 +78,7 @@ export function jersey(mesh: Loft, rig: Rig, look: Look, g: Girth): void {
     let d = mix(g.chestDeep, g.waistDeep, taper) * volume + 0.014 * chestVolume + (0.009 + 0.011 * loose) * bunch;
     const neckRow = Math.round(t * 40);
     if (neckRow < 5) {
-      w *= ([0.61, 0.81, 0.933, 0.986, 1] as const)[neckRow]!;
+      w = Math.max(neck * 1.069, w * ([0.61, 0.81, 0.933, 0.986, 1] as const)[neckRow]!);
       d *= ([0.702, 0.794, 0.862, 0.93, 0.974] as const)[neckRow]!;
     }
     mesh.ring(centre, yAxis, w, d, t, (x, z, a, p): void => {
