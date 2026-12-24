@@ -1,10 +1,9 @@
 """Measures the skin tone in a photo, and tells black-and-white or tinted photos from colour.
 
-The tone colours the drawn neck, arms and legs, so it has to be the skin as it looks in normal
-light: neither the shine on the forehead nor the shaded side of the face. Shine is light that
-bounces off the surface and adds the same amount to red, green and blue, so it can be told apart
-from the skin's own colour and taken out. What cannot be measured well is reported as unknown
-and never guessed.
+The tone colours the drawn shoulders, arms and legs, so head and body have to read as one person.
+What the eye compares is the whole of the skin it can see, on the face and on the neck: so that is
+what is averaged, as amounts of light, without glare, deep shadow and beard. What cannot be
+measured well is reported as unknown and never guessed.
 """
 
 from typing import NamedTuple, Optional, Tuple
@@ -12,7 +11,7 @@ from typing import NamedTuple, Optional, Tuple
 import cv2
 import numpy as np
 
-from .parsing import FACE
+from .parsing import FACE, NECK
 from .vision import Face
 
 # A black-and-white or toned print has one hue at every brightness. This is how far, in Lab
@@ -25,9 +24,10 @@ FEWEST_PIXELS = 600
 MOST_LOST = 0.6  # share of the face that may be burnt out or pitch black
 BURNT_OUT = 246.0  # darkest channel, 0 to 255
 PITCH_BLACK = 14.0  # brightest channel
-MIDDLE = (25.0, 60.0)  # percentiles of brightness where skin shows its own colour best
-LIT = 62.0  # percentile that stands for evenly lit skin
-SHEEN = 30.0  # percentile of the shine that every face has and that stays in the tone
+# Percentiles of brightness that count. The neck lies under a jaw, often with a beard on it.
+FACE_LIGHT = (12.0, 95.0)
+NECK_LIGHT = (30.0, 97.0)
+NECK_SHARE = 0.4  # of the tone, the rest comes from the face
 SKIN_HUES = (12.0, 92.0)  # degrees in Lab; outside of this the print has a colour cast
 FAINTEST_SKIN = 5.0  # chroma
 
@@ -98,47 +98,41 @@ def bare_skin(labels: np.ndarray, face: Face) -> np.ndarray:
     return skin.astype(bool)
 
 
-def split_shine(light: np.ndarray) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Skin colour (sums to 1), then how much of it and how much shine is in every pixel."""
+def bare_neck(labels: np.ndarray, kept: np.ndarray, face: Face) -> np.ndarray:
+    """The neck below the chin, as far as it stays in the cut-out."""
+    neck = cv2.erode(((labels == NECK) & kept).astype(np.uint8), np.ones((9, 9), np.uint8))
+    neck[: int(face.chin[1])] = 0
+    return neck.astype(bool)
+
+
+def average(light: np.ndarray, band: Tuple[float, float]) -> np.ndarray:
+    """Mean colour of the pixels whose brightness lies within a band of percentiles."""
     brightness = light.sum(axis=1)
-    low, high = np.percentile(brightness, MIDDLE)
-    middle = light[(brightness >= low) & (brightness <= high)]
-    shares = middle / np.maximum(middle.sum(axis=1, keepdims=True), 1e-6)
-    # Shine washes the colour out, so the purer half shows the skin itself.
-    pure = shares[shares.min(axis=1) <= np.median(shares.min(axis=1))]
-    colour = np.median(pure, axis=0)
-    colour = colour / colour.sum()
-    # Least squares for pixel = amount * colour + shine * (1, 1, 1), with no negative shine.
-    square, mixed = float((colour ** 2).sum()), float(colour.sum())
-    with_colour, with_white = (light * colour).sum(axis=1), light.sum(axis=1)
-    shine = (square * with_white - mixed * with_colour) / max(3 * square - mixed ** 2, 1e-6)
-    shine = np.maximum(shine, 0)
-    amount = np.maximum((with_colour - shine * mixed) / square, 0)
-    return colour, amount, shine
+    low, high = np.percentile(brightness, band)
+    return light[(brightness >= low) & (brightness <= high)].mean(axis=0)
 
 
-def measure_skin(photo: np.ndarray, labels: np.ndarray, face: Face) -> Skin:
-    """The evenly lit tone of the face, or the reason why it is unknown."""
+def measure_skin(photo: np.ndarray, labels: np.ndarray, kept: np.ndarray, face: Face) -> Skin:
+    """The tone of face and neck together, or the reason why it is unknown."""
     # Lips and eyes belong to this test: on a colour photo they differ in hue from the skin.
     mono = is_mono(photo, whole_face(labels))
     skin = bare_skin(labels, face)
     if skin.sum() < FEWEST_PIXELS:
         return Skin(None, mono, "too little bare skin")
-    pixels = cv2.GaussianBlur(photo[..., :3].astype(np.float32), (0, 0), 2)[skin]
+    smooth = cv2.GaussianBlur(photo[..., :3].astype(np.float32), (0, 0), 2)
+    pixels = smooth[skin]
     lost = (pixels.min(axis=1) > BURNT_OUT) | (pixels.max(axis=1) < PITCH_BLACK)
     if lost.mean() > MOST_LOST:
         return Skin(None, mono, "burnt out or too dark")
-    light = to_light(pixels[~lost])
-    if mono:
-        tone = np.percentile(light, LIT, axis=0)
-    else:
-        colour, amount, shine = split_shine(light)
-        tone = np.percentile(amount, LIT) * colour + np.percentile(shine, SHEEN)
-    screen = to_screen(tone)
-    if not mono:
-        _, green_red, blue_yellow = to_lab(screen.astype(np.float32).reshape(1, 1, 3)).reshape(3)
-        hue = float(np.degrees(np.arctan2(blue_yellow, green_red)))
-        if np.hypot(green_red, blue_yellow) < FAINTEST_SKIN or not SKIN_HUES[0] <= hue <= SKIN_HUES[1]:
-            return Skin(None, False, "colour cast")
+    lab = to_lab(to_screen(average(to_light(pixels[~lost]), FACE_LIGHT)).reshape(1, 1, 3))
+    neck = bare_neck(labels, kept, face)
+    if neck.sum() >= FEWEST_PIXELS:
+        beside = to_lab(to_screen(average(to_light(smooth[neck]), NECK_LIGHT)).reshape(1, 1, 3))
+        lab = (1 - NECK_SHARE) * lab + NECK_SHARE * beside
+    _, green_red, blue_yellow = lab.reshape(3)
+    hue = float(np.degrees(np.arctan2(blue_yellow, green_red)))
+    if not mono and (np.hypot(green_red, blue_yellow) < FAINTEST_SKIN or not SKIN_HUES[0] <= hue <= SKIN_HUES[1]):
+        return Skin(None, False, "colour cast")
+    screen = np.clip(cv2.cvtColor(lab.astype(np.float32), cv2.COLOR_Lab2RGB).reshape(3) * 255, 0, 255)
     red, green, blue = np.round(screen).astype(int)
     return Skin(f"#{red:02x}{green:02x}{blue:02x}", mono, "")

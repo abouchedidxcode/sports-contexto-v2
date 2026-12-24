@@ -1,7 +1,6 @@
 """Cuts one head out of its photo: face, hair, ears, beard, headwear and a short piece of neck.
 
-The parsing model says what each pixel is. This module decides where the scissors go. All lengths
-are measured in face heights (eyes to chin), so one set of numbers fits every photo.
+The parsing model says what each pixel is. This module decides what stays.
 """
 
 import hashlib
@@ -11,42 +10,27 @@ import cv2
 import numpy as np
 from scipy import ndimage
 
+from .neck import (
+    CLOTH_MARGIN, NECK_DEPTH, NeckLine, choose_line, disc, head_sides, line_by_hand, neck_area, neck_edges,
+    smooth_sides,
+)
 from .parsing import CLOTHING, EAR, FACE, HAIR, HEADWEAR, NECK
 from .vision import Face
 
-NECK_DEPTH = 0.30  # how far below the jaw the middle of the neck cut sits
-SHORTEST_NECK = 0.06
-# How much lower the middle of the cut is than its ends, per neck width. The first is the usual
-# cut, the deeper ones follow a round or pointed collar.
-NECK_SAGS = (0.13, 0.17, 0.21, 0.26, 0.31)
-EXTRA_SLANTS = (0.0, -6.0, 6.0, -12.0, 12.0)  # degrees, for collars that are higher on one side
-NECK_FLARE = np.tan(np.radians(9))  # the neck may widen this fast, so shoulders fall away
-CLOTH_MARGIN = 3  # photo pixels trimmed off beside clothing
 OVERLAP = 4.0  # the photo runs on this many pixels below the scissor cut, so no gap can show
 SOLID = 127
-
-
-class NeckLine(NamedTuple):
-    """The curved cut across the neck, in photo pixels."""
-
-    middle_x: float
-    half_width: float
-    bottom: float
-    sag: float
-    slant: float
-
-    def row_at(self, columns: np.ndarray) -> np.ndarray:
-        offset = (columns - self.middle_x) / max(self.half_width, 1.0)
-        return self.bottom - self.sag * np.minimum(offset ** 2, 1.35) + self.slant * offset * self.half_width
+SLIT = 4  # half the width of the gaps that close again, in photo pixels
+SMOOTHING = 4.0  # radius of the bumps that `trim` cuts away with the rim, in photo pixels
+TRIM_FADE = 0.16  # `trim` runs out over this height, in face heights
 
 
 class Cut(NamedTuple):
     """What stays of the photo, and the line where the scissors go through the neck."""
 
     mask: np.ndarray  # float32, 1 keeps the pixel
+    skin: np.ndarray  # bool, bare skin below the eyes and the space beside it: here the border runs out
     line: NeckLine
-    jaw: float
-    depth: float
+    depth: float  # length of the neck, in face heights
     labels: np.ndarray
 
 
@@ -54,11 +38,6 @@ def seeded(player_id: str, purpose: str) -> np.random.Generator:
     """The same player always gets the same hand-cut wobble."""
     digest = hashlib.sha256(f"{purpose}:{player_id}".encode()).digest()
     return np.random.default_rng(int.from_bytes(digest[:8], "big"))
-
-
-def disc(radius: float) -> np.ndarray:
-    size = max(1, int(round(radius))) * 2 + 1
-    return cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (size, size))
 
 
 def component_at(mask: np.ndarray, points: List[np.ndarray]) -> np.ndarray:
@@ -104,61 +83,6 @@ def label_photo(photo: np.ndarray, groups: np.ndarray, face: Face) -> Tuple[np.n
     return solid, labels
 
 
-def row_runs(row: np.ndarray, bridge: int) -> List[Tuple[int, int]]:
-    """Start and end (inclusive) of each run of true pixels, joining gaps up to `bridge`."""
-    padded = np.concatenate(([False], row, [False]))
-    edges = np.flatnonzero(padded[1:] != padded[:-1])
-    runs: List[Tuple[int, int]] = []
-    for start, end in zip(edges[::2], edges[1::2] - 1):
-        if runs and start - runs[-1][1] - 1 <= bridge:
-            runs[-1] = (runs[-1][0], int(end))
-        else:
-            runs.append((int(start), int(end)))
-    return runs
-
-
-def head_sides(labels: np.ndarray, face: Face) -> Tuple[float, float]:
-    """How far the head reaches to both sides between eyes and mouth. Loose strands do not count."""
-    first, last = int(face.eyes[1]), max(int(face.mouth[1]), int(face.eyes[1]) + 1)
-    head = np.isin(labels[max(first, 0):last], (FACE, EAR, HAIR, HEADWEAR))
-    columns = np.flatnonzero(head.mean(axis=0) > 0.2)
-    if columns.size == 0:
-        return -np.inf, np.inf
-    return float(columns[0]), float(columns[-1])
-
-
-def neck_edges(
-    inside: np.ndarray, covered: np.ndarray, rows: range, center: float, bridge: int, sides: Tuple[float, float],
-) -> np.ndarray:
-    """Follows the neck downwards. Returns rows of (row, left, right), shoulders trimmed off.
-
-    A neck starts no wider than the head above it, which keeps raised shoulders out. `covered` is
-    hair, ears and headwear: where one of them hangs over the neck, the real side is further out.
-    """
-    followed = []
-    previous = (center - 1.0, center + 1.0)
-    left_limit, right_limit = sides
-    for row in rows:
-        runs = row_runs(inside[row], bridge)
-        if not runs:
-            break
-        overlaps = [min(end, previous[1]) - max(start, previous[0]) for start, end in runs]
-        best = int(np.argmax(overlaps))
-        if overlaps[best] < -0.02 * inside.shape[1]:
-            break
-        left = max(runs[best][0], left_limit)
-        right = min(runs[best][1], right_limit)
-        if right - left < 4:
-            break
-        followed.append((row, left, right))
-        previous = (left, right)
-        hidden_left = covered[row, max(int(left) - 2, 0)]
-        hidden_right = covered[row, min(int(right) + 2, covered.shape[1] - 1)]
-        left_limit = (max(left_limit, sides[0]) if hidden_left else left) - NECK_FLARE
-        right_limit = (min(right_limit, sides[1]) if hidden_right else right) + NECK_FLARE
-    return np.array(followed, dtype=float).reshape(-1, 3)
-
-
 def find_jaw(face_part: np.ndarray, face: Face) -> float:
     """Lowest row of the face, beard included."""
     height, width = face_part.shape
@@ -169,54 +93,13 @@ def find_jaw(face_part: np.ndarray, face: Face) -> float:
     return float(np.clip(lowest, face.chin[1] - 0.1 * face.height, face.chin[1] + 0.4 * face.height))
 
 
-def first_rows(area: np.ndarray, start: int) -> np.ndarray:
-    """In every column the first row of the area at or below `start`, infinity where there is none."""
-    below = area[start:]
-    return np.where(below.any(axis=0), below.argmax(axis=0) + float(start), np.inf)
-
-
-def last_rows(area: np.ndarray) -> np.ndarray:
-    """In every column the last row of the area, minus infinity where there is none."""
-    height = area.shape[0]
-    return np.where(area.any(axis=0), height - 1.0 - area[::-1].argmax(axis=0), -np.inf)
-
-
-def choose_line(labels: np.ndarray, edges: np.ndarray, jaw: float, face: Face, wanted: float, slant: float) -> Tuple[NeckLine, float]:
-    """The best scissor line: a long neck, no cloth in it, and as plain a curve as possible."""
-    unit = face.height
-    cloth = cv2.dilate((labels == CLOTHING).astype(np.uint8), disc(CLOTH_MARGIN)).astype(bool)
-    cloth_from = first_rows(cloth, int(edges[0, 0]))
-    face_to = last_rows(labels == FACE)
-    best_score, best_line, best_depth = -np.inf, None, SHORTEST_NECK
-    for depth in np.arange(min(SHORTEST_NECK, wanted), wanted + 0.001, 0.01):
-        bottom = jaw + depth * unit
-        near = edges[(edges[:, 0] >= jaw - 0.12 * unit) & (edges[:, 0] <= bottom)]
-        near = near if len(near) else edges[-1:]
-        widest = near[int(np.argmax(near[:, 2] - near[:, 1]))]
-        columns = np.arange(max(int(widest[1]), 0), min(int(widest[2]), labels.shape[1] - 1) + 1)
-        for sag_share in NECK_SAGS:
-            sag = sag_share * (widest[2] - widest[1])
-            end = edges[int(np.argmin(np.abs(edges[:, 0] - (bottom - sag))))]
-            missing = max(0.0, bottom - sag - edges[-1, 0]) / unit
-            for extra in EXTRA_SLANTS:
-                angle = np.tan(np.radians(slant + extra))
-                line = NeckLine((end[1] + end[2]) / 2, max((end[2] - end[1]) / 2, 2.0), bottom, sag, angle)
-                rows = line.row_at(columns.astype(float))
-                in_cloth = float((rows > cloth_from[columns]).mean())
-                in_face = float((rows < face_to[columns] + 0.02 * unit).mean())
-                score = depth / wanted - 2.2 * in_cloth - 6 * in_face - 8 * missing
-                score -= 2.0 * (sag_share - NECK_SAGS[0]) + 0.012 * abs(extra)
-                if score > best_score:
-                    best_score, best_line, best_depth = score, line, float(depth)
-    return best_line, best_depth
-
-
-def line_by_hand(points: List[List[float]]) -> NeckLine:
-    """A cut given as three [x, y] points: left end, middle, right end."""
-    left, middle, right = (np.array(point, dtype=float) for point in points)
-    half_width = (right[0] - left[0]) / 2
-    level = (left[1] + right[1]) / 2
-    return NeckLine((left[0] + right[0]) / 2, half_width, middle[1], middle[1] - level, (right[1] - left[1]) / (2 * half_width))
+def solid_jaw(face_part: np.ndarray, jaw: float, face: Face) -> np.ndarray:
+    """The face without the thin strips of it that the model sees along the sides of the neck."""
+    radius = 0.10 * face.height
+    core = cv2.morphologyEx(face_part.astype(np.uint8), cv2.MORPH_OPEN, disc(radius))
+    # Opening also rounds the small corners of the face itself, so those come back.
+    near = cv2.dilate(core, disc(0.03 * face.height)).astype(bool)
+    return face_part & near & (np.arange(len(face_part))[:, None] <= jaw + 1)
 
 
 def mark_by_hand(labels: np.ndarray, solid: np.ndarray, override: Dict[str, object]) -> None:
@@ -228,6 +111,20 @@ def mark_by_hand(labels: np.ndarray, solid: np.ndarray, override: Dict[str, obje
             labels[drawn.astype(bool) & solid] = label
 
 
+def trim_rim(solid: np.ndarray, pixels: float, row: float, unit: float) -> np.ndarray:
+    """A mask that takes a strip off the edge of the head above `row` and rounds off small bumps.
+
+    For rims that mirror the coloured wall of the studio. The scissors simply cut further in.
+    """
+    rows = np.arange(solid.shape[0])[:, None]
+    share = np.clip((row - rows) / (TRIM_FADE * unit), 0, 1)
+    bumps = np.minimum(SMOOTHING, pixels) * share
+    inner = ndimage.distance_transform_edt(solid) > pixels * share + bumps
+    left = np.clip(bumps + 1 - ndimage.distance_transform_edt(~inner), 0, 1)
+    left = cv2.GaussianBlur(left.astype(np.float32), (0, 0), 0.8)
+    return 1 - np.clip(3 * share, 0, 1) * (1 - left)
+
+
 def cut_head(player_id: str, photo: np.ndarray, groups: np.ndarray, face: Face, override: Dict[str, object]) -> Cut:
     """Decides what stays: the head and a neck with a curved end."""
     unit = face.height
@@ -236,11 +133,10 @@ def cut_head(player_id: str, photo: np.ndarray, groups: np.ndarray, face: Face, 
     face_part = labels == FACE
     jaw = find_jaw(face_part, face)
     inside = face_part | (labels == NECK)
-    start_row = int(max(0, face.mouth[1]))
-    last_row = int(min(photo.shape[0], jaw + 0.75 * unit))
-    sides = head_sides(labels, face)
+    followed = range(int(max(0, face.mouth[1])), int(min(photo.shape[0], jaw + 0.75 * unit)))
     covered = np.isin(labels, (EAR, HAIR, HEADWEAR))
-    edges = neck_edges(inside, covered, range(start_row, last_row), float(face.chin[0]), int(0.03 * unit), sides)
+    edges = neck_edges(inside, covered, followed, float(face.chin[0]), int(0.03 * unit), head_sides(labels, face))
+    edges = smooth_sides(edges, labels, unit)
     slant = float(seeded(player_id, "neck").uniform(-4, 4))
     if "cutLine" in override:
         line = line_by_hand(override["cutLine"])  # type: ignore[arg-type]
@@ -248,24 +144,33 @@ def cut_head(player_id: str, photo: np.ndarray, groups: np.ndarray, face: Face, 
     else:
         line, depth = choose_line(labels, edges, jaw, face, float(override.get("neckDepth", NECK_DEPTH)), slant)
 
-    rows, columns = np.mgrid[0:photo.shape[0], 0:photo.shape[1]].astype(np.float32)
-    above_line = rows <= line.row_at(columns)
-    neck_sides = np.zeros_like(solid)
-    for row, left, right in edges:
-        neck_sides[int(row), int(np.ceil(left)):int(np.floor(right)) + 1] = True
-    # Beside the jaw the neck runs on up to the ears.
-    if len(edges):
-        neck_sides[int(face.eyes[1]):start_row, int(edges[0, 1]):int(edges[0, 2]) + 1] = True
-    neck_part = (labels == NECK) & neck_sides & above_line
-    hair_end = line.bottom - line.sag + 0.06 * unit
-    head_part = face_part | covered & (rows <= hair_end)
+    rows = np.arange(photo.shape[0])[:, None]
+    head_part = face_part | covered & (rows <= line.bottom - line.sag + 0.06 * unit)
     # Nothing but the head reaches above the eyes, whatever the model calls it.
     head_part |= solid & (labels != CLOTHING) & (rows < face.eyes[1])
-    keep = head_part | neck_part
+    keep = head_part | (labels == NECK) & (rows >= face.eyes[1])
     keep = cv2.morphologyEx(keep.astype(np.uint8), cv2.MORPH_CLOSE, disc(2)).astype(bool) & solid
-    keep = component_at(keep, [face.eyes, face.nose.mean(axis=0), face.mouth])
-    removed = solid & ~keep
+    # Below the mouth only hair, ears and the jaw itself may reach past the sides of the neck.
+    area = neck_area(solid.shape, edges, face.eyes[1], line, unit)
+    keep &= area | covered | solid_jaw(face_part, jaw, face) | (rows < face.eyes[1])
+    keep = component_at(keep & (area | head_part), [face.eyes, face.nose.mean(axis=0), face.mouth])
+    # Hair that hangs against the neck stays joined to it, without a slit of paper in between.
+    joined = cv2.morphologyEx(keep.astype(np.uint8), cv2.MORPH_CLOSE, disc(SLIT)).astype(bool)
+    keep |= joined & solid & (labels != CLOTHING)
+    # The soft rim of the photo, and the empty space behind it, go with the skin beside them.
+    nearest = ndimage.distance_transform_edt(~solid, return_distances=False, return_indices=True)
+    removed = (solid & ~keep)[nearest[0], nearest[1]]
     removed |= (photo[..., 3] > 0) & ~solid & (cv2.dilate(keep.astype(np.uint8), disc(6)) == 0)
-    grown = cv2.dilate(removed.astype(np.uint8), disc(CLOTH_MARGIN - 1)).astype(np.float32)
-    mask = 1 - np.clip((cv2.GaussianBlur(grown, (0, 0), 1.6) - 0.25) / 0.5, 0, 1)
-    return Cut(mask.astype(np.float32), line._replace(bottom=line.bottom - OVERLAP), jaw, depth, labels)
+    # Cloth colours the skin beside it, so there the cut goes further in. Through bare skin it does
+    # not: a cut that starts beside the jaw would start with a step.
+    cloth = cv2.dilate((removed & (labels == CLOTHING)).astype(np.uint8), disc(CLOTH_MARGIN - 1)) > 0
+    gone = (cloth | removed).astype(np.float32)
+    mask = 1 - np.clip((cv2.GaussianBlur(gone, (0, 0), 1.6) - 0.25) / 0.5, 0, 1)
+    if "trim" in override:
+        pixels, row = override["trim"]  # type: ignore[misc]
+        mask = mask * trim_rim(solid, pixels, row, unit)
+    line = line._replace(bottom=line.bottom - OVERLAP)
+    # The soft rim of the cut-out is skin where the pixels beside it are.
+    beside = ndimage.distance_transform_edt(~keep, return_distances=False, return_indices=True)
+    skin = (~covered)[beside[0], beside[1]] & (rows >= face.eyes[1])
+    return Cut(mask.astype(np.float32), skin, line, depth, labels)

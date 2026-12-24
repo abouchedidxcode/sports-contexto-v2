@@ -3,8 +3,6 @@
 from pathlib import Path
 from typing import Dict, List, Sequence, Tuple
 
-import cv2
-import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 from .outline import decode
@@ -78,7 +76,3 @@ def write_closeups(folder: Path, names: List[str], items: Dict[str, Item], prefi
         write_sheet(path, names[start:start + 28], items, 7, (284, 330), 100)
         paths.append(path)
     return paths
-
-
-def read_picture(name: str) -> np.ndarray:
-    return cv2.cvtColor(cv2.imread(str(OUTPUT_DIR / f"{name}.webp"), cv2.IMREAD_UNCHANGED), cv2.COLOR_BGRA2RGBA)

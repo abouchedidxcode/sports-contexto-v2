@@ -10,7 +10,7 @@ import numpy as np
 from scipy import ndimage, sparse
 from scipy.sparse.linalg import splu
 
-from .cutting import disc
+from .neck import disc
 from .parsing import HAIR, HEADWEAR
 from .skin import to_lab
 from .vision import Face

@@ -20,6 +20,7 @@ DOWNLOAD_STATE = SOURCE_DIR / "download.json"
 
 OUTPUT_DIR = APP_DIR / "public" / "collage" / "faces"
 OVERRIDES_FILE = TOOL_DIR / "overrides.json"
+NOTES_FILE = TOOL_DIR / "photos.json"
 
 SAFE_ID = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 
@@ -42,6 +43,11 @@ def load_overrides() -> Dict[str, Dict[str, object]]:
     if not OVERRIDES_FILE.exists():
         return {}
     return read_json(OVERRIDES_FILE)["players"]  # type: ignore[return-value]
+
+
+def load_photo_notes() -> Dict[str, Dict[str, object]]:
+    """The photos somebody looked at one by one. They are kept at full size."""
+    return read_json(NOTES_FILE)["photos"]  # type: ignore[return-value]
 
 
 def load_players() -> List[Player]:
