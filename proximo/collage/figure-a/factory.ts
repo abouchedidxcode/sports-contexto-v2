@@ -11,6 +11,8 @@ export const SIZES: Record<FigureTools["quality"], Record<Detail, Size>> = {
 /** Fineness of the mesh. A figure on the court is about 130 points tall, nobody sees more there. */
 export const MESH: Record<Detail, number> = { hero: 1.3, court: 0.9, small: 0.5 };
 
+/** `ball`: print the ball somebody holds together with the hands around it. Off for a stage that lays its own paper ball on the card. */
+export interface Ways { ball?: boolean }
 interface Shop { printer: Printer; bench: Bench }
 
 export class Workshop implements FigureFactory {
@@ -19,7 +21,7 @@ export class Workshop implements FigureFactory {
   private readonly figures = new Set<PrintedFigure>();
   private closed = false;
 
-  constructor(private readonly tools: FigureTools) {
+  constructor(private readonly tools: FigureTools, private readonly ways: Ways = {}) {
     /* The programs are the only slow part. They are built while the page still unfolds, on another thread where the browser can. */
     this.ready = Promise.all((["court", "hero"] as const).map((detail) => this.shop(detail).printer.warm())).then(() => undefined);
   }
@@ -36,7 +38,7 @@ export class Workshop implements FigureFactory {
 
   figure(look: Look, bones: Bones, paint: Paint, detail: Detail = "court"): PrintedFigure {
     const { printer, bench } = this.shop(detail);
-    const figure = new PrintedFigure(printer, bench, look, bones, paint, SIZES[this.tools.quality][detail], (gone) => this.figures.delete(gone));
+    const figure = new PrintedFigure(printer, bench, look, bones, paint, SIZES[this.tools.quality][detail], this.ways.ball ?? true, (gone) => this.figures.delete(gone));
     this.figures.add(figure);
     return figure;
   }
@@ -56,4 +58,4 @@ export class Workshop implements FigureFactory {
   }
 }
 
-export const createFigureFactory = (tools: FigureTools): Workshop => new Workshop(tools);
+export const createFigureFactory = (tools: FigureTools, ways?: Ways): Workshop => new Workshop(tools, ways);

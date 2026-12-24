@@ -4,7 +4,7 @@ import { Skeleton } from "./body/skeleton";
 import { CLOTH_UNIT, Skin } from "./body/skin";
 import { Scissors } from "./cut/scissors";
 import { LENS, lensX, lensY, Sticks } from "./cut/shadow";
-import { HeldBall } from "./ball/ball";
+import { HeldBall, inHand } from "./ball/ball";
 import { hang, hem, jerseyFlesh, shortsFlesh, waistband } from "./dress/cloth";
 import { Folds } from "./dress/folds";
 import { Hoops } from "./dress/hoops";
@@ -52,7 +52,7 @@ export class PrintedFigure implements Figure {
   private readonly salt: number;
   private last: Rig | null = null;
 
-  constructor(private readonly printer: Printer, private readonly bench: Bench, readonly look: Look, readonly bones: Bones, private readonly paint: Paint, size: Size, private readonly gone: (figure: PrintedFigure) => void = () => undefined) {
+  constructor(private readonly printer: Printer, private readonly bench: Bench, readonly look: Look, readonly bones: Bones, private readonly paint: Paint, size: Size, private readonly withBall = true, private readonly gone: (figure: PrintedFigure) => void = () => undefined) {
     this.target = printer.paper(size[0], size[1]);
     this.over = size[2];
     this.outfit = outfitOf(look);
@@ -84,9 +84,10 @@ export class PrintedFigure implements Figure {
     folds.pose(skeleton, rig, outfit, this.seed);
     flesh.upload(); rings.upload();
     bench.feet.wear(outfit.shoe, skeleton, rig, this.paint);
-    bench.ball.hold(rig.ball);
+    const ball = this.withBall ? inHand(rig) : null;
+    bench.ball.hold(ball);
 
-    sticks.pose(skeleton, rig, hems, skin.hands, outfit, { tall: 0.12, wide: 0.148 });
+    sticks.pose(skeleton, rig, hems, skin.hands, outfit, { tall: 0.12, wide: 0.148 }, ball);
     const box = bench.bounds;
     sticks.bounds(box);
     const margin = BORDER * 1.35;

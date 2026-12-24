@@ -130,6 +130,9 @@ export class Skin {
         .to(at3(3, 0) + tipX * over, at3(3, 1) + tipY * over, at3(3, 2) + tipZ * over);
       const own = range(mark.fingers + finger * 3, mark.fingers + finger * 3 + 3);
       path.thread(rings, tube.first, tube.rings, 0, path.length, wrist.way(0, 1, 0, 0), wrist.way(1, 1, 0, 0), wrist.way(2, 1, 0, 0), (distance) => [0.08 * size, own, distance < 0.3 * size ? palmRange : 0, 0], toTip);
+      /* Where the two upper joints are, for the lines across them. */
+      const second = path.joint(2); const third = path.joint(3);
+      for (let i = 0; i < tube.rings; i++) { const distance = path.length * toTip(i / (tube.rings - 1)); rings.note(tube.first + i, distance - second, distance - third); }
       this.hide(rings, tube.first, tube.rings, skeleton);
     }
   }
@@ -140,7 +143,7 @@ export class Skin {
     for (let i = first; i < first + amount; i++) {
       const x = rings.middle(i, 0); const y = rings.middle(i, 1); const z = rings.middle(i, 2);
       const up = hips.local(1, x, y, z);
-      if (up > -0.12 * u && up < 0.2 * u && Math.hypot(hips.local(0, x, y, z) / (0.108 * u), hips.local(2, x, y, z) / (0.082 * u)) < 1) sunk = true;
+      if (up > -0.12 * u && up < 0.2 * u && Math.hypot(hips.local(0, x, y, z) / (0.116 * u), hips.local(2, x, y, z) / (0.09 * u)) < 1) sunk = true;
       if (sunk) rings.close(i);
     }
   }

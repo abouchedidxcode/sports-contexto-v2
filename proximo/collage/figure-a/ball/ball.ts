@@ -32,6 +32,9 @@ void main() {
 }
 `;
 
+/** The ball as long as somebody holds it. A loose one is a cut-out of its own and belongs to the stage: one outline cannot go around two pieces of paper. */
+export const inHand = (rig: Rig): Rig["ball"] => (rig.ball?.held ? rig.ball : null);
+
 /** The ball in somebody's hands. Printed with the figure, so fingers close around it and it throws its shadow on the shirt. */
 export class HeldBall {
   private readonly uniforms: Uniforms;

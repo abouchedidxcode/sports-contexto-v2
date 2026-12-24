@@ -20,7 +20,7 @@ export const ATTITUDES: Record<string, Recipe> = {
   /* What can I do: one palm up, the other hand on the hip. */
   palmUp: pose(0, {
     hips: [0.08, 0.96, 0], pelvis: [26, -2, 7], chest: [-14, -5, -8], head: [4, -2, 7], shrug: [2, 9],
-    footL: plant(0.14, -0.02, 4), footR: plant(0.36, 0.18, 14), L: onHip(), R: arm([0.36, -0.92, 0.0], [0.34, 0.1, 0.93], { shape: "open", palm: [-0.1, 1, 0.2] }),
+    footL: plant(0.14, -0.02, 4), footR: plant(0.36, 0.18, 14), L: onHip({ at: [1.12, 0.16, 0.12] }), R: arm([0.36, -0.92, 0.0], [0.34, 0.1, 0.93], { shape: "open", palm: [-0.1, 1, 0.2] }),
   }),
   /* Loose on the balls of the feet, ball in one big hand. */
   dangle: pose(0, {

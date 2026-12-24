@@ -1,3 +1,4 @@
+import { BODY_LINES } from "./lines.glsl";
 import { CREASES, PLATES } from "./plates.glsl";
 
 /** Skin, jersey, shorts, socks: everything that is spun on rings. Seams, hems, stripes and lettering are measured in metres on the body. */
@@ -28,6 +29,7 @@ uniform vec4 uGear;      /* wristbands, arm sleeve (1 left, 2 right), knee pads,
 uniform vec3 uBand; uniform vec3 uSleeve;
 ${PLATES}
 ${CREASES}
+${BODY_LINES}
 float neckHole(vec2 p, float deep) {
   float round2 = mix(2.1, 1.12, uNeck.w);
   float down = max(uChestSize.x + 0.03 - p.y, 0.0) / (deep + 0.03);
@@ -76,6 +78,12 @@ void main() {
       return;
     }
     if (part == 4) ink = max(ink, stroke(vNote.y, line * 0.7, pixel) * step(-0.02, vNote.y));
+    float turn = vSpot.z > 0.5 ? vSpot.z - 1.0 : vSpot.z;
+    if (uHull.x <= 0.0) {
+      if (part == 4) ink = max(ink, kneeLines(turn, vNote.x, line, pixel, unit));
+      if (part == 1) ink = max(ink, elbowLines(turn, vNote.x, line, pixel, unit));
+      if (part == 3) ink = max(ink, knuckleLines(turn, vNote.x, vNote.y, line, pixel));
+    }
     /* Things worn over the skin. Every one is a stretch of the limb: negative inside, measured in metres. */
     float worn = 1.0; float bend = vNote.x; float rib = 0.0;
     if (part == 1) {

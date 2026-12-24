@@ -1,4 +1,5 @@
 import type { Rig } from "../../contract";
+import { BALL_RADIUS } from "../../moves/bones";
 import type { HandBones } from "../body/hand";
 import type { Skeleton } from "../body/skeleton";
 import type { Hem } from "../dress/cloth";
@@ -26,7 +27,7 @@ export class Sticks {
     d[at + 3] = lensX(bx, bz); d[at + 4] = lensY(by, bz); d[at + 5] = br / (1 - bz * LENS.near);
   }
 
-  pose(skeleton: Skeleton, rig: Rig, hems: readonly [Hem, Hem], hands: readonly [HandBones, HandBones], outfit: Outfit, shoe: { tall: number; wide: number }): void {
+  pose(skeleton: Skeleton, rig: Rig, hems: readonly [Hem, Hem], hands: readonly [HandBones, HandBones], outfit: Outfit, shoe: { tall: number; wide: number }, ball: Rig["ball"]): void {
     this.count = 0;
     const { hips, waist, chest, neck, head, build } = skeleton; const { bones } = rig;
     const u = build.muscle; const wide = bones.shoulders / 2;
@@ -67,7 +68,7 @@ export class Sticks {
       join(p(ankle, 0, -bones.ankle * 0.4, 0), 0.14 * f, p(toe, 0, 0, 0), shoe.wide * f);
       join(p(toe, 0, 0, 0), shoe.wide * f, p(toe, 0, -0.01 * f, 0.18 * f), shoe.wide * 0.86 * f);
     });
-    if (rig.ball) this.add(rig.ball.at[0], rig.ball.at[1], rig.ball.at[2], 0.23, rig.ball.at[0], rig.ball.at[1], rig.ball.at[2], 0.23);
+    if (ball) { const [x, y, z] = ball.at; this.add(x, y, z, BALL_RADIUS, x, y, z, BALL_RADIUS); }
   }
 
   /** Left, bottom, right, top of everything. */
