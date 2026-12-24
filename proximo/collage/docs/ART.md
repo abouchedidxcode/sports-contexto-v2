@@ -2,10 +2,10 @@
 
 The owner picked the "Magazine collage" look from pictures. Those pictures are the floor, not the ceiling. Open them before you make anything:
 
-- `<project>/mockups/round4/magcollage-phone.png` and `magcollage-desktop.png` (orange and blue)
-- `<project>/mockups/round5/magcollage-a-phone.png` (tomato and pink), `magcollage-b-phone.png` (lime and violet)
+- `handover/pictures/magcollage-phone.jpg` and `magcollage-desktop.jpg` (orange and blue)
+- `handover/pictures/magcollage-a-phone.jpg` (tomato and pink), `magcollage-b-phone.jpg` (lime and violet)
 
-`<project>` is `PROJECT`.
+`<project>` in this folder means the folder above the repository. Working pictures kept there on the first day are not part of it.
 
 The whole game is one 1990s basketball zine come to life as a pop-up book. The title is its cover. Each of the seven rounds is a spread that unfolds into a court. Every player you guess is cut out of the magazine and slapped onto the court.
 

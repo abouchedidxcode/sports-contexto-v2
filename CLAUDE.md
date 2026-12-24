@@ -1,3 +1,7 @@
+@AGENTS.md
+
+> Working on version 2, the magazine edition at `/collage`? Then `AGENTS.md` above comes first. The rules below are those of the current game. For its look and tone they do not apply to the magazine edition; for code quality, tests and data they do.
+
 # Claude Code Project Rules for Proximo Hoops
 
 This file contains project-level rules that Claude should ALWAYS follow when working on Proximo Hoops.
