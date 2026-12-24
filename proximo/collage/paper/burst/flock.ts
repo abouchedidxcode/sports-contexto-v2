@@ -41,8 +41,10 @@ export interface Toss {
   tints?: readonly string[];
   up?: number;
   spread?: number;
-  /** Everything flies off to the left and right, so what is behind it stays in sight. */
-  aside?: boolean;
+  /** Everything flies off to the left and right at least this far, in world units, so what is behind it stays in sight. */
+  aside?: number;
+  /** Largest scrap, in world units. */
+  most?: number;
 }
 export interface Flock {
   readonly mesh: Mesh;
@@ -82,7 +84,7 @@ export function createFlock(kind: BurstKind, shared: SharedInk, sun: Sun, random
   const tone = new Vector3();
   return {
     mesh,
-    throwUp(at, { count = 24, power = 1, tints = ["#f4e9d0"], up = 1, spread = 1, aside: beside = false }, seconds) {
+    throwUp(at, { count = 24, power = 1, tints = ["#f4e9d0"], up = 1, spread = 1, aside: clear = 0, most = recipe.size[1] }, seconds) {
       now.value = pose.value = seconds;
       const total = Math.min(capacity, Math.ceil(count * recipe.share));
       const start = random() * Math.PI * 2;
@@ -91,18 +93,19 @@ export function createFlock(kind: BurstKind, shared: SharedInk, sun: Sun, random
         next = (next + 1) % capacity;
         /* Evenly around with some disorder, so a small number still looks like a burst and not like a lump. */
         const angle = start + ((i + random() * 1.6) / total) * Math.PI * 2 * 2.4;
-        const out = (0.12 + 0.88 * random() ** 0.7) * 3.4 * power * spread * recipe.speed;
+        const wide = (0.12 + 0.88 * random() ** 0.7) * 3.4 * power * spread * recipe.speed;
         const rise = (0.5 + random() * 2.9) * power * up * 1.6 * recipe.speed;
-        const across = Math.cos(angle);
-        const away = beside ? Math.sign(across || 1) * (0.5 + 0.5 * Math.abs(across)) : across;
-        const aside = Math.sin(angle) * (beside ? 0.6 : 1);
-        const size = recipe.size[0] + random() ** 1.6 * (recipe.size[1] - recipe.size[0]);
+        const [across, along] = [Math.cos(angle), Math.sin(angle)];
+        /* Air stops everything after its speed divided by the drag. */
+        const sideways = clear > 0 ? Math.sign(across || 1) * (clear * recipe.drag + Math.abs(across) * wide) : across * wide;
+        const forward = along * wide * (clear > 0 ? 0.45 : 1);
+        const size = recipe.size[0] + random() ** 1.6 * (Math.max(most, recipe.size[0]) - recipe.size[0]);
         const from = Math.max(at.y + random() * 0.1 * up, FLOOR + 0.02);
         const stay = recipe.life[0] + random() * (recipe.life[1] - recipe.life[0]);
         const lands = recipe.lands ? landing(from, rise, recipe.gravity, recipe.drag) : stay;
         const life = recipe.lands ? lands + stay : stay;
-        birth.setXYZW(slot, at.x + away * 0.12 * spread, from, at.z + aside * 0.12 * spread, seconds);
-        throwV.setXYZW(slot, away * out, rise, aside * out, size);
+        birth.setXYZW(slot, at.x + across * 0.12 * spread, from, at.z + along * 0.12 * spread, seconds);
+        throwV.setXYZW(slot, sideways, rise, forward, size);
         printColour(tints[Math.floor(random() * tints.length)] ?? "#f4e9d0", tone);
         paint.setXYZW(slot, tone.x, tone.y, tone.z, random());
         fall.setXYZW(slot, recipe.gravity, recipe.drag, life, lands);

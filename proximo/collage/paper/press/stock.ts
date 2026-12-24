@@ -88,7 +88,11 @@ float wear(vec2 at) {
   float scratch = max(0.0, threads(at, 5, 0.95, 0.011, 30)) * step(0.35, dust) + max(0.0, threads(at.yx, 9, 0.7, 0.012, 31)) * 0.6 * step(0.42, dust);
   float patches = smoothstep(0.66, 0.85, cloud(at, 7, 25));
   float scuff = patches * smoothstep(0.55, 0.8, dust);
-  float specks = smoothstep(0.985, 1.0, pick(ivec2(floor(at * 170.0)), 170, 26).x) * 0.6;
+  /* Flecks where the ink did not take: round, crooked, no two alike. */
+  vec2 cell = at * 120.0;
+  vec4 fleck = pick(ivec2(floor(cell)), 120, 26);
+  vec2 off = (fract(cell) - 0.32 - 0.36 * fleck.zw) * vec2(1.0, 0.6 + 0.9 * fleck.y);
+  float specks = step(0.972, fleck.x) * smoothstep(0.20 + 0.22 * fleck.y, 0.02, length(off)) * 0.7;
   return clamp(fold + scratch * 0.75 + scuff * 0.8 + specks, 0.0, 1.0);
 }
 

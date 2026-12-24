@@ -117,13 +117,18 @@ void main() {
     if (!front) n = -n;
     bool dark = pkLuma(vTone.rgb) < 0.16;
     if (uKind < 1.5) {
-      /* Four crooked sides, all of them ripped. */
-      float width = 0.10 * vSize;
-      far = min(min(room.x * (0.98 - 0.3 * chance(3.0)) - q.x - q.y * (chance(4.0) - 0.5) * 0.8, room.x * (0.98 - 0.3 * chance(5.0)) + q.x - q.y * (chance(6.0) - 0.5) * 0.8),
-                min(room.y * (0.98 - 0.3 * chance(7.0)) - q.y - q.x * (chance(8.0) - 0.5) * 0.5, room.y * (0.98 - 0.3 * chance(9.0)) + q.y - q.x * (chance(10.0) - 0.5) * 0.5)) - width * 0.7;
+      /* Four crooked sides. Where the scrap came away last the sheet split and shows its core, the other sides hardly do. */
+      float width = 0.085 * vSize;
+      vec4 sides = vec4(room.x * (0.98 - 0.3 * chance(3.0)) - q.x - q.y * (chance(4.0) - 0.5) * 0.8, room.x * (0.98 - 0.3 * chance(5.0)) + q.x - q.y * (chance(6.0) - 0.5) * 0.8,
+                        room.y * (0.98 - 0.3 * chance(7.0)) - q.y - q.x * (chance(8.0) - 0.5) * 0.5, room.y * (0.98 - 0.3 * chance(9.0)) + q.y - q.x * (chance(10.0) - 0.5) * 0.5) - width * 0.7;
+      far = min(min(sides.x, sides.y), min(sides.z, sides.w));
+      float last = floor(chance(12.0) * 4.0);
+      vec4 split = vec4(last == 0.0, last == 1.0, last == 2.0, last == 3.0) * (0.75 + 0.5 * chance(13.0)) + 0.16 * vec4(chance(14.0), chance(15.0), chance(16.0), chance(17.0));
+      vec4 near = 1.0 / pow(max(sides, 0.0) + width * 0.35, vec4(3.0));
+      float band = min(dot(split, near) / dot(near, vec4(1.0)), 1.0);
       tone = !front ? pkPaper(vec3(0.867, 0.816, 0.706), 0.7) : dark ? pkBlack(0.9) : pkPaper(vTone.rgb, 0.7);
       if (front && !dark && chance(11.0) < 0.35) tone = pkScreen(tone, pkInkBlack, 0.12 + 0.4 * smoothstep(-1.0, 1.0, vAt.x), at, 0.03);
-      vec4 torn = pkTorn(tone, far, at, width);
+      vec4 torn = pkTornBand(tone, far, at, width, band);
       tone = torn.rgb;
       alpha = torn.a;
     } else {
@@ -138,5 +143,5 @@ void main() {
     tone *= mix(0.40, 1.0, pkFacing(n)) * (1.0 + (dot(n, pkToLight) - 0.43) * 0.10);
   }
   if (alpha < 0.03) discard;
-  pkFinishLoud(tone, alpha, 1.0);
+  pkFinish(tone, alpha);
 }`;

@@ -2,8 +2,8 @@ import { Vector3 } from "three";
 import { describe, expect, it } from "vitest";
 import { RIP } from "@/collage/contract/paper";
 import type { CutShape, Point } from "@/collage/contract/paper";
-import { peelPlan, starPlan } from "@/collage/paper/rip/cracks";
-import type { CrackPlan } from "@/collage/paper/rip/cracks";
+import { paced, peelPlan, starPlan } from "@/collage/paper/rip/cracks";
+import type { CrackPlan, Sector } from "@/collage/paper/rip/cracks";
 import { courseOf, flown, landingTime, momentOf, secondsAt, secondsInAll } from "@/collage/paper/rip/motion";
 import type { Moment } from "@/collage/paper/rip/motion";
 import { cutStrips } from "@/collage/paper/rip/strips";
@@ -53,8 +53,8 @@ describe("the rip", () => {
       const [open, end] = [secondsAt(manner, RIP.open), secondsInAll(manner)];
       expect(secondsAt(manner, RIP.landed)).toBeCloseTo(end, 6);
       for (const strip of cutOf(plan).strips) {
-        const order = plan.sectors.find((sector) => sector.left === strip.left && sector.right === strip.right)?.order ?? 0;
-        const course = courseOf(strip, manner, { order }, plan.sectors.length, random);
+        const sector = plan.sectors.find((other) => other.left === strip.left && other.right === strip.right) ?? { order: 0, length: 1, aside: 0 };
+        const course = courseOf(strip, manner, sector, random);
         const moment: Moment = { hinge: 0, radius: 1, most: 3, loose: -1 };
         momentOf(strip, course, manner, 0, moment);
         expect(moment.hinge).toBeLessThan(strip.near);
@@ -66,6 +66,38 @@ describe("the rip", () => {
         const lands = landingTime(course, up, height, probe);
         expect(height + flown(course, up, lands, way).y).toBeCloseTo(0, 2);
       }
+    }
+  });
+
+  it("takes the outer strips first and the middle last, and is done with slivers in a moment", () => {
+    const { sectors } = peelPlan([0, 2], [0, 1], [2, 1.2], 4, seeded(3));
+    const ways = [0.3, 2.4, 2.4, 2.2];
+    paced(sectors, (sector) => ways[sectors.indexOf(sector)] as number);
+    const [sliver, left, right, outer] = sectors as [Sector, Sector, Sector, Sector];
+    expect(sliver.order).toBe(0);
+    expect(sliver.length).toBeLessThan(0.1);
+    expect(outer.order).toBeLessThan(0.05);
+    expect(left.order).toBeGreaterThan(outer.order);
+    expect(right.order).toBeGreaterThan(left.order);
+    expect(right.order + right.length).toBeCloseTo(1, 6);
+  });
+
+  it.each([["from the top", [0, 2], [0, 1]], ["from the feet", [0, 0], [0, 1]]] as const)("throws every strip to its own side, pulled %s", (_, from, centre) => {
+    const plan = peelPlan(from, centre, [2, 1.2], 4, seeded(5));
+    for (const strip of cutOf(plan).strips) {
+      const aside = plan.sectors.find((sector) => sector.left === strip.left && sector.right === strip.right)?.aside ?? 0;
+      const middle = strip.middleX + plan.pole[0];
+      if (Math.abs(middle) > 0.15) expect(aside).toBe(Math.sign(middle));
+    }
+  });
+
+  it("lets every scrap of a peel go as the hand passes it, the far ones later", () => {
+    const plan = peelPlan([0, 0], [0, 1], [2, 1.2], 4, seeded(8));
+    const { strips } = cutOf(plan);
+    for (const strip of strips) {
+      const course = courseOf(strip, "peel", { order: 0, length: 0.5, aside: 1 }, seeded(1));
+      expect(course.free).toBeLessThanOrEqual(course.length);
+      for (const other of strips) if (other.left === strip.left && other.right === strip.right && other.far > strip.far + 0.05) expect(courseOf(other, "peel", { order: 0, length: 0.5, aside: 1 }, seeded(1)).free).toBeGreaterThan(course.free);
     }
   });
 

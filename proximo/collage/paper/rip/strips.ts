@@ -4,7 +4,7 @@ import { keepBeyond, splitAlong, STRIDE, TriangleList } from "../cut/split";
 import type { Crack, Sector } from "./cracks";
 
 /** One sheet of black paper: the body, the head or anything else that comes off in the same rip. */
-export interface Sheet { shape: CutShape; height: number; origin: Point; at: Point; depth: number }
+export interface Sheet { shape: CutShape; height: number; origin: Point; at: Point; depth: number; /** Lean on its origin, radians. */ turn?: number }
 
 /** A connected scrap of the sheet between two cracks. It bends, tears loose and flies as one. */
 export interface Strip {
@@ -17,6 +17,9 @@ export interface Strip {
   /** Where it begins and ends along that direction, from the start of the rip. */
   near: number;
   far: number;
+  /** The same for all scraps between these two cracks together, on every sheet. A hand tears through them in one go. */
+  first: number;
+  last: number;
   middleX: number;
   middleY: number;
   area: number;
@@ -72,11 +75,13 @@ const areaOf = (data: Float32Array, at: number): number => {
 
 /** Cut the sheets along the cracks, with some paper to spare on both sides for the ragged edge, and across, so the strips can curl. */
 export function cutStrips(sheets: readonly Sheet[], pole: Point, cracks: readonly Crack[], sectors: readonly Sector[], spareEdge: number): StripCut[] {
-  return sheets.map((sheet) => {
+  const cuts = sheets.map((sheet): StripCut => {
     const width = sheet.height * sheet.shape.aspect;
     const [atX, atY] = sheet.at;
     const cut = cutSheet(sheet.shape, { width, height: sheet.height, origin: sheet.origin, thickness: 0, flex: 0, bevel: 0 });
     const whole = cut.position.slice(0, cut.front * 3);
+    const [sine, cosine] = [Math.sin(sheet.turn ?? 0), Math.cos(sheet.turn ?? 0)];
+    if (sheet.turn) for (let i = 0; i < whole.length; i += 3) { const [x, y] = [whole[i] as number, whole[i + 1] as number]; whole[i] = x * cosine - y * sine; whole[i + 1] = x * sine + y * cosine; }
     const strips: Strip[] = [];
     const numbers = { flat: [] as number[], uv: [] as number[], crack: [] as number[], lips: [] as number[] };
     for (const sector of sectors) {
@@ -104,7 +109,7 @@ export function cutStrips(sheets: readonly Sheet[], pole: Point, cracks: readonl
       const names = [...area.keys()].sort((a, b) => (area.get(b) ?? 0) - (area.get(a) ?? 0));
       const kept = names.filter((name, i) => i === 0 || (area.get(name) ?? 0) > TINY);
       for (const name of kept) {
-        const strip: Strip = { start: numbers.flat.length / 2, end: 0, wayX, wayY, near: Infinity, far: -Infinity, middleX: 0, middleY: 0, area: 0, left: sector.left, right: sector.right, layer: sector.layer };
+        const strip: Strip = { start: numbers.flat.length / 2, end: 0, wayX, wayY, near: Infinity, far: -Infinity, first: 0, last: 0, middleX: 0, middleY: 0, area: 0, left: sector.left, right: sector.right, layer: sector.layer };
         group.forEach((mine, triangle) => {
           /* Crumbs too small to fly alone go with the largest scrap of their sector. */
           if (mine !== name && !(name === kept[0] && !kept.includes(mine))) return;
@@ -121,7 +126,8 @@ export function cutStrips(sheets: readonly Sheet[], pole: Point, cracks: readonl
             strip.middleX += (x * size) / 3;
             strip.middleY += (y * size) / 3;
             numbers.flat.push(x + pole[0], y + pole[1]);
-            numbers.uv.push((x + pole[0] - atX) / width + sheet.origin[0], 1 - sheet.origin[1] + (y + pole[1] - atY) / sheet.height);
+            const [fromX, fromY] = [x + pole[0] - atX, y + pole[1] - atY];
+            numbers.uv.push((fromX * cosine + fromY * sine) / width + sheet.origin[0], 1 - sheet.origin[1] + (fromY * cosine - fromX * sine) / sheet.height);
             for (const [index, side] of [[sector.left, 1], [sector.right, -1]] as const) {
               const crack = cracks[index];
               if (crack) numbers.crack.push((-crack.wayY * x + crack.wayX * y) * side, crack.wayX * x + crack.wayY * y); else numbers.crack.push(9, 0);
@@ -140,4 +146,11 @@ export function cutStrips(sheets: readonly Sheet[], pole: Point, cracks: readonl
     }
     return { strips, flat: new Float32Array(numbers.flat), uv: new Float32Array(numbers.uv), crack: new Float32Array(numbers.crack), lips: new Float32Array(numbers.lips), count: numbers.flat.length / 2, depth: sheet.depth };
   });
+  const all = cuts.flatMap((cut) => cut.strips);
+  for (const strip of all) {
+    const together = all.filter((other) => other.left === strip.left && other.right === strip.right);
+    strip.first = Math.min(...together.map((other) => other.near));
+    strip.last = Math.max(...together.map((other) => other.far));
+  }
+  return cuts;
 }

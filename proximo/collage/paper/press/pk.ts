@@ -107,9 +107,9 @@ vec3 pkShade(vec3 tone, float light, vec2 at) { return pkShadeWith(tone, light, 
 
 /*
  * The ragged edge of a rip. far: distance from the tear line in world units, positive on the sheet. width: how wide the pale fibre shows.
- * Gives the finished tone, and in alpha how much paper is left here.
+ * Gives the finished tone, and in alpha how much paper is left here. band 1 is a rip that shows all its fibre, 0 one that hardly shows any.
  */
-vec4 pkTorn(vec3 printed, float far, vec2 at, float width) {
+vec4 pkTornBand(vec3 printed, float far, vec2 at, float width, float band) {
   vec2 p = at * (0.030 / width) * 0.41667;
   float big = texture2D(pkStock, p * 1.7).a;
   float mid = texture2D(pkStock, p.yx * 6.0 + 0.3).a;
@@ -118,6 +118,7 @@ vec4 pkTorn(vec3 printed, float far, vec2 at, float width) {
   /* The line wanders in long waves, with short bites in them and single fibres that stick out. */
   float outer = far + width * ((big - 0.5) * 0.9 + (mid - 0.5) * 0.36 + (fine.y - 0.5) * 0.26 + hair * 0.24);
   float inner = far + width * ((mid - 0.5) * 0.52 - (big - 0.5) * 0.15 + (fine.y - 0.5) * 0.26 + hair * 0.12 - 1.12);
+  if (band < 1.0) inner = mix(outer - width * (0.10 + 0.16 * fine.y), inner, band);
   float soften = max(fwidth(far), width * 0.012);
   float keep = clamp(outer / soften + 0.5, 0.0, 1.0);
   float print = clamp(inner / soften + 0.5, 0.0, 1.0);
@@ -131,6 +132,7 @@ vec4 pkTorn(vec3 printed, float far, vec2 at, float width) {
   pulp = mix(pulp, vec3(0.955, 0.952, 0.94), smoothstep(0.22 * width, 0.0, outer) * 0.5);
   return vec4(mix(pulp, printed, print), keep);
 }
+vec4 pkTorn(vec3 printed, float far, vec2 at, float width) { return pkTornBand(printed, far, at, width, 1.0); }
 
 /* While the stage is hushed everything turns into dark newsprint, except what is loud (1). */
 vec3 pkHushed(vec3 tone, float loud) {

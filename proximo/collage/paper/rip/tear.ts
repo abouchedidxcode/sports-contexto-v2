@@ -6,8 +6,8 @@ import { registerCaster } from "../light/sun";
 import type { PressRoom } from "../piece";
 import { printColour, STOCK_TINT } from "../press/material";
 import { hashText, seeded } from "../seed";
-import type { CrackPlan } from "./cracks";
-import { peelPlan, starPlan } from "./cracks";
+import type { CrackPlan, Sector } from "./cracks";
+import { paced, peelPlan, starPlan } from "./cracks";
 import { courseOf, crackFront, flown, landingTime, lying, momentOf, secondsAt, secondsInAll, smooth, tumbled } from "./motion";
 import type { Course, Moment } from "./motion";
 import { MOST_CRACKS, RIP_FRAGMENT, RIP_VERTEX } from "./print";
@@ -25,6 +25,9 @@ const COVER = 0.035;
 
 /** Small bits that fly off a blow: some when it cracks, more when it bursts open. */
 const BITS = [{ after: 0, count: 6, power: 0.7, up: 0.7 }, { after: RIP.cracked, count: 13, power: 1.05, up: 0.75 }] as const;
+
+/** They fly at least this far to the side: past the arms, still in the picture on a phone. */
+const BESIDE = 0.5;
 
 /** `dark` holds only the strips that cast a shadow right now. */
 interface Sheet { mesh: Mesh<BufferGeometry, ShaderMaterial>; cut: StripCut; courses: Course[]; position: BufferAttribute; normal: BufferAttribute; dark: BufferGeometry }
@@ -48,7 +51,11 @@ function roll(along: number, moment: Moment): void {
 
 function planFor(options: TearOptions, parts: readonly TearPart[], random: () => number): CrackPlan {
   const first = parts[0] as TearPart;
-  const place = ([x, y]: Point): Point => [(x - (first.origin?.[0] ?? 0.5)) * first.height * first.shape.aspect + (first.at?.[0] ?? 0), ((first.origin?.[1] ?? 1) - y) * first.height + (first.at?.[1] ?? 0)];
+  const [sine, cosine] = [Math.sin(first.turn ?? 0), Math.cos(first.turn ?? 0)];
+  const place = ([x, y]: Point): Point => {
+    const [across, along] = [(x - (first.origin?.[0] ?? 0.5)) * first.height * first.shape.aspect, ((first.origin?.[1] ?? 1) - y) * first.height];
+    return [across * cosine - along * sine + (first.at?.[0] ?? 0), across * sine + along * cosine + (first.at?.[1] ?? 0)];
+  };
   const from = place(options.from);
   if (options.manner === "hit") return starPlan(from, options.strips ?? 8, random);
   const centreOf = place([0.5, 0.5]);
@@ -78,7 +85,9 @@ export function createTear(room: PressRoom, options: TearOptions): Tear {
     uSheet: { value: printColour(options.paper ?? STOCK_TINT[options.stock ?? "black"], new Vector3()) }, uBack: { value: printColour(STOCK_TINT[options.back ?? "news"], new Vector3()) },
   };
   const black = (options.stock ?? "black") === "black" && !options.paper;
-  const cuts = cutStrips(parts.map((part) => ({ shape: part.shape, height: part.height, origin: part.origin ?? [0.5, 1], at: part.at ?? [0, 0], depth: part.depth ?? 0 })), pole, cracks, sectors, wander * SPARE * 0.6 + wide);
+  const cuts = cutStrips(parts.map((part) => ({ shape: part.shape, height: part.height, origin: part.origin ?? [0.5, 1], at: part.at ?? [0, 0], depth: part.depth ?? 0, turn: part.turn ?? 0 })), pole, cracks, sectors, wander * SPARE * 0.6 + wide);
+  const between = (strip: Strip): Sector => sectors.find((sector) => sector.left === strip.left && sector.right === strip.right) as Sector;
+  if (manner === "peel") paced(sectors, (sector) => { const strip = cuts.flatMap((cut) => cut.strips).find((other) => between(other) === sector); return strip ? strip.last - strip.first : 0; });
   const sheets = cuts.map((cut, i): Sheet => {
     const mask: Texture | null = (parts[i] as TearPart).mask ?? null;
     const material = new ShaderMaterial({ uniforms: { ...uniforms, uMask: { value: mask }, uLook: { value: new Vector4(mask ? 1 : 0, black ? 1 : 0, wander, 0.6) }, uCover: { value: COVER } }, vertexShader: RIP_VERTEX, fragmentShader: RIP_FRAGMENT, side: DoubleSide });
@@ -100,8 +109,7 @@ export function createTear(room: PressRoom, options: TearOptions): Tear {
     dark.setIndex(new BufferAttribute(new Uint32Array(cut.count), 1).setUsage(DynamicDrawUsage));
     registerCaster(mesh, () => dark, room.sun.loose);
     object.add(mesh);
-    const orderOf = (strip: Strip): { order: number } => sectors.find((sector) => sector.left === strip.left && sector.right === strip.right) ?? { order: 0 };
-    return { mesh, cut, courses: cut.strips.map((strip) => courseOf(strip, manner, orderOf(strip), sectors.length, random)), position, normal, dark };
+    return { mesh, cut, courses: cut.strips.map((strip) => courseOf(strip, manner, between(strip), random)), position, normal, dark };
   });
   const reach = cuts.reduce((most, cut) => Math.max(most, ...cut.strips.map((strip) => strip.far)), 0) + 0.2;
   const start = manner === "hit" ? 0 : cuts.reduce((least, cut) => Math.min(least, ...cut.strips.map((strip) => strip.near)), Infinity);
@@ -113,7 +121,7 @@ export function createTear(room: PressRoom, options: TearOptions): Tear {
     if (!next || amount <= next.after) return;
     bits++;
     const { count, power, up: rise } = next;
-    room.burst("scraps", point.set(pole[0], pole[1], (cuts[0]?.depth ?? 0) + 0.12).applyMatrix4(object.matrixWorld).clone(), { count, power, up: rise, spread: 0.8, aside: true, tints: [options.paper ?? STOCK_TINT[options.stock ?? "black"]] });
+    room.burst("scraps", point.set(pole[0], pole[1], (cuts[0]?.depth ?? 0) + 0.12).applyMatrix4(object.matrixWorld).clone(), { count, power, up: rise, spread: 0.8, aside: BESIDE, most: 0.36, tints: [options.paper ?? STOCK_TINT[options.stock ?? "black"]] });
   };
 
   const place = (sheet: Sheet, seconds: number, floor: readonly [number, number, number, number]): void => {
@@ -189,7 +197,7 @@ export function createTear(room: PressRoom, options: TearOptions): Tear {
         /* The crack runs a hand's breadth ahead of the two strips it parts. */
         for (const [index, strip] of sheet.cut.strips.entries()) {
           const { hinge } = momentOf(strip, sheet.courses[index] as Course, manner, seconds, moment);
-          for (const crack of [strip.left, strip.right]) if (crack >= 0 && amount > 0) { const line = lines[crack] as Vector4; line.x = Math.max(line.x, hinge + 0.12); }
+          if (amount > 0 && hinge > strip.near) for (const crack of [strip.left, strip.right]) if (crack >= 0) { const line = lines[crack] as Vector4; line.x = Math.max(line.x, hinge + 0.12); }
         }
       }
       place(sheet, amount <= 0 ? 0 : seconds, floor);

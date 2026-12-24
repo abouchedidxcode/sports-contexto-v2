@@ -2,6 +2,7 @@ import { Matrix4, Quaternion, Vector3 } from "three";
 import type { TearOptions } from "../../contract/paper";
 import { RIP } from "../../contract/paper";
 import type { Random } from "../seed";
+import type { Sector } from "./cracks";
 import type { Strip } from "./strips";
 
 type Manner = TearOptions["manner"];
@@ -30,6 +31,8 @@ export interface Course {
   start: number;
   length: number;
   hold: number;
+  /** Seconds after its start until it comes off. */
+  free: number;
   /** Tightness of the curl while it tears and when it lies on the floor, as a radius. */
   curl: number;
   rest: number;
@@ -57,7 +60,21 @@ function outward(strip: Strip, random: Random): readonly [number, number] {
   return [wide / size, high / size];
 }
 
-export function courseOf(strip: Strip, manner: Manner, sector: { order: number }, count: number, random: Random): Course {
+/** The last fibres sit this far inside the end of a strip. */
+const LAST = 0.04;
+/** The cream border of a cut-out stays as it is, so a hand that starts there would show nothing for this long a way. */
+const BORDER = 0.09;
+const wayOf = (strip: Strip): readonly [number, number] => [strip.first + BORDER, Math.max(strip.last - strip.first - BORDER, 0.01)];
+/** A hand tears in jerks: it sticks, then gives. Never backwards. */
+const jerks = (share: number): number => clamp(smooth(share) * 0.35 + share * 0.65 + Math.sin(share * Math.PI * 6) * 0.022);
+/** The share of the time after which a hand has come this far. */
+function shareFor(way: number): number {
+  let [low, high] = [0, 1];
+  for (let i = 0; i < 14; i++) { const middle = (low + high) / 2; if (jerks(middle) < way) low = middle; else high = middle; }
+  return high;
+}
+
+export function courseOf(strip: Strip, manner: Manner, sector: Pick<Sector, "order" | "length" | "aside">, random: Random): Course {
   const long = strip.far - Math.max(strip.near, 0);
   const shared = {
     lie: random() * Math.PI * 2, faceUp: random() < 0.45, sway: random() * Math.PI * 2,
@@ -67,16 +84,19 @@ export function courseOf(strip: Strip, manner: Manner, sector: { order: number }
     const force = 1.25 / (0.85 + strip.area * 1.4);
     const [outX, outY] = outward(strip, random);
     const speed = (6.4 + random() * 3.4) * force;
+    const [length, hold] = [0.2 + long * 0.04, 0.02 + random() * 0.1];
     return {
-      ...shared, start: sector.order * 0.05, length: 0.2 + long * 0.04, hold: 0.02 + random() * 0.1, curl: 0.1 + random() * 0.07, rest: long / (0.35 + random() * 0.6), most: 2.35 + random() * 0.55,
+      ...shared, start: sector.order * 0.05, length, hold, free: length + hold, curl: 0.1 + random() * 0.07, rest: long / (0.35 + random() * 0.6), most: 2.35 + random() * 0.55,
       drift: new Vector3(outX * speed, outY * speed, (1.4 + random() * 4.6) * force), drag: 2.9 + random() * 0.8, spin: 8 + random() * 6,
     };
   }
-  const side = sector.order < (count - 1) / 2 ? -1 : 1;
-  const each = 1.35 / (count + 1.4);
+  const { rip } = ACTS.peel;
+  const length = Math.max(sector.length, 0.04) * rip;
+  const [first, way] = wayOf(strip);
+  const free = length * shareFor((strip.near + (strip.far - strip.near) * (1 - LAST) - first) / way);
   return {
-    ...shared, start: sector.order * each, length: each * 2.3, hold: 0, curl: 0.15 + random() * 0.05, rest: long / (0.4 + random() * 0.5), most: 2.45 + random() * 0.35,
-    drift: new Vector3(side * (3 + random() * 2), 0.8 + random() * 0.8, 2.2 + random() * 1.2), drag: 2.4, spin: 3 + random() * 2,
+    ...shared, start: sector.order * rip, length, hold: 0, free, curl: 0.15 + random() * 0.05, rest: long / (0.4 + random() * 0.5), most: 2.45 + random() * 0.35,
+    drift: new Vector3(sector.aside * (3 + random() * 2), 0.8 + random() * 0.8, 2.2 + random() * 1.2), drag: 2.4, spin: 3 + random() * 2,
   };
 }
 
@@ -90,9 +110,6 @@ export interface Moment {
   loose: number;
 }
 
-/** The last fibres sit this far inside the end of a strip. */
-const LAST = 0.04;
-
 export function momentOf(strip: Strip, course: Course, manner: Manner, seconds: number, into: Moment): Moment {
   const act = ACTS[manner];
   const long = strip.far - strip.near;
@@ -100,11 +117,16 @@ export function momentOf(strip: Strip, course: Course, manner: Manner, seconds: 
   const strain = manner === "hit" ? clamp(seconds / act.crack) ** 1.3 : 0;
   const breath = Math.min(0.3, long * 0.42) * strain;
   const share = clamp((seconds - act.crack - course.start) / course.length);
-  /* A blow throws the strips open at once. A hand tears in jerks: it sticks, then gives. */
-  const run = manner === "hit" ? 1 - (1 - share) ** 2.3 : clamp(smooth(share) * 0.35 + share * 0.65 + Math.sin(share * Math.PI * 6) * 0.022);
-  into.loose = seconds - act.crack - course.start - course.length - course.hold;
+  into.loose = seconds - act.crack - course.start - course.free;
   const end = into.loose > 0 ? long : long * (1 - LAST);
-  into.hinge = seconds > 0 ? strip.near + breath + (end - breath) * run : -99;
+  /* A blow throws all strips open at once. A hand runs along the whole strip, and every scrap comes off as it passes. */
+  const run = manner === "hit" ? 1 - (1 - share) ** 2.3 : jerks(share);
+  if (seconds <= 0) into.hinge = -99;
+  else if (manner === "hit") into.hinge = strip.near + breath + (end - breath) * run;
+  else {
+    const [first, way] = wayOf(strip);
+    into.hinge = into.loose > 0 ? strip.far : Math.min(Math.max(first + way * run, strip.near), strip.near + end);
+  }
   const settle = smooth(into.loose / 0.7);
   const early = manner === "hit" ? 0.2 - 0.1 * strain + (course.curl - 0.1) * run : course.curl;
   into.radius = early + (course.rest - early) * settle;

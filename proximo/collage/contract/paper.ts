@@ -93,6 +93,8 @@ export interface TearPart {
   mask?: Texture | null;
   /** Place of its origin, for a head that sits on a body. World units, y up. */
   at?: Point;
+  /** Lean of the covered card on its origin, in radians, the way `rotation.z` counts. For a head that is tilted on its neck. */
+  turn?: number;
   /** How far in front of the origin the covered card stands. */
   depth?: number;
 }
@@ -183,7 +185,7 @@ export interface PaperKit {
   burst(kind: BurstKind, at: Vector3, options?: { count?: number; power?: number; tints?: readonly string[]; up?: number; spread?: number }): void;
   /** For shaders of your own that should look like the same paper in the same light. */
   readonly shade?: PaperShade;
-  /** 0 is the normal print. 1 turns everything on the stage into dark newsprint, except pieces printed with `loud: 1`, letters and flying paper. */
+  /** 0 is the normal print. 1 turns everything on the stage into dark newsprint, except letters and pieces printed with `loud: 1`. */
   hush?(amount: number): void;
   /** After everything has moved and before the picture is drawn. Draws the shadows. */
   update(clock: StageClock): void;

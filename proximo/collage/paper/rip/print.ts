@@ -56,6 +56,38 @@ vec2 lip(vec2 at, float key, float side, float wide, float front) {
   return vec2(at.x - side * swing + (1.0 - open) * 0.6, max(wide * mix(0.3, 1.0, open), 0.004));
 }
 
+float pick(vec2 cell) { return fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453); }
+/* Ink of a line of the given half width, soft over one pixel. */
+float stroke(float away, float wide, float pixel) { return clamp((wide - abs(away)) / pixel + 0.5, 0.0, 1.0); }
+
+/* Newspaper type too small to read: letters with stems and bars, words, short last lines, columns. 0 paper, 1 ink. */
+float typeset(vec2 page) {
+  const vec2 LETTER = vec2(0.0125, 0.029);
+  const float COLUMN = 0.62;
+  float column = floor(page.x / COLUMN);
+  float x = page.x - column * COLUMN;
+  vec2 grid = vec2(x, page.y) / LETTER;
+  vec2 cell = floor(grid);
+  vec2 q = grid - cell;
+  vec2 pixel = max(fwidth(vec2(page.x, page.y) / LETTER), vec2(0.02));
+  vec2 name = vec2(cell.x + column * 61.0, cell.y);
+  float paragraph = pick(vec2(column, floor(cell.y / 7.0)));
+  float last = mod(cell.y, 7.0) < 1.0 ? 0.25 + 0.6 * paragraph : 0.93;
+  float letter = pick(name);
+  if (letter < 0.17 || x < COLUMN * 0.05 || x > COLUMN * last) return 0.0;
+  /* The small letters stand between 0.28 and 0.72 of the line, some reach above or below it. */
+  float tall = letter > 0.74 ? 0.93 : 0.70;
+  float deep = letter < 0.27 ? 0.08 : 0.28;
+  float body = clamp((q.y - deep) / pixel.y + 0.5, 0.0, 1.0) * clamp((tall - q.y) / pixel.y + 0.5, 0.0, 1.0);
+  float small = clamp((q.y - 0.28) / pixel.y + 0.5, 0.0, 1.0) * clamp((0.70 - q.y) / pixel.y + 0.5, 0.0, 1.0);
+  float ink = stroke(q.x - 0.24, 0.10, pixel.x) * body;
+  ink = max(ink, stroke(q.x - 0.72, 0.10, pixel.x) * small * step(0.32, pick(name + 3.1)));
+  float inside = stroke(q.x - 0.48, 0.30, pixel.x);
+  ink = max(ink, inside * stroke(q.y - 0.65, 0.05, pixel.y) * step(0.30, pick(name + 5.7)));
+  ink = max(ink, inside * stroke(q.y - 0.49, 0.045, pixel.y) * step(0.62, pick(name + 7.3)));
+  return max(ink, inside * stroke(q.y - 0.32, 0.05, pixel.y) * step(0.42, pick(name + 9.9)));
+}
+
 void main() {
   float front = gl_FrontFacing ? 1.0 : 0.0;
   vec3 n = normalize(vNormalW) * (front * 2.0 - 1.0);
@@ -69,13 +101,10 @@ void main() {
   /* The back of the page: grey paper with columns of type too small to read, and the black of the front shining through. */
   vec3 back = pkPaper(uBack, 0.9) * mix(1.0, 0.86, uLook.y);
   vec2 page = vec2(at.x * 0.93 + at.y * 0.12, at.y * 0.99 - at.x * 0.12);
-  float row = page.y / 0.030;
-  float column = fract(page.x / 0.62);
-  float words = texture2D(pkStock, vec2(page.x * 1.9 + floor(row) * 0.37, floor(row) * 0.113)).a;
-  float type = smoothstep(0.30, 0.42, abs(fract(row) - 0.5)) ;
-  type = (1.0 - type) * smoothstep(0.30, 0.40, words) * step(0.06, column) * step(column, 0.94);
-  float small = smoothstep(0.55, 0.2, fwidth(row));
-  back = mix(back, back * 0.42, mix(0.34, type, small) * 0.5);
+  if (front < 0.5) {
+    float size = fwidth(page.y) / 0.029;
+    back = mix(back, back * 0.36, mix(typeset(page) * 0.86, 0.21, smoothstep(0.13, 0.34, size)));
+  }
 
   vec3 tone = mix(back, sheet, front);
   vec4 torn = pkTorn(tone, edge.x + edge.y * 0.45, at, edge.y);
