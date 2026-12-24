@@ -4,7 +4,7 @@ import { Vector3 } from "three";
 import type { Zone } from "../../contract";
 import { LabCanvas } from "../../engine/LabCanvas";
 import type { LabStage } from "../../engine/lab";
-import { createWorld } from "..";
+import { createWorld, type BookState, type BookWorld } from "..";
 import { answersFor, roundView } from "./rounds";
 import { playFrame, shotOf, type ViewName } from "./views";
 
@@ -23,11 +23,14 @@ export interface WorldHands {
   crowd(mood: (typeof MOODS)[number]): void;
   stomp(x: number, z: number, power?: number): void;
   heat(level: number): void;
+  prepare(index: number): void;
+  shot(state: BookState, seconds?: number): void;
 }
 declare global { interface Window { __world?: WorldHands } }
 
 function handsFor(stage: LabStage): WorldHands {
-  const { world, rig } = stage;
+  const { rig } = stage;
+  const world = stage.world as BookWorld;
   return {
     round: (index) => { void world.open(roundView(index)); },
     turn: (index) => { void world.turn(roundView(index)); },
@@ -38,6 +41,8 @@ function handsFor(stage: LabStage): WorldHands {
     crowd: (mood) => world.crowd(mood, 1),
     stomp: (x, z, power = 1) => world.stomp(new Vector3(x, 0, z), power),
     heat: (level) => world.heat(level),
+    prepare: (index) => { void world.prepare(index); },
+    shot: (state, seconds = 0) => { void rig.move(world.shotFor(state), seconds); },
   };
 }
 

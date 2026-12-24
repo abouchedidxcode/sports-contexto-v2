@@ -1,35 +1,40 @@
-import { Group } from "three";
-import type { CreateWorld } from "../contract";
-import { paletteFor } from "../contract";
-import { still } from "../engine/still";
-import { Leaf } from "./book/leaf";
-import { createCourt } from "./court/court";
+import { Vector3 } from "three";
+import type { StageContext } from "../contract";
+import { restShot } from "../director/shots";
+import { createBook } from "./book/book";
 import { shadeOf } from "./print/shade";
+import type { BookWorld } from "./types";
 
-export const createWorld: CreateWorld = (stage) => {
-  const root = new Group();
-  root.name = "world";
+export type { BookState, BookWorld, WorldBeat, WorldMoment } from "./types";
+
+/** The magazine, its seven courts, the arenas, and the hoop and the people standing in them. */
+export function createWorld(stage: StageContext): BookWorld {
   const shade = shadeOf(stage);
-  const page = new Leaf();
-  const court = createCourt(shade);
-  court.bind(page);
-  root.add(court.mesh);
-  const show = (round: number): void => { court.dress(paletteFor(round), round); };
-  show(1);
+  const book = createBook(stage, shade);
+  const lineUpAt = new Vector3(0, 0, -5.4);
   return {
-    root,
-    cover: still,
-    open: (round) => { show(round.index); return still(); },
-    turn: (round) => { show(round.index); return still(); },
-    finale: still,
-    swish: () => undefined, rattle: () => undefined,
-    stomp: (at, power) => court.stomp(at, power),
-    reach: (zone) => court.reach(zone),
-    crowd: () => undefined,
-    heat: (level) => court.heat(level),
-    floorAt: (x, z) => court.floorAt(x, z),
-    update: (clock) => court.update(clock),
-    dispose: () => { court.dispose(); shade.dispose(); },
+    root: book.root,
+    lineUpAt,
+    cover: (chain) => book.cover(chain),
+    open: (round) => book.unfold(round.index),
+    turn: (round) => book.turn(round.index),
+    finale: (chain) => book.finale(chain),
+    prepare: (round) => book.prepare(round),
+    swish: (power) => book.open.hoop.swish(power),
+    rattle: (power) => book.open.hoop.rattle(power),
+    stomp: (at, power) => book.open.court.stomp(at, power),
+    reach: (zone) => book.open.court.reach(zone),
+    crowd: (mood, power) => book.open.mood(mood, power),
+    heat: (level) => book.open.heat(level),
+    floorAt: (x, z) => book.open.court.floorAt(x, z),
+    listen: (heard) => book.listen(heard),
+    carry: (x, z, into) => book.carry(x, z, into),
+    shotFor(state) {
+      if (state === "cover") return { target: [0, 0, 3.6], width: 11, height: 23, pitch: 84, yaw: 0, lens: 22 };
+      return restShot(stage.rig.frame);
+    },
+    update: (clock) => book.update(clock),
+    dispose() { book.dispose(); shade.dispose(); },
     restore: () => shade.restore(),
   };
-};
+}

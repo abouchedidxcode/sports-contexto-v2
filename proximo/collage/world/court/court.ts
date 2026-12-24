@@ -1,8 +1,8 @@
-import { CustomBlending, Mesh, OneMinusSrcAlphaFactor, ShaderMaterial, SrcAlphaFactor, Vector2, Vector3, Vector4, type IUniform } from "three";
+import { CustomBlending, DoubleSide, Mesh, OneMinusSrcAlphaFactor, ShaderMaterial, SrcAlphaFactor, Vector2, Vector3, Vector4, type IUniform } from "three";
 import type { Palette, StageClock, Vec3, Zone } from "../../contract";
 import { BASELINE_Z, COURT_HALF_WIDTH } from "../../contract";
 import { follow, leafShader, type Leaf } from "../book/leaf";
-import { FREE_Z, outerOf, SHEET_COUNT, SHEET_STEP, SHEETS, WING_X } from "../layout";
+import { FREE_Z, outerOf, SHEET_COUNT, SHEET_STEP, SHEETS, SPINE_Z, WING_X } from "../layout";
 import { rgb } from "../print/colour";
 import type { Shade } from "../print/shade";
 import { courtDesign, DRAWINGS, FLOOR_KINDS } from "./designs";
@@ -25,6 +25,10 @@ export interface Court {
   stomp(at: Vector3 | Vec3, power: number): void;
   heat(level: number): void;
   floorAt(x: number, z: number): number;
+  /** The torn bands on their way in: 0 still off the page, 1 in place. Far ones first. */
+  slide(share: number): void;
+  /** The dark in front of a page that is just being lifted: distance from the binding and strength. */
+  gloom(lean: number, distance: number, strength: number): void;
   update(clock: StageClock): void;
   dispose(): void;
 }
@@ -39,6 +43,7 @@ export function createCourt(shade: Shade): Court {
   const wake = new Array<number>(SHEET_COUNT).fill(0);
   const goal = new Array<number>(SHEET_COUNT).fill(0);
   const dents = Array.from({ length: DENTS }, () => new Vector4());
+  const slides = Array.from({ length: SHEET_COUNT }, () => new Vector2());
   let next = 0;
   let heat = 0;
 
@@ -47,9 +52,10 @@ export function createCourt(shade: Shade): Court {
     uTears: { value: tears.texture }, uOuter: { value: outers }, uWake: { value: wake }, uAir: { value: new Vector4() }, uDents: { value: dents },
     uInkA: { value: vectors(INKS) }, uInkB: { value: vectors(INKS) }, uStyle: { value: Array.from({ length: INKS }, () => new Vector4()) },
     uFloor: { value: new Vector4(0, 0.56, 0, 0) }, uRays: { value: 24 }, uCracks: { value: Array.from({ length: 3 }, () => new Vector4()) }, uCream: { value: new Vector3(1, 1, 1) }, uTorn: { value: new Vector2() },
+    uSlide: { value: slides }, uBack: { value: new Vector3() }, uGloom: { value: new Vector4(0, 1, 0, 0) },
   };
   const material = new ShaderMaterial({
-    uniforms, vertexShader: COURT_VERTEX(leafShader()), fragmentShader: COURT_FRAGMENT(shade.glsl), transparent: true,
+    uniforms, vertexShader: COURT_VERTEX(leafShader()), fragmentShader: COURT_FRAGMENT(shade.glsl), transparent: true, side: DoubleSide,
     blending: CustomBlending, blendSrc: SrcAlphaFactor, blendDst: OneMinusSrcAlphaFactor,
   });
   const geometry = courtGeometry();
@@ -75,6 +81,7 @@ export function createCourt(shade: Shade): Court {
       design.cracks.forEach((crack, i) => (uniforms.uCracks?.value as Vector4[])[i]?.set(...crack));
       (uniforms.uCream?.value as Vector3).set(...rgb(palette.cream));
       (uniforms.uTorn?.value as Vector2).set(...design.torn);
+      (uniforms.uBack?.value as Vector3).set(...rgb(palette.spot2));
       wake.fill(0);
       goal.fill(0);
       for (const dent of dents) dent.set(0, 0, 0, 0);
@@ -103,6 +110,16 @@ export function createCourt(shade: Shade): Court {
       }
       return 0;
     },
+    slide(share) {
+      for (let i = 1; i < SHEET_COUNT; i++) {
+        /* Each band starts a beat after the one below it, shoots in, runs a little too far and comes back. */
+        const start = (i - 1) * 0.12;
+        const own = Math.min(1, Math.max(0, (share - start) / (1 - 0.12 * (SHEET_COUNT - 2))));
+        const left = own >= 1 ? 0 : Math.pow(1 - own, 2.4) * 24 - Math.sin(own * Math.PI) * 0.5 * own;
+        slides[i]?.set(own >= 1 ? 0 : Math.max(left, -0.4) || 0.0001, (1 - own) * (i % 2 ? 0.16 : -0.13));
+      }
+    },
+    gloom(lean, distance, strength) { (uniforms.uGloom?.value as Vector4).set(Math.sin(lean), Math.cos(lean), distance + SPINE_Z * Math.cos(lean), strength); },
     update(clock) {
       (uniforms.uAir?.value as Vector4).set(clock.step, heat, 0, 0);
       for (let i = 0; i < SHEET_COUNT; i++) {

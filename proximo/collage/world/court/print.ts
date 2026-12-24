@@ -79,6 +79,8 @@ uniform vec4 uAir;
 uniform vec4 uDents[6];
 uniform vec4 uCracks[3];
 uniform vec3 uCream;
+uniform vec3 uBack;
+uniform vec4 uGloom;  // place, direction and strength of the dark under a lifting page
 varying vec2 vAt;
 varying vec3 vWorld;
 varying vec3 vFace;
@@ -112,6 +114,14 @@ void main() {
   float width = own == 3 ? 0.075 : ${CORE_WIDTH};
   float calm = own == 3 ? 0.22 : 1.0;
   if (inside < -0.12 || alpha <= 0.0) discard;
+  if (!gl_FrontFacing) {
+    /* The back of a flap: plain stock with a wide stripe of the second colour. */
+    if (own > 0) discard;
+    float stripe = edgeOf(0.55 - abs(abs(at.x) - 11.0), fwidth(at.x));
+    vec3 back = pkInk(pkPaper(uCream * 0.94, 1.0), uBack, max(stripe, edgeOf(abs(at.x) - 12.6, fwidth(at.x))));
+    pkFinish(pkShade(back, pkLight(vWorld, -normalize(vFace)), at), 1.0);
+    return;
+  }
 
   /* Paper, then one ink after the other. */
   vec3 bare = pkPaper(uCream, 0.8);
@@ -215,6 +225,7 @@ void main() {
     tone *= 1.0 - 0.10 * dent.z * smoothstep(0.75, 0.2, far);
   }
   tone *= 1.0 + (dot(n, pkToLight) - pkToLight.y) * 0.55;
+  light *= 1.0 - uGloom.w * exp(-max(dot(at, uGloom.xy) - uGloom.z, 0.0) * 0.55);
   tone = pkShade(tone, light, at);
   pkFinish(tone, alpha);
 }`;

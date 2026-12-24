@@ -23,6 +23,7 @@ attribute float sheet;
 uniform float uWake[${SHEET_COUNT}];
 uniform vec4 uAir;       // stage time held in twelfths, heat, page is moving, breath
 uniform vec4 uDents[6];  // x, z, power, age in seconds
+uniform vec2 uSlide[${SHEET_COUNT}]; // how far a band still is from its place, and its turn
 varying vec2 vAt;
 varying vec3 vWorld;
 varying vec3 vFace;
@@ -59,6 +60,11 @@ void main() {
     slope += away / max(far, 0.05) * cos(far * 6.5 - dent.w * 26.0) * exp(-far * 0.9) * settle * dent.z * 0.42;
   }
   vec3 face = normalize(vec3(-slope.x, 1.0, -slope.y));
+  if (uSlide[own].x != 0.0) {
+    float far = uSlide[own].x, turned = uSlide[own].y;
+    at = MIDDLE + mat2(cos(turned), sin(turned), -sin(turned), cos(turned)) * (at - MIDDLE) + vec2(0.0, far);
+    height += clamp(far * 0.09, 0.0, 0.7);
+  }
   vec3 world = onLeaf(vec3(at.x, height, at.y), face);
   vFace = mat3(modelMatrix) * face;
   vec4 placed = modelMatrix * vec4(world, 1.0);

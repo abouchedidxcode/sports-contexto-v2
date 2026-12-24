@@ -18,12 +18,12 @@ export interface LeafUniforms { readonly [name: string]: IUniform; uCurl: IUnifo
 export const leafShader = (name = ""): string => /* glsl */ `
 uniform vec3 uCurl${name}[${NODES}]; // along the strip, up, angle
 uniform vec4 uLeaf${name};           // sine and cosine of the direction it curls in, half width of the middle, height of the whole page
-uniform vec2 uGates${name};          // fold of the left and right flap, 0 open to pi closed
+uniform vec2 uGates${name};          // fold of the left and right flap: 0 open, pi closed over the top side, -pi closed under the page
 vec3 onLeaf${name}(vec3 q, inout vec3 n) {
   float side = q.x < 0.0 ? -1.0 : 1.0;
   float beyond = abs(q.x) - uLeaf${name}.z;
   float fold = q.x < 0.0 ? uGates${name}.x : uGates${name}.y;
-  if (beyond > 0.0 && fold > 0.0005) {
+  if (beyond > 0.0 && abs(fold) > 0.0005) {
     float c = cos(fold), s = sin(fold);
     float stack = (side < 0.0 ? 0.05 : 0.09) * fold / 3.14159;
     q = vec3(side * (uLeaf${name}.z + beyond * c - q.y * s), beyond * s + q.y * c + stack, q.z);
