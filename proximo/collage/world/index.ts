@@ -30,11 +30,11 @@ export function createWorld(stage: StageContext): BookWorld {
     listen: (heard) => book.listen(heard),
     carry: (x, z, into) => book.carry(x, z, into),
     shotFor(state) {
-      if (state === "cover") return { target: [0, 0, 3.6], width: 11, height: 23, pitch: 84, yaw: 0, lens: 22 };
+      if (state === "cover") return book.front.shot();
       return restShot(stage.rig.frame);
     },
     update: (clock) => book.update(clock),
     dispose() { book.dispose(); shade.dispose(); },
-    restore: () => shade.restore(),
+    restore() { shade.restore(); book.restore(); },
   };
 }

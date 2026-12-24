@@ -22,19 +22,21 @@ export interface Throw {
 }
 
 export const PAGE_THROW: Throw = { corner: 0.17, leave: 0.09, arrive: 0.585, over: 2.02, stiff: 3.4, loose: 0.5 };
-export const COVER_THROW: Throw = { corner: 0.13, leave: 0.07, arrive: 0.5, over: 1.86, stiff: 7, loose: 0.22 };
+export const COVER_THROW: Throw = { corner: 0.1, leave: 0.005, arrive: 0.47, over: 1.86, stiff: 7, loose: 0.22 };
+/** The direction a page curls in when it is taken by its near right corner, radians. */
+export const CORNER_LEAN = 0.62;
 
 /** Where the fold is, as a distance from the binding, and how much it is turned. */
 export interface Fold { at: number; lean: number; lifted: number }
 
-/** Shapes the page for this share of the throw and tells where its fold runs. At 1 it stands upright and still. */
-export function throwPage(leaf: Leaf, share: number, seconds: number, way: Throw, into: Fold): Fold {
+/** Shapes the page for this share of the throw and tells where its fold runs. At 1 it stands upright and still. `before`: how it lay there, it never drops below that. */
+export function throwPage(leaf: Leaf, share: number, seconds: number, way: Throw, into: Fold, before?: (distance: number) => number): Fold {
   if (share >= 1) { leaf.upright(); into.at = -8; into.lean = 0; into.lifted = 1; return into; }
   const corner = smooth(within(share, 0, way.corner));
   const run = within(share, way.leave, way.arrive);
   /* Off slowly, fast through the middle, into the binding with speed left. */
   const gone = mix(smooth(run), run * run, 0.35);
-  const lean = 0.62 * (1 - smooth(within(share, way.leave, way.leave + (way.arrive - way.leave) * 0.62)));
+  const lean = CORNER_LEAN * (1 - smooth(within(share, way.leave, way.leave + (way.arrive - way.leave) * 0.62)));
   const stiff = mix(way.stiff * 0.7, way.stiff * 1.5, gone);
   const start = mix(29, 21, corner);
   const at = mix(start, -stiff - 1.5, gone);
@@ -48,7 +50,8 @@ export function throwPage(leaf: Leaf, share: number, seconds: number, way: Throw
     const bend = softer(clamp01((distance - at) / stiff));
     const free = clamp01((distance - at - stiff * 0.4) / 17);
     const tall = clamp01(distance / PAGE_LENGTH);
-    return over * bend + trail * free * free * bend + whip * Math.pow(tall, 1.4) * Math.sin(later * 17 - tall * 2.6 + 0.4);
+    const thrown = over * bend + trail * free * free * bend + whip * Math.pow(tall, 1.4) * Math.sin(later * 17 - tall * 2.6 + 0.4);
+    return before && run < 0.6 ? Math.max(thrown, before(distance) * (1 - run / 0.6)) : thrown;
   });
   into.at = at;
   into.lean = lean;

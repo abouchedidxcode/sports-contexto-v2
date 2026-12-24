@@ -9,6 +9,12 @@ export function playFrame(): StageFrame {
   const wide = width >= 900;
   return { width, height, top: wide ? 70 : 60, right: 0, bottom: wide ? 210 : 260, left: 0, keyboard: false };
 }
+/** The title page: the name of the game on top and a torn black sheet with the button at the bottom, as the interface lays them out. */
+export function titleFrame(): StageFrame {
+  const [width, height] = [window.innerWidth, window.innerHeight];
+  const wide = width >= 900;
+  return { width, height, top: wide ? 230 : 192, right: 0, bottom: wide ? 345 : 304, left: 0, keyboard: false };
+}
 export const bareFrame = (): StageFrame => ({ width: window.innerWidth, height: window.innerHeight, top: 0, right: 0, bottom: 0, left: 0, keyboard: false });
 
 export function shotOf(view: ViewName): Shot {

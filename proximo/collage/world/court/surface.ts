@@ -19,12 +19,16 @@ vec4 tearAt(int row, float share) {
   return vec4((t.r - 0.5) * 2.0 * STRAY, t.g, t.b, t.a);
 }`;
 
-/** The back of a turning page above the hem lies in front of the black sheet that is glued to it, however differently the two are cut into triangles. */
+/**
+ * The back of a turning page above the hem lies in front of the black sheet that is glued to it, however differently the two are cut into
+ * triangles. A flap that is folded over covers whatever lies flat under it.
+ */
 const BACK_FIRST = /* glsl */ `
   vec4 seen = viewMatrix * placed;
   gl_Position = projectionMatrix * seen;
-  float back = own == 0 ? smoothstep(0.0, 0.12, -dot(normalize(vFace), normalize(cameraPosition - vWorld))) * smoothstep(${num(HEM - 2)}, ${num(HEM - 1.2)}, at.y - (${num(SPINE_Z)})) : 0.0;
-  if (back > 0.0) { vec4 nearer = projectionMatrix * (seen + vec4(0.0, 0.0, 0.22 * back, 0.0)); gl_Position.z = nearer.z / nearer.w * gl_Position.w; }`;
+  float back = own == 0 && uHem > 0.0 ? smoothstep(0.0, 0.12, -dot(normalize(vFace), normalize(cameraPosition - vWorld))) * smoothstep(${num(HEM - 2)}, ${num(HEM - 1.2)}, at.y - (${num(SPINE_Z)})) : 0.0;
+  float over2 = own == 0 && abs(at.x) > uMiddle - 0.01 ? smoothstep(2.0, 2.8, at.x < 0.0 ? uGates.x : uGates.y) : 0.0;
+  if (back + over2 > 0.0) { vec4 nearer = projectionMatrix * (seen + vec4(0.0, 0.0, max(0.22 * back, 0.7 * over2), 0.0)); gl_Position.z = nearer.z / nearer.w * gl_Position.w; }`;
 
 /** `shadow` lays the moving paper out on the floor the way the kit draws its shadows. */
 export const COURT_VERTEX = (page: string, shadow = false): string => /* glsl */ `
@@ -33,6 +37,8 @@ uniform float uWake[${SHEET_COUNT}];
 uniform vec4 uAir;       // stage time held in twelfths, heat, page is moving, breath
 uniform vec4 uDents[6];  // x, z, power, age in seconds
 uniform vec2 uSlide[${SHEET_COUNT}]; // how far a band still is from its place, and its turn
+uniform float uHem;      // 0 on a page with flaps, which has nothing glued to its back
+uniform float uMiddle;   // half the width between the flaps
 ${shadow ? "uniform vec4 pkSunArea;\nuniform vec4 pkSunSlope;" : ""}
 varying vec2 vAt;
 varying vec3 vWorld;
@@ -43,6 +49,11 @@ ${page}
 void main() {
   int own = int(sheet + 0.5);
   vec2 at = position.xz;
+  if (own == 0 && uMiddle < ${num(WING_X)}) {
+    /* A row of corners always lies exactly on the fold. */
+    float row = min(floor(uMiddle + 0.5), ${num(WING_X - 1)}), x = abs(at.x);
+    at.x = sign(at.x) * (x <= row ? x * uMiddle / row : uMiddle + (x - row) * (${num(WING_X)} - uMiddle) / (${num(WING_X)} - row));
+  }
   /* At rest a band is a ring, because the next one covers its middle. On its way in it has to be a whole sheet, back to the baseline. */
   if (own > 0 && own < ${SHEET_COUNT - 1} && uSlide[own].x != 0.0 && reachOn(own, at) < uOuter[own + 1] - ${num(STRAY + 0.3)}) {
     float turn = atan(at.x, at.y - MIDDLE.y);
@@ -58,7 +69,9 @@ void main() {
     float inside = uOuter[own] + rip.x - reachOn(own, at);
     float awake = smoothstep(0.35, 1.0, uWake[own]);
     float shiver = sin(uAir.x * (5.0 + 3.0 * uAir.y) + rip.a * 25.0) * (0.012 + 0.030 * awake + 0.05 * uAir.y);
-    float raise = (0.018 + 0.10 * rip.b) * (0.5 + 0.75 * awake) + shiver * rip.b;
+    /* A closed flap presses everything under it flat. */
+    float loose = 1.0 - 0.9 * clamp(max(uGates.x, uGates.y) / 3.14159, 0.0, 1.0);
+    float raise = ((0.018 + 0.10 * rip.b) * (0.5 + 0.75 * awake) + shiver * rip.b) * loose;
     float share = clamp(1.0 - inside / 0.95, 0.0, 1.35);
     height += raise * share * share;
     vec2 out2 = own == 3 && at.y < MIDDLE.y ? vec2(sign(at.x), 0.0) : normalize(at - MIDDLE + vec2(1e-4));

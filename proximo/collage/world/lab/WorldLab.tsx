@@ -1,12 +1,12 @@
 "use client";
 import { useRef, useState } from "react";
 import { Vector3 } from "three";
-import type { Zone } from "../../contract";
+import type { StageFrame, Zone } from "../../contract";
 import { LabCanvas } from "../../engine/LabCanvas";
 import type { LabStage } from "../../engine/lab";
 import { createWorld, type BookState, type BookWorld } from "..";
 import { answersFor, roundView } from "./rounds";
-import { playFrame, shotOf, type ViewName } from "./views";
+import { playFrame, shotOf, titleFrame, type ViewName } from "./views";
 
 const ZONES: readonly Zone[] = ["far", "deep", "three", "midrange", "paint", "rim"];
 const VIEWS: readonly ViewName[] = ["home", "rim", "low", "wide", "floor", "top"];
@@ -31,10 +31,12 @@ declare global { interface Window { __world?: WorldHands } }
 function handsFor(stage: LabStage): WorldHands {
   const { rig } = stage;
   const world = stage.world as BookWorld;
+  /** What the interface covers, at once instead of gliding there. */
+  const cover = (frame: StageFrame): void => { stage.resize(frame); Object.assign(rig.frame, frame); };
   return {
-    round: (index) => { void world.open(roundView(index)); },
+    round: (index) => { cover(playFrame()); void world.open(roundView(index)); },
     turn: (index) => { void world.turn(roundView(index)); },
-    cover: (players = 0) => { void world.cover(answersFor(players)); },
+    cover: (players = 0) => { cover(titleFrame()); void world.cover(answersFor(players)); void rig.move(world.shotFor("cover"), 0); },
     finale: () => { void world.finale(answersFor(7), 700, ""); },
     reach: (zone) => world.reach(zone),
     view: (name, seconds = 0) => { void rig.move(shotOf(name), seconds); },
@@ -59,7 +61,7 @@ export function WorldLab(): React.ReactElement {
     setRound(first);
     if (wanted.get("state") === "cover") made.cover(Number(wanted.get("players") ?? 0)); else made.round(first);
     if (wanted.get("reach")) made.reach(wanted.get("reach") as Zone);
-    made.view((wanted.get("view") as ViewName | null) ?? "home");
+    if (wanted.get("state") !== "cover") made.view((wanted.get("view") as ViewName | null) ?? "home");
   };
   const button = (label: string, act: (to: WorldHands) => void): React.ReactElement => (
     <button key={label} type="button" onClick={() => { if (hands.current) act(hands.current); }} style={{ font: "12px sans-serif", padding: "6px 8px", minHeight: 30 }}>{label}</button>

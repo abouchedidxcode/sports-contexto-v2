@@ -1,5 +1,5 @@
 import { COURT_HALF_WIDTH, BASELINE_Z } from "../../contract";
-import { LINES, PAGE_LENGTH, SHEET_COUNT } from "../layout";
+import { LINES, SHEET_COUNT } from "../layout";
 import { PAGE_BACK } from "../print/back";
 import { RIPPED } from "../print/ripped";
 import { CORE_WIDTH, FLOOR_EDGES, INK_LINES, LAY } from "./surface";
@@ -122,10 +122,10 @@ void main() {
     /* The back of the page. Flaps are printed across, everything else along the free edge. */
     if (own > 0) discard;
     float past = abs(at.x) - uMiddle;
-    vec4 back = past > 0.0 ? pageBack(at, at.y - 4.0, ${num(PAGE_LENGTH - 9.8)} + past, at.x < 0.0 ? 5.0 : 9.0) : pageBack(at, at.x, at.y - SPINE, 0.0);
+    vec4 back = past > 0.0 ? flapBack(at, past, at.x < 0.0 ? 5.0 : 9.0) : pageBack(at, at.x, at.y - SPINE, 0.0, uHem);
     if (inside < width + 0.32) { vec4 torn = ripped(back.rgb, inside, at, width, calm); back = vec4(torn.rgb, back.a * torn.a); }
     if (back.a < 0.01) discard;
-    vec3 other = -normalize(vFace);
+    vec3 other = past > 0.0 ? faceAt(vWorld) : -normalize(vFace);
     back.rgb *= 1.0 + (dot(other, pkToLight) - 0.55) * 0.5;
     pkFinish(pkShade(back.rgb, pkLight(vWorld, other), at), back.a);
     return;

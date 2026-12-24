@@ -7,7 +7,7 @@ import { createDesk } from "../desk/desk";
 import { FREE_Z, HEM, SPINE_Z, WING_X } from "../layout";
 import type { Shade } from "../print/shade";
 import type { BookState, WorldBeat, WorldMoment } from "../types";
-import { createCover, type Cover } from "./cover";
+import { createCover, PILE, type Cover } from "../cover/cover";
 import { Leaf } from "./leaf";
 import { COVER_THROW, fallDown, PAGE_THROW, swingUp, throwPage, type Fold } from "./poses";
 import { createSpread, type Spread } from "./spread";
@@ -18,6 +18,7 @@ export const BOOK = "book";
 export interface Book {
   readonly root: Group;
   readonly state: BookState | "none";
+  readonly front: Cover;
   /** The spread in play. */
   readonly open: Spread;
   cover(chain: readonly AnswerView[]): Motion;
@@ -28,30 +29,27 @@ export interface Book {
   listen(heard: (beat: WorldBeat) => void): () => void;
   carry(x: number, z: number, into: Matrix4): Matrix4;
   update(clock: StageClock): void;
+  /** Print again what was lost with the graphics context. */
+  restore(): void;
   dispose(): void;
 }
 
 /** Something that happens at a share of a movement. */
 interface Cue { at: number; moment: WorldMoment; power: number; place: readonly [number, number, number] }
 
-/** Half the width of the closed magazine: as wide as a phone allows, magazine-shaped where there is room. */
-export const closedHalf = (stage: StageContext): number => {
-  const { width, height } = stage.rig.frame;
-  return Math.min(8, Math.max(5.2, (11.2 * width) / Math.max(height, 1)));
-};
-
 export function createBook(stage: StageContext, shade: Shade): Book {
   const root = new Group();
   root.name = "book";
   const desk = createDesk(shade);
   const spreads = [createSpread(stage, shade, "spread a"), createSpread(stage, shade, "spread b")] as const;
-  const lid = new Leaf();
   const back = new Leaf().upright();
   const cover: Cover = createCover(stage, shade);
+  const lid = cover.page;
   root.add(desk.mesh, cover.root, spreads[0].root, spreads[1].root);
   let front = 0;
   let state: BookState | "none" = "none";
   let running: Motion | null = null;
+  let moving = false;
   const fold: Fold = { at: 0, lean: 0, lifted: 0 };
   const ears = new Set<(beat: WorldBeat) => void>();
   const place = new Vector3();
@@ -63,7 +61,9 @@ export function createBook(stage: StageContext, shade: Shade): Book {
   const perform = (seconds: number, pose: (share: number) => void, cues: readonly Cue[]): Motion => {
     running?.finish();
     let last = -1;
+    moving = true;
     const motion = stage.motions.run(stage.calm ? 0 : seconds, (share) => {
+      moving = share < 1;
       pose(share);
       for (const cue of cues) if (cue.at > last && cue.at <= share) for (const heard of ears) heard({ moment: cue.moment, at: place.set(...cue.place), power: cue.power });
       last = share;
@@ -88,38 +88,38 @@ export function createBook(stage: StageContext, shade: Shade): Book {
 
   const unfold = (round: number): Motion => {
     const spread = other().round === round && here().round !== round ? ((front = 1 - front), here()) : here();
-    if (state !== "cover") { ready(spread, round); other().root.visible = false; cover.root.visible = false; state = "open"; return perform(0, () => show(spread), []); }
+    if (state !== "cover") { ready(spread, round); other().root.visible = false; cover.put(); state = "open"; return perform(0, () => show(spread), []); }
     ready(spread, round);
     other().root.visible = false;
     state = "open";
-    spread.court.announce(paletteFor(round), closedHalf(stage));
     const total = TIMING.open;
-    const half = closedHalf(stage);
-    lid.middle = spread.floor.middle = half;
+    const { half } = cover.plan;
+    close(spread, round);
     return perform(total, (share) => {
       const seconds = share * total;
-      if (share >= 1) { cover.root.visible = false; show(spread); desk.book(WING_X, FREE_Z, 1); return; }
+      if (share >= 1) { cover.put(); show(spread); desk.book(WING_X, FREE_Z, 1); return; }
       spread.root.visible = cover.root.visible = true;
-      throwPage(lid, share, total, COVER_THROW, fold);
-      const [right, left] = [1 - swingUp(share, 0.22, 0.42), 1 - swingUp(share, 0.27, 0.5)];
+      throwPage(lid, share, total, COVER_THROW, fold, cover.corner);
+      /* First the cover is off, then the flaps under it open to both sides. */
+      const [right, left] = [1 - swingUp(share, 0.3, 0.49), 1 - swingUp(share, 0.35, 0.56)];
       lid.gates.set(-Math.PI * left, -Math.PI * right);
-      lid.lift = 0.22 * (1 - within(share, 0, 0.3));
+      lid.lift = PILE * (1 - within(share, 0.3, 0.5));
+      cover.lift(share);
       lid.settle();
-      cover.pose(lid, 0);
       spread.floor.gates.set(Math.PI * left, Math.PI * right);
       spread.floor.flat();
       spread.against(lid, true);
-      spread.court.slide(within(seconds, 0.42, 1.45));
+      spread.court.slide(within(seconds, 0.52, 1.5));
       spread.court.gloom(fold.lean, fold.at, 0.6 * (1 - within(share, 0.45, 0.6)));
       spread.court.moving(true);
-      spread.walled(true);
+      spread.walled(half < WING_X ? left < 1 || right < 1 : fold.at < HEM + 1.5);
       spread.standing(share > 0.3);
       spread.rise(swingUp(seconds, 0.86, 1.18), swingUp(seconds, 0.95, 1.25), swingUp(seconds, 0.98, 1.34));
       desk.book(mix(half, WING_X, clamp01(1 - (left + right) / 2)), FREE_Z, 1);
     }, [
       { at: 0.001, moment: "corner", power: 0.5, place: [4, 0.2, 13] }, { at: 0.08, moment: "lift", power: 0.7, place: [0, 1, 9] },
-      { at: 0.42, moment: "flaps", power: 0.6, place: [9, 0, 4] }, { at: 0.5, moment: "upright", power: 1, place: [0, 5, SPINE_Z] },
-      { at: 0.4, moment: "band", power: 0.3, place: [0, 0, 10] }, { at: 0.5, moment: "band", power: 0.4, place: [0, 0, 7] }, { at: 0.6, moment: "band", power: 0.5, place: [0, 0, 4] },
+      { at: 0.49, moment: "flaps", power: 0.6, place: [9, 0, 4] }, { at: 0.47, moment: "upright", power: 1, place: [0, 5, SPINE_Z] },
+      { at: 0.44, moment: "band", power: 0.3, place: [0, 0, 10] }, { at: 0.54, moment: "band", power: 0.4, place: [0, 0, 7] }, { at: 0.64, moment: "band", power: 0.5, place: [0, 0, 4] },
       { at: 1.18 / total, moment: "stand", power: 0.7, place: [0, 1, -5] }, { at: 1.25 / total, moment: "board", power: 1, place: [0, RIM_HEIGHT, 0] }, { at: 1.5 / total, moment: "net", power: 0.5, place: [0, RIM_HEIGHT - 0.5, 0] },
     ]);
   };
@@ -161,30 +161,49 @@ export function createBook(stage: StageContext, shade: Shade): Book {
     ]);
   };
 
+  /** The spread lies folded under the cover, its flaps closed over it. */
+  const close = (spread: Spread, round: number): void => {
+    const palette = paletteFor(round);
+    spread.court.announce(palette, cover.plan.half);
+    cover.announce(palette);
+    spread.floor.middle = cover.plan.half;
+  };
+
   const lay = (chain: readonly AnswerView[]): Motion => {
     const from = state;
-    state = "cover";
     running?.finish();
-    cover.dress(chain, closedHalf(stage));
+    state = "cover";
+    cover.dress(chain);
     const spread = here();
-    const half = closedHalf(stage);
-    lid.middle = spread.floor.middle = half;
-    return perform(TIMING.cover, (share) => {
+    const { half } = cover.plan;
+    close(spread, Math.max(1, chain.length + 1));
+    return perform(from === "cover" ? 0 : TIMING.cover, (share) => {
       cover.root.visible = true;
       other().root.visible = false;
       if (from === "open" && share < 1) {
-        const rest = 1 - share;
-        throwPage(lid, rest * 0.5, TIMING.open, COVER_THROW, fold);
-        cover.pose(lid, 0);
-        spread.standing(false);
+        const seconds = share * TIMING.cover;
+        const folded = within(share, 0.02, 0.42);
+        throwPage(lid, (1 - within(share, 0.12, 0.94)) * 0.52, TIMING.open, COVER_THROW, fold, cover.corner);
+        lid.gates.set(-Math.PI * folded, -Math.PI * folded);
+        lid.lift = PILE * within(share, 0.2, 0.5);
+        cover.lift(1 - share);
+        lid.settle();
+        spread.floor.gates.set(Math.PI * folded, Math.PI * folded);
+        spread.floor.flat();
+        spread.against(lid, true);
+        spread.rise(fallDown(seconds, 0.04, 0.34), fallDown(seconds, 0, 0.3), fallDown(seconds, 0.02, 0.3));
+        spread.standing(share < 0.4);
+        spread.walled(half < WING_X ? folded < 1 : fold.at < HEM + 1.5);
         return;
       }
-      spread.root.visible = false;
-      lid.gates.set(0, 0);
-      lid.flat();
-      cover.pose(lid, from === "cover" ? 1 : share);
+      spread.root.visible = true;
+      spread.standing(false);
+      spread.walled(false);
+      spread.court.moving(false);
+      spread.floor.gates.set(Math.PI, Math.PI);
+      spread.floor.flat();
       desk.book(half, FREE_Z, clamp01(share));
-    }, from === "cover" ? [] : [{ at: 0.45, moment: "flat", power: 0.8, place: [0, 0, 4] }]);
+    }, from === "open" ? [{ at: 0.94, moment: "flat", power: 0.8, place: [0, 0, 4] }] : []);
   };
 
   const finale = (chain: readonly AnswerView[]): Motion => {
@@ -195,7 +214,7 @@ export function createBook(stage: StageContext, shade: Shade): Book {
 
   const [right, up, along, origin] = [new Vector3(), new Vector3(), new Vector3(), new Vector3()];
   return {
-    root,
+    root, front: cover,
     get state() { return state; },
     get open() { return here(); },
     cover: lay, unfold, turn, finale,
@@ -211,7 +230,12 @@ export function createBook(stage: StageContext, shade: Shade): Book {
       along.crossVectors(right, up).normalize();
       return into.makeBasis(right, up, along).setPosition(origin);
     },
-    update(clock) { for (const spread of spreads) spread.update(clock); cover.update(clock); },
+    update(clock) {
+      for (const spread of spreads) spread.update(clock);
+      cover.update(clock);
+      if (state === "cover" && !moving) cover.rest(clock);
+    },
+    restore: () => cover.restore(),
     dispose() { for (const spread of spreads) spread.dispose(); cover.dispose(); desk.dispose(); root.removeFromParent(); },
   };
 }

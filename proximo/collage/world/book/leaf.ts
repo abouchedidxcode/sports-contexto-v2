@@ -5,9 +5,10 @@ import { HEM, SPINE_Z } from "../layout";
  * How a page bends. A page is a strip with an angle for every distance from the binding: 0 lies on the desk, 90 degrees stands upright, more
  * leans back over. Shader and script work out the same surface from the same numbers, so anything can ride on a turning page.
  */
-const NODES = 40;
-const FIRST = -5;
-const LAST = 28.15;
+const NODES = 46;
+/** A wide page that is lifted by one corner reaches this far behind the binding, measured along the way it curls. */
+const FIRST = -10;
+const LAST = 28.25;
 const STEP = (LAST - FIRST) / (NODES - 1);
 /** Distance from the binding of every node. */
 export const nodeAt = (node: number): number => FIRST + node * STEP;
@@ -27,7 +28,8 @@ vec3 onLeaf${name}(vec3 q, inout vec3 n) {
   float fold = q.x < 0.0 ? uGates${name}.x : uGates${name}.y;
   if (beyond > 0.0 && abs(fold) > 0.0005) {
     float c = cos(fold), s = sin(fold);
-    float stack = (side < 0.0 ? 0.05 : 0.09) * fold / 3.14159;
+    /* Over the top there is a whole court between the flap and its page, underneath there is nothing. */
+    float stack = (fold > 0.0 ? (side < 0.0 ? 0.13 : 0.17) : (side < 0.0 ? 0.05 : 0.09)) * fold / 3.14159;
     q = vec3(side * (uLeaf${name}.z + beyond * c - q.y * s), beyond * s + q.y * c + stack, q.z);
     n = vec3(side * (n.x * side * c - n.y * s), n.x * side * s + n.y * c, n.z);
   }
