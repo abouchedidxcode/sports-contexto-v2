@@ -41,19 +41,32 @@ export function profile(p: Player): Size | undefined {
   if (p.body) return { height: p.body.h * 2.54, weight: p.body.w * 0.45359237 };
 }
 
+// Additional evidence of range where the pack has no shot chart.
+// https://www.nba.com/news/history-3-point-contest (1986–2026).
+const contestWinners = new Set([
+  "larry-bird", "dale-ellis", "craig-hodges", "mark-price", "glen-rice", "tim-legler", "steve-kerr",
+  "jeff-hornacek", "ray-allen", "peja-stojakovic", "voshon-lenard", "quentin-richardson", "dirk-nowitzki",
+  "jason-kapono", "daequan-cook", "paul-pierce", "james-jones", "kevin-love", "kyrie-irving",
+  "marco-belinelli", "stephen-curry", "klay-thompson", "eric-gordon", "devin-booker", "joe-harris",
+  "buddy-hield", "karl-anthony-towns", "damian-lillard", "tyler-herro",
+]);
+
 function styleFor(p: Roster, { height, weight }: Size): Style {
   const { pts = 0, ast = 0, reb = 0 } = p.avg ?? {};
-  const point = p.positions.includes("PG");
-  if (p.group === "C") return height >= 210 || weight >= 115 ? "tower" : "post";
-  if (p.tags.includes("shooter")) return "shooter";
+  if (p.tags.includes("shooter") || contestWinners.has(p.id)) return "shooter";
+  if (p.group === "C") {
+    if (height >= 210 || weight >= 115 || reb >= 12) return "tower";
+    return p.tags.includes("defender") && pts < 14 ? "stopper" : "post";
+  }
   if (p.tags.includes("dunker") && height >= 193) return "flyer";
   if (p.tags.includes("defender") && pts < 14) return "stopper";
   if (p.group === "G") {
-    if (point && pts >= 23 && ast < 7 && p.year >= 2010) return "shooter";
-    if (point || ast >= 7 || (!p.avg && height < 190)) return "handler";
+    if (p.positions.includes("PG") || ast >= 7 || (!p.positions.length && height < 190)) return "handler";
     return height >= 198 && pts >= 17 ? "flyer" : "slasher";
   }
-  if (p.positions.includes("PF") || reb >= 10.5 || weight >= 117) return "post";
+  if (height >= 208 && pts >= 20 && reb < 8) return "shooter";
+  if (height >= 198 && pts >= 20 && ast >= 5 && reb < 10) return "flyer";
+  if (p.positions.includes("PF") || reb >= 10.5 || weight >= 117 || height >= 208) return "post";
   return height >= 198 ? "flyer" : "slasher";
 }
 
@@ -61,23 +74,26 @@ function average(values: number[]): number {
   return values.reduce((sum, value) => sum + value, 0) / values.length;
 }
 
-export function build(players: Roster[], open = new Map<string, Size>(), left = new Set<string>()): string {
+export function build(players: Roster[], open = new Map<string, Partial<Size>>(), left = new Set<string>()): string {
   const known = players.flatMap(p => {
     const size = profile(p) ?? open.get(p.id);
-    return size ? [{ ...size, group: p.group, cut: cutFor(p.year) }] : [];
+    return size?.height && size.weight ? [{ height: size.height, weight: size.weight, group: p.group, cut: cutFor(p.year) }] : [];
   });
-  function typical(p: Roster): Size {
+  function typical(p: Roster, measured?: number): Size {
     const group = known.filter(k => k.group === p.group);
     const period = group.filter(k => k.cut === cutFor(p.year));
     const peers = period.length ? period : group;
-    const height = average(peers.map(k => k.height));
-    const similar = peers.filter(k => Math.abs(k.height - height) <= 2.54);
-    const weight = average((similar.length ? similar : peers).map(k => k.weight));
+    const height = measured ?? average(peers.map(k => k.height));
+    const radius = Math.max(2.54, Math.min(...peers.map(k => Math.abs(k.height - height))));
+    const similar = peers.filter(k => Math.abs(k.height - height) <= radius);
+    const weight = average(similar.map(k => k.weight));
     return { height, weight };
   }
   const rows = players.map(p => {
-    const size = profile(p) ?? open.get(p.id) ?? typical(p);
-    const source = p.body ? "profile" : open.has(p.id) ? "open" : "typical";
+    const entry = open.get(p.id);
+    const measured = entry?.height && entry.weight ? { height: entry.height, weight: entry.weight } : undefined;
+    const size = profile(p) ?? measured ?? typical(p, entry?.height);
+    const source = p.body ? "profile" : measured ? "open" : "typical";
     const h = p.body?.h ?? Math.round(size.height * 10);
     const w = p.body?.w ?? Math.round(size.weight * 10);
     const style = styles.indexOf(styleFor(p, size));

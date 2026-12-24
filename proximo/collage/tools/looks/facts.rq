@@ -1,0 +1,6 @@
+SELECT ?id ?p ?h ?u ?w ?v ?hand WHERE {
+ ?p wdt:P3647 ?id .
+ OPTIONAL { ?p p:P2048 ?hs . ?hs a wikibase:BestRank ; psv:P2048 ?hh . ?hh wikibase:quantityAmount ?h ; wikibase:quantityUnit ?u . }
+ OPTIONAL { ?p p:P2067 ?ws . ?ws a wikibase:BestRank ; psv:P2067 ?ww . ?ww wikibase:quantityAmount ?w ; wikibase:quantityUnit ?v . }
+ OPTIONAL { ?p wdt:P552 ?hand . }
+}
