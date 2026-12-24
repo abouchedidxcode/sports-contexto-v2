@@ -94,6 +94,20 @@ export class Card {
     }
   }
 
+  /** Narrow contact shadow at the glued foot. It stays on the floor when the card folds. */
+  foot(x: number, width: number, reach: number): void {
+    const start=this.vertices.length/STRIDE;
+    const [u,v]=[this.x,this.z];
+    this.order++;
+    this.vertex(x,0,0x090807,.13);
+    this.vertex(x+width,0,0x090807,.13);
+    this.x-=this.dz*reach; this.z+=this.dx*reach;
+    this.vertex(x+width+.07,0,0x090807,.54);
+    this.vertex(x+.15,0,0x090807,.54);
+    this.x=u; this.z=v;
+    this.indices.push(start,start+1,start+2,start,start+2,start+3);
+  }
+
   finish(): BufferGeometry {
     const geometry = new BufferGeometry();
     geometry.name = this.name;

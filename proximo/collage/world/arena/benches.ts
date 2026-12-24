@@ -11,12 +11,21 @@ export function* benches(c: Card, round: number, inks: Inks): Generator<void> {
     const dx = to[0]-x, dz = to[2]-z, width = Math.hypot(dx,dz);
     c.hinge(z+.12*dx/width,row.beat,x-.12*dz/width,Math.atan2(dz,dx));
     const h = y+HIDDEN;
+    if (row.beat===0) c.foot(0,width,Math.min(.36,Math.max(.05,-z-3.71)));
     c.box(black,.2,0,0,width,h-.03);
     c.box(graphite,.53,0,h-.38,width,.34);
     c.box(smoke,.7,0,h-.145,width,.125);
     c.box(black,0,0,h-.094,width,.063);
     c.line(silver,.48,0,h-.018,width,h-.018,.032,.022);
-    if (row.beat===0) {
+    if (round===1 || round===5) {
+      c.box(round===1 ? 0x865337 : 0x705038,.44,0,h-.28,width,.22);
+      c.line(0xcba170,.39,0,h-.041,width,h-.031,.055,.04);
+      for(let i=.1;i<width-.12;i+=1.37) {
+        c.line(black,.18,i,0,i+.03,h-.31,.13);
+        c.box(silver,.44,i-.013,h-.16,.034,.039);
+        c.line(smoke,.37,i+.12,h-.19,i+.73,h-.205,.015,.002);
+      }
+    } else if (row.beat===0) {
       c.box(inks.b,.58,0,.06,width,h-.17);
       c.fray(0,width,()=>h-.056,.03);
     }
