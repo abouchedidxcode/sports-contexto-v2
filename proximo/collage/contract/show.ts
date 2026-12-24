@@ -1,7 +1,7 @@
 import type { Vector3 } from "three";
 import type { Zone } from "@/lib/shared/types";
 import type { Motion, StageClock, StageContext, StagePart } from "./engine";
-import type { AnswerView, Beats, GuessView, PickView, RoundView, StageEvent } from "./views";
+import type { AnswerView, Beats, GuessView, HintResult, PickView, RoundView, StageEvent } from "./views";
 
 /** quiet: sitting. murmur: shuffling. lean: forward, watching. jump: on their feet. */
 export type CrowdMood = "quiet" | "murmur" | "lean" | "jump";
@@ -50,6 +50,11 @@ export interface Cast extends StagePart {
   /** The mystery player notices typing and near misses, 0 to 1. */
   alert(level: number): void;
   focus(guessId: string | null): void;
+  /**
+   * A hint was pinned up: put on the mystery player what this hint says and nothing else. Position and years: shorts, socks and shoes of the
+   * period. Career path: a jersey patched from the teams' colours. Initials: taped to the chest. The signature fact changes nothing.
+   */
+  dress?(hint: HintResult): Motion;
   /** Stand these players shoulder to shoulder at a point (the end of the chain). */
   lineUp(chain: readonly AnswerView[], at: Vector3): Motion;
   readonly count: number;

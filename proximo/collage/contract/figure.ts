@@ -139,6 +139,9 @@ export interface Moves {
   between(from: Rig, to: Rig, share: number, into: Rig): Rig;
 }
 
+/** Blue of `FigurePicture.ink`, times 255: which garment a pixel belongs to. Flat values, no blending between neighbours, read with `texelFetch`. */
+export const GARMENTS = { skin: 0, jersey: 51, shorts: 102, socks: 153, shoes: 204, bands: 255 } as const;
+
 export type AnchorName = "neck" | "chest" | "handL" | "handR" | "footL" | "footR";
 
 /** One printed pose. Points are fractions of the picture, x to the right, y down. */
@@ -152,9 +155,12 @@ export interface FigurePicture {
   origin: Point;
   /** Flat colours without line or shade. Alpha 1 marks what turns black and white while guessing (skin), alpha 0 marks spot inks that stay. */
   flats: Texture;
-  /** Red: ink line. Green: shade, 0 lit paper to 1 black, which the paper kit prints as dots or hatching. Blue: spare. Alpha: the figure without its border. */
+  /** Red: ink line. Green: shade, 0 lit paper to 1 black, which the paper kit prints as dots or hatching. Blue: the garment (GARMENTS), so the mystery player can be dressed piece by piece. Alpha: the figure without its border. */
   ink: Texture;
-  /** `angle` in radians, clockwise as seen by the viewer. `size` is a share of the picture height: neck width, chest width, hand and foot length. */
+  /**
+   * `angle` in radians, clockwise as seen by the viewer. `size` is a share of the picture height: neck width, chest width, hand and foot length.
+   * The photo head is pinned at `neck` and covers the top third of the neck, so draw the neck all the way up to the chin.
+   */
   anchors: Readonly<Record<AnchorName, { at: Point; angle: number; size: number }>>;
 }
 

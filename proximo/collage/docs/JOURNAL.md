@@ -1,6 +1,6 @@
 # Development journal
 
-## 24 December 2026, 14:40 · No more pictures, players get built
+## 24 December 2026, 14:28 · No more pictures, players get built
 The owner asked for everything in code and for smart characters: colour, height, build. That is a better idea than the one it replaces. The seventeen drawn poses and eighty props are out of the game (kept outside the repo to look at). Instead every one of the 2,435 players gets a body of their own, made in the browser from real height, weight, period and shooting hand, posed on a skeleton and printed as a halftone cut-out twelve times a second. The approved pictures already looked like that: bodies like photographs in a cheap magazine.
 
 Consequences worth remembering:

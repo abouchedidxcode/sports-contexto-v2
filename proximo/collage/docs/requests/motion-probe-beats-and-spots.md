@@ -41,4 +41,4 @@ Beats I need, by these names (add as many more as you like, `CastMoment` names a
 `performance.now()` rather than stage time on purpose: slow motion must count as the time the player waits.
 Please read `spots` lazily (only when `probe()` is called), so nothing is computed in normal play.
 
-Lead, 14:42: `StageBeat`, `StageSpot` and the two optional fields are in `contract/views.ts`. Motion fills them.
+Lead, 14:28: `StageBeat`, `StageSpot` and the two optional fields are in `contract/views.ts`. Motion fills them.
