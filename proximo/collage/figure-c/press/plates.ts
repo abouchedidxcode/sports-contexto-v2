@@ -26,7 +26,7 @@ export class Plates {
     uFlesh: { value: this.fleshMap }, uRails: { value: this.railMap }, uFolds: { value: this.foldMap },
     uTable: { value: PATCHES.map(() => new Vector4()) },
     uView: { value: new Vector4() }, uPunch: { value: 0.3 }, uPen: { value: 0.0122 }, uLit: { value: 0.85 }, uDefined: { value: 1.5 },
-    uSun: { value: new Vector3(-0.5, 0.66, 0.56).normalize() }, uLamp: { value: new Matrix4() },
+    uSun: { value: new Vector3() }, uLamp: { value: new Matrix4() },
     uSkin: { value: new Vector3() }, uJersey: { value: new Vector3() }, uTrim: { value: new Vector3() }, uPiping: { value: new Vector3() }, uCloth: { value: new Vector3() },
     uStripes: { value: 0 }, uLimbs: { value: new Vector2() }, uCovers: { value: Array.from({ length: 12 }, () => new Vector4()) }, uCuffs: { value: [new Vector4(), new Vector4()] },
     uFoldRows: { value: new Vector4() }, uHem: { value: new Vector4() }, uChest: { value: new Matrix4() }, uNeck: { value: new Vector4() }, uNeckTop: { value: 0 }, uHemAt: { value: 0 }, uArmhole: { value: new Vector4() },

@@ -15,6 +15,7 @@ import { CLOTH, PATCHES, type Patch } from "../solid/patches";
 import { cross, dot, frame, unit, type Frame } from "../solid/vector";
 import { dressCloth, dressLimbs, dressPaint, shoePaint, tone } from "./dress";
 import { Copier } from "./copy";
+import { lampFor } from "./lamp";
 import { Plates } from "./plates";
 import { sheetGeometry } from "./sheets";
 
@@ -147,8 +148,8 @@ export class Press {
 
   /** The lamp's own picture of the figure: a square around the body, seen from the light. */
   private aim(body: Posed, rig: Rig): void {
-    const sun = this.plates.uniforms.uSun.value;
-    const back = unit([sun.x, sun.y, sun.z]);
+    const back = lampFor(body.trunk.chest.z);
+    this.plates.uniforms.uSun.value.set(...back);
     const right = unit(cross([0, 1, 0], back));
     const up = cross(back, right);
     let [l, r, b, t, n, f] = [9, -9, 9, -9, 9, -9];
