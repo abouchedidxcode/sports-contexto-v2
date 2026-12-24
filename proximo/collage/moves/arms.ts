@@ -43,22 +43,26 @@ export function bendArm(side: "L" | "R", goal: Between<HandGoal>, shrug: number,
   return share < 0.5 ? from.shape : to.shape;
 }
 
-/** The photo head lies in front of everything. A hand that would end behind it is moved out to its edge, in the plane of the picture. */
+/** The photo head lies in front of everything. A hand that would end behind it swings out around the shoulder to its edge, in the plane of the picture. */
 function clearHead(rig: OpenRig, shoulder: V3, wrist: V3, ball: boolean, share: number): void {
   const { bones, at, turn } = rig;
   reach(at.head, qRotate(turn.head, UP, offset), (HEAD_RISE - 0.5) * bones.head, offset);
-  sub(wrist, shoulder, line);
-  const long = Math.hypot(line[0], line[1], line[2]) || 1;
-  /* The middle of the hand, or of the ball in it, goes on from the wrist about the way the arm points. */
-  const on = ball ? bones.hand * 0.5 + BALL_RADIUS * 0.5 : bones.hand * 0.4;
-  const [x, y] = [wrist[0] + (line[0] / long) * on - offset[0], wrist[1] + (line[1] / long) * on - offset[1]];
   const room = ball ? BALL_RADIUS * 0.55 : bones.hand * 0.3;
   const [wide, high] = [bones.head * 0.38 + room, bones.head * 0.5 + room];
-  const near = Math.hypot(x / wide, y / high);
-  if (near >= 1 || near < 1e-4) return;
-  const push = (1 / near - 1) * share;
-  wrist[0] += x * push;
-  wrist[1] += y * push;
+  /* The middle of the hand, or of the ball in it, goes on from the wrist about the way the arm points. */
+  const on = ball ? bones.hand * 0.5 + BALL_RADIUS * 0.5 : bones.hand * 0.4;
+  sub(wrist, shoulder, line);
+  const long = Math.hypot(line[0], line[1], line[2]) || 1;
+  for (let round = 0; round < 3; round++) {
+    const [x, y] = [shoulder[0] + line[0] * (1 + on / long) - offset[0], shoulder[1] + line[1] * (1 + on / long) - offset[1]];
+    const near = Math.hypot(x / wide, y / high);
+    if (near >= 1 || near < 1e-4) break;
+    const push = (1 / near - 1) * share;
+    set(line, line[0] + x * push, line[1] + y * push, line[2]);
+    const now = Math.hypot(line[0], line[1], line[2]) || 1;
+    set(line, (line[0] / now) * long, (line[1] / now) * long, (line[2] / now) * long);
+  }
+  set(wrist, shoulder[0] + line[0], shoulder[1] + line[1], shoulder[2] + line[2]);
 }
 
 /** From one place to another around the shoulder instead of through the chest, so hands move on arcs. */
