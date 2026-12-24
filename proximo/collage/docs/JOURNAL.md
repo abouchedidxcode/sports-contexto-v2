@@ -1,5 +1,12 @@
 # Development journal
 
+## 24 December 2026, 15:13 · Athletes, not dolls
+Seven real players stood in the paper gym for the first time, with their own faces, sizes and uniforms. The faces worked at once, the bodies did not: next to the approved picture they were dolls. Measuring helped more than arguing. In the picture a head is 15 % of the figure and the waistband sits at 59 %, ours were at 22 % and 51 %. Now players are 6 % taller, heads 5 % smaller and legs a larger share of the body. The second half of the cure is stance: nobody in the approved picture faces the lens with both arms the same.
+
+Two makers built the hoop as 3D geometry covered with paper and both got to about half of what the picture has. The picture is a drawing, so the third maker draws it, cuts it out and stands it up in layers. When two people miss the same goal, change the method and not the person.
+
+All seven places are in, and the crowd is now what the picture promised: dark printed photographs with spots of the round's two colours.
+
 ## 24 December 2026, 15:00 · Thirty-six people instead of two thousand
 The owner stopped us at the right moment: "We need to just start with an example set." Until then the plan was a body for all 2,435 players, right on average and looked at by nobody. Now there are 36, each one matched by eye: the photo decides the season, the season decides the cut and the shirt. McAdoo's black-and-white photo from the seventies gets a Buffalo shirt, late Vince Carter gets Memphis, Payton and Kemp get their Seattle green.
 
