@@ -1,4 +1,4 @@
-import { CustomBlending, Mesh, OneMinusSrcAlphaFactor, ShaderMaterial, SrcAlphaFactor, Vector3, Vector4, type IUniform } from "three";
+import { CustomBlending, Mesh, OneMinusSrcAlphaFactor, ShaderMaterial, SrcAlphaFactor, Vector2, Vector3, Vector4, type IUniform } from "three";
 import type { Palette, StageClock, Vec3, Zone } from "../../contract";
 import { BASELINE_Z, COURT_HALF_WIDTH } from "../../contract";
 import { follow, leafShader, type Leaf } from "../book/leaf";
@@ -46,7 +46,7 @@ export function createCourt(shade: Shade): Court {
     ...shade.uniforms,
     uTears: { value: tears.texture }, uOuter: { value: outers }, uWake: { value: wake }, uAir: { value: new Vector4() }, uDents: { value: dents },
     uInkA: { value: vectors(INKS) }, uInkB: { value: vectors(INKS) }, uStyle: { value: Array.from({ length: INKS }, () => new Vector4()) },
-    uFloor: { value: new Vector4(0, 0.56, 0, 0) }, uRays: { value: 24 }, uCracks: { value: Array.from({ length: 3 }, () => new Vector4()) }, uCream: { value: new Vector3(1, 1, 1) },
+    uFloor: { value: new Vector4(0, 0.56, 0, 0) }, uRays: { value: 24 }, uCracks: { value: Array.from({ length: 3 }, () => new Vector4()) }, uCream: { value: new Vector3(1, 1, 1) }, uTorn: { value: new Vector2() },
   };
   const material = new ShaderMaterial({
     uniforms, vertexShader: COURT_VERTEX(leafShader()), fragmentShader: COURT_FRAGMENT(shade.glsl), transparent: true,
@@ -74,6 +74,7 @@ export function createCourt(shade: Shade): Court {
       (uniforms.uRays as IUniform).value = design.rays;
       design.cracks.forEach((crack, i) => (uniforms.uCracks?.value as Vector4[])[i]?.set(...crack));
       (uniforms.uCream?.value as Vector3).set(...rgb(palette.cream));
+      (uniforms.uTorn?.value as Vector2).set(...design.torn);
       wake.fill(0);
       goal.fill(0);
       for (const dent of dents) dent.set(0, 0, 0, 0);

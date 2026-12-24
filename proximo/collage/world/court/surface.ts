@@ -100,11 +100,13 @@ float courtLines(vec2 at, int own) {
 }`;
 
 export const FLOOR_EDGES = /* glsl */ `
+uniform vec2 uTorn; // how far the near corners of the page are gone, and how crooked the rip runs
 /* Distance to the rip along the near edge and the sides of the page, positive on the paper. */
 float pageEdge(vec2 at, out float core) {
   vec4 near = tearAt(${ROW.page}, at.x * 0.0333 + 0.5);
   vec4 side = tearAt(${ROW.side}, at.y * 0.04 + (at.x < 0.0 ? 0.31 : 0.74));
-  float front = ${num(FREE_Z - 0.45)} + near.x * 1.25 - at.y;
+  float corner = uTorn.x * (1.0 - exp(-at.x * at.x * 0.055)) + at.x * uTorn.y;
+  float front = ${num(FREE_Z - 0.35)} - corner + near.x * 1.6 - at.y;
   float flank = ${num(WING_X - 0.4)} + side.x - abs(at.x);
   core = front < flank ? near.g : side.g;
   return min(front, flank);
@@ -120,3 +122,26 @@ float apronEdge(vec2 at, out float core) {
 }`;
 
 export const CORE_WIDTH = `mix(${num(CORE.least)}, ${num(CORE.most)}, core)`;
+
+/**
+ * A rip through thick paper. The printed skin comes off further in than the paper itself, between them the pulp lies open: lumpy, pale, with a
+ * second thin ply here and there. `far` is the distance inside the rip, `calm` 1 for a rip and near 0 for a scissor cut. Alpha is the paper that is left.
+ */
+export const RIPPED = /* glsl */ `
+vec4 ripped(vec3 printed, float far, vec2 at, float width, float calm) {
+  float broad = texture2D(pkStock, at * 0.29 + 0.13).a - 0.5;
+  float lump = texture2D(pkStock, at.yx * 0.79 + 0.37).a - 0.5;
+  float lit = texture2D(pkStock, at.yx * 0.79 + 0.37 + vec2(0.017, -0.017)).a - 0.5;
+  float nib = texture2D(pkStock, at * 2.1 + 0.71).a - 0.5;
+  float outer = far + (lump * 0.085 + nib * 0.034 + pkGrain.x * 0.007) * calm;
+  float inner = far - width + (broad * 0.17 + lump * 0.12 + nib * 0.045 + pkGrain.x * 0.012) * calm;
+  float soften = max(fwidth(far), 0.003);
+  float keep = clamp(outer / soften + 0.5, 0.0, 1.0);
+  float skin = clamp(inner / soften + 0.5, 0.0, 1.0);
+  float ply = clamp((inner + width * 0.42 + lit * 0.13) / (soften + 0.01) + 0.5, 0.0, 1.0);
+  vec3 pulp = vec3(0.945, 0.935, 0.910) * (0.95 + (lump - lit) * 0.78 + nib * 0.10 + pkGrain.x * 0.035);
+  pulp *= mix(0.86, 1.0, smoothstep(0.0, 0.055, outer));
+  pulp = mix(pulp, pulp * mix(vec3(1.0), printed, 0.16) * 1.03, ply);
+  pulp *= 1.0 - 0.24 * smoothstep(-0.05, 0.0, inner);
+  return vec4(mix(clamp(pulp, 0.0, 1.0), printed, skin), keep);
+}`;

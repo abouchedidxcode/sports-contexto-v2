@@ -11,7 +11,7 @@ export const ROW = { page: 0, side: SHEET_COUNT, floor: SHEET_COUNT + 1 } as con
 export const ROWS = SHEET_COUNT + 2;
 /** Red covers this much to either side. Figures keep more distance than this from the edge of a band. */
 export const STRAY = 0.3;
-export const CORE = { least: 0.05, most: 0.27 } as const;
+export const CORE = { least: 0.09, most: 0.33 } as const;
 
 export interface Tears {
   readonly texture: DataTexture;
@@ -54,7 +54,7 @@ export function createTears(seed: number, lengths: readonly number[], calms: rea
     for (let i = 0; i < DOTS; i++) {
       const share = (i + 0.5) / DOTS;
       const off = stray(share);
-      const wide = Math.pow(Math.max(0, core(share) * 0.5 + 0.5 + nick(share) * 0.18), 2) * calm;
+      const wide = Math.pow(Math.max(0, core(share) * 0.5 + 0.5 + nick(share) * 0.16), 1.5) * calm;
       const raise = Math.pow(lift(share) * 0.5 + 0.5, 1.6);
       const at = row * DOTS + i;
       data.set([(off / STRAY) * 127.5 + 127.5, Math.min(1, wide) * 255, raise * 255, (lead(share) * 0.5 + 0.5) * 255], at * 4);

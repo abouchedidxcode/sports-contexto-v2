@@ -1,6 +1,6 @@
 import { COURT_HALF_WIDTH, BASELINE_Z } from "../../contract";
 import { LINES, SHEET_COUNT } from "../layout";
-import { CORE_WIDTH, FLOOR_EDGES, INK_LINES, LAY } from "./surface";
+import { CORE_WIDTH, FLOOR_EDGES, INK_LINES, LAY, RIPPED } from "./surface";
 
 const num = (value: number): string => value.toFixed(4);
 export const INKS = SHEET_COUNT + 1;
@@ -23,8 +23,9 @@ vec4 boardAt(vec2 at) {
     vec2 slab = at / vec2(3.8, 3.1);
     vec2 part = fract(slab);
     float seam = min(min(part.x, 1.0 - part.x) * 3.8, min(part.y, 1.0 - part.y) * 3.1);
-    float worn = texture2D(pkStock, at * 0.043 + 0.21).a * 0.62 + texture2D(pkStock, at * 0.19).a * 0.38;
-    return vec4(smoothstep(0.40, 0.60, worn), seam, at);
+    float worn = texture2D(pkStock, at * 0.047 + 0.21).a * 0.52 + texture2D(pkStock, at.yx * 0.17).a * 0.26 + texture2D(pkStock, at * 0.71).a * 0.22 + pkGrain.x * 0.05;
+    float roller = step(0.5, fract(at.x * 0.41 + floor(at.y / 3.1) * 0.37)) * 0.34;
+    return vec4(smoothstep(0.525, 0.555, worn) * 0.66 + roller, seam, at);
   }
   if (uFloor.x < 2.5) {
     vec2 tile = floor(at / wide);
@@ -86,6 +87,7 @@ ${LAY}
 ${FLOOR_EDGES}
 ${INK_LINES}
 ${BOARDS}
+${RIPPED}
 
 float edgeOf(float distance, float soft) { return clamp(distance / max(soft, 1e-4) + 0.5, 0.0, 1.0); }
 
@@ -107,9 +109,9 @@ void main() {
     core = rip.y;
     alpha = edgeOf(court + 0.035, courtSoft);
   }
-  float width = ${CORE_WIDTH};
-  if (own == 3) width = 0.075;
-  if (inside < -width - 0.02 || alpha <= 0.0) discard;
+  float width = own == 3 ? 0.075 : ${CORE_WIDTH};
+  float calm = own == 3 ? 0.22 : 1.0;
+  if (inside < -0.12 || alpha <= 0.0) discard;
 
   /* Paper, then one ink after the other. */
   vec3 bare = pkPaper(uCream, 0.8);
@@ -124,7 +126,7 @@ void main() {
   wet *= 1.0 + streak * style.y * 0.34 - vein * 0.10;
   float seamSoft = max(fwidth(at.x), fwidth(at.y)) * 0.8;
   float seam = (1.0 - smoothstep(0.006, 0.014 + seamSoft, board.y)) * min(1.0, 0.016 / seamSoft);
-  wet *= 1.0 - seam * 0.34 * step(0.001, style.y + style.x);
+  wet *= 1.0 - seam * mix(0.16, 0.36, style.y);
 
   float awake = 1.0;
   if (ink < ${SHEET_COUNT}) {
@@ -135,20 +137,18 @@ void main() {
   vec3 solid = pkInk(bare, wet, 1.0);
   vec3 tone = solid;
   if (awake < 0.995) {
-    vec3 thin = pkInk(bare, mix(wet, uCream, 0.10), 1.0);
-    tone = mix(pkScreen(bare, thin, 0.74, at, 0.135), solid, awake);
+    /* Not reached yet: printed once, thin, with the dots of the plate still open. */
+    vec3 tint = pkInk(bare, mix(uCream, wet, 0.66), 1.0);
+    tone = mix(pkScreen(tint, solid, 0.42, at, 0.118), solid, awake);
   }
 
   if (own == 0) {
     if (ink == ${SHEET_COUNT}) {
-      /* Crayon rubbed over the floor behind the baseline, and dots that get heavier toward the wall. */
-      float gloom = smoothstep(1.5, -3.4, at.y) * 0.42 + smoothstep(${num(COURT_HALF_WIDTH)}, 12.5, abs(at.x)) * 0.3;
-      tone = pkScreen(tone, pkInkBlack, gloom * (0.55 + 0.45 * pkGrain.w), at, 0.12);
-      float patch2 = smoothstep(0.52, 0.72, texture2D(pkStock, at * 0.052 + vec2(0.13, 0.37)).a) * smoothstep(-0.6, -2.2, at.y);
-      float strokes = sin((at.y + at.x * 0.05 + (texture2D(pkStock, at * 0.09).a - 0.5) * 0.5) * 38.0);
-      tone = mix(tone, pkInkBlack, patch2 * smoothstep(0.05, 0.5, strokes + pkGrain.x * 0.5) * 0.86);
+      /* Dots that get heavier toward the wall and toward the stands. */
+      float gloom = smoothstep(0.75, 0.0, apron) * 0.30 + smoothstep(${num(COURT_HALF_WIDTH + 1)}, 12.5, abs(at.x)) * 0.22;
+      tone = pkScreen(tone, pkInkBlack, gloom, at, 0.13);
       if (apron < 1.0) {
-        vec4 lip = pkTorn(tone, apron, at, mix(0.06, 0.24, apronCore));
+        vec4 lip = ripped(tone, apron, at, mix(0.08, 0.26, apronCore), 1.0);
         float gloomNear = smoothstep(-0.42, 0.0, apron);
         vec3 dull = pkBlack(1.0) * (1.0 - 0.45 * gloomNear);
         tone = mix(dull, lip.rgb, lip.a);
@@ -184,8 +184,8 @@ void main() {
   float drawn = 1.0 - smoothstep(-lineSoft, lineSoft * 0.6, line);
   tone = mix(tone, pkInkBlack * (1.0 + pkGrain.x * 0.2), drawn * (1.0 - 0.55 * smoothstep(0.62, 1.1, pkGrain.x + pkGrain.y * 0.8)));
 
-  if (inside < width * 2.4 + 0.12) {
-    vec4 torn = pkTorn(tone, inside, at, width);
+  if (inside < width + 0.32) {
+    vec4 torn = ripped(tone, inside, at, width, calm);
     tone = torn.rgb;
     alpha *= torn.a;
   }
