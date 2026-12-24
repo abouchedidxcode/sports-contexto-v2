@@ -2,8 +2,16 @@ import { BufferAttribute, BufferGeometry, ShapeUtils, Vector2 } from "three";
 import type { CutShape, Point } from "../../contract/paper";
 import { uvOf, type Field } from "./plates";
 
-/** One printed area: its outline in world units (y up), how far in front it lies, and where its picture is on the sheet. */
-export interface PrintedArea { outline: readonly Point[]; z: number; field: Field }
+/** One printed area: its outline as drawn (y up), how far in front it lies, and where its picture is on the sheet. */
+export interface PrintedArea {
+  outline: readonly Point[];
+  z: number;
+  field: Field;
+  /** From the height in the drawing to the height in the group. */
+  raise?: (y: number) => number;
+  /** Size of the print dots against those of the rest, for something small. */
+  dots?: number;
+}
 
 /** Moves an outline inwards, or outwards with a negative distance. Works for the plain shapes scissors make. */
 export function inset(points: readonly Point[], distance: number): Point[] {
@@ -18,12 +26,12 @@ export function inset(points: readonly Point[], distance: number): Point[] {
   });
 }
 
-/** The printed faces of a part, one mesh however many layers it has. `foot` is the height at which its group hangs. */
-export function printedSheet(areas: readonly PrintedArea[], foot = 0): BufferGeometry {
-  const [position, normal, uv, index]: number[][] = [[], [], [], []];
-  for (const { outline, z, field } of areas) {
+/** The printed faces of a part, one mesh however many layers it has. */
+export function printedSheet(areas: readonly PrintedArea[]): BufferGeometry {
+  const [position, normal, uv, screen, index]: number[][] = [[], [], [], [], []];
+  for (const { outline, z, field, raise, dots = 1 } of areas) {
     const first = (position as number[]).length / 3;
-    for (const [x, y] of outline) { position?.push(x, y - foot, z); normal?.push(0, 0, 1); uv?.push(...uvOf(field, x, y)); }
+    for (const [x, y] of outline) { position?.push(x, raise ? raise(y) : y, z); normal?.push(0, 0, 1); uv?.push(...uvOf(field, x, y)); screen?.push(dots); }
     const corners = ShapeUtils.triangulateShape(outline.map(([x, y]) => new Vector2(x, y)), []);
     for (const corner of corners) index?.push(...corner.map((at) => first + at));
   }
@@ -31,6 +39,7 @@ export function printedSheet(areas: readonly PrintedArea[], foot = 0): BufferGeo
   geometry.setAttribute("position", new BufferAttribute(new Float32Array(position as number[]), 3));
   geometry.setAttribute("normal", new BufferAttribute(new Float32Array(normal as number[]), 3));
   geometry.setAttribute("uv", new BufferAttribute(new Float32Array(uv as number[]), 2));
+  geometry.setAttribute("screen", new BufferAttribute(new Float32Array(screen as number[]), 1));
   geometry.setIndex(index as number[]);
   return geometry;
 }

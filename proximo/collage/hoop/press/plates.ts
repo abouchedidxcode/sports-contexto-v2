@@ -8,6 +8,8 @@ import { SLIP } from "../measures";
  */
 export type Plate = "ink" | "spot1" | "spot2";
 const ONLY: Record<Plate, string> = { ink: "#ff0000", spot1: "#00ff00", spot2: "#0000ff" };
+/** Ink that hardly took, for scratches: brown and thin on paper. */
+const FAINT = "#840000";
 const WITHOUT: Record<Plate, string> = { ink: "#00ffff", spot1: "#ff00ff", spot2: "#ffff00" };
 
 export const SHEET = { width: 1408, height: 768 } as const;
@@ -51,9 +53,9 @@ export class Pen {
     return points.map(([px, py]) => [x + (px + SLIP[0] * slip - left) * scale, y + (top - py - SLIP[1] * slip) * scale]);
   }
 
-  #on(plate: Plate, path: Path2D, wipe: boolean): void {
-    this.fine.globalCompositeOperation = wipe ? "multiply" : "lighter";
-    this.fine.fillStyle = wipe ? WITHOUT[plate] : ONLY[plate];
+  #on(plate: Plate, path: Path2D, wipe: boolean, faint = false): void {
+    this.fine.globalCompositeOperation = wipe ? "multiply" : faint ? "lighten" : "lighter";
+    this.fine.fillStyle = wipe ? WITHOUT[plate] : faint ? FAINT : ONLY[plate];
     this.fine.fill(path);
   }
 
@@ -63,10 +65,10 @@ export class Pen {
   wipe(plate: Plate, points: readonly Point[], slip = plate === "ink" ? 0 : 1): void { this.#on(plate, pathOf(this.#at(points, slip)), true); }
 
   /** A line by hand. Corners stay sharp, everything else swings a little. */
-  line(points: readonly Point[], width: number, options: InkOptions & { plate?: Plate; wipe?: boolean } = {}): void {
-    const { plate = "ink", wipe = false, ...feel } = options;
+  line(points: readonly Point[], width: number, options: InkOptions & { plate?: Plate; wipe?: boolean; faint?: boolean } = {}): void {
+    const { plate = "ink", wipe = false, faint = false, ...feel } = options;
     const drawing = drawInk([{ points: this.#at(points, plate === "ink" ? 0 : 1), sharp: true }], { nib: "marker", dry: 0.22, shake: 1, ...feel, width: width * this.field.scale });
-    this.#on(plate, new Path2D(drawing.path), wipe);
+    this.#on(plate, new Path2D(drawing.path), wipe, faint);
   }
 
   /** Little places where the colour did not take, most of them near the first point. */

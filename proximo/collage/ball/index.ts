@@ -1,4 +1,4 @@
-import { CircleGeometry, Group, Matrix3, Matrix4, Mesh, Quaternion, Vector3 } from "three";
+import { CircleGeometry, Group, Matrix3, Matrix4, Mesh, Quaternion, Vector2, Vector3 } from "three";
 import type { StageContext } from "../contract/engine";
 import type { Quat } from "../contract/figure";
 import type { CutShape } from "../contract/paper";
@@ -28,6 +28,8 @@ export const createBall: CreateBall = (stage: StageContext): Ball => {
   const disc = new CircleGeometry(BALL_RADIUS * 1.075, 40);
   const face = new Mesh(disc, print.material);
   face.position.z = CARD / 2 + 0.004;
+  const canvas = new Vector2();
+  face.onBeforeRender = (renderer) => { print.size(renderer.getDrawingBufferSize(canvas).y); };
   const streaks = speedStrokes(paper.shade, BALL_RADIUS);
   const trail = new Mesh(streaks.geometry, streaks.material);
   trail.position.z = -CARD;

@@ -1,4 +1,4 @@
-import { Group, Mesh, type BufferGeometry } from "three";
+import { Color, Group, Mesh, Vector2, type BufferGeometry } from "three";
 import { RIM_HEIGHT } from "../contract/court";
 import type { StageClock, StageContext } from "../contract/engine";
 import type { Palette } from "../contract/palettes";
@@ -9,7 +9,7 @@ import { boardFor, drawPlate, PLATE } from "./drawing/board";
 import { burst } from "./drawing/rays";
 import { box } from "./drawing/shapes";
 import { standFor } from "./drawing/stand";
-import { CARD, LAYER, RIM } from "./measures";
+import { CARD, hung, LAYER, RIM } from "./measures";
 import { modelFor } from "./models";
 import { netMaterial } from "./net/material";
 import { Strands } from "./net/strands";
@@ -24,17 +24,19 @@ const FIELD = {
   board: { x: 0, y: 0, width: 1096, height: 768, left: -1.44, top: 4.4, scale: 380 },
   tower: { x: 1100, y: 0, width: 184, height: 600, left: -0.36, top: 2.9, scale: 250 },
   base: { x: 1100, y: 604, width: 304, height: 164, left: -0.66, top: 0.76, scale: 230 },
-  plate: { x: 1288, y: 0, width: 116, height: 132, left: -0.19, top: 3.12, scale: 270 },
+  plate: { x: 1288, y: 0, width: 116, height: 132, left: -0.19, top: 3.06, scale: 300 },
   first: { x: 1288, y: 140, width: 56, height: 56, left: 0, top: 1, scale: 56 },
   second: { x: 1348, y: 140, width: 56, height: 56, left: 0, top: 1, scale: 56 },
 } satisfies Record<string, Field>;
 /** A flat colour for anything of any size: every point of it looks at the middle of a swatch. */
 const flat = (field: Field): Field => ({ ...field, x: field.x + field.width / 2, y: field.y + field.height / 2, scale: 0 });
-/** Distance between print dots: fine on the board, coarser on the stand, big enough to be seen as dots on a phone in the playing view. */
-const DOTS = { board: 0.034, stand: 0.04 } as const;
 /** The board turns around its lower edge, where the arm of the stand holds it. */
-const BOARD_FOOT = 2.5;
+const BOARD_FOOT = 2.6;
+const onBoard = (y: number): number => hung(y) - BOARD_FOOT;
 const PHYSICS = 1 / 120;
+/** How far the ring bends down and the board leans forward when somebody hangs on it, in radians. */
+const DIP = 0.34;
+const LEAN = 0.17;
 
 export const createHoop: CreateHoop = (stage: StageContext): Hoop => {
   const { paper } = stage;
@@ -50,37 +52,42 @@ export const createHoop: CreateHoop = (stage: StageContext): Hoop => {
   fold.add(stand, board);
 
   const plates = createPlates();
-  const boardPress = pressMaterial(paper.shade, plates, { pitch: DOTS.board, place: [3.1, 7.7], shaded: true });
-  const standPress = pressMaterial(paper.shade, plates, { pitch: DOTS.stand, place: [11.3, 2.9], shaded: false });
+  const boardPress = pressMaterial(paper.shade, plates, { place: [3.1, 7.7], shaded: true });
+  const standPress = pressMaterial(paper.shade, plates, { place: [11.3, 2.9], shaded: false });
   const netPress = netMaterial(paper.shade);
+  const presses = [boardPress, standPress, netPress];
   const swinging = new NetSwing();
   const strands = new Strands();
 
-  const card = (into: Group, z: number, thickness: number, black: boolean, crease = 0.35): Piece => {
-    const piece = paper.piece({ height: 1, width: 1, thickness, crease, back: "kraft", print: black ? { stock: "black" } : { stock: "cream" } });
+  const card = (into: Group, z: number, thickness: number, stock: "cream" | "black" = "cream", crease = 0.35): Piece => {
+    const piece = paper.piece({ height: 1, width: 1, thickness, crease, back: "kraft", print: { stock } });
     piece.object.position.z = z;
     into.add(piece.object);
     return piece;
   };
-  const towerCard = card(stand, 0, CARD.stand, true);
-  const baseCard = card(stand, LAYER.base - LAYER.tower, CARD.stand, true);
-  const raysCard = card(board, LAYER.rays - LAYER.board, CARD.board, false);
-  const boardCard = card(board, 0, CARD.board, false);
-  const plateCard = card(board, LAYER.plate - LAYER.board, 0.03, true);
+  const towerCard = card(stand, 0, CARD.stand);
+  const baseCard = card(stand, LAYER.base - LAYER.tower, CARD.stand);
+  const raysCard = card(board, LAYER.rays - LAYER.board, CARD.board);
+  const boardCard = card(board, 0, CARD.board);
+  const plateCard = card(board, LAYER.plate - LAYER.board, CARD.plate, "black");
   const cards = [towerCard, baseCard, raysCard, boardCard, plateCard];
 
   const boardPrint = new Mesh<BufferGeometry>(undefined, boardPress.material);
   const standPrint = new Mesh<BufferGeometry>(undefined, standPress.material);
   const net = new Mesh(strands.geometry, netPress.material);
   net.position.set(0, RIM.y - BOARD_FOOT, -LAYER.board);
+  const canvas = new Vector2();
+  const measure: Mesh["onBeforeRender"] = (renderer) => { const tall = renderer.getDrawingBufferSize(canvas).y; for (const press of presses) press.size(tall); };
+  for (const mesh of [boardPrint, standPrint, net]) mesh.onBeforeRender = measure;
   board.add(boardPrint, net);
   stand.add(standPrint);
 
   /** Cut a card along an outline and lay its print on it, inside the slope that the scissors press into the edge. */
-  const lay = (piece: Piece, outline: readonly Point[], field: Field, z: number, thickness: number, lift = 0): PrintedArea => {
-    const cut = cuttingOf(outline.map(([x, y]) => [x, y - lift] as const));
+  const lay = (piece: Piece, outline: readonly Point[], field: Field, z: number, thickness: number, more: Pick<PrintedArea, "raise" | "dots"> = {}): PrintedArea => {
+    const { raise } = more;
+    const cut = cuttingOf(raise ? outline.map(([x, y]) => [x, raise(y)] as const) : outline);
     piece.recut(cut.shape, { height: cut.height, origin: cut.origin });
-    return { outline: inset(outline, Math.min(CARD.slope, thickness * 0.5)), z: z + thickness / 2 + 0.004, field };
+    return { outline: inset(outline, Math.min(CARD.slope, thickness * 0.5)), z: z + thickness / 2 + 0.004, field, ...more };
   };
   const dip = swingOf(17, 0.2);
   const roll = swingOf(21, 0.16);
@@ -135,16 +142,19 @@ export const createHoop: CreateHoop = (stage: StageContext): Hoop => {
     boardPrint.geometry.dispose();
     standPrint.geometry.dispose();
     const areas = [
-      lay(boardCard, plan.outline, FIELD.board, 0, CARD.board, BOARD_FOOT),
-      lay(plateCard, inset(PLATE, -0.006), FIELD.plate, LAYER.plate - LAYER.board, 0.03, BOARD_FOOT),
+      lay(boardCard, plan.outline, FIELD.board, 0, CARD.board, { raise: onBoard }),
+      lay(plateCard, inset(PLATE, -0.006), FIELD.plate, LAYER.plate - LAYER.board, CARD.plate, { raise: onBoard, dots: 0.72 }),
     ];
     raysCard.object.visible = model.rays;
     if (model.rays) {
       const { outline, rays } = burst();
-      lay(raysCard, outline, FIELD.first, 0, CARD.board, BOARD_FOOT);
-      for (const ray of rays) areas.push({ outline: inset(ray.outline, 0.04), z: LAYER.rays - LAYER.board + CARD.board / 2 + 0.004, field: flat(ray.first ? FIELD.first : FIELD.second) });
+      lay(raysCard, outline, FIELD.first, 0, CARD.board, { raise: onBoard });
+      for (const ray of rays) areas.push({ outline: inset(ray.outline, 0.04), z: LAYER.rays - LAYER.board + CARD.board / 2 + 0.004, field: flat(ray.first ? FIELD.first : FIELD.second), raise: onBoard });
     }
-    boardPrint.geometry = printedSheet(areas, BOARD_FOOT);
+    boardPrint.geometry = printedSheet(areas);
+    /* The stand is cut from coloured card: its bare edge is the rusty line of the first colour around the black. */
+    const rust = `#${new Color(palette.spot1).lerp(new Color(palette.ink), 0.3).getHexString()}`;
+    for (const piece of [towerCard, baseCard]) piece.print({ paper: rust });
     standPrint.geometry = printedSheet([
       lay(towerCard, legs.tower, FIELD.tower, 0, CARD.stand),
       lay(baseCard, legs.base, FIELD.base, LAYER.base - LAYER.tower, CARD.stand),
@@ -160,14 +170,14 @@ export const createHoop: CreateHoop = (stage: StageContext): Hoop => {
   const advance = (seconds: number): void => {
     due = Math.min(due + seconds, 0.12);
     while (due >= PHYSICS) {
-      swing(dip, pulled * 0.34, PHYSICS);
+      swing(dip, pulled * DIP, PHYSICS);
       swing(roll, 0, PHYSICS);
-      swing(lean, pulled * 0.09, PHYSICS);
+      swing(lean, pulled * LEAN, PHYSICS);
       swing(sway, 0, PHYSICS);
       due -= PHYSICS;
     }
-    if (!lively(dip, pulled * 0.34) && !lively(roll, 0) && !lively(lean, pulled * 0.09) && !lively(sway, 0)) {
-      settle(dip, pulled * 0.34); settle(roll, 0); settle(lean, pulled * 0.09); settle(sway, 0);
+    if (!lively(dip, pulled * DIP) && !lively(roll, 0) && !lively(lean, pulled * LEAN) && !lively(sway, 0)) {
+      settle(dip, pulled * DIP); settle(roll, 0); settle(lean, pulled * LEAN); settle(sway, 0);
       moving = false;
     }
     follow();
@@ -226,7 +236,7 @@ export const createHoop: CreateHoop = (stage: StageContext): Hoop => {
       boardPrint.geometry.dispose();
       standPrint.geometry.dispose();
       strands.dispose();
-      for (const thing of [boardPress, standPress, netPress, plates]) thing.dispose();
+      for (const thing of [...presses, plates]) thing.dispose();
       root.removeFromParent();
     },
   };

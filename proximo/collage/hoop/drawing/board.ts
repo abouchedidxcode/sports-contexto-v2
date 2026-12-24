@@ -1,6 +1,6 @@
-import type { Point } from "../../draw";
+import { seeded, type Point } from "../../draw";
 import type { Pen } from "../press/plates";
-import { arc, both, box, round, wobble } from "./shapes";
+import { along, arc, both, box, round, wobble } from "./shapes";
 
 /** Half the width at the pads and the upper edge of the board that everything was measured on. */
 const WIDE = 1.39;
@@ -59,14 +59,26 @@ function glass(pen: Pen, wide: number, top: number, seed: string): void {
   pen.dots([[0.52, high], [side, high], [side, 3.05], [0.86, 3.32]], [side, high], [0.62, 3.5], 0.3, 0.04);
   pen.dots([[side, 2.98], [side, low], [0.55, low], [0.74, 2.94]], [side, low], [0.6, 2.9], 0.24, 0.05);
   const scratches: [Point[], number, number][] = [
-    [[[-0.36, 3.9], [-0.62, 3.78], [-0.86, 3.6], [-1.02, 3.48]], 0.0052, 0.9],
-    [[[-0.66, 3.6], [-0.9, 3.36], [-1.08, 3.24]], 0.0046, 0.85],
-    [[[-0.62, 3.36], [-0.66, 3.12], [-0.72, 2.84]], 0.0044, 0.92],
-    [[[0.12, 3.22], [0.27, 3.34]], 0.0036, 0.3],
-    [[[0.98, 4.02], [0.79, 3.72]], 0.0036, 0.8],
-    [[[1.06, 3.92], [0.9, 3.66]], 0.0036, 0.8],
+    [[[-0.3, 3.95], [-0.56, 3.84], [-0.84, 3.62], [-1.02, 3.48]], 0.0085, 0.95],
+    [[[-0.62, 3.6], [-0.86, 3.4], [-1.08, 3.22]], 0.007, 0.92],
+    [[[-0.6, 3.4], [-0.65, 3.14], [-0.72, 2.84]], 0.007, 0.95],
+    [[[0.12, 3.22], [0.27, 3.34]], 0.005, 0.3],
+    [[[0.98, 4.02], [0.79, 3.72]], 0.0056, 0.9],
+    [[[1.06, 3.92], [0.9, 3.66]], 0.0056, 0.9],
   ];
-  scratches.forEach(([points, width, dry], i) => pen.line(points, width, { nib: "brush", dry, shake: 1.6, seed: `${seed}-scratch${i}` }));
+  scratches.forEach(([points, width, dry], i) => scratch(pen, points, width, dry, `${seed}-scratch${i}`));
+}
+
+/** Something was dragged over it: a few hairlines side by side, none as long as the scratch. */
+function scratch(pen: Pen, points: readonly Point[], width: number, dry: number, seed: string): void {
+  const random = seeded(seed);
+  const lines = dry > 0.5 ? 4 : 1;
+  for (let i = 0; i < lines; i++) {
+    const aside = (i - (lines - 1) / 2) * 0.012 + (random() - 0.5) * 0.008;
+    const [from, to] = lines === 1 ? [0, 1] : [random() * 0.45, 0.6 + random() * 0.4];
+    const line = [from, (from + to) / 2, to].map((share): Point => { const [x, y] = along(points, share); return [x + aside * 0.7, y - aside]; });
+    pen.line(line, width * (0.55 + random() * 0.6), { nib: "brush", dry, shake: 1.8, faint: true, seed: `${seed}-${i}` });
+  }
 }
 
 const padded = (wide: number, top: number, seed: string): Point[] => wobble(both([
@@ -204,11 +216,11 @@ export const boardFor = (round: number): BoardPlan => PLANS[Math.min(7, Math.max
 
 /** The plate that bolts the ring to the board. Its underside lies in the shade. */
 export const PLATE: readonly Point[] = [
-  [-0.152, 3.098], [0.15, 3.1], [0.168, 3.082], [0.17, 2.966], [0.158, 2.956], [0.146, 2.642], [-0.144, 2.64], [-0.157, 2.956], [-0.17, 2.964], [-0.168, 3.08],
+  [-0.152, 3.036], [0.15, 3.038], [0.168, 3.02], [0.17, 2.926], [0.158, 2.916], [0.146, 2.642], [-0.144, 2.64], [-0.157, 2.916], [-0.17, 2.924], [-0.168, 3.018],
 ];
 export function drawPlate(pen: Pen): void {
   pen.fill("spot1", PLATE, 0.8);
-  pen.dots([[-0.17, 2.966], [0.17, 2.966], [0.15, 2.62], [-0.15, 2.62]], [0, 2.96], [0, 2.66], 0.52, 0.3);
-  pen.line([[-0.165, 2.966], [0.165, 2.967]], 0.013, { seed: "plate-fold", dry: 0.3 });
+  pen.dots([[-0.17, 2.926], [0.17, 2.926], [0.15, 2.62], [-0.15, 2.62]], [0, 2.92], [0, 2.66], 0.52, 0.3);
+  pen.line([[-0.165, 2.926], [0.165, 2.927]], 0.013, { seed: "plate-fold", dry: 0.3 });
   pen.line(round(PLATE, 0.03), 0.019, { seed: "plate", dry: 0.12 });
 }

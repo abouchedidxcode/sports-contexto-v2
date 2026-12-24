@@ -9,6 +9,7 @@ const VERTEX = /* glsl */ `
 attribute vec3 way;   // where the line runs here
 attribute vec4 look;  // side -1 or 1, half width, kind, distance along the line
 attribute float fade;
+uniform float uTall;  // height of the picture in pixels
 varying float vSide;
 varying float vHalf;
 varying float vKind;
@@ -20,9 +21,12 @@ void main() {
   /* A drawn line keeps its width from wherever it is seen. */
   vec3 run = mat3(modelViewMatrix) * way;
   vec2 across = normalize(vec2(-run.y, run.x) + vec2(1e-5, 0.0));
-  if (look.z > 1.5) eye.xy += across * look.x * look.y;
+  /* Small in the picture the rope gets fatter and its ink finer, as type cut for small print, or the net would turn grey. */
+  float small = clamp(1.25 - projectionMatrix[1][1] * uTall * 0.5 / -eye.z / 260.0, 0.0, 1.0);
+  float broad = look.z > 2.5 ? (look.z < 3.5 ? 1.0 + 0.34 * small : 1.0) : (look.y < 0.031 ? 1.0 + 0.04 * small : 1.0);
+  if (look.z > 1.5) eye.xy += across * look.x * look.y * broad;
   eye.z += (look.z - 2.0) * 0.004;
-  vSide = look.x; vHalf = look.y; vKind = look.z; vAlong = look.w; vFade = fade; vPlace = position;
+  vSide = look.x; vHalf = look.y * broad; vKind = look.z; vAlong = look.w; vFade = fade; vPlace = position;
   gl_Position = projectionMatrix * eye;
 }`;
 
@@ -65,7 +69,7 @@ void main() {
     colour = mix(colour, uInk, uChain * 0.75 * (1.0 - smoothstep(0.06, 0.16, link)));
   } else {
     colour = pkInk(pkPaper(uPaper, 0.2), uSpot, 1.0 - 0.7 * smoothstep(0.62, 1.2, pkGrain.x));
-    float shade = smoothstep(0.05, 0.46, vPlace.x) * smoothstep(-0.1, 0.3, vPlace.z) * 0.26;
+    float shade = smoothstep(-0.02, 0.2, vPlace.x) * smoothstep(0.14, 0.34, vPlace.z) * 0.3;
     colour = pkScreen(colour, colour * 0.36, shade, vec2(vAlong, vSide * vHalf), 0.021);
   }
   if (alpha < 0.01) discard;
@@ -73,11 +77,17 @@ void main() {
 }`;
 
 export interface NetInks { paper: string; ink: string; rope: string; rim: string; chain: boolean }
-export interface NetMaterial { readonly material: Material; ink(inks: NetInks): void; dispose(): void }
+export interface NetMaterial {
+  readonly material: Material;
+  ink(inks: NetInks): void;
+  /** Height of the picture in pixels, right before it is drawn. */
+  size(tall: number): void;
+  dispose(): void;
+}
 
 export function netMaterial(shade: PaperShade | undefined): NetMaterial {
-  if (!shade) { const plain = new MeshBasicMaterial(); return { material: plain, ink: () => undefined, dispose: () => plain.dispose() }; }
-  const colours = { uPaper: { value: new Vector3() }, uInk: { value: new Vector3() }, uRope: { value: new Vector3() }, uSpot: { value: new Vector3() }, uChain: { value: 0 } };
+  if (!shade) { const plain = new MeshBasicMaterial(); return { material: plain, ink: () => undefined, size: () => undefined, dispose: () => plain.dispose() }; }
+  const colours = { uPaper: { value: new Vector3() }, uInk: { value: new Vector3() }, uRope: { value: new Vector3() }, uSpot: { value: new Vector3() }, uChain: { value: 0 }, uTall: { value: 1688 } };
   const material = new ShaderMaterial({ uniforms: { ...shade.uniforms, ...colours }, vertexShader: VERTEX, fragmentShader: `${shade.glsl}\n${FRAGMENT}`, side: DoubleSide, transparent: true, depthWrite: false });
   return {
     material,
@@ -88,6 +98,7 @@ export function netMaterial(shade: PaperShade | undefined): NetMaterial {
       printColour(inks.rim, colours.uSpot.value);
       colours.uChain.value = inks.chain ? 1 : 0;
     },
+    size(tall) { colours.uTall.value = tall; },
     dispose: () => material.dispose(),
   };
 }

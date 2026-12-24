@@ -21,3 +21,11 @@ export const round = (points: readonly Point[], past = 0.03): Point[] => {
 /** Part of a circle or an oval, angles in degrees, 0 to the right, counting up to the top. */
 export const arc = (x: number, y: number, wide: number, high: number, from: number, to: number, steps: number): Point[] =>
   Array.from({ length: steps + 1 }, (_, i) => { const angle = ((from + ((to - from) * i) / steps) * Math.PI) / 180; return [x + Math.cos(angle) * wide, y + Math.sin(angle) * high] as const; });
+
+/** The point at a share of the way along a line. */
+export const along = (points: readonly Point[], share: number): Point => {
+  const place = Math.min(0.9999, Math.max(0, share)) * (points.length - 1);
+  const [a, b] = [points[Math.floor(place)] as Point, points[Math.floor(place) + 1] as Point];
+  const part = place - Math.floor(place);
+  return [a[0] + (b[0] - a[0]) * part, a[1] + (b[1] - a[1]) * part];
+};

@@ -6,15 +6,15 @@ import type { Bend } from "./swing";
 
 /** Half widths of a rope with its ink lines and of the rope alone, in front and at the back. */
 const FRONT = { ink: 0.0232, rope: 0.0112 } as const;
-const BACK = { ink: 0.0142, rope: 0.0066 } as const;
+const BACK = { ink: 0.0192, rope: 0.0094 } as const;
 const RING = 72;
 /** Points between two knots, so that a rope is a curve. */
-const FINE = 3;
+const FINE = 5;
 const ROPE = (ROWS - 1) * FINE + 1;
 /** The back of the net is only drawn down to this row. */
 const BACK_ROWS = 2.7;
 /** How far the cut edge stands off the ropes, row by row down the side. No scissors cut twice the same. */
-const EDGE = { left: [0.018, 0.05, 0.064, 0.056, 0.061, 0.054, 0.06], right: [0.018, 0.055, 0.058, 0.063, 0.053, 0.06, 0.056] } as const;
+const EDGE = { left: [0.018, 0.05, 0.064, 0.056, 0.061, 0.056, 0.046], right: [0.018, 0.055, 0.058, 0.063, 0.053, 0.06, 0.044] } as const;
 const TIP = [0.062, 0.078, 0.066, 0.08, 0.064, 0.076, 0.062] as const;
 const SHADE = { x: 0.014, y: -0.02, wide: 0.075 } as const;
 /** Down the left side, along seven loops with six gaps between them, up the right side. */
@@ -70,13 +70,17 @@ export class Strands {
       const far = i >= RING / 2;
       link(far ? layers.ringBack : layers.ringFront, at, at + 4);
       link(far ? layers.bandBack : layers.bandFront, at + 2, at + 6);
+      /* The coat of paint in front runs a little way around both ends, so no seam shows there. */
+      if (i === RING / 2 || i === RING - 1) link(layers.bandFront, at + 2, at + 6);
     }
     for (let rope = 0; rope < HOOKS * 2; rope++) for (let i = 0; i < ROPE; i++) {
       const row = i / FINE;
       const turn = angleOf(0, rope % HOOKS) + ((rope < HOOKS ? 1 : -1) * row * Math.PI) / 12;
       const front = ease(-0.25, 0.12, Math.cos(turn));
       const outline = 1 + 0.26 * ease(0.9, 0.99, Math.abs(Math.sin(turn))) * ease(0.4, 1.2, row);
-      const shown = Math.cos(turn) > -0.05 ? 1 : 0.95 - 0.8 * ease(0.9, BACK_ROWS, row);
+      /* At both corners of the hem the ropes are followed a little way around to the back, until they close to a loop. */
+      const reach = row > ROWS - 3.01 ? -0.3 : -0.03;
+      const shown = Math.cos(turn) > reach - 0.02 ? 1 : 0.95 - 0.8 * ease(0.9, BACK_ROWS, row);
       const at = this.#ropeFrom + (rope * ROPE + i) * 4;
       const [ink, core] = [(BACK.ink + (FRONT.ink - BACK.ink) * front) * outline, BACK.rope + (FRONT.rope - BACK.rope) * front];
       const along = row < 1 ? row * 0.3 : 0.3 + (row - 1) * 0.1;
@@ -84,7 +88,7 @@ export class Strands {
       set(at + 2, -1, core, KIND.rope, along + rope, shown); set(at + 3, 1, core, KIND.rope, along + rope, shown);
       if (i === ROPE - 1) continue;
       const middle = Math.cos(turn + ((rope < HOOKS ? 1 : -1) * Math.PI) / 24 / FINE);
-      if (middle > -0.03) { link(layers.inkFront, at, at + 4); link(layers.ropeFront, at + 2, at + 6); }
+      if (middle > reach) { link(layers.inkFront, at, at + 4); link(layers.ropeFront, at + 2, at + 6); }
       else if (row < BACK_ROWS) { link(layers.inkBack, at, at + 4); link(layers.ropeBack, at + 2, at + 6); }
     }
     for (let i = 0; i < HEM; i++) {
@@ -187,7 +191,7 @@ export class Strands {
       const loop = i % 2 === 0;
       const knot = ((loop ? 7 * HOOKS : 6 * HOOKS) + ((i >> 1) + (loop ? 8 : 9)) % HOOKS) * 3;
       const [x, y, z] = [knots[knot] as number, knots[knot + 1] as number, knots[knot + 2] as number];
-      const lean = i === 0 ? -0.036 : i === 12 ? 0.036 : 0;
+      const lean = i === 0 ? -0.014 : i === 12 ? 0.012 : 0;
       put(7 + i, x, y + 0.02, z, x + lean, y - (loop ? (TIP[i >> 1] as number) : 0.122));
     }
     for (let i = 0; i < HEM; i++) {

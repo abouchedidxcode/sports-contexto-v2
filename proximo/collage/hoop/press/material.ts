@@ -1,15 +1,19 @@
 import { DoubleSide, MeshBasicMaterial, ShaderMaterial, Vector2, Vector3, type Material, type Texture } from "three";
 import type { PaperShade } from "../../contract/paper";
 import { printColour } from "../../paper/press/material";
+import { pitchFor } from "./pitch";
 import { SHEET } from "./plates";
 
 const VERTEX = /* glsl */ `
+attribute float screen;
+varying float vScreen;
 varying vec2 vUv;
 varying vec2 vAt;
 varying vec3 vWorld;
 varying vec3 vNormalW;
 void main() {
   vUv = uv;
+  vScreen = screen;
   vAt = position.xy;
   vec4 world = modelMatrix * vec4(position, 1.0);
   vWorld = world.xyz;
@@ -30,6 +34,7 @@ uniform vec3 uDot;
 uniform vec3 uShine;
 uniform float uPitch;
 uniform float uSlack;
+varying float vScreen;
 varying vec2 vUv;
 varying vec2 vAt;
 varying vec3 vWorld;
@@ -41,8 +46,8 @@ void main() {
   float span = max(length(dFdx(texel)), length(dFdy(texel)));
   /* Close up the edges of a plate would go soft: pull them tight again. The grain of the paper makes them rough, as ink on cheap stock is. */
   float soft = clamp(span * 0.9, 0.42, 1.0);
-  vec3 plate = texture2D(uFine, vUv, -0.75).rgb;
-  plate = clamp((plate - 0.5 + pkGrain.x * vec3(0.10, 0.05, 0.05)) / soft + 0.5, 0.0, 1.0);
+  vec3 raw = texture2D(uFine, vUv, -0.75).rgb;
+  vec3 plate = clamp((raw - 0.5 + pkGrain.x * vec3(0.17, 0.07, 0.07)) / soft + 0.5, 0.0, 1.0);
   vec4 tone = texture2D(uTone, vUv);
   vec3 colour = pkPaper(uPaper, 0.35);
   colour = pkInk(colour, uSpot1, plate.g);
@@ -55,8 +60,10 @@ void main() {
   vec3 dotInk = mix(uDot, deep, printed);
   float cover = tone.r;
   float total = 1.0 - (1.0 - cover) * (1.0 - shadow * 0.72);
-  colour = pkScreen(colour * (1.0 - 0.13 * shadow), mix(deep, dotInk, clamp(cover / max(total, 0.001), 0.0, 1.0)), total, at, uPitch);
-  colour = mix(colour, uInk, plate.r * (1.0 - 0.24 * smoothstep(0.25, 0.95, pkGrain.x)));
+  colour = pkScreen(colour * (1.0 - 0.13 * shadow), mix(deep, dotInk, clamp(cover / max(total, 0.001), 0.0, 1.0)), total, at, uPitch * vScreen);
+  /* Half strength is a scratch: brown instead of black. */
+  vec3 ink = mix(mix(uInk, uDot, 0.55), uInk, smoothstep(0.55, 0.8, raw.r));
+  colour = mix(colour, ink, plate.r * (1.0 - 0.24 * smoothstep(0.25, 0.95, pkGrain.x)));
   vec3 n = normalize(vNormalW) * (gl_FrontFacing ? 1.0 : -1.0);
   colour *= mix(0.42, 1.0, pkFacing(n)) * (1.0 + (dot(n, pkToLight) - 0.43) * 0.05);
   pkFinish(colour, 1.0);
@@ -66,22 +73,27 @@ void main() {
 export interface Inks { paper: string; ink: string; spot1: string; spot2: string; /** Dots on bare paper. */ dot: string; /** Light on glass. */ shine: string }
 
 export interface PressLook {
-  /** Distance between two print dots. */
-  pitch: number;
   /** Where on the big sheet of paper this was cut. */
   place: readonly [number, number];
   /** Catches the shadows of what stands in front of it. */
   shaded: boolean;
 }
 
-export interface PressMaterial { readonly material: Material; ink(inks: Inks): void; dispose(): void }
+export interface PressMaterial {
+  readonly material: Material;
+  ink(inks: Inks): void;
+  /** Height of the picture in pixels, right before it is drawn. */
+  size(tall: number): void;
+  dispose(): void;
+}
 
 /** Prints the separations of a sheet on paper. Without the kit's shader (a test) it is a plain stand-in. */
 export function pressMaterial(shade: PaperShade | undefined, plates: { fine: Texture; tone: Texture }, look: PressLook): PressMaterial {
-  if (!shade) { const plain = new MeshBasicMaterial(); return { material: plain, ink: () => undefined, dispose: () => plain.dispose() }; }
+  if (!shade) { const plain = new MeshBasicMaterial(); return { material: plain, ink: () => undefined, size: () => undefined, dispose: () => plain.dispose() }; }
   const colours = { uPaper: { value: new Vector3() }, uInk: { value: new Vector3() }, uSpot1: { value: new Vector3() }, uSpot2: { value: new Vector3() }, uDot: { value: new Vector3() }, uShine: { value: new Vector3() } };
+  const pitch = { value: pitchFor(1688) };
   const material = new ShaderMaterial({
-    uniforms: { ...shade.uniforms, ...colours, uFine: { value: plates.fine }, uTone: { value: plates.tone }, uSheet: { value: new Vector2(SHEET.width, SHEET.height) }, uPlace: { value: new Vector2(...look.place) }, uPitch: { value: look.pitch }, uSlack: { value: look.shaded ? 0.075 : 1000 } },
+    uniforms: { ...shade.uniforms, ...colours, uFine: { value: plates.fine }, uTone: { value: plates.tone }, uSheet: { value: new Vector2(SHEET.width, SHEET.height) }, uPlace: { value: new Vector2(...look.place) }, uPitch: pitch, uSlack: { value: look.shaded ? 0.075 : 1000 } },
     vertexShader: VERTEX, fragmentShader: `${shade.glsl}\n${FRAGMENT}`, side: DoubleSide,
   });
   return {
@@ -94,6 +106,7 @@ export function pressMaterial(shade: PaperShade | undefined, plates: { fine: Tex
       printColour(inks.dot, colours.uDot.value);
       printColour(inks.shine, colours.uShine.value);
     },
+    size(tall) { pitch.value = pitchFor(tall); },
     dispose: () => material.dispose(),
   };
 }
