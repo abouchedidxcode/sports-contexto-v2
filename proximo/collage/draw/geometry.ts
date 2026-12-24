@@ -159,3 +159,34 @@ export function turnOf(points: readonly Point[]): number {
 export function cutShapeOf(points: readonly Point[], width: number, height: number): CutShape {
   return { aspect: width / height, outline: points.map(([x, y]) => [x / width, y / height] as const) };
 }
+
+/**
+ * Takes the small loops out of a closed outline that crosses itself, which happens where a corner was moved inwards.
+ * The number of points stays the same, so lists that belong together still do. `look` is how many points ahead a loop may close.
+ */
+export function unlooped(points: readonly Point[], look = 60): Point[] {
+  const out = points.map(([x, y]): Point => [x, y]);
+  const count = out.length;
+  const ahead = Math.min(look, Math.floor(count / 2) - 1);
+  for (let i = 0; i < count; i++) {
+    const a = out[i] as Point;
+    const b = out[(i + 1) % count] as Point;
+    const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
+    if (dx === 0 && dy === 0) continue;
+    // The farthest crossing wins, so nested loops go in one step.
+    for (let step = ahead; step >= 2; step--) {
+      const c = out[(i + step) % count] as Point;
+      const d = out[(i + step + 1) % count] as Point;
+      const [ex, ey] = [d[0] - c[0], d[1] - c[1]];
+      const cross = dx * ey - dy * ex;
+      if (cross === 0) continue;
+      const share = ((c[0] - a[0]) * ey - (c[1] - a[1]) * ex) / cross;
+      const other = ((c[0] - a[0]) * dy - (c[1] - a[1]) * dx) / cross;
+      if (share <= 0 || share > 1 || other < 0 || other >= 1) continue;
+      const meet: Point = [a[0] + dx * share, a[1] + dy * share];
+      for (let k = 1; k <= step; k++) out[(i + k) % count] = [meet[0], meet[1]];
+      break;
+    }
+  }
+  return out;
+}

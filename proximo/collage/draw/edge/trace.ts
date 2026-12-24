@@ -1,3 +1,4 @@
+import { unlooped } from "../geometry";
 import type { Point } from "../geometry";
 import { seedOf, seeded } from "../seed";
 import type { Seed } from "../seed";
@@ -75,7 +76,7 @@ export function traceEdges(corners: readonly Point[], kinds: readonly EdgeKind[]
       out.rim.push(isTorn ? [-side.inward[0], -side.inward[1]] : null);
     }
   });
-  return out;
+  return { points: unlooped(out.points), face: unlooped(out.face), rim: out.rim };
 }
 
 /** Rips along any open line, such as the edge of a court band. The paper lies to the right of the direction you draw in (y down). */

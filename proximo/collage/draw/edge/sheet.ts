@@ -4,6 +4,7 @@ import { seeded } from "../seed";
 import type { Seed } from "../seed";
 import { fluffOf, linesPath } from "./fibres";
 import type { EdgeKind, TearSize } from "./profile";
+import { chipsOf, rimsOf } from "./rims";
 import { traceEdges } from "./trace";
 import type { Trace } from "./trace";
 
@@ -27,6 +28,8 @@ export interface SheetOptions extends TearOptions {
 
 /** A piece of paper, torn or cut. Everything is in your own units, y down, clockwise from the upper left. Paths are made when you first read them. */
 export interface PaperOutline extends Readonly<Trace> {
+  /** Length of one CSS pixel in the units of this outline. */
+  readonly unit: number;
   /** The whole piece, pale core included. Fill this with the colour of the core. */
   readonly path: string;
   /** What is left of the printed surface. Fill this with the colour or stock. */
@@ -37,6 +40,12 @@ export interface PaperOutline extends Readonly<Trace> {
   readonly fibrePath: string;
   /** Nap of the core: stroke `lit` in white and `shade` in a warm grey, about 0.5 wide. */
   readonly napPath: { readonly lit: string; readonly shade: string };
+  /** Flakes of print missing beside the rip. Fill in the colour of the core. */
+  readonly chipPath: string;
+  /** Stretches of the printed edge that face the light and that lie in shade. Stroke about 0.7 wide, white 0.5 and black 0.25. */
+  readonly rimPath: { readonly lit: string; readonly shade: string };
+  /** The same for the outer edge, where you see the thickness of the sheet. */
+  readonly edgePath: { readonly lit: string; readonly shade: string };
 }
 
 export const DEFAULT_TEAR: TearSize = { depth: 9, lip: 4.2 };
@@ -52,12 +61,20 @@ function outlineOf(trace: Trace, seed: Seed, unit: number): PaperOutline {
   const thin = (points: readonly Point[]): string => pathOf(simplify([...points, points[0] as Point], 0.07 * unit).slice(0, -1), true, digits);
   let fluff: ReturnType<typeof fluffOf> | undefined;
   const nap = (): ReturnType<typeof fluffOf> => (fluff ??= fluffOf(trace, seed, unit));
+  const rims = (key: string, points: readonly Point[]): PaperOutline["rimPath"] => {
+    const make = (side: "lit" | "shade") => (): string => linesPath(rimsOf(points)[side].map((run) => simplify(run, 0.1 * unit)), digits);
+    return { lit: once(`${key}-lit`, make("lit")), shade: once(`${key}-shade`, make("shade")) };
+  };
   return {
     ...trace,
+    unit,
     get path() { return once("path", () => thin(trace.points)); },
     get facePath() { return once("face", () => thin(trace.face)); },
     get lipPath() { return this.path + this.facePath; },
     get fibrePath() { return once("fibre", () => linesPath(nap().loose, digits)); },
+    get chipPath() { return once("chip", () => chipsOf(trace, seed, unit).map((chip) => pathOf(chip, true, digits)).join("")); },
+    get rimPath() { return rims("rim", trace.face); },
+    get edgePath() { return rims("edge", trace.points); },
     get napPath() { return { lit: once("lit", () => linesPath(nap().lit, digits)), shade: once("shade", () => linesPath(nap().shade, digits)) }; },
   };
 }

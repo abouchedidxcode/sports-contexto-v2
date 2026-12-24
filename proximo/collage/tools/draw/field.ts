@@ -1,9 +1,15 @@
 /** A square of numbers whose edges meet, so everything drawn on it repeats without a seam. */
 export class Field {
   readonly data: Float32Array;
-  constructor(readonly size: number, fill = 0) { this.data = new Float32Array(size * size).fill(fill); }
+  /** Sides are powers of two, which makes going around the seam cheap. */
+  private readonly mask: number;
+  constructor(readonly size: number, fill = 0) {
+    if (size & (size - 1)) throw new Error("a field needs a side that is a power of two");
+    this.mask = size - 1;
+    this.data = new Float32Array(size * size).fill(fill);
+  }
 
-  wrap(at: number): number { const { size } = this; return ((at % size) + size) % size; }
+  wrap(at: number): number { return at & this.mask; }
   get(x: number, y: number): number { return this.data[this.wrap(y) * this.size + this.wrap(x)] as number; }
   copy(): Field { const out = new Field(this.size); out.data.set(this.data); return out; }
   map(change: (value: number, i: number) => number): this { for (let i = 0; i < this.data.length; i++) this.data[i] = change(this.data[i] as number, i); return this; }
@@ -50,7 +56,7 @@ export function clouds(size: number, cells: number, levels: number, random: () =
   const out = new Field(size);
   let weight = 1;
   for (let level = 0; level < levels; level++) {
-    const count = cells * 2 ** level;
+    const count = Math.round(cells) * 2 ** level;
     if (count > size) break;
     const grid = Float32Array.from({ length: count * count }, () => random() * 2 - 1);
     const scale = count / size;
@@ -113,9 +119,10 @@ export function layFibres(height: Field, tone: Field, count: number, spec: Fibre
       for (let py = Math.floor(Math.min(y, ny)) - reach; py <= Math.floor(Math.max(y, ny)) + reach; py++) {
         for (let px = Math.floor(Math.min(x, nx)) - reach; px <= Math.floor(Math.max(x, nx)) + reach; px++) {
           const t = Math.max(0, Math.min(1, ((px - x) * dx + (py - y) * dy) / dd));
-          const away = Math.hypot(px - x - dx * t, py - y - dy * t);
-          const cover = Math.max(0, Math.min(1, wide + 0.5 - away)) * (0.35 + 0.65 * end);
-          if (cover <= 0) continue;
+          const ox = px - x - dx * t; const oy = py - y - dy * t;
+          const away = Math.sqrt(ox * ox + oy * oy);
+          if (away >= wide + 0.5) continue;
+          const cover = Math.min(1, wide + 0.5 - away) * (0.35 + 0.65 * end);
           const at = height.wrap(py) * size + height.wrap(px);
           const round = Math.sqrt(Math.max(0, 1 - (away / (wide + 0.5)) ** 2));
           const top = rest + thick * round;
@@ -139,4 +146,21 @@ export function relight(height: Field): Field {
     out.data[i] = 0.62 * across + 0.78 * down;
   });
   return out;
+}
+
+/** Value noise with its own cell size in both directions, for grain that is much longer than wide. */
+export function streaks(salt: number, wide: number, long: number): (x: number, y: number) => number {
+  const at = (cx: number, cy: number): number => {
+    let hash = Math.imul(cx, 0x1f123bb5) ^ Math.imul(cy, 0x27d4eb2d) ^ salt;
+    hash = Math.imul(hash ^ (hash >>> 15), 0x85ebca6b);
+    hash = Math.imul(hash ^ (hash >>> 13), 0xc2b2ae35);
+    return ((hash ^ (hash >>> 16)) >>> 0) / 2147483648 - 1;
+  };
+  return (x, y) => {
+    const gx = x / wide; const gy = y / long;
+    const cx = Math.floor(gx); const cy = Math.floor(gy);
+    const sx = gx - cx; const sy = gy - cy;
+    const ex = sx * sx * (3 - 2 * sx); const ey = sy * sy * (3 - 2 * sy);
+    return (at(cx, cy) * (1 - ex) + at(cx + 1, cy) * ex) * (1 - ey) + (at(cx, cy + 1) * (1 - ex) + at(cx + 1, cy + 1) * ex) * ey;
+  };
 }
