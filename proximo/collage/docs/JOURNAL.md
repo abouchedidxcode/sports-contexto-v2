@@ -1,5 +1,18 @@
 # Development journal
 
+## 24 December 2026, 15:53 · It moves, and it can be played
+Three people drew the bodies in three ways, and all three were good. That was the surprise: nobody had to be thrown out. The sculpted ones had the best stance, the printed ones the best paper, the inked ones the best faces and shirts. The inked ones are on the stage, the other two are one address away (`?style=1`, `?style=2`), and their makers wrote down their best tricks for the third. The owner has the three pictures and the last word.
+
+What a guess feels like now: a page flips up at the lower edge, the player is printed on it one ink after the other, scissors run round the outline, the cut-out sails off, shows its cardboard back and slaps down with dust. The page turn tears the old court away band by band. Seven places wait behind the pages, from an empty practice gym to a final with photographers on the baseline.
+
+The solve is the moment we built the rest for. The world goes grey, black paper splits from the hit and flies off in strips with newsprint on the back, and there stands the real one, the only colour in the picture. Abdul-Jabbar takes two steps and lets the sky hook go. While the ball is in the air everything stays grey. When it drops through the net the colour comes back with it.
+
+What went wrong and what we learned:
+- Two makers modelled the hoop and it never looked right. The third drew it, cut it out and stood it up in layers, and it was right within half an hour.
+- A cover that looked perfect in the lab showed the wrong page in the real game, because two parts were bound in another order there. Look at the real page, always.
+- "It works on my server" was true for a dozen people at once in one folder and still not true for the player. The playable copy is now built from commits only, tested, and swapped in when it passes.
+- The last page had a beautiful score and an empty court. Nobody owned the ending. Now somebody does: the seven black dolls on the cover come back as seven real people, hand in hand, for a team photo.
+
 ## 24 December 2026, 15:13 · Athletes, not dolls
 Seven real players stood in the paper gym for the first time, with their own faces, sizes and uniforms. The faces worked at once, the bodies did not: next to the approved picture they were dolls. Measuring helped more than arguing. In the picture a head is 15 % of the figure and the waistband sits at 59 %, ours were at 22 % and 51 %. Now players are 6 % taller, heads 5 % smaller and legs a larger share of the body. The second half of the cure is stance: nobody in the approved picture faces the lens with both arms the same.
 
