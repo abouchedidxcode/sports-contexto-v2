@@ -2,7 +2,8 @@ import type { MusicState } from "../../contract";
 import type { Dice } from "../engine/chance";
 import type { Desk } from "../engine/desk";
 import type { Voices } from "../engine/voices";
-import type { Band } from "./band";
+import type { Band, Drum } from "./band";
+import type { Dust } from "./dust";
 import { COVER, FINALE, roundMusic, type RoundMusic } from "./rounds";
 import { fold, playPulse, playStep, PULSE_TEMPO, sixteenth, timeOf } from "./score";
 import { SECTIONS, type Block, type SectionName } from "./sections";
@@ -42,9 +43,11 @@ interface Song {
 const AHEAD = 0.36;
 /** From the start of a page to its landing, when nobody tells. */
 const PAGE = 1.02;
+/** How loud the needle is while the band plays, and while it holds its breath. */
+const DUST = { under: -47, alone: -40 } as const;
 const PLAYED: Partial<Record<MusicState, SectionName>> = { cover: "cover", think: "think", close: "close", between: "between", finale: "finale" };
 
-export function createConductor(context: BaseAudioContext, desk: Desk, voices: Voices, band: Band, roll: Dice): Conductor {
+export function createConductor(context: BaseAudioContext, desk: Desk, voices: Voices, band: Band, dust: Dust, roll: Dice): Conductor {
   let state: MusicState = "off";
   let number = 0;
   let song: Song | null = null;
@@ -85,8 +88,8 @@ export function createConductor(context: BaseAudioContext, desk: Desk, voices: V
     const step = sixteenth(tempo);
     const [from, room] = [now(), at - now()];
     band.hit("scratch", from + 0.02, 0.8, room > 0.5 ? 0 : 4);
-    if (room > step * 4) { band.hit("kick", at - step * 4, 0.6); band.hit("ghost", at - step * 3, 0.8); }
-    if (room > step * 2) { band.hit("snare", at - step * 2, 0.62); band.hit("ghost", at - step, 0.95); }
+    const pickup: readonly (readonly [Drum, number, number])[] = [["kick", 8, 0.62], ["hat", 7, 0.7], ["snare", 6, 0.6], ["ghost", 5, 0.7], ["kick", 4, 0.66], ["ghost", 3, 0.8], ["snare", 2, 0.7], ["ghost", 1, 0.95]];
+    for (const [what, before, force] of pickup) if (room > step * (before + 1)) band.hit(what, at - step * before, force);
   };
   /** Stops what plays and lets the new tune come in when the page lands. */
   const arrive = (fresh: Song, at: number): void => {
@@ -127,6 +130,8 @@ export function createConductor(context: BaseAudioContext, desk: Desk, voices: V
       if (song.pulse) playPulse(band, song.round.key, song.step, song.origin + song.step * sixteenth(PULSE_TEMPO));
       else {
         const turn = Math.floor(song.step / STEPS / 4);
+        /* A page opens with the whole tune. Halfway through, the band already starts to walk to the back of the room. */
+        if (song.next && song.section === "full" && song.step === STEPS * 2) colour(song.next, at, 5);
         if (song.next && song.step > 0 && song.step % (STEPS * 4) === 0) { song.section = song.next; song.next = null; song.order = song.order.slice(0, turn); colour(song.section, at, 0.2); }
         playStep(band, { round: song.round, section: song.section, block: blockAt(song, turn), step: song.step, at });
       }
@@ -148,10 +153,12 @@ export function createConductor(context: BaseAudioContext, desk: Desk, voices: V
       const newPage = playing && (round !== undefined ? round !== number : before === "between" || before === "cover" || before === "off");
       if (round !== undefined) number = round; else if (newPage) number += 1;
 
+      if (next === "off") dust.lift(now()); else dust.run(next === "reveal" ? DUST.alone : DUST.under, now());
+
       if (next === "off") { voices.clear(now(), 0.35); song = null; waiting = null; }
       else if (next === "reveal") { voices.clear(now(), 0.1); song = null; waiting = null; band.hit("scratch", now() + 0.02, 0.45, 3); }
       else if (next === "cover") arrive(begin(COVER, "full", 0, "cover"), now() + (fresh ? 0.42 : 0.9));
-      else if (next === "finale") arrive(begin(FINALE, "finale", 0), now() + 1.5);
+      else if (next === "finale") arrive(begin(FINALE, "finale", 0), now() + 1.4);
       else if (newPage) arrive(begin(roundMusic(number), "full", 0, PLAYED[next] ?? "close"), now() + PAGE);
       else if (next === "hot") pulseFrom(now() + 0.02);
       else {

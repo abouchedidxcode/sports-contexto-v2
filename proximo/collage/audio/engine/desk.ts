@@ -32,13 +32,13 @@ export interface Desk {
 export const gainOf = (decibels: number): number => 10 ** (decibels / 20);
 
 /** Where every channel stands. Written by ear of the meter: the paper is in front, the music sits behind it. */
-const REST: Record<Bus, number> = { paper: 0, ball: 0, crowd: 0, ui: 0, music: 0 };
+const REST: Record<Bus, number> = { paper: 0, ball: 0, crowd: 0, ui: 0, music: -4 };
 const OPEN = 19_000;
-/** The browser's compressor adds gain of its own: this much for these settings. It is taken back, so quiet things keep their level. */
-const LIMITER = { threshold: -9, knee: 6, ratio: 14, attack: 0.0015, release: 0.11 } as const;
-const MAKEUP = 4.86;
+/** The browser's compressor adds gain of its own: MAKEUP dB for these settings, measured with tools/audio/compressor-gain.mjs. It is taken back, so quiet things keep their level. */
+const LIMITER = { threshold: -5, knee: 4, ratio: 14, attack: 0.0015, release: 0.11 } as const;
+const MAKEUP = 2.05;
 /** Straight up to `knee`, then bending toward `ceiling`. */
-const CEILING = { knee: 0.62, top: 0.84 } as const;
+const CEILING = { knee: 0.56, top: 0.78 } as const;
 
 export function ceilingCurve(points = 4097): Float32Array<ArrayBuffer> {
   const curve = new Float32Array(points);

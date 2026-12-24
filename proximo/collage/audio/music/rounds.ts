@@ -16,7 +16,7 @@ export interface RoundMusic {
   readonly horns: number;
 }
 
-export const COVER: RoundMusic = { theme: "stairs", key: 0, tempo: 92, lead: "piano", conga: 0, shaker: 0.5, wah: 0, horns: 0.6 };
+export const COVER: RoundMusic = { theme: "stairs", key: 0, tempo: 92, lead: "guitar", conga: 0, shaker: 0.5, wah: 0, horns: 0.6 };
 
 export const ROUNDS: readonly RoundMusic[] = [
   { theme: "stairs", key: 0, tempo: 88, lead: "guitar", conga: 0, shaker: 0, wah: 0, horns: 0 },

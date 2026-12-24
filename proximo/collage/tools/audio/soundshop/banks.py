@@ -21,7 +21,7 @@ BANKS: Dict[str, Bank] = {
         48_000,
         5.0,
         (
-            "paper.snip", "paper.whoosh", "paper.slap", "paper.slapBig", "paper.tear", "paper.rip", "paper.flutter", "paper.rustle", "tape.pull",
+            "paper.snip", "paper.whoosh", "paper.slap", "paper.slapBig", "floor.boom", "paper.tear", "paper.rip", "paper.flutter", "paper.rustle", "tape.pull",
             "tape.stick", "staple", "marker.short", "marker.long", "stamp", "sticker", "hint.drop", "peel", "ui.empty",
         ),
     ),

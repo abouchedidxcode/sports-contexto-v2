@@ -1,12 +1,14 @@
 import type { CueOptions, MusicState } from "../../contract";
 import { createBand, type Heard } from "../music/band";
 import { createConductor, type Conductor } from "../music/conductor";
+import { createDust } from "../music/dust";
 import { FIGURES, playFigure, type Figure } from "../music/figures";
 import type { Shelf } from "../shelf/shelf";
 import type { Dice } from "./chance";
 import { createDesk, type Desk } from "./desk";
 import { createFoley } from "./foley";
 import { createHall } from "./hall";
+import { createPressing } from "./pressing";
 import type { CueName } from "./recipes";
 import { createVoices } from "./voices";
 
@@ -32,9 +34,12 @@ export function createStudio(context: BaseAudioContext, shelf: Shelf, roll: Dice
   const [foleyVoices, musicVoices, rewardVoices] = [createVoices(context, VOICES.foley), createVoices(context, VOICES.music), createVoices(context, VOICES.foley)];
   const foley = createFoley(shelf, foleyVoices, desk, roll);
   const hall = createHall(context, shelf, desk);
-  const conductor = createConductor(context, desk, musicVoices, createBand(shelf, musicVoices, desk.into("music"), roll, heard), roll);
-  /** Rewards are played by the band too, but on the channel of the interface: they are never ducked and never cut by a change of music. */
-  const soloists = createBand(shelf, rewardVoices, desk.into("ui"), roll);
+  const pressing = createPressing(context, desk.into("music"));
+  const dust = createDust(context, shelf, desk.into("music"));
+  const conductor = createConductor(context, desk, musicVoices, createBand(shelf, musicVoices, pressing, roll, heard), dust, roll);
+  /** Rewards are played by the same band off the same record, but on the channel of the interface: never ducked, never cut by a change of music. */
+  const single = createPressing(context, desk.into("ui"), 8);
+  const soloists = createBand(shelf, rewardVoices, single, roll);
 
   return {
     desk, conductor,
@@ -52,6 +57,9 @@ export function createStudio(context: BaseAudioContext, shelf: Shelf, roll: Dice
     dispose() {
       for (const voices of [foleyVoices, musicVoices, rewardVoices]) voices.dispose();
       hall.dispose();
+      dust.dispose();
+      pressing.dispose();
+      single.dispose();
       desk.dispose();
     },
   };

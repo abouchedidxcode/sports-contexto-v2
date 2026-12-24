@@ -20,9 +20,10 @@ export async function renderReel(shelf: Shelf, seconds: number, moments: readonl
   const studio = createStudio(context, shelf, dice(seed), heard);
   studio.desk.out.connect(context.destination);
 
+  const last = Math.floor((seconds * REEL_RATE) / QUANTUM) - 1;
   const stops = new Map<number, Moment[]>();
   const stopAt = (at: number): Moment[] => {
-    const frame = Math.round((at * REEL_RATE) / QUANTUM);
+    const frame = Math.min(last, Math.round((at * REEL_RATE) / QUANTUM));
     const known = stops.get(frame) ?? [];
     stops.set(frame, known);
     return known;

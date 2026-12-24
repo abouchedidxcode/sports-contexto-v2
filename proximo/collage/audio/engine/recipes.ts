@@ -14,6 +14,8 @@ export interface Layer {
   from?: number;
   /** Highest pitch that gets through, in Hz. */
   top?: number;
+  /** Seconds it takes to swell. A crowd needs a moment, and the hit it cheers for stays in the clear. */
+  rise?: number;
 }
 
 export interface Recipe {
@@ -29,10 +31,13 @@ export interface Recipe {
   rank: number;
   /** What steps back for it: dB for music and crowd, and for how long. */
   duck?: { music: number; crowd?: number; hold: number; back: number };
+  /** The hall is one crowd of people. When it says something new, it stops what it was saying before. */
+  choir?: boolean;
 }
 
-type Extra = "finish.net" | "finish.swish" | "finish.kiss" | "finish.dunk" | "finish.windmill" | "finish.tomahawk" | "finish.swat" | "finish.deep";
-export type CueName = Cue | Extra;
+/** Ways to score that the contract does not know yet, one for each kind of finish. */
+export const EXTRAS = ["finish.net", "finish.swish", "finish.kiss", "finish.dunk", "finish.windmill", "finish.tomahawk", "finish.swat", "finish.deep"] as const;
+export type CueName = Cue | (typeof EXTRAS)[number];
 
 const PAPER = { bus: "paper", range: 17, gap: 0.03, stray: 0.03, rank: 1 } as const;
 const BALL = { bus: "ball", range: 15, gap: 0.04, stray: 0.025, rank: 2 } as const;
@@ -50,10 +55,13 @@ export const RECIPES: Partial<Record<CueName, Recipe>> = {
 
   "paper.snip": { ...PAPER, layers: [{ sound: "paper.snip", loud: -23 }] },
   "paper.whoosh": { ...PAPER, layers: [{ sound: "paper.whoosh", loud: -24 }] },
-  "paper.slap": { ...PAPER, rank: 2, layers: [{ sound: "paper.slap", loud: -15 }], duck: { music: 2.5, hold: 0.06, back: 0.2 } },
-  "paper.slapBig": { ...PAPER, rank: 3, layers: [{ sound: "paper.slapBig", loud: -9.5 }, { sound: "paper.slap", loud: -16, from: 0.5 }, { sound: "band.kick", loud: -15, from: 0.6, rate: 0.84 }], duck: { music: 6, crowd: 3, hold: 0.12, back: 0.35 } },
+  "paper.slap": { ...PAPER, range: 8, rank: 3, layers: [{ sound: "paper.slap", loud: -11.5 }, { sound: "floor.boom", loud: -20 }], duck: { music: 10, hold: 0.11, back: 0.3 } },
+  "paper.slapBig": {
+    ...PAPER, range: 13, rank: 3, duck: { music: 11, crowd: 9, hold: 0.16, back: 0.4 },
+    layers: [{ sound: "paper.slapBig", loud: -9.5 }, { sound: "floor.boom", loud: -12.5, from: 0.3 }],
+  },
   "paper.tear": { ...PAPER, layers: [{ sound: "paper.tear", loud: -17 }] },
-  "paper.rip": { ...PAPER, rank: 3, layers: [{ sound: "paper.rip", loud: -11.5 }], duck: { music: 12, crowd: 5, hold: 0.8, back: 0.3 } },
+  "paper.rip": { ...PAPER, range: 10, rank: 3, layers: [{ sound: "paper.rip", loud: -11 }], duck: { music: 14, crowd: 10, hold: 0.75, back: 0.35 } },
   "paper.flutter": { ...PAPER, layers: [{ sound: "paper.flutter", loud: -25 }] },
   "paper.page": { ...PAPER, rank: 2, layers: [{ sound: "paper.page", loud: -18 }] },
   "paper.unfold": { ...PAPER, rank: 2, layers: [{ sound: "paper.unfold", loud: -17 }] },
@@ -63,7 +71,7 @@ export const RECIPES: Partial<Record<CueName, Recipe>> = {
   staple: { ...PAPER, rank: 2, layers: [{ sound: "staple", loud: -18 }] },
   "marker.short": { ...PAPER, layers: [{ sound: "marker.short", loud: -26 }] },
   "marker.long": { ...PAPER, layers: [{ sound: "marker.long", loud: -25 }] },
-  stamp: { ...PAPER, rank: 2, layers: [{ sound: "stamp", loud: -14 }], duck: { music: 2, hold: 0.05, back: 0.15 } },
+  stamp: { ...PAPER, rank: 2, range: 12, layers: [{ sound: "stamp", loud: -16 }], duck: { music: 2, hold: 0.05, back: 0.15 } },
   sticker: { ...PAPER, layers: [{ sound: "sticker", loud: -21 }] },
   "hint.drop": { ...PAPER, rank: 2, layers: [{ sound: "hint.drop", loud: -15 }], duck: { music: 4, hold: 0.2, back: 0.3 } },
 
@@ -72,22 +80,22 @@ export const RECIPES: Partial<Record<CueName, Recipe>> = {
   "ball.board": { ...BALL, layers: [{ sound: "ball.board", loud: -15 }] },
   "ball.swish": { ...BALL, layers: [{ sound: "ball.swish", loud: -16 }] },
   "ball.slam": {
-    ...BALL, rank: 3, duck: { music: 3, crowd: 4, hold: 0.1, back: 0.3 },
-    layers: [{ sound: "ball.slam", loud: -8 }, { sound: "paper.slapBig", loud: -13 }, { sound: "ball.swish", loud: -20, after: 0.05 }],
+    ...BALL, range: 10, rank: 3, duck: { music: 8, crowd: 12, hold: 0.16, back: 0.6 },
+    layers: [{ sound: "ball.slam", loud: -8.5 }, { sound: "floor.boom", loud: -11 }, { sound: "ball.swish", loud: -20, after: 0.05 }],
   },
   "shoe.squeak": { ...BALL, rank: 1, layers: [{ sound: "shoe.squeak", loud: -24 }] },
 
-  "crowd.murmur": { ...HALL, layers: [{ sound: "crowd.murmur", loud: -27 }] },
-  "crowd.ooh": { ...HALL, layers: [{ sound: "crowd.ooh", loud: -17 }] },
-  "crowd.cheer": { ...HALL, layers: [{ sound: "crowd.cheer", loud: -15 }] },
-  "crowd.roar": { ...HALL, rank: 3, layers: [{ sound: "crowd.roar", loud: -12.5 }] },
-  "crowd.aww": { ...HALL, layers: [{ sound: "crowd.aww", loud: -20 }] },
-  "crowd.clap": { ...HALL, gap: 0.12, layers: [{ sound: "crowd.clap", loud: -18 }] },
+  "crowd.murmur": { ...HALL, choir: true, layers: [{ sound: "crowd.murmur", loud: -30 }] },
+  "crowd.ooh": { ...HALL, choir: true, layers: [{ sound: "crowd.ooh", loud: -20, after: 0.05, rise: 0.12 }] },
+  "crowd.cheer": { ...HALL, choir: true, layers: [{ sound: "crowd.cheer", loud: -19, after: 0.08, rise: 0.3 }] },
+  "crowd.roar": { ...HALL, choir: true, rank: 3, layers: [{ sound: "crowd.roar", loud: -14.5, after: 0.1, rise: 0.55 }] },
+  "crowd.aww": { ...HALL, choir: true, layers: [{ sound: "crowd.aww", loud: -23, after: 0.1, rise: 0.1 }] },
+  "crowd.clap": { ...HALL, gap: 0.12, layers: [{ sound: "crowd.clap", loud: -21 }] },
 
   "clock.tick": { ...HAND, gap: 0.3, rank: 2, stray: 0.004, layers: [{ sound: "clock.tick", loud: -20 }] },
   "clock.horn": { ...BALL, gap: 1, rank: 3, stray: 0, layers: [{ sound: "clock.horn", loud: -14 }], duck: { music: 9, crowd: 4, hold: 0.8, back: 0.4 } },
   whistle: { ...BALL, layers: [{ sound: "whistle", loud: -20 }] },
   "camera.click": { ...PAPER, layers: [{ sound: "camera.click", loud: -19 }] },
-  confetti: { ...PAPER, layers: [{ sound: "confetti", loud: -17 }] },
+  confetti: { ...PAPER, layers: [{ sound: "confetti", loud: -21, after: 0.12 }] },
   "count.tick": { ...HAND, gap: 0.02, stray: 0.01, layers: [{ sound: "count.tick", loud: -25 }] },
 };

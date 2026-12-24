@@ -18,7 +18,7 @@ export function playFigure(band: Band, figure: Figure, { key, chord }: Harmony, 
     const wrapped = ((step % size) + size) % size;
     return low + (tones[wrapped] ?? 0) + key + 12 * Math.floor(step / size);
   };
-  const root = fold((chord.chop[0] ?? 48) + key, 28, 42);
+  const root = fold(chord.root + key, 28, 42);
   const soft = 0.35 + power * 0.65;
 
   switch (figure) {
@@ -58,7 +58,7 @@ export function playFigure(band: Band, figure: Figure, { key, chord }: Harmony, 
       band.hit("kick", at, 0.9);
       band.hit("snare", at, 0.7);
       band.note("bass", root, at, 0.9, 0.5);
-      for (const pitch of chord.chop) band.note("piano", pitch + key + 12, at, 0.7, 0.6);
+      for (const pitch of chord.notes) band.note("piano", pitch + key + 12, at, 0.7, 0.6);
       band.note("guitar", tone(4, 60), at + 0.004, 0.7, 0.6);
       return;
     case "band.reveal":

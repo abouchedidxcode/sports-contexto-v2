@@ -2,7 +2,7 @@ import type { Band, Drum } from "./band";
 import { STEPS, type Bar, type Note } from "./notation";
 import type { RoundMusic } from "./rounds";
 import { leadOf, mixOf, SECTIONS, type Block, type Mix, type SectionName } from "./sections";
-import { THEMES } from "./themes";
+import { THEMES, type ThemeName } from "./themes";
 
 /** The second of two sixteenths comes this much late, as a share of a sixteenth. It is what makes heads nod. */
 const SWING = 0.17;
@@ -14,6 +14,15 @@ export function fold(pitch: number, low: number, high: number): number {
   while (moved > high) moved -= 12;
   return moved;
 }
+
+const topOf = (note: Note): number => Math.max(...note.pitches);
+/** Where a tune lies on average. A tune moves by octaves as a whole, or its shape would break. */
+const MIDDLES = Object.fromEntries(Object.entries(THEMES).map(([name, { hook }]) => {
+  const tops = hook.flat(2).map(topOf);
+  return [name, tops.reduce((sum, top) => sum + top, 0) / tops.length];
+})) as Record<ThemeName, number>;
+/** The register in which each lead speaks up, and in which it hums. */
+const REGISTERS = { guitar: { proud: 61, calm: 61 }, piano: { proud: 72, calm: 65 } } as const;
 
 export const sixteenth = (tempo: number): number => 15 / tempo;
 export const timeOf = (origin: number, tempo: number, step: number): number => origin + (step + (step % 2 ? SWING : 0)) * sixteenth(tempo);
@@ -36,9 +45,12 @@ export function playStep(band: Band, { round, section: name, block, step, at }: 
   const drum = (what: Drum, who: keyof Mix, beats: readonly (readonly number[])[]): void => {
     const force = beats[four]?.[spot] ?? 0;
     const much = mix[who];
-    if (force > 0 && much > 0) band.hit(what, at, hard(force, much));
+    if (force > 0 && much > 0) band.hit(what, at, hard(force, much) * section.kit);
   };
   const { kit } = theme;
+  /* The last beat of every eighth bar: a hand on the record, and only the needle is left. */
+  const held = section.breaks && time === 1 && four === 3 && spot >= 12;
+  if (held) { if (spot === 12) band.hit("scratch", at, 0.8 * section.heat, 2); return; }
   drum("kick", "kick", kit.kick);
   drum("snare", "snare", kit.snare);
   drum("ghost", "ghost", kit.ghost);
@@ -47,39 +59,40 @@ export function playStep(band: Band, { round, section: name, block, step, at }: 
   drum("shaker", "shaker", kit.shaker);
   drum("conga", "conga", kit.conga);
   drum("clap", "clap", kit.clap);
+  drum("scratch", "scratch", kit.scratch);
   drum("wah", "wah", theme.wah);
   drum("slap", "paper", kit.slap);
   drum("snip", "paper", kit.snip);
   drum("staple", "paper", kit.staple);
 
   if (mix.bass > 0) for (const note of notesAt(theme.bass[four], spot)) for (const pitch of note.pitches) band.note("bass", fold(pitch + round.key, 28, 45), at, hard(note.force, mix.bass) * 1.15, long(note.length) * 0.96, note.slide);
-
-  const chop = theme.chops[four]?.[spot] ?? 0;
-  if (chop > 0 && mix.chops > 0) {
-    const next = theme.chops[four]?.findIndex((force, i) => i > spot && force > 0) ?? -1;
-    const length = long(Math.min((next < 0 ? STEPS : next) - spot, 6) - 0.4);
-    theme.chords[four]?.chop.forEach((pitch, i) => band.note("piano", pitch + round.key, at + i * 0.004, hard(chop, mix.chops) * 0.62, length));
-  }
+  if (mix.keys > 0) for (const note of notesAt(theme.keys[four], spot)) note.pitches.forEach((pitch, i) => {
+    band.note("piano", pitch + round.key, at + i * 0.005, hard(note.force, mix.keys) * 0.72, long(note.length) + 0.03);
+  });
 
   const lead = leadOf(round, block);
-  if (mix.hook > 0) for (const note of notesAt(theme.hook[time]?.[four], spot)) playLead(band, lead, note, round.key, at, hard(note.force, mix.hook), long(note.length), mix.hook > 0.8);
+  if (mix.hook > 0) for (const note of notesAt(theme.hook[time]?.[four], spot)) playLead(band, lead, round, note, at, hard(note.force, mix.hook), long(note.length), mix.hook > 0.8 && !section.calm);
   if (mix.answer > 0) for (const note of notesAt(theme.answer[time]?.[four], spot)) {
-    const who = lead === "guitar" ? "piano" : "guitar";
-    for (const pitch of note.pitches) band.note(who, fold(pitch + round.key + (who === "piano" ? 12 : 0), 58, 86), at, hard(note.force, mix.answer) * 0.92, long(note.length) + 0.05, note.slide);
+    const who = lead === "piano" ? "guitar" : "piano";
+    note.pitches.forEach((pitch, i) => band.note(who, pitch + round.key, at + i * 0.006, hard(note.force, mix.answer) * 0.85, long(note.length) + 0.05, note.slide));
   }
-  if (mix.horns > 0) for (const note of notesAt(theme.horns[four], spot)) for (const pitch of note.pitches) band.note("horns", fold(pitch + round.key, 56, 77), at, hard(note.force, mix.horns), long(note.length));
+  if (mix.horns > 0) for (const note of notesAt(theme.horns[four], spot)) {
+    const move = fold(topOf(note) + round.key, 64, 78) - topOf(note);
+    for (const pitch of note.pitches) band.note("horns", pitch + move, at, hard(note.force, mix.horns), long(note.length));
+  }
 }
 
-function playLead(band: Band, lead: RoundMusic["lead"], note: Note, key: number, at: number, force: number, length: number, proud: boolean): void {
-  for (const pitch of note.pitches) {
-    if (lead === "guitar") band.note("guitar", fold(pitch + key - 12, 55, 82), at, force, length + 0.08, note.slide);
-    else {
-      const top = fold(pitch + key, 65, 88);
-      band.note("piano", top, at, force, length + 0.1, note.slide);
-      if (proud) band.note("piano", top - 12, at + 0.003, force * 0.6, length + 0.05);
-      if (lead === "horns") band.note("horns", fold(top - 12, 55, 76), at, force * 0.9, length);
-    }
-  }
+function playLead(band: Band, lead: RoundMusic["lead"], round: RoundMusic, note: Note, at: number, force: number, length: number, proud: boolean): void {
+  const who = lead === "piano" ? "piano" : "guitar";
+  const register = REGISTERS[who][proud ? "proud" : "calm"];
+  const move = round.key + 12 * Math.round((register - MIDDLES[round.theme] - round.key) / 12);
+  const top = topOf(note);
+  note.pitches.forEach((pitch, i) => {
+    if (pitch !== top && !proud) return;
+    band.note(who, pitch + move, at + (note.pitches.length - 1 - i) * -0.009, force * (pitch === top ? 1 : 0.74), length + 0.1, note.slide);
+  });
+  if (who === "piano" && proud) band.note("piano", top + move - 12, at, force * 0.72, length + 0.05);
+  if (lead === "horns") band.note("horns", fold(top + move, 60, 75), at, force * 0.8, length);
 }
 
 /** The last five seconds: two beats a second, locked to the clock. A low line that climbs, a kit that gets impatient. */

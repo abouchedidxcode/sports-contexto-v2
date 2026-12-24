@@ -15,7 +15,7 @@ from ..filters import BAND, high_pass, shape, sweep
 from ..grains import snaps
 from ..rooms import in_room
 from ..takes import recipe
-from .slaps import press
+from .slaps import dense, press
 
 SKIN_RADIUS = 0.1185
 WARM_AIR = 344.0
@@ -149,29 +149,36 @@ def swish(rng: np.random.Generator, take: int) -> Sound:
 @recipe("ball.slam", 4)
 def slam(rng: np.random.Generator, take: int) -> Sound:
     """
-    A two-handed dunk, everything at once: hands on the iron, the board booming, the net cracking down, and the breakaway rim snapping back
-    up a quarter of a second later. The heaviest single sound in the game.
+    A dunk. First everything at once and very short: hands on the iron, the board booming, paper cracking. Then a hole, and in the hole the net
+    cracks down, the bracket shivers and the rim snaps back up a quarter of a second later. The hole is what makes the first part heavy.
     """
-    contact = touches(rng, 0.0045, 120.0, 3200.0, 0.9)
-    pane = sheet(rng, 70.0, 2400.0, 120, 0.42, 0.05, -3.4, 4.5)
+    contact = touches(rng, 0.0060, 150.0, 2600.0, 0.85)
+    pane = sheet(rng, 74.0, 2400.0, 120, 0.24, 0.05, -3.0, 4.5)
+    hands = [
+        (weight(around(rng, 54.0, 0.04), 0.30, 3.2, 0.017, 2.8), 0.0004, 1.0),
+        (weight(around(rng, 112.0, 0.04), 0.16, 2.2, 0.009, 2.6), 0.0, 0.80),
+        (answer(pane, curves.strike_shape(0.0034), 0.3), 0.0, 1.0),
+        (answer(table(rng, 1.4), contact, 0.22), 0.0, 0.70),
+        (answer(hoop_steel(rng, 0.22, 0.6), curves.strike_shape(0.0009), 0.3), 0.0, 0.62),
+        (answer(sheet(rng, 380.0, 3400.0, 160, 0.050, 0.014, 0.4, 4.0), curves.strike_shape(0.0028), 0.16), 0.0, 0.95),
+        (answer(card(rng, 0.8), contact, 0.06), 0.0, 0.70),
+        (level(contact), 0.0, 0.42),
+        (level(air(rng, 0.034, 1500.0, 0.0008, 0.55)), 0.0, 0.62),
+    ]
     whip = cords(rng, [(0.0, 1200.0, 0.4), (0.03, 2400.0, 1.0), (0.09, 1200.0, 0.5), (0.2, 300.0, 0.0)], 0.21, 3000.0)
     spring = between(rng, 0.23, 0.27)
-    parts = [
-        (weight(around(rng, 52.0, 0.04), 0.42, 3.4, 0.017, 2.6), 0.0006, 1.0),
-        (weight(around(rng, 108.0, 0.04), 0.17, 2.2, 0.009, 2.6), 0.0, 0.72),
-        (answer(pane, curves.strike_shape(0.0036), 0.5), 0.0, 1.0),
-        (answer(table(rng, 1.5), contact, 0.3), 0.0, 0.62),
-        (answer(hoop_steel(rng, 0.55, 0.8), curves.strike_shape(0.0008), 0.8), 0.0, 0.80),
-        (answer(card(rng, 0.8), contact, 0.06), 0.0, 0.80),
-        (level(contact), 0.0, 0.62),
-        (level(air(rng, 0.030, 1700.0, 0.0008, 0.55)), 0.0, 0.85),
-        (level(whip), 0.012, 0.40),
-        (rattle(rng, 0.044, 9, 0.93), 0.05, 0.30),
-        (answer(hoop_steel(rng, 0.40, 1.2), curves.strike_shape(0.0012), 0.5), spring, 0.30),
-        (answer(table(rng, 1.1), curves.strike_shape(0.004), 0.2), spring, 0.34),
-        (rattle(rng, 0.034, 6, 0.86), spring + 0.012, 0.24),
+    after = [
+        (level(whip), 0.045, 0.62),
+        (rattle(rng, 0.044, 9, 0.90), 0.07, 0.42),
+        (answer(hoop_steel(rng, 0.45, 0.8), curves.strike_shape(0.0010), 0.6), 0.02, 0.36),
+        (answer(hoop_steel(rng, 0.36, 1.2), curves.strike_shape(0.0012), 0.45), spring, 0.62),
+        (answer(table(rng, 1.1), curves.strike_shape(0.004), 0.2), spring, 0.70),
+        (rattle(rng, 0.034, 6, 0.86), spring + 0.012, 0.46),
     ]
-    return press(shape(mix(parts), [(35, 0), (200, 1), (900, 0), (3000, 1), (9000, -1), (15000, -5)]), "studio", 0.26, 2.3, 0.12, -44.0)
+    shown = [(35, 0), (200, 1), (900, 2), (3000, 1), (9000, -1), (15000, -5)]
+    first = dense(press(shape(mix(hands), shown), "studio", 0.24, 2.2, 0.10, -44.0), 2.4)
+    second = press(shape(mix(after), shown), "studio", 0.26, 1.2, 0.12, -44.0)
+    return trim_tail(to_peak(mix([(first, 0.0, 1.0), (second, 0.0, 0.30)]), -1.0), -44.0, 0.12)
 
 
 @recipe("shoe.squeak", 6)
