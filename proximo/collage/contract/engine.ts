@@ -1,8 +1,8 @@
-import type { Object3D, PerspectiveCamera, Scene, Texture, Vector3 } from "three";
+import type { Object3D, PerspectiveCamera, Scene, Texture, Vector3, WebGLRenderer } from "three";
 import type { Palette } from "./palettes";
 import type { PaperKit } from "./paper";
 import type { Sound } from "./cues";
-import type { Quality, StageFrame } from "./views";
+import type { Quality, StageFrame, StageMood } from "./views";
 
 /** Stage time. It slows, stops and is stepped by hand for captures, so nothing on the stage may use the wall clock or timers. */
 export interface StageClock {
@@ -16,6 +16,15 @@ export interface StageClock {
   readonly stepped: boolean;
   /** 1 is normal speed, 0.15 is slow motion. */
   rate: number;
+  /** Seconds since the last frame, never slowed by `rate`. Only for the camera and for things that must keep moving in slow motion. */
+  readonly real: number;
+  /** How many held poses there have been. Pick one of several drawings or wobbles from this, it goes up by one with every step. */
+  readonly pose: number;
+  /**
+   * Hold a new pose from this very frame, such as the moment of contact, instead of waiting for the next twelfth.
+   * The pose is held for a full twelfth of a second from here, which is what makes a slap read as a slap.
+   */
+  strike(): void;
 }
 
 export type Ease = (share: number) => number;
@@ -60,6 +69,9 @@ export interface Shot {
   lens: number;
 }
 
+/** A direction to look from, without a distance. */
+export type Angle = Pick<Shot, "pitch" | "yaw" | "lens">;
+
 export interface CameraRig {
   readonly camera: PerspectiveCamera;
   readonly shot: Shot;
@@ -68,16 +80,25 @@ export interface CameraRig {
   move(shot: Partial<Shot>, seconds: number, options?: MotionOptions): Motion;
   /** 0 to 1. Decays by itself. Ignored in calm mode. */
   shake(power: number): void;
+  /** The closest shot from this angle that keeps every point inside the free part of the window. `margin` is a share of its smaller side. */
+  fit(points: readonly Vector3[], angle: Angle, margin?: number): Shot;
+  /** A single knock that springs back, for contact. `down` is towards the floor of the picture. Ignored in calm mode. */
+  kick(power: number, down?: number, right?: number): void;
   /** World point under a window position, on the plane facing the camera at that depth. */
   worldAt(x: number, y: number, depth: number, into: Vector3): Vector3;
   /** Window position of a world point. */
   screenOf(point: Vector3): { x: number; y: number; depth: number };
 }
 
-/** Loads by path under `/collage/`, once each. Missing files give null, never an exception. */
+/**
+ * Loads by path under `/collage/`, once each. Missing files give null, never an exception. A texture arrives decoded and already on the
+ * graphics card (one upload a frame), so the picture that first shows it does not stumble.
+ */
 export interface Assets {
   texture(path: string, options?: { colour?: boolean; repeat?: boolean }): Promise<Texture | null>;
   json<T>(path: string): Promise<T | null>;
+  /** Forget a texture and free its memory. Asking for it again loads it again. */
+  release(path: string): void;
   /** Share of everything asked for so far that has arrived, 0 to 1. */
   readonly progress: number;
 }
@@ -95,6 +116,14 @@ export interface StageContext {
   readonly palette: Palette;
   /** Repeatable randomness, 0 to 1. Never call Math.random on the stage. */
   random(): number;
+  /** Shot clock seconds, heat, pause and typing as the game last reported them. The same object every time, so read it each frame. */
+  readonly mood: Readonly<StageMood>;
+  /** For parts that print into a texture of their own. Put the render target back to null afterwards and leave every setting as it was. */
+  readonly renderer: WebGLRenderer;
+  /** Keep drawing every frame for this long. Only needed for movement that does not go through `motions` (a net swinging by its own physics). */
+  wake(seconds: number): void;
+  /** Tell somebody that something went wrong and carry on. Repeats are counted, not flooded. */
+  report(error: unknown, where: string): void;
 }
 
 /** Everything on the stage is updated once a frame, in order: world, cast, paper. */
@@ -102,4 +131,6 @@ export interface StagePart {
   readonly root: Object3D;
   update(clock: StageClock): void;
   dispose(): void;
+  /** The graphics card forgot everything and is back. Only needed by parts that baked something into a render target. */
+  restore?(): void;
 }

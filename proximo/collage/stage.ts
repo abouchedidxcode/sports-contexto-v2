@@ -1,15 +1,16 @@
-import type { Beats, CreateStage } from "./contract";
+import { createCast } from "./cast";
+import type { CreateStage } from "./contract";
+import { createChoreographer } from "./director";
+import { assemble } from "./engine/assemble";
+import { handOver, wantsManualClock } from "./engine/hands";
+import { createPaperKit } from "./paper";
+import { createWorld } from "./world";
 
-const now = (): Beats => ({ shown: Promise.resolve(), done: Promise.resolve() });
+export { createLabStage, type LabParts, type LabStage } from "./engine/lab";
 
-/** Placeholder until the engine stream lands: every event is over at once, so the game is playable without a picture. */
-export const createStage: CreateStage = () => ({
-  ready: Promise.resolve(),
-  send: now,
-  skip: () => undefined,
-  resize: () => undefined,
-  mood: () => undefined,
-  setCalm: () => undefined,
-  probe: () => ({ drawCalls: 0, triangles: 0, textures: 0, fps: 0, worstFrameMs: 0, quality: "low", figures: 0, busy: false }),
-  dispose: () => undefined,
-});
+/** The real stage: everybody on it, driven by the game. */
+export const createStage: CreateStage = (options, sound) => {
+  const stage = assemble(options, sound, { paper: createPaperKit, world: createWorld, cast: createCast, choreographer: createChoreographer }, wantsManualClock());
+  handOver(stage);
+  return stage;
+};
