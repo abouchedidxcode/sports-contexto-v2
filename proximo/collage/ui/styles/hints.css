@@ -1,28 +1,67 @@
-/* Hints: every kind has its own paper, its own shape and its own place on the wall. */
-.cg-hint { animation: cg-slap 270ms var(--out) backwards; }
-[data-entering] .cg-hint { animation-delay: calc(180ms + var(--order) * 80ms); }
-.is-right .cg-hint { --spin: -9deg; }
-.cg-hint-open { display: block; pointer-events: auto; }
+/*
+ * The wall: paper pinned in the band above everybody's heads. Nobody on the court ever stands higher than its lowest scrap, so no paper covers a face.
+ * Every size is in em of the wall, so one number (--wall) makes all of it larger or smaller, and at its smallest (10px) no word is under 12 pixels.
+ */
+.cg-wall { position: absolute; z-index: 2; top: calc(var(--strip) + var(--safe-top)); left: var(--safe-left); right: var(--safe-right); height: 0; font-size: var(--wall); pointer-events: none; }
+/* The hints with a place of their own hang from this box. The facts, which can be long, follow each other down its right side. */
+.cg-hints { position: absolute; top: 0; left: 0; right: 0; display: flex; flex-direction: column; align-items: flex-end; gap: .45em; padding: 4.95em .7em 0 0; }
+
+.cg-clock { --digit: var(--one); }
+.cg-clock-box { position: absolute; left: .8em; top: -.35em; display: grid; place-items: center; width: 7.4em; height: 6.3em; animation: cg-slap 300ms var(--out) 120ms backwards; }
+.cg-digits { width: 4.9em; height: 4.25em; }
+.cg-clock[data-heat="hot"] .cg-digits { animation: cg-tremble 333ms steps(1) infinite; }
+.cg-worth { position: absolute; z-index: 3; left: 1.1em; top: 5.1em; padding: .5em 1em .6em .95em; color: var(--on-cream); white-space: nowrap; animation: cg-slap 280ms var(--out) 170ms backwards; }
+.cg-worth-now { display: block; font: 560 1.45em/1.05 var(--hand); font-variation-settings: "BNCE" 24; }
+.cg-worth b { font: inherit; font-weight: 760; }
+.cg-worth small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* The place belongs to the list item. The paper gives way under the finger and wears the ring of the focus, so nothing between the scraps takes a touch from the court. */
+.cg-hint-open { display: block; }
+.cg-ui .cg-hint-open { pointer-events: none; }
+.cg-ui .cg-hint-open.cg-press:is(*, :hover, :active) { transition: none; transform: none; }
+.cg-hint-art .cg-paper { transition: transform 150ms var(--out); }
+.cg-hint-open:active .cg-hint-art .cg-paper { transform: translate(.6px, 1.6px) scale(.968); transition-duration: 0ms; }
+.cg-ui .cg-hint-open:focus-visible { outline: none; box-shadow: none; }
+.cg-hint-open:focus-visible :is(.cg-basics-word, .cg-teams, .cg-fact, .cg-letters, .cg-hint-plain) { outline: 3px solid var(--cream); outline-offset: 3px; }
 .cg-hint-art { display: block; }
+.cg-hint-art :is(.cg-paper, .cg-teams, .cg-letters) { pointer-events: auto; }
+.cg-hint .cg-paper { animation: cg-slap 270ms var(--out) backwards; }
+[data-entering] .cg-hint .cg-paper { animation-delay: calc(180ms + var(--order) * 80ms); }
+
+.cg-hint.is-1 { position: absolute; left: .8em; top: 7.35em; }
 .cg-basics { display: flex; flex-direction: column; align-items: flex-start; }
-.cg-basics-word { display: block; padding: 11px 15px 10px; text-align: center; color: var(--on-clip); font-size: 25px; line-height: .98; font-weight: 760; font-stretch: 90%; letter-spacing: -.008em; }
+.cg-basics-word { display: block; padding: .38em .72em .36em; text-align: center; color: var(--on-clip); font-size: 1.8em; line-height: 1; font-weight: 780; font-stretch: 88%; letter-spacing: -.008em; white-space: nowrap; }
 .cg-basics-word [data-line] { display: table; margin: 0 auto; }
-.cg-basics[data-lines="1"] .cg-basics-word { font-size: 31px; }
-.cg-basics[data-lines="3"] .cg-basics-word { font-size: 20px; }
-.cg-basics-years { display: block; margin: 1px 0 0 9px; padding: 5px 10px; font-size: 12.5px; line-height: 14px; font-weight: 680; color: var(--on-cream); white-space: nowrap; }
-.cg-teams { display: block; padding: 12px 11px 10px; }
-.cg-teams-row { display: grid; grid-template-columns: repeat(var(--row), auto); gap: 5px 3px; place-items: center; }
-.cg-teams-since { display: block; margin: -2px 0 3px 2px; font-size: 12.5px; line-height: 14px; font-weight: 700; color: var(--soft); }
-.cg-team { display: block; line-height: 0; }
-.cg-team-more { font-size: 20px; line-height: 1; font-weight: 800; }
-.cg-jersey { display: block; overflow: visible; }
-.cg-fact { display: flex; align-items: center; gap: 7px; max-width: 134px; padding: 16px 12px 10px; color: var(--on-news); }
-.cg-fact.is-slip { max-width: 136px; margin: -5px 0 0; padding: 7px 10px; gap: 5px; }
-.cg-fact-mark { flex: none; }
-.cg-fact-words { font-size: 14.5px; line-height: 1.08; font-weight: 740; font-stretch: 90%; text-wrap: balance; }
-.is-slip .cg-fact-words { font-size: 12.5px; font-weight: 700; }
-.cg-initials { display: flex; flex-direction: column; align-items: flex-end; }
+.cg-basics[data-words="1"] .cg-basics-word { font-size: 2.3em; }
+.cg-basics[data-lines="2"] .cg-basics-word { font-size: 1.38em; line-height: 1.04; }
+.cg-basics-years { display: block; margin: -.24em 0 0 .42em; padding: .32em .8em .34em; font-size: 1.22em; line-height: 1.1; font-weight: 700; font-stretch: 88%; color: var(--on-cream); white-space: nowrap; }
+
+.cg-hint.is-2 { position: absolute; top: -.75em; left: 8.5em; right: 10.3em; display: flex; justify-content: center; }
+.is-2 .cg-hint-open { min-width: 0; }
+.cg-teams { display: flex; justify-content: center; align-items: flex-start; gap: .3em; min-height: 44px; }
+.cg-team { flex: 0 1 auto; width: 3.5em; min-width: 0; }
+.cg-teams[data-count="1"] .cg-team { width: 4.1em; }
+.cg-team.is-words, .cg-team.is-more { flex: none; width: auto; align-self: center; padding: .5em .5em .45em; font-size: 1.25em; line-height: 1; font-weight: 800; font-stretch: 86%; text-align: center; color: var(--on-cream); }
+.cg-team.is-words { max-width: 3.6em; }
+.cg-team.is-more { font: 640 1.6em/1 var(--hand); font-variation-settings: "BNCE" 24; }
+.cg-hint .cg-teams .cg-paper { --from-y: -46px; --spin: 5deg; animation-name: cg-hang-in; animation-delay: calc(var(--i, 0) * 45ms); transform-origin: 50% 0; }
+[data-entering] .cg-hint .cg-teams .cg-paper { animation-delay: calc(340ms + var(--i, 0) * 45ms); }
+.cg-shirt { display: block; width: 100%; aspect-ratio: 64 / 72; }
+
+.cg-fact { position: relative; display: flex; align-items: center; gap: .5em; max-width: 12.3em; padding: .75em 1em .7em .85em; color: var(--on-news); --spin: -9deg; }
+.cg-fact.is-slip { padding: .5em 1em .5em .9em; color: var(--on-cream); }
+.cg-hint .cg-fact::before { content: ""; position: absolute; inset: -7px -4px; }
+.cg-fact-mark { flex: none; width: 1.95em; height: 1.95em; }
+.is-slip .cg-fact-mark { width: 1.6em; height: 1.6em; }
+.cg-fact-words { font-size: 1.3em; line-height: 1.06; font-weight: 740; font-stretch: 88%; text-wrap: balance; }
+.is-slip .cg-fact-words { font-size: 1.22em; font-weight: 700; }
+
+/* The last hint is pasted over the clock: there is nothing left to count. */
 .cg-letters { display: inline-flex; align-items: center; gap: .04em; line-height: 1; }
 .cg-letter { display: grid; place-items: center; min-width: 1em; padding: .16em .2em .14em; line-height: 1; }
 .cg-letter-gap { width: .34em; }
-.cg-hint-plain { display: block; max-width: 138px; padding: 16px 12px 11px; font-size: 13.5px; line-height: 1.15; font-weight: 660; color: var(--on-cream); }
+.cg-wall .cg-letters { position: absolute; left: .34em; top: .12em; font-size: 3.35em; }
+.cg-wall [data-count="3"] .cg-letters { left: .3em; top: .36em; font-size: 2.6em; }
+.cg-hint[data-alone] { position: absolute; left: 1.1em; top: .4em; }
+.cg-wall [data-alone] .cg-letters { position: static; }
+.cg-hint-plain { display: block; max-width: 11em; padding: .8em .9em .7em; font-size: 1.25em; line-height: 1.12; font-weight: 660; color: var(--on-cream); }

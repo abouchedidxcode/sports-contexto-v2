@@ -6,6 +6,8 @@
   100% { opacity: 1; transform: none; }
 }
 @keyframes cg-rise { from { opacity: 0; transform: translateY(var(--from-y, 44px)) rotate(var(--spin, 0deg)); } to { opacity: 1; transform: none; } }
+/* Something on a hook: it drops in and swings itself out. */
+@keyframes cg-hang-in { 0% { opacity: 0; transform: translateY(var(--from-y, -40px)) rotate(var(--spin, 5deg)); } 40% { opacity: 1; transform: translateY(2px) rotate(-3deg); } 70% { transform: rotate(1.4deg); } 100% { opacity: 1; transform: none; } }
 @keyframes cg-hang { from { transform: translateY(-112%); } to { transform: none; } }
 @keyframes cg-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes cg-gone { to { opacity: 0; } }
@@ -21,8 +23,9 @@
 /* The page of a round comes apart in the order it was put together, and is gone before the next thing needs the room. */
 [data-leaving] .cg-strip { animation: cg-lift 210ms cubic-bezier(.5, 0, .75, 0) forwards; }
 [data-leaving] .cg-dock { animation: cg-sink 220ms cubic-bezier(.5, 0, .75, 0) forwards; }
-[data-leaving] .cg-side.is-left > * { animation: cg-peel 220ms ease-in forwards; }
-[data-leaving] .cg-side.is-right > * { animation: cg-peel 220ms ease-in forwards; --to-x: 46px; --spin: 13deg; }
+[data-leaving] .cg-wall .cg-paper { animation: cg-peel 220ms ease-in forwards; animation-delay: 0ms; }
+[data-leaving] .cg-wall .cg-fact { --to-x: 46px; --spin: 13deg; }
+[data-leaving] .cg-wall .cg-teams .cg-paper { animation-name: cg-lift; }
 [data-leaving] .cg-column { animation: cg-shove 220ms cubic-bezier(.5, 0, .75, 0) forwards; }
 
 /* A press answers in the same frame and lets go a little slower. */
@@ -34,6 +37,6 @@
 }
 
 /* Without motion everything still appears and leaves, it only stops travelling. */
-.cg-calm :is(.cg-paper, .cg-press, .cg-hint, .cg-strip, .cg-clock, .cg-switches, .cg-dock, .cg-column, .cg-sheet, .cg-latest, .cg-suggestion, .cg-in, [class*="cg-"]) { animation-name: cg-fade !important; animation-duration: 120ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; }
+.cg-calm :is(.cg-paper, .cg-press, .cg-strip, .cg-switches, .cg-dock, .cg-column, .cg-sheet, .cg-latest, .cg-suggestion, .cg-in, [class*="cg-"]) { animation-name: cg-fade !important; animation-duration: 120ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; }
 .cg-calm [data-leaving] :is([class*="cg-"]), .cg-calm [data-leaving][class*="cg-"] { animation-name: cg-gone !important; animation-duration: 100ms !important; animation-delay: 0ms !important; animation-fill-mode: forwards !important; }
 .cg-calm .cg-press, .cg-calm .cg-press:hover, .cg-calm .cg-press:active { transition: none; transform: none !important; }

@@ -7,7 +7,7 @@ import type { Look } from "../paper/looks";
 import { useTools } from "../parts/tools";
 import { Digits } from "./Digits";
 
-const HOUSING: Look = { kind: "clock", tone: "frame", tape: [{ corner: "tl", long: 34, turn: -38 }, { corner: "br", long: 32, turn: -40 }] };
+const HOUSING: Look = { kind: "clock", tone: "frame", tape: [{ corner: "tl", long: 27, turn: -38 }, { corner: "br", long: 25, turn: -40 }] };
 const TAG: Look = { kind: "scrap", tone: "cream", tear: 4, wear: 0 };
 
 /** The shot clock, taped up, and what the player is worth right now. */

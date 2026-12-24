@@ -1,18 +1,20 @@
 /* Pages laid over the game. */
-.cg-ui .cg-sheet { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: calc(16px + var(--safe-top)) 14px calc(16px + var(--safe-bottom)); border: 0; background: none; color: var(--on-cream); overflow: hidden auto; overscroll-behavior: contain; outline: none; pointer-events: auto; }
+.cg-ui .cg-sheet { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: none; color: var(--on-cream); overflow: hidden auto; overscroll-behavior: contain; outline: none; pointer-events: auto; }
 .cg-ui .cg-sheet:focus-visible { outline: none; box-shadow: none; }
-.cg-ui .cg-sheet[open] { display: grid; }
+.cg-ui .cg-sheet[open] { display: block; }
+/* Everything on a sheet lies in a room as large as the window or larger. Corners and tape that stick out of it are cut off, so a sheet only ever scrolls down. */
+.cg-sheet-room { display: grid; min-height: 100%; padding: var(--room, calc(16px + var(--safe-top)) 14px calc(16px + var(--safe-bottom))); overflow: hidden; overflow: clip; }
 html .cg-ui .cg-sheet::backdrop { background: rgba(14, 9, 6, .62); animation: cg-fade 140ms linear; }
 html .cg-ui .cg-sheet[data-leaving]::backdrop { animation: cg-gone 150ms linear forwards; }
-.cg-sheet > * { place-self: center; max-width: 100%; animation: cg-slap 260ms var(--out); --from-y: -24px; --spin: 4deg; }
-.cg-sheet[data-leaving] > * { animation: cg-drop 160ms cubic-bezier(.5, 0, .8, .4) forwards; }
-.cg-sheet.from-bottom > * { place-self: end center; animation: cg-rise 260ms var(--out); --from-y: 90px; }
+.cg-sheet-room > * { place-self: center; max-width: 100%; animation: cg-slap 260ms var(--out); --from-y: -24px; --spin: 4deg; }
+.cg-sheet[data-leaving] .cg-sheet-room > * { animation: cg-drop 160ms cubic-bezier(.5, 0, .8, .4) forwards; }
+.cg-sheet.from-bottom .cg-sheet-room > * { place-self: end center; animation: cg-rise 260ms var(--out); --from-y: 90px; }
 .cg-page { width: min(100%, 400px); padding: 22px 20px 24px 30px; }
 .cg-page-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .cg-page-title { font-size: 38px; line-height: .92; font-weight: 900; font-stretch: 82%; letter-spacing: -.016em; }
 .cg-close { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px 0 11px; font-size: 15.5px; font-weight: 720; color: var(--on-night); }
 
-.cg-ask { padding-bottom: calc(46px + var(--safe-bottom)) !important; }
+.cg-ask { --room: calc(16px + var(--safe-top)) 14px calc(46px + var(--safe-bottom)); }
 .cg-ask-paper { width: min(100%, 372px); padding: 34px 24px 26px; }
 .cg-ask-title { font-size: 28px; line-height: 1; font-weight: 840; font-stretch: 86%; letter-spacing: -.014em; text-wrap: balance; }
 .cg-ask-sub { margin-top: 8px; font-size: 16px; font-weight: 580; }
@@ -20,7 +22,7 @@ html .cg-ui .cg-sheet[data-leaving]::backdrop { animation: cg-gone 150ms linear 
 .cg-ask-yes { min-height: 50px; padding: 0 16px; font-size: 17px; font-weight: 740; color: var(--on-night); }
 .cg-ask-keep { min-height: 66px; flex: 1; padding: 0 18px; text-align: center; font-size: 20px; font-weight: 800; font-stretch: 88%; color: var(--on-top); }
 
-.cg-ui .cg-guess-sheet { padding: 0; }
+.cg-guess-sheet { --room: 0; }
 .cg-guess-page { width: 100%; max-width: 560px; padding: 24px 20px calc(18px + var(--safe-bottom)); }
 .cg-guess-page .cg-close { position: absolute; right: 16px; top: -16px; z-index: 3; }
 .cg-guess-page .cg-guesses { display: flex; flex-direction: column; max-height: min(66dvh, 560px); }

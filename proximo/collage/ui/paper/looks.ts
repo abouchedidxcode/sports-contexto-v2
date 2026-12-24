@@ -39,6 +39,8 @@ export type Look =
   | { kind: "clock"; tone: ToneName; tape?: readonly TapeSpot[] }
   /** A starburst sticker. */
   | { kind: "burst"; tone: ToneName; points?: number; deep?: number }
+  /** A team's shirt on a card, in any colours. */
+  | { kind: "shirt"; body: string; trim: string; piping: string; label: string }
   /** A whole page from the magazine. */
   | { kind: "page"; tone: ToneName; torn?: "left" | "right" | "top" | "bottom" | "none"; staples?: boolean; tape?: readonly TapeSpot[] };
 

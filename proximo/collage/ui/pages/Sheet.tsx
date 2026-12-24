@@ -51,8 +51,8 @@ export function Sheet({ open, label, onClose, children, from = "middle", classNa
   };
   return (
     <dialog ref={dialog} tabIndex={-1} aria-label={label} aria-modal="true" className={`cg-sheet from-${from}${className ? ` ${className}` : ""}`} data-testid={testId}
-      onCancel={(event) => { event.preventDefault(); onClose(); }} onKeyDown={trap} onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-      {(open || alive) && kept.current}
+      onCancel={(event) => { event.preventDefault(); onClose(); }} onKeyDown={trap}>
+      <div className="cg-sheet-room" onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>{(open || alive) && kept.current}</div>
     </dialog>
   );
 }

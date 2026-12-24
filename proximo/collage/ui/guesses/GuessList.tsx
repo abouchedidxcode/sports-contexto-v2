@@ -1,10 +1,11 @@
 "use client";
-import { memo, useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState, type RefObject } from "react";
 import { Terms } from "@/components/arcade/Terms";
 import { reasonTerms } from "@/lib/client/keyTerms";
 import type { GuessResult } from "@/lib/shared/types";
 import { TEST_ID } from "../../contract";
 import { Mark } from "../marks/Mark";
+import { bringInto } from "../parts/bringInto";
 import { useTools } from "../parts/tools";
 import { fitsLine, inOrder, whyText, zoneText, type Order } from "../words/guess";
 import { rankText } from "../words/titles";
@@ -19,12 +20,12 @@ export interface GuessListProps {
   titled?: "h2" | "h3";
 }
 
-interface LineProps { guess: GuessResult; latest: boolean; pointed: boolean; roomy: boolean; onOpen: () => void }
+interface LineProps { guess: GuessResult; latest: boolean; pointed: boolean; roomy: boolean; list: RefObject<HTMLOListElement | null>; onOpen: () => void }
 
-function Line({ guess, latest, pointed, roomy, onOpen }: LineProps): React.ReactElement {
+function Line({ guess, latest, pointed, roomy, list, onOpen }: LineProps): React.ReactElement {
   const open = roomy || latest || pointed;
   const line = useRef<HTMLLIElement>(null);
-  useEffect(() => { if (latest || pointed) line.current?.scrollIntoView({ block: "nearest" }); }, [latest, pointed]);
+  useEffect(() => { if (latest || pointed) bringInto(list.current, line.current); }, [latest, pointed, list]);
   const fits = fitsLine(guess);
   return (
     <li ref={line} className={`cg-line${latest ? " is-latest" : ""}${pointed ? " is-pointed" : ""}`} data-testid={TEST_ID.guessRow}>
@@ -45,6 +46,7 @@ function Line({ guess, latest, pointed, roomy, onOpen }: LineProps): React.React
 export const GuessList = memo(function GuessList({ guesses, latestId, focused, roomy = false, titled: Title = "h2" }: GuessListProps): React.ReactElement {
   const { actions, play } = useTools();
   const [order, setOrder] = useState<Order>("closest");
+  const list = useRef<HTMLOListElement>(null);
   const sort = (next: Order): void => { if (next !== order) play("paper.rustle", { power: 0.5 }); setOrder(next); };
   const toggle = (guess: GuessResult): void => { play("ui.tap"); actions.focusGuess(focused === guess.guessId ? null : guess.guessId); };
   return (
@@ -56,9 +58,9 @@ export const GuessList = memo(function GuessList({ guesses, latestId, focused, r
           <button type="button" className="cg-press" aria-pressed={order === "newest"} onClick={() => sort("newest")}>Newest</button>
         </div>
       </div>
-      <ol className="cg-lines">
+      <ol className="cg-lines" ref={list}>
         {inOrder(guesses, order).map((guess) => (
-          <Line key={guess.guessId} guess={guess} latest={guess.guessId === latestId} pointed={guess.guessId === focused} roomy={roomy} onOpen={() => toggle(guess)} />
+          <Line key={guess.guessId} guess={guess} latest={guess.guessId === latestId} pointed={guess.guessId === focused} roomy={roomy} list={list} onOpen={() => toggle(guess)} />
         ))}
       </ol>
     </section>

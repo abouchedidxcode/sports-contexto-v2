@@ -38,21 +38,21 @@ export function Interface({ view, actions, sound, onFrame }: InterfaceProps): Re
   useSkip(screen === "reveal" || view.entering, steady.skip, screen === "reveal");
   const theme = themeOf(paletteFor(screen === "title" ? 0 : view.meta.index));
   const place = { "--view-top": `${seen.top}px`, "--view-height": `${seen.height}px` } as React.CSSProperties;
-  /* On phones the round hangs the switches on its own wall, everywhere else they keep one place. */
-  const onWall = screen === "round" && seen.shape !== "wide";
+  /* The strip along the top of a phone needs the corner, so the switches hang below it for as long as a round is played. */
+  const below = screen === "round" && seen.shape !== "wide";
   const page = { view, seen, onFrame };
   return (
     <ToolsContext.Provider value={tools}>
       <div ref={layer} className={`cg-ui${view.calm ? " cg-calm" : ""}`} data-shape={seen.shape} data-keyboard={seen.keyboard || undefined} data-typing={typing || undefined} style={place}>
         <Presence show={screen === "title"} ms={LEAVE_MS}><Themed theme={theme}><Title {...page} /></Themed></Presence>
         <Presence show={screen === "round"} ms={LEAVE_MS}>
-          <Themed theme={theme}><Round key={`${view.mode}:${view.meta.index}`} {...page} onTyping={setTyping} menuOpen={menuOpen} onMenu={openMenu} /></Themed>
+          <Themed theme={theme}><Round key={`${view.mode}:${view.meta.index}`} {...page} onTyping={setTyping} /></Themed>
         </Presence>
         <Presence show={screen === "reveal"} ms={0}><Themed theme={theme}><Reveal {...page} /></Themed></Presence>
         <Presence show={screen === "found"} ms={LEAVE_MS}><Themed theme={theme}><Found key={view.meta.index} {...page} idle={menuOpen} /></Themed></Presence>
         <Presence show={screen === "final"} ms={LEAVE_MS}><Themed theme={theme}><Final {...page} /></Themed></Presence>
         <Themed theme={theme}>
-          {!onWall && <div className="cg-corner"><Switches muted={muted} menuOpen={menuOpen} onMenu={openMenu} /></div>}
+          <div className="cg-corner" data-below={below || undefined}><Switches muted={muted} menuOpen={menuOpen} onMenu={openMenu} /></div>
           <Menu open={menuOpen} onTitle={screen === "title"} onClose={closeMenu} />
           <HowTo help={view.help} />
           <StatsPage open={view.statsOpen} stats={view.stats} />

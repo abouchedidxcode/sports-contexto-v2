@@ -1,26 +1,24 @@
+import type { RefObject } from "react";
 import type { PathVisual } from "@/lib/client/visualHints";
 import { PaperJersey } from "../marks/PaperJersey";
 import { Paper } from "../paper/Paper";
 import type { Look } from "../paper/looks";
 
-const SHEET: Look = { kind: "scrap", tone: "cream", tear: 5, wear: 0, tape: [{ corner: "tr", long: 34, turn: 36 }] };
+const MORE: Look = { kind: "snip", tone: "cream", lift: 0.8 };
+/** No two neighbours hang the same way. */
+const TILT = [-3.5, 2.5, -1.5, 3.5, -2.5, 1.5] as const;
 
-/** Rows that fill evenly: two and two, three and three, never one left alone when it can be helped. */
-export const perRow = (count: number): number => (count <= 3 ? count : count === 4 ? 2 : 3);
-
-/** The jerseys in career order, each cut out and laid on a sheet. */
-export function TeamsClip({ path, size }: { path: PathVisual; size: number }): React.ReactElement {
-  const row = perRow(path.teams.length);
+/** The jerseys in career order, tucked behind the strip like the ones under the roof of an arena. */
+export function TeamsClip({ path, hungRef }: { path: PathVisual; hungRef?: RefObject<HTMLElement | null> }): React.ReactElement {
   return (
-    <Paper as="span" look={SHEET} seed={path.teams.map((team) => team.name).join()} tilt={3} className="cg-teams" style={{ "--row": row } as React.CSSProperties}>
-      {path.since1970 && <span className="cg-teams-since">1970 on</span>}
-      <span className="cg-teams-row">
-        {path.teams.map(({ name, code }, i) => (
-          <span key={i} className="cg-team" style={{ rotate: `${((i * 37) % 9) - 4}deg` }}>
-            {code === null ? <b className="cg-team-more">{name}</b> : <PaperJersey team={code} label={code} size={path.teams.length === 1 ? size * 1.45 : size} />}
-          </span>
-        ))}
-      </span>
-    </Paper>
+    <span ref={hungRef} className="cg-teams" data-count={path.teams.length}>
+      {path.since1970 && <Paper as="b" look={MORE} seed="since 1970" tilt={-3} className="cg-team is-words">1970 on</Paper>}
+      {path.teams.map(({ name, code }, i) => {
+        const place = { "--i": i } as React.CSSProperties;
+        return code === null
+          ? <Paper key={i} as="b" look={MORE} seed={name} tilt={TILT[i % TILT.length]} className="cg-team is-more" style={place}>{name}</Paper>
+          : <span key={i} className="cg-team" style={place}><PaperJersey team={code} label={code} tilt={TILT[i % TILT.length]} /></span>;
+      })}
+    </span>
   );
 }

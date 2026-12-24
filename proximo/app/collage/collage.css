@@ -1,6 +1,7 @@
 /* The collage page owns the whole window. The current site's global styles are switched off inside .cg-ui by collage/ui/styles. */
-html:has(.cg), body:has(.cg) { height: 100%; margin: 0; padding: 0; overflow: hidden; overscroll-behavior: none; background: #1b1917; }
+/* `clip` and not `hidden`: a hidden box still scrolls when something in it gets the focus, and the whole page would slip. */
+html:has(.cg), body:has(.cg) { height: 100%; margin: 0; padding: 0; overflow: hidden; overflow: clip; overscroll-behavior: none; background: #1b1917; }
 body:has(.cg)::before { display: none; }
-.cg { position: fixed; inset: 0; overflow: hidden; color: #f4e9d0; touch-action: manipulation; }
+.cg { position: fixed; inset: 0; overflow: hidden; overflow: clip; color: #f4e9d0; touch-action: manipulation; }
 .cg-stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: manipulation; }
 .cg > :where(:not(canvas, .cg-ui)) { position: relative; }
