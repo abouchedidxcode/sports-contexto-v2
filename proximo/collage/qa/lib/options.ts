@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import type { Quality } from "../../contract";
 import { DEV_SERVER, type NetworkName, type OpenOptions } from "./browser";
 import { deviceNamed } from "./devices";
+import type { EngineName } from "./engines";
 import { PRESETS } from "./presets";
 import { readScript, type Line } from "./script";
 
@@ -28,18 +29,21 @@ export class Options {
   number(name: string, otherwise: number): number { const value = Number(this.flags.get(name)); return this.flags.has(name) && Number.isFinite(value) ? value : otherwise; }
 
   /** `--on dev` (default), `--on preview` for the production build of the last good commit, or an address. */
-  get base(): string {
-    const on = this.text("on", "dev");
+  get base(): string { return this.baseOr("dev"); }
+  /** The same with another default: sizes, memory and speed mean nothing on the development server. */
+  baseOr(otherwise: "dev" | "preview"): string {
+    const on = this.text("on", otherwise);
     return on === "dev" ? DEV_SERVER : on === "preview" ? "http://localhost:3320" : on.replace(/\/(collage)?\/?$/, "");
   }
 
   /** Everything about the browser that a command line can choose. */
-  get browser(): OpenOptions {
+  get browser(): OpenOptions { return this.browserFor("chrome"); }
+  browserFor(otherwise: EngineName): OpenOptions {
     const quality = this.maybe("quality");
     if (quality && !["low", "mid", "high"].includes(quality)) throw new Error("--quality is low, mid or high");
     const network = this.maybe("network");
     if (network && !["phone", "slow"].includes(network)) throw new Error("--network is phone or slow");
-    const engine = this.text("engine", "chrome");
+    const engine = this.text("engine", otherwise);
     if (engine !== "chrome" && engine !== "safari") throw new Error("--engine is chrome or safari");
     return {
       device: deviceNamed(this.text("device", engine === "safari" ? "iphone" : "phone")), base: this.base, engine, ...(this.has("calm") ? { calm: true, reducedMotion: true } : {}), ...(quality ? { quality: quality as Quality } : {}),

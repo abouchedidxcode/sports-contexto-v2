@@ -1,11 +1,13 @@
+import { committed } from "./commands/committed";
 import { figures, moves } from "./commands/figures";
+import { memory, soak } from "./commands/memory";
 import { record } from "./commands/record";
 import { selftest } from "./commands/selftest";
 import { board, justPlay, stills } from "./commands/stills";
 import { sheetOf, stripOf } from "./commands/strips";
 import { Options } from "./lib/options";
 
-const COMMANDS: Record<string, (options: Options) => Promise<number>> = { board, figures, moves, play: justPlay, record, selftest, sheet: sheetOf, stills, strip: stripOf };
+const COMMANDS: Record<string, (options: Options) => Promise<number>> = { board, committed, figures, memory, moves, play: justPlay, record, selftest, sheet: sheetOf, soak, stills, strip: stripOf };
 
 const HELP = `node collage/qa/bench.mjs <command> [what] [--device phone|small|large|tablet|wide|desktop] [--on dev|preview|<address>]
 See collage/qa/README.md.

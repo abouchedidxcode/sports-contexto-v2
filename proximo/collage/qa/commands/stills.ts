@@ -5,6 +5,7 @@ import { DEVICE_NAMES, deviceNamed } from "../lib/devices";
 import { NO_SAFARI, safariPath } from "../lib/engines";
 import { scenarioFrom, type Options } from "../lib/options";
 import { grid, sideBySide, type Cell } from "../lib/picture";
+import { reactionLine } from "../lib/reaction";
 import { PROJECT, Run } from "../lib/stamp";
 import { play, type Take } from "../lib/take";
 
@@ -14,6 +15,7 @@ export async function photograph(session: Session, file: string): Promise<void> 
 }
 
 const told = (run: Run, take: Take): number => {
+  run.say(`  ${reactionLine(take.sight)}`);
   if (take.stopped) run.say(`  STOPPED EARLY at ${take.stopped}`);
   for (const problem of take.problems) run.say(`  TROUBLE ${problem}`);
   return take.stopped || take.problems.length > 0 ? 1 : 0;

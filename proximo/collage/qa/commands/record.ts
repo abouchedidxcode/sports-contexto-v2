@@ -1,6 +1,7 @@
 import path from "node:path";
 import { cutOut, slowed } from "../lib/film";
 import { scenarioFrom, type Options } from "../lib/options";
+import { reactionLine } from "../lib/reaction";
 import { onsets, spliced } from "../lib/sound";
 import { Run } from "../lib/stamp";
 import { packed, sheet, strip, type FilmNote } from "../lib/strip";
@@ -36,6 +37,7 @@ export function aboutFilm(take: Filmed): string[] {
     made.hasSound
       ? take.proof && sync ? `Sound is the game's own mix, ${take.proof.inSync ? "in sync within one frame" : "OUT OF SYNC"}: flash and click at the end of the take are ${take.proof.pairs.map((pair) => pair.apartMs).join(", ")} ms apart in the finished film (moved by ${sync.shiftMs} ms).` : "Sound is the game's own mix, but the end slate could not be read, so its timing is not proven."
       : "NO SOUND: the game gave no sound stream (window.__collage.sound() is null).",
+    `${reactionLine(take.sight)}.`,
     `Machine load ${run.stamp.machine.load} on ${run.stamp.machine.cores} cores when it started.`,
   ];
 }

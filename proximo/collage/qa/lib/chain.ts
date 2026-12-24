@@ -6,6 +6,7 @@ import { signRef } from "@/engine/schedule";
 import type { Universe } from "@/engine/similarity";
 import { searchPlayersWithMeta, type SearchItem } from "@/lib/shared/search";
 import type { AnswerCard, GauntletInfo, GauntletRef, RevealResult } from "@/lib/shared/types";
+import { costumeOf } from "../../set";
 import { APP, CAPTURES } from "./stamp";
 
 /**
@@ -48,21 +49,59 @@ export async function answersOf(base: string, ref: GauntletRef): Promise<AnswerC
 const CHAINS = path.join(CAPTURES, ".chains");
 
 /**
+ * The example set (collage/docs/EXAMPLE_SET.md): the page then offers 36 names and the server deals three fixed chains. A server says so by
+ * dealing only people who have a costume. Chain 1 is also today's chain, 2 and 3 follow in the order of their first name.
+ */
+const SET_CHAINS = 3;
+const deals = new Map<string, Dealt[]>();
+let onlySet = false;
+export const playsSet = (): boolean => onlySet;
+
+const setChainFor = (seed: string): number => {
+  const [name = "", step = "0"] = seed.split("+");
+  return ((Number(/^chain-(\d)$/.exec(name)?.[1] ?? 1) - 1 + Number(step)) % SET_CHAINS) + 1;
+};
+const signed = (seed: string): GauntletRef => ({ mode: "practice", token: signRef({ s: seed, p: 2 }, process.env.PROXIMO_SECRET ?? DEV_SECRET) });
+const fresh = (base: string): Promise<GauntletInfo> => ask<GauntletInfo>(base, "/api/gauntlet/practice", {}, oneOff());
+
+/** All three chains of the example set as this server deals them, or null when it plays the full game. */
+async function setChains(base: string): Promise<Dealt[] | null> {
+  const known = deals.get(base);
+  if (known) return known;
+  const found = new Map<string, Dealt>();
+  for (let turn = 0; turn < 24 && found.size < SET_CHAINS; turn++) {
+    const info = await fresh(base);
+    const answers = await answersOf(base, info.ref);
+    if (!answers.every(({ id }) => costumeOf(id) !== null)) return null;
+    found.set(answers.map(({ id }) => id).join(), { info, answers, seed: null });
+  }
+  const today = (await (await fetch(`${base}/api/gauntlet`, { headers: { "x-forwarded-for": oneOff() } })).json()) as GauntletInfo;
+  const daily = (await answersOf(base, today.ref)).map(({ id }) => id).join();
+  const rest = [...found.keys()].filter((key) => key !== daily).sort();
+  const all = [daily, ...rest].map((key) => found.get(key)).filter((dealt): dealt is Dealt => dealt !== undefined);
+  if (all.length < SET_CHAINS) throw new Error(`${base} deals ${found.size} different chains, three were expected`);
+  deals.set(base, all);
+  return all;
+}
+
+/**
  * The same seed always deals the same seven players, so takes of two builds can be laid side by side. A server with a secret of its own (the
  * production preview) does not accept a chain signed here, so there the first chain it deals for a seed is remembered for as long as it is valid.
+ * With the example set on, every seed is chain 1 unless it is called `chain-2` or `chain-3`, and a second chain in the same take is the next one.
  */
 export async function dealSeeded(base: string, seed: string): Promise<Dealt> {
-  const signed: GauntletRef = { mode: "practice", token: signRef({ s: seed, p: 2 }, process.env.PROXIMO_SECRET ?? DEV_SECRET) };
-  const fresh = async (): Promise<GauntletInfo> => ask<GauntletInfo>(base, "/api/gauntlet/practice", {}, oneOff());
-  const known = await answersOf(base, signed).catch((problem: unknown) => { if (String(problem).includes("bad-token")) return null; throw problem; });
-  if (known) return { info: { ...(await fresh()), ref: signed }, answers: known, seed };
+  const set = await setChains(base);
+  onlySet = set !== null;
+  if (set) return { ...(set[setChainFor(seed) - 1] as Dealt), seed };
+  const known = await answersOf(base, signed(seed)).catch((problem: unknown) => { if (String(problem).includes("bad-token")) return null; throw problem; });
+  if (known) return { info: { ...(await fresh(base)), ref: signed(seed) }, answers: known, seed };
   const file = path.join(CHAINS, `${new URL(base).port}-${seed.replace(/[^a-z0-9+-]/gi, "_")}.json`);
   if (existsSync(file)) {
     const kept = JSON.parse(readFileSync(file, "utf8")) as Dealt;
     const still = await answersOf(base, kept.info.ref).catch(() => null);
     if (still) return { ...kept, answers: still };
   }
-  const info = await fresh();
+  const info = await fresh(base);
   const dealt: Dealt = { info, answers: await answersOf(base, info.ref), seed };
   mkdirSync(CHAINS, { recursive: true });
   writeFileSync(file, JSON.stringify(dealt));
@@ -74,7 +113,9 @@ let index: SearchItem[] | null = null;
 const rankings = new Map<string, Ranking>();
 
 export const players = (): Universe => (universe ??= loadUniverse(APP));
-export const searchList = (): SearchItem[] => (index ??= (JSON.parse(readFileSync(path.join(APP, "public/data/search-index.json"), "utf8")) as { items: SearchItem[] }).items);
+const everybody = (): SearchItem[] => (index ??= (JSON.parse(readFileSync(path.join(APP, "public/data/search-index.json"), "utf8")) as { items: SearchItem[] }).items);
+/** The names the page offers. */
+export const searchList = (): SearchItem[] => (onlySet ? everybody().filter(({ id }) => costumeOf(id) !== null) : everybody());
 
 function rankingFor(answerId: string): Ranking {
   const known = rankings.get(answerId);
@@ -101,36 +142,37 @@ export function typedFor(item: SearchItem): string {
   return item.n;
 }
 
-const itemsById = (): Map<string, SearchItem> => (byId ??= new Map(searchList().map((item) => [item.id, item])));
-let byId: Map<string, SearchItem> | null = null;
-
-function itemAt(answerId: string, rank: number): SearchItem | null {
-  const at = rankingFor(answerId).order[rank - 1];
-  const player = at === undefined ? undefined : players().players[at];
-  return (player && itemsById().get(player.id)) ?? null;
-}
 const pickable = (item: SearchItem, rank: number): Pickable => ({ id: item.id, name: item.n, rank, zone: zoneFor(rank), typed: typedFor(item) });
+const rankIn = (answerId: string, id: string): number => rankingFor(answerId).rankOf.get(players().indexById.get(id) ?? -1) ?? 0;
 
-/** The player who would land on exactly this rank, or on the nearest free one behind it. */
+/** How far two ranks are apart to a player: 3 and 6 are as different as 300 and 600. */
+const apart = (one: number, two: number): number => Math.abs(Math.log(one / two));
+
+/** Everybody who could still be guessed, with the rank they would get. */
+function free(answerId: string, taken: ReadonlySet<string>): { item: SearchItem; rank: number }[] {
+  return searchList().filter(({ id }) => id !== answerId && !taken.has(id)).map((item) => ({ item, rank: rankIn(answerId, item.id) })).filter(({ rank }) => rank > 1);
+}
+
+/** The player who would land on exactly this rank, or the one nearest to it who can be picked. */
 export function atRank(answerId: string, rank: number, taken: ReadonlySet<string> = new Set()): Pickable {
-  for (let step = 0; step < 60; step++) {
-    const item = itemAt(answerId, rank + step);
-    if (item && !taken.has(item.id)) return pickable(item, rank + step);
-  }
-  throw new Error(`Nobody left near rank ${rank}`);
+  const best = free(answerId, taken).reduce<{ item: SearchItem; rank: number } | null>((nearest, one) => (!nearest || apart(one.rank, rank) < apart(nearest.rank, rank) ? one : nearest), null);
+  if (!best) throw new Error(`Nobody left near rank ${rank}`);
+  return pickable(best.item, best.rank);
 }
 
 const BANDS: Record<Exclude<Zone, "target">, readonly [number, number]> = { rim: [2, 5], paint: [6, 15], midrange: [16, 40], three: [41, 120], deep: [121, 400], far: [401, 1500] };
 
-/** Somebody a person might really name, from this zone. The same chain and count always give the same player. */
+/**
+ * Somebody a person might really name, from this zone. The same chain and count always give the same player. Among 36 names a zone can be
+ * empty, then it is whoever comes nearest to it.
+ */
 export function inZone(answerId: string, zone: Exclude<Zone, "target">, taken: ReadonlySet<string>, nth = 0): Pickable {
   const [from, to] = BANDS[zone];
-  const free: { item: SearchItem; rank: number }[] = [];
-  for (let rank = from; rank <= to; rank++) { const item = itemAt(answerId, rank); if (item && !taken.has(item.id)) free.push({ item, rank }); }
-  free.sort((one, two) => two.item.w - one.item.w || one.rank - two.rank);
-  const pick = free[nth % Math.max(1, Math.min(free.length, 12))];
-  if (!pick) throw new Error(`Nobody left in ${zone}`);
-  return pickable(pick.item, pick.rank);
+  const left = free(answerId, taken);
+  const inside = left.filter(({ rank }) => rank >= from && rank <= to).sort((one, two) => two.item.w - one.item.w || one.rank - two.rank);
+  const pick = inside[nth % Math.max(1, Math.min(inside.length, 12))];
+  if (pick) return pickable(pick.item, pick.rank);
+  return atRank(answerId, Math.sqrt(from * to), taken);
 }
 
 /** Does the slow sums before a take, so that this process never stalls while the camera runs. */
@@ -143,6 +185,6 @@ export function byName(answerId: string, name: string): Pickable {
   const item = searchList().find((other) => other.n.toLowerCase() === wanted) ?? searchPlayersWithMeta(searchList(), name, 1).items[0];
   const at = item ? players().indexById.get(item.id) : undefined;
   if (!item || at === undefined) throw new Error(`No player called "${name}"`);
-  const rank = rankingFor(answerId).rankOf.get(at) ?? 0;
+  const rank = rankIn(answerId, item.id);
   return { id: item.id, name: item.n, rank, zone: zoneFor(rank), typed: typedFor(item) };
 }
