@@ -1,7 +1,6 @@
 import type { Page } from "@playwright/test";
-import type { GauntletInfo } from "@/lib/shared/types";
 import type { TestId } from "../../contract";
-import { answersOf, atRank, byName, dealSeeded, inZone, warmUp, type Dealt, type Pickable } from "./chain";
+import { answersOf, atRank, byName, dealSeeded, inZone, todayOf, warmUp, type Dealt, type Pickable } from "./chain";
 import type { Session } from "./browser";
 import type { Line, Step, Until, Who } from "./script";
 import { sleepTab } from "./tab";
@@ -9,7 +8,7 @@ import { appears, at, press, pressAt, type, visible } from "./ui";
 import { testimony, type Sighting } from "./witness";
 
 export interface Mark { name: string; at: number }
-export interface Guessed { round: number; order: number; id: string; name: string; rank: number; zone: string }
+export interface Guessed { round: number; order: number; id: string; name: string; rank: number; zone: string; /** Just before the pick, milliseconds since the epoch. */ at: number }
 
 export interface PlayerOptions {
   seed: string;
@@ -20,7 +19,6 @@ export interface PlayerOptions {
   /** Around every page load, so that a recorder can save its sound and start again. */
   leaving?: () => Promise<void>;
   arrived?: () => Promise<void>;
-  say?: (line: string) => void;
 }
 
 /** Plays through the real cover with real touches, clicks and keys. It knows the answers; the page never learns that. */
@@ -29,6 +27,8 @@ export class Player {
   readonly sightings: Sighting[] = [];
   readonly guessed: Guessed[] = [];
   readonly dealt: Dealt[] = [];
+  /** Steps the page has no button for. Every run says so. */
+  readonly skipped: string[] = [];
   chain: Dealt | null = null;
   private daily: Dealt | null = null;
   private readonly page: Page;
@@ -46,7 +46,7 @@ export class Player {
     const first = await dealSeeded(base, this.options.seed);
     warmUp(first.answers);
     if (lines.some(({ step }) => step.do === "slides" || (step.do === "play" && step.mode === "daily"))) {
-      const info = (await (await fetch(`${base}/api/gauntlet`, { headers: { "x-forwarded-for": "198.18.0.9" } })).json()) as GauntletInfo;
+      const info = await todayOf(base);
       this.daily = { info, answers: await answersOf(base, info.ref), seed: null };
       warmUp(this.daily.answers.slice(0, 1));
     }
@@ -116,12 +116,18 @@ export class Player {
     if (!ready) await this.tap("cg-input");
   }
 
+  /** Letters somebody left in the box go first, with the key a player would use. */
+  private async empty(): Promise<void> {
+    for (let left = (await this.page.inputValue(at("cg-input"))).length; left > 0; left = (await this.page.inputValue(at("cg-input"))).length) for (let nth = 0; nth < left; nth++) await this.page.keyboard.press("Backspace");
+  }
+
   private async pick(player: Pickable, pace = this.options.pace ?? 85): Promise<number> {
     await this.focusInput();
+    await this.empty();
     await type(this.page, player.typed, pace);
     const round = await this.round();
     const order = this.guessed.filter((guess) => guess.round === round).length + 1;
-    this.guessed.push({ round, order, id: player.id, name: player.name, rank: player.rank, zone: player.zone });
+    this.guessed.push({ round, order, id: player.id, name: player.name, rank: player.rank, zone: player.zone, at: Date.now() });
     if (this.touch) await this.tap("cg-suggestion", player.name, 8000);
     else {
       await this.until(`${player.name} among the suggestions`, `(document.querySelector('${at("cg-suggestion")}')?.textContent ?? "").replace(/\\s+/g, "").includes(${JSON.stringify(player.name.replace(/\s+/g, ""))})`, 8000);
@@ -138,6 +144,13 @@ export class Player {
   private async throughMenu(id: TestId): Promise<void> {
     if (!(await visible(this.page, id)) && (await visible(this.page, "cg-menu"))) await this.tap("cg-menu");
     await this.tap(id);
+  }
+
+  /** An interface without a way home yet: opening the page again is what a player would do. */
+  private async home(): Promise<void> {
+    if ((await visible(this.page, "cg-home")) || (await visible(this.page, "cg-menu"))) await this.throughMenu("cg-home");
+    else { this.skipped.push("no button leads home yet, the page was opened again instead"); await this.load(true); }
+    await appears(this.page, "cg-title");
   }
 
   private async pressWords(words: RegExp, what: string): Promise<void> {
@@ -202,7 +215,7 @@ export class Player {
       case "fast": for (const who of step.who) await this.pick(await this.choose(who), 60); return;
       case "miss": await this.focusInput(); await type(this.page, step.text, 60); await this.page.keyboard.press("Enter"); return;
       case "typing": await this.focusInput(); await type(this.page, step.text); return;
-      case "clear": await this.focusInput(); while ((await this.page.inputValue(at("cg-input"))).length > 0) await this.page.keyboard.press("Backspace"); return;
+      case "clear": await this.focusInput(); await this.empty(); return;
       case "wait": await this.wait(step.until); return;
       case "hint": { const before = await this.page.locator(at("cg-hint-card")).count(); await this.tap("cg-hint"); await this.until("the hint", `document.querySelectorAll('${at("cg-hint-card")}').length > ${before} || !document.querySelector('${at("cg-hint")}')`); return; }
       case "keep": await this.tap("cg-pass"); await this.page.waitForTimeout(900); await this.tap("cg-pass-keep"); return;
@@ -210,11 +223,14 @@ export class Player {
       case "solve": await this.solve(); await this.cleared(); return;
       case "next": await this.next(); return;
       case "skip": { const { width, height } = this.session.device; if (this.touch) await this.page.touchscreen.tap(width / 2, height * 0.35); else await this.page.mouse.click(width / 2, height * 0.35); return; }
-      case "home": await this.throughMenu("cg-home"); await appears(this.page, "cg-title"); return;
-      case "stats": await this.throughMenu("cg-stats"); return;
+      case "home": await this.home(); return;
+      case "stats": case "menu": case "share": {
+        const id = `cg-${step.do}` as TestId;
+        if (!(await visible(this.page, id)) && !(await visible(this.page, "cg-menu"))) { this.skipped.push(`there is no ${step.do} button yet`); return; }
+        await (step.do === "stats" ? this.throughMenu(id) : this.tap(id));
+        return;
+      }
       case "howto": if (!(await visible(this.page, "cg-title"))) await this.tap("cg-menu"); await this.pressWords(/^how to/i, "how to play"); await appears(this.page, "cg-howto"); return;
-      case "menu": await this.tap("cg-menu"); return;
-      case "share": await this.tap("cg-share"); return;
       case "review": await pressAt(this.page, `${at("cg-chain-spot")}:nth-of-type(${step.round}), ${at("cg-chain-spot")}`, this.touch); await appears(this.page, "cg-review"); return;
       case "close": await this.pressWords(/^(close|back|done|got it|×)/i, "closing this").catch(() => this.page.keyboard.press("Escape")); return;
       case "sound": { const on = (await this.page.evaluate(() => localStorage.getItem("proximo:collage:sound"))) !== "false"; if (on !== step.on) await this.throughMenu("cg-sound"); return; }

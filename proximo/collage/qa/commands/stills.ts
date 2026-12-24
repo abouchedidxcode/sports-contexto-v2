@@ -16,6 +16,7 @@ export async function photograph(session: Session, file: string): Promise<void> 
 
 const told = (run: Run, take: Take): number => {
   run.say(`  ${reactionLine(take.sight)}`);
+  for (const line of take.player.skipped) run.say(`  SKIPPED ${line}`);
   if (take.stopped) run.say(`  STOPPED EARLY at ${take.stopped}`);
   for (const problem of take.problems) run.say(`  TROUBLE ${problem}`);
   return take.stopped || take.problems.length > 0 ? 1 : 0;

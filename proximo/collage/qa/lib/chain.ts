@@ -18,8 +18,9 @@ export const DEV_SECRET = "proximo-dev-secret-not-for-production";
 
 export interface Dealt { info: GauntletInfo; answers: AnswerCard[]; seed: string | null }
 
+/** Asks the server from this process. Without a body it is a plain question. */
 export async function ask<T>(base: string, url: string, body: unknown, address = "203.0.113.200", tries = 4): Promise<T> {
-  const sent = { method: "POST", headers: { "content-type": "application/json", "x-forwarded-for": address }, body: JSON.stringify(body) };
+  const sent = { headers: { "content-type": "application/json", "x-forwarded-for": address }, ...(body === undefined ? {} : { method: "POST", body: JSON.stringify(body) }) };
   /* The development server sometimes drops a kept connection while it compiles. */
   const reply = await fetch(`${base}${url}`, sent).catch(async (problem: unknown) => {
     if (tries <= 1) throw problem;
@@ -64,6 +65,8 @@ const setChainFor = (seed: string): number => {
 const signed = (seed: string): GauntletRef => ({ mode: "practice", token: signRef({ s: seed, p: 2 }, process.env.PROXIMO_SECRET ?? DEV_SECRET) });
 const fresh = (base: string): Promise<GauntletInfo> => ask<GauntletInfo>(base, "/api/gauntlet/practice", {}, oneOff());
 
+export const todayOf = (base: string): Promise<GauntletInfo> => ask<GauntletInfo>(base, "/api/gauntlet", undefined, oneOff());
+
 /** All three chains of the example set as this server deals them, or null when it plays the full game. */
 async function setChains(base: string): Promise<Dealt[] | null> {
   const known = deals.get(base);
@@ -75,7 +78,7 @@ async function setChains(base: string): Promise<Dealt[] | null> {
     if (!answers.every(({ id }) => costumeOf(id) !== null)) return null;
     found.set(answers.map(({ id }) => id).join(), { info, answers, seed: null });
   }
-  const today = (await (await fetch(`${base}/api/gauntlet`, { headers: { "x-forwarded-for": oneOff() } })).json()) as GauntletInfo;
+  const today = await todayOf(base);
   const daily = (await answersOf(base, today.ref)).map(({ id }) => id).join();
   const rest = [...found.keys()].filter((key) => key !== daily).sort();
   const all = [daily, ...rest].map((key) => found.get(key)).filter((dealt): dealt is Dealt => dealt !== undefined);

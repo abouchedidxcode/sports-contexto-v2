@@ -91,6 +91,7 @@ export async function record(options: Options): Promise<number> {
     await sheet(note, run.file("sheet.png"), chosen.map((moment) => ({ name: moment.name.replace("shot.", ""), seconds: (moment.at - take.from) / 1000 + (moment.name.startsWith("shot.") ? 0 : 0.25) })), `${scenario.name} on ${device}`, device === "desktop" ? 520 : 260, device === "desktop" ? 4 : 9);
   }
   for (const line of done) run.say(`  ${line}`);
+  for (const line of player.skipped) run.say(`SKIPPED ${line}`);
   if (stopped) run.say(`STOPPED EARLY at ${stopped}`);
   for (const problem of problems) run.say(`TROUBLE ${problem}`);
   if (run.moved) run.say("NOTE: somebody saved a game file while this was filmed. The page was shielded from it, but parts that load late may be newer than the rest.");
