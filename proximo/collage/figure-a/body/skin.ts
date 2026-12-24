@@ -80,9 +80,13 @@ export class Skin {
     const elbowAt = path.joint(2); const shoulderAt = path.joint(1);
     const shared = range(0, this.trunkEnd);
     const upperOwn = range(mark.shoulder, mark.palm); const lowerOwn = range(mark.arm, mark.fingers);
-    const deep = 0.2 * u; const shallow = 0.13 * u;
+    /* Rays stay short around the elbow, so none runs along the other half of a folded arm. */
+    const stout = 1 + Math.max(0, build.heavy) * 0.25; const deep = 0.2 * u; const shallow = 0.1 * u * stout; const joint = (0.1 - 0.026 * Math.min(1, Math.max(0, (limb.bentArm - 0.25) / 0.3))) * u * stout;
     path.thread(rings, tube.first, tube.rings, 0, path.length, limb.shoulder.way(0, 0, 0, 1), limb.shoulder.way(1, 0, 0, 1), limb.shoulder.way(2, 0, 0, 1),
-      (distance) => (distance < elbowAt * 0.75 ? [distance < shoulderAt + 0.06 * u ? deep : shallow, upperOwn, shared, 0] : [shallow, lowerOwn, 0, 0]));
+      (distance) => {
+        const near = Math.abs(distance - elbowAt) < 0.085 * u ? joint : shallow;
+        return distance < elbowAt * 0.75 ? [distance < shoulderAt + 0.06 * u ? deep : near, upperOwn, shared, 0] : [near, lowerOwn, 0, 0];
+      });
   }
 
   private hand(rings: Rings, plan: Plan, rig: Rig, limb: Limb, at: 0 | 1): void {
@@ -132,7 +136,7 @@ export class Skin {
       (distance) => {
         const worn = distance - sockAt;
         const roll = outfit && worn > 0 ? (0.0035 + 0.0045 * Math.exp(-(((worn - 0.012) / 0.012) ** 2)) + outfit.socks.slouch * 0.0045 * (0.5 + 0.5 * Math.sin(worn * 150)) * Math.exp(-worn * 5)) * u : 0;
-        return distance < hipAt + (kneeAt - hipAt) * 0.4 ? [0.24 * u, own, shared, 0] : distance < kneeAt * 1.15 ? [0.2 * u, own, 0, roll] : [0.14 * u, shin, 0, roll];
+        return distance < hipAt + (kneeAt - hipAt) * 0.4 ? [0.24 * u, own, shared, 0] : Math.abs(distance - kneeAt) < 0.1 * u ? [0.1 * u, own, 0, roll] : distance < kneeAt * 1.15 ? [0.15 * u, own, 0, roll] : [0.11 * u, shin, 0, roll];
       });
     for (let i = 0; i < tube.rings; i++) rings.note(tube.first + i, 0, outfit ? (path.length * i) / (tube.rings - 1) - sockAt : -1);
   }

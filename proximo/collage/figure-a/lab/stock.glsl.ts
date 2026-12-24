@@ -44,7 +44,7 @@ void main() {
   float shade = ink.g;
   float grain = noise(metres * 900.0) * 0.6 + noise(metres * 260.0 + 7.0) * 0.4;
   /* Newsprint: the tone of the skin itself is dots too. */
-  float body = pow(1.0 - light, 1.25) * 0.72;
+  float body = 0.16 + 0.3 * (1.0 - light);
   float newsTone = clamp(body * (0.42 + 0.58 * smoothstep(0.0, 0.32, shade)) + shade * (0.95 - body * 0.35), 0.0, 1.0);
   vec3 paper = cream * mix(1.0, 0.985, uNews);
   float greyDot = dots(metres, newsTone, uDot, 0.7854);
@@ -84,7 +84,10 @@ void main() {
   float light = dot(colour, vec3(0.299, 0.587, 0.114));
   vec3 blur = back(textureLod(uPhoto, vUv, 3.0).rgb);
   float crisp = clamp(light + (light - dot(blur, vec3(0.299, 0.587, 0.114))) * 0.8, 0.0, 1.0);
-  float tone = clamp(1.0 - smoothstep(0.04, 0.82, crisp), 0.0, 1.0);
+  float middle = dot(back(textureLod(uPhoto, vec2(0.5, 0.48), 5.0).rgb), vec3(0.299, 0.587, 0.114));
+  /* Exposed for this face: its middle grey prints as a middle grey, whatever the photographer did. */
+  float even = pow(crisp, log(0.6 - 0.14 * (1.0 - middle)) / log(clamp(middle, 0.08, 0.92)));
+  float tone = clamp(1.0 - smoothstep(0.03, 0.9, even), 0.0, 1.0);
   vec3 news = mix(cream, vec3(0.09, 0.075, 0.065), dots(metres, tone, uDot, 0.7854) * 0.93);
   vec3 full = colour * (0.965 + 0.05 * grain) * vec3(1.0, 0.985, 0.95);
   outColour = vec4(mix(cream, mix(full, news, uNews), smoothstep(0.3, 0.7, photo.a)), 1.0);

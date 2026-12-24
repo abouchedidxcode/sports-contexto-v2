@@ -8,15 +8,15 @@ import { HeldBall } from "./ball/ball";
 import { hang, hem, jerseyFlesh, shortsFlesh, waistband } from "./dress/cloth";
 import { Folds } from "./dress/folds";
 import { Hoops } from "./dress/hoops";
-import { LetterBox } from "./dress/letters";
+import { letterColour, LetterBox } from "./dress/letters";
 import { OUTFITS, type Outfit } from "./dress/outfit";
 import { Feet } from "./feet/feet";
-import { rgb } from "./print/colour";
+import { cloth, rgb } from "./print/colour";
 import type { Printer } from "./print/printer";
 
 export type Detail = "hero" | "court" | "small";
-/** Pixels of the finished picture and how much finer the plates are. */
-export const SIZES: Record<Detail, readonly [number, number, number]> = { hero: [1024, 1280, 1.5], court: [448, 560, 2], small: [224, 280, 2] };
+/** Width and height of the finished picture in pixels, and how much finer the plates are. */
+export type Size = readonly [number, number, number];
 /** Cream border in metres. About three percent of a typical figure. */
 export const BORDER = 0.05;
 const LINE = 0.0125;
@@ -51,8 +51,9 @@ export class PrintedFigure implements Figure {
   private readonly over: number;
   private readonly outfit: Outfit;
   private readonly salt: number;
+  private last: Rig | null = null;
 
-  constructor(private readonly printer: Printer, private readonly bench: Bench, readonly look: Look, readonly bones: Bones, private readonly paint: Paint, detail: Detail, size = SIZES[detail]) {
+  constructor(private readonly printer: Printer, private readonly bench: Bench, readonly look: Look, readonly bones: Bones, private readonly paint: Paint, size: Size, private readonly gone: (figure: PrintedFigure) => void = () => undefined) {
     this.target = printer.paper(size[0], size[1]);
     this.over = size[2];
     this.outfit = OUTFITS[look.cut];
@@ -62,7 +63,11 @@ export class PrintedFigure implements Figure {
   /** Repeatable chance, the same for this player every time. */
   private readonly seed = (index: number): number => { const x = Math.sin((this.salt + 1) * 12.9898 + index * 78.233) * 43758.5453; return x - Math.floor(x); };
 
+  /** Prints the last pose once more, after the graphics card forgot it. */
+  again(): void { if (this.last) this.print(this.last); }
+
   print(rig: Rig): FigurePicture {
+    this.last = rig;
     const { bench, printer, outfit } = this;
     const { skeleton, skin, hoops, folds, sticks, hems } = bench;
     const { flesh, rings, plan } = printer;
@@ -81,7 +86,7 @@ export class PrintedFigure implements Figure {
     bench.feet.wear(outfit.shoe, skeleton, rig, this.paint);
     bench.ball.hold(rig.ball);
 
-    sticks.pose(skeleton, rig, hems, skin.hands, outfit, { tall: 0.12, wide: 0.17 });
+    sticks.pose(skeleton, rig, hems, skin.hands, outfit, { tall: 0.12, wide: 0.148 });
     const box = bench.bounds;
     sticks.bounds(box);
     const margin = BORDER * 1.35;
@@ -107,7 +112,7 @@ export class PrintedFigure implements Figure {
     const four = (name: string, a: number, b: number, c: number, d: number): void => { (uniforms[name]?.value as Vector4).set(a, b, c, d); };
     four("uFrame", left, bottom, 1 / width, 1 / height);
     const lens = uniforms.uLens?.value as Vector4; lens.x = LENS.near; lens.y = LENS.eye; lens.z = LENS.tilt;
-    rgb(paint.skin ?? PAPER, uniforms.uSkin?.value as Vector3); rgb(paint.jersey, uniforms.uJersey?.value as Vector3); rgb(paint.trim, uniforms.uTrim?.value as Vector3);
+    rgb(paint.skin ?? PAPER, uniforms.uSkin?.value as Vector3); cloth(paint.jersey, uniforms.uJersey?.value as Vector3); cloth(paint.trim, uniforms.uTrim?.value as Vector3);
     rgb(paint.piping, uniforms.uPiping?.value as Vector3); rgb(PAPER, uniforms.uSock?.value as Vector3);
     const wear = outfit.jersey; const scale = u / 1.3;
     four("uNeck", wear.neckWide * scale, wear.neckDeep * scale, 0.045 * scale, wear.vee);
@@ -122,7 +127,8 @@ export class PrintedFigure implements Figure {
     const a = chest.axes; const o = chest.at;
     const row = (i: number): number => -((a[i] as number) * (o[0] as number) + (a[i + 1] as number) * (o[1] as number) + (a[i + 2] as number) * (o[2] as number));
     (uniforms.uChest?.value as Matrix4).set(a[0] as number, a[1] as number, a[2] as number, row(0), a[3] as number, a[4] as number, a[5] as number, row(3), a[6] as number, a[7] as number, a[8] as number, row(6), 0, 0, 0, 1);
-    four("uChestSize", bones.chest, 0.104 * scale, 0.1 * bones.chest, scale);
+    four("uChestSize", bones.chest, 0.135 * scale, 0.06 * bones.chest, scale);
+    letterColour(paint, uniforms.uJersey?.value as Vector3, uniforms.uLetter?.value as Vector4);
     four("uTrims", wear.trim * scale, outfit.shorts.band * scale, outfit.shorts.stripe * scale, bench.hoops.band);
     four("uLegs", bench.hoops.legs[0] as number, bench.hoops.legs[1] as number, outfit.shorts.vent * bones.thigh, outfit.shorts.belt ? 1 : 0);
     const h = skeleton.hips; const belt = waistband(rig);
@@ -131,6 +137,7 @@ export class PrintedFigure implements Figure {
     if (uniforms.uFolds) uniforms.uFolds.value = [bench.folds.jerseyEnd, bench.folds.count];
     if (uniforms.uFold) uniforms.uFold.value = bench.folds.data;
     if (uniforms.uLine) uniforms.uLine.value = LINE;
+    if (uniforms.uDroop) uniforms.uDroop.value = wear.blouse * scale * 0.55;
     (uniforms.uWave?.value as Vector3).set(this.seed(11) * 6.28, this.seed(12) * 6.28, this.seed(13) * 6.28);
     if (uniforms.uLettered) uniforms.uLettered.value = paint.code ? 1 : 0;
     if (paint.code && uniforms.uLetters) uniforms.uLetters.value = bench.letters.take(paint.code);
@@ -150,5 +157,5 @@ export class PrintedFigure implements Figure {
     };
   }
 
-  dispose(): void { this.target.dispose(); }
+  dispose(): void { this.target.dispose(); this.gone(this); }
 }

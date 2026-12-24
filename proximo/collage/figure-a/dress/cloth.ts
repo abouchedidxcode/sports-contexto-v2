@@ -80,8 +80,8 @@ export function shortsFlesh(flesh: Flesh, skeleton: Skeleton, rig: Rig, hems: re
     /* The leg inside, so a raised thigh or a bent knee pushes the cloth out. */
     flesh.add(limb.hip, 0.002 * u, 0, 0.004 * u, leg * 1.03, limb.hip, 0, -bones.thigh * Math.min(0.96, outfit.shorts.hem), 0.004 * u, leg * (1.03 - 0.26 * slim), 0.05 * u);
     if (end.over) {
-      flesh.add(limb.hip, 0.006 * u, -0.02 * u, 0, leg * 1.12, bendAt, 0, 0, 0, end.radius * 0.92, 0.05 * u);
-      flesh.add(bendAt, 0, 0, 0, end.radius * 0.92, spot, 0, 0, 0, end.radius, 0.05 * u);
+      flesh.add(limb.hip, 0.006 * u, -0.02 * u, 0, leg * 1.12, bendAt, 0, 0, 0, end.radius * 0.9, 0.05 * u);
+      flesh.add(bendAt, 0, 0, 0, end.radius * 0.9, spot, 0, 0, 0, end.radius, 0.05 * u);
     } else {
       flesh.add(limb.hip, 0.006 * u, -0.02 * u, 0, leg * 1.1, spot, 0, 0, 0, end.radius, 0.05 * u);
     }
@@ -94,10 +94,9 @@ export function jerseyFlesh(flesh: Flesh, skeleton: Skeleton, rig: Rig, outfit: 
   const { hips, waist, chest, build, left, right } = skeleton; const { bones } = rig;
   const u = build.muscle; const wide = bones.shoulders / 2;
   const start = flesh.count;
-  const { air, blouse } = outfit.jersey;
-  const loose = (air + blouse) * 0.5 * u;
+  const { air } = outfit.jersey;
   flesh.add(chest, 0, 0.1 * bones.chest, -0.002 * u, 0.1 * u + air * 0.6, chest, 0, 0.6 * bones.chest, -0.006 * u, 0.098 * u + air * 0.6, 0.045 * u).flat(chest, 1, 0, 0, Math.min(1.7, (wide * 0.68) / (0.096 * u)));
-  flesh.add(hips, 0, waistband(rig) - 0.03 * u, 0.002 * u, 0.086 * u + loose * 0.5, chest, 0, 0.12 * bones.chest, 0.004 * u, 0.1 * u + loose, 0.06 * u).flat(waist, 1, 0, 0, 1.3);
+  flesh.add(hips, 0, waistband(rig) - 0.03 * u, 0.002 * u, 0.079 * u, chest, 0, 0.08 * bones.chest, 0.003 * u, 0.094 * u + air * 0.5 * u, 0.06 * u).flat(waist, 1, 0, 0, 1.24);
   if (build.soft > 0) flesh.add(hips, 0, 0.1 * u, 0.032 * u, 0.084 * build.soft, waist, 0, 0.4 * bones.spine, 0.032 * u, 0.088 * build.soft, 0.06 * u).flat(waist, 1, 0, 0, 1.3);
   for (const limb of [left, right]) {
     const s = limb.side;

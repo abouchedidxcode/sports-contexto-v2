@@ -5,7 +5,7 @@ import { Bench, PrintedFigure } from "../figure";
 import { Printer } from "../print/printer";
 import { bendRig, DUNK, STANCE, STAND } from "./bend";
 import { clay } from "./clay";
-import { action, seven, strip } from "./pages";
+import { action, phone, seven, strip } from "./pages";
 import { PEOPLE } from "./people";
 import { Sheet } from "./sheet";
 
@@ -38,7 +38,7 @@ export function runLab(canvas: HTMLCanvasElement, query: URLSearchParams): () =>
       const bones = bonesFor(who);
       const poses = [STAND, STANCE, DUNK];
       poses.forEach((bend, i) => {
-        const figure = new PrintedFigure(printer, bench, who, bones, ORANGE, "hero");
+        const figure = new PrintedFigure(printer, bench, who, bones, ORANGE, [1024, 1280, 1.5]);
         const picture = figure.print(bendRig(bones, bend));
         page.lay(picture, { x: (wide * (i + 0.5)) / poses.length, y: 90, scale: Number(query.get("scale") ?? 560), news: 1, seed: i });
         figure.dispose();
@@ -47,14 +47,14 @@ export function runLab(canvas: HTMLCanvasElement, query: URLSearchParams): () =>
     if (sheet === "plates") {
       const page = new Sheet(renderer, wide, tall);
       const printer = new Printer(renderer, 2);
-      const figure = new PrintedFigure(printer, new Bench(printer), who, bonesFor(who), ORANGE, "hero");
+      const figure = new PrintedFigure(printer, new Bench(printer), who, bonesFor(who), ORANGE, [1024, 1280, 1.5]);
       const bend = { stand: STAND, stance: STANCE, dunk: DUNK }[query.get("pose") ?? "stand"] ?? STAND;
       const picture = figure.print(bendRig(bonesFor(who), bend));
       const plates = printer.last; const high = tall; const broad = (tall * 1024) / 1280;
       if (plates) { page.raw(plates.textures[0] as never, 0, 0, broad, high); page.raw(plates.textures[1] as never, broad, 0, broad, high); page.raw(picture.flats, broad * 2, 0, broad, high); }
       page.raw(picture.ink, broad * 3, 0, broad, high);
     }
-    const pages = { seven, action, strip } as const;
+    const pages = { seven, action, strip, phone } as const;
     if (sheet in pages) await pages[sheet as keyof typeof pages](renderer, wide, tall, query);
     handle.ready = true;
   };

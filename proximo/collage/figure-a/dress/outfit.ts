@@ -33,28 +33,28 @@ export interface Outfit {
 
 export const OUTFITS: Record<Cut, Outfit> = {
   belted: {
-    shorts: { hem: 0.56, wide: 1.26, flow: 0.35, band: 0.016, stripe: 0.026, belt: true, vent: 0.1 },
-    jersey: { air: 0.006, blouse: 0.022, neckWide: 0.094, neckDeep: 0.1, vee: 0, strap: 0.76, armDeep: 0.15, trim: 0.017 },
+    shorts: { hem: 0.56, wide: 1.17, flow: 0.35, band: 0.016, stripe: 0.026, belt: true, vent: 0.1 },
+    jersey: { air: 0.006, blouse: 0.03, neckWide: 0.094, neckDeep: 0.1, vee: 0, strap: 0.76, armDeep: 0.15, trim: 0.017 },
     socks: { top: 0.42, stripes: 2, slouch: 0.1, tint: "paper" }, shoe: "canvas",
   },
   short: {
-    shorts: { hem: 0.4, wide: 1.2, flow: 0.3, band: 0.017, stripe: 0.04, belt: false, vent: 0.14 },
-    jersey: { air: 0.005, blouse: 0.016, neckWide: 0.09, neckDeep: 0.13, vee: 0.8, strap: 0.7, armDeep: 0.16, trim: 0.02 },
+    shorts: { hem: 0.4, wide: 1.15, flow: 0.3, band: 0.017, stripe: 0.04, belt: false, vent: 0.14 },
+    jersey: { air: 0.005, blouse: 0.026, neckWide: 0.09, neckDeep: 0.13, vee: 0.8, strap: 0.7, armDeep: 0.16, trim: 0.02 },
     socks: { top: 0.84, stripes: 3, slouch: 0, tint: "paper" }, shoe: "court",
   },
   loose: {
-    shorts: { hem: 0.8, wide: 1.52, flow: 0.7, band: 0.022, stripe: 0.05, belt: false, vent: 0 },
-    jersey: { air: 0.014, blouse: 0.03, neckWide: 0.09, neckDeep: 0.115, vee: 0.55, strap: 0.76, armDeep: 0.2, trim: 0.02 },
+    shorts: { hem: 0.78, wide: 1.28, flow: 0.7, band: 0.022, stripe: 0.05, belt: false, vent: 0 },
+    jersey: { air: 0.014, blouse: 0.042, neckWide: 0.09, neckDeep: 0.115, vee: 0.55, strap: 0.76, armDeep: 0.2, trim: 0.02 },
     socks: { top: 0.4, stripes: 0, slouch: 1, tint: "paper" }, shoe: "tower",
   },
   baggy: {
-    shorts: { hem: 1.1, wide: 1.72, flow: 1, band: 0.026, stripe: 0.06, belt: false, vent: 0 },
-    jersey: { air: 0.024, blouse: 0.04, neckWide: 0.092, neckDeep: 0.12, vee: 0.7, strap: 0.82, armDeep: 0.235, trim: 0.022 },
+    shorts: { hem: 1.04, wide: 1.36, flow: 1, band: 0.026, stripe: 0.06, belt: false, vent: 0 },
+    jersey: { air: 0.024, blouse: 0.05, neckWide: 0.092, neckDeep: 0.12, vee: 0.7, strap: 0.82, armDeep: 0.235, trim: 0.022 },
     socks: { top: 0.3, stripes: 0, slouch: 0.5, tint: "paper" }, shoe: "pump",
   },
   slim: {
-    shorts: { hem: 0.8, wide: 1.26, flow: 0.45, band: 0.016, stripe: 0.034, belt: false, vent: 0.07 },
-    jersey: { air: 0.007, blouse: 0.018, neckWide: 0.088, neckDeep: 0.1, vee: 0.35, strap: 0.6, armDeep: 0.17, trim: 0.013 },
+    shorts: { hem: 0.8, wide: 1.18, flow: 0.45, band: 0.016, stripe: 0.034, belt: false, vent: 0.07 },
+    jersey: { air: 0.007, blouse: 0.026, neckWide: 0.088, neckDeep: 0.1, vee: 0.35, strap: 0.6, armDeep: 0.17, trim: 0.013 },
     socks: { top: 0.5, stripes: 1, slouch: 0, tint: "paper" }, shoe: "knit",
   },
 };

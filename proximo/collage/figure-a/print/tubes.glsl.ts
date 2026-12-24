@@ -37,6 +37,7 @@ in vec4 aSpot;
 in float aTurn;
 uniform highp sampler2D uRings;
 uniform vec3 uWave;   /* phases of the hem */
+uniform float uDroop; /* how far the jersey hangs up and down along its lower edge */
 ${FIELD}
 ${LENS}
 out vec3 vPlace;
@@ -75,6 +76,11 @@ void main() {
     vec3 around = r2.xyz * aSpot.y - r1.xyz * aSpot.z;
     place += n * wave * r4.z;
     n = normalize(n - around * (slope * r4.z / max(far, 0.05)));
+  }
+  if (part % 16 == 7 && r4.w < 0.14) {
+    float a = aTurn * TAU;
+    vec3 down = cross(r1.xyz, r2.xyz);
+    place += down * (sin(2.0 * a + uWave.x) * 0.5 + sin(5.0 * a + uWave.y) * 0.32 + sin(9.0 * a + uWave.z) * 0.18) * uDroop * (1.0 - r4.w / 0.14);
   }
   vPlace = place;
   vNormal = n;

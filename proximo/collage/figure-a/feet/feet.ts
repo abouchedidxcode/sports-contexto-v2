@@ -11,6 +11,8 @@ import { SHOE_FRAGMENT, SHOE_VERTEX } from "./shoe.glsl";
 
 const NAMES = ["canvas", "court", "tower", "pump", "knit"] as const;
 const PAPER = "#f4e9d0";
+/** A shoe is drawn a little shorter than the foot of the bones, which are generous. */
+export const SHOE_SIZE = 0.87;
 
 /** Puts the frame of a bone into a matrix that takes points of a shoe (foot lengths, floor at 0) to figure space. */
 function seat(out: Matrix4, frame: Frame, size: number, x: number, y: number, z: number, place: Frame = frame): void {
@@ -50,11 +52,11 @@ export class Feet {
 
   wear(name: ShoeName, skeleton: Skeleton, rig: Rig, paint: Paint): void {
     this.mesh.geometry = this.shoe(name);
-    const { foot, ankle } = rig.bones; const high = ankle / foot;
+    const { ankle } = rig.bones; const foot = rig.bones.foot * SHOE_SIZE; const high = ankle / foot;
     [skeleton.left, skeleton.right].forEach((limb, at) => {
       const value = (key: string): Matrix4 => (this.uniforms[key]?.value as Matrix4[])[at] as Matrix4;
       seat(value("uAnkle"), limb.ankle, foot, 0, high, 0);
-      seat(value("uToe"), limb.toe, foot, 0, high * TOE_HEIGHT, FOOT.ball);
+      seat(value("uToe"), limb.toe, foot, 0, high * TOE_HEIGHT, FOOT.ball / SHOE_SIZE);
       seat(value("uShin"), limb.knee, foot, 0, high, 0, limb.ankle);
     });
     /* White leather with the team's colours for most periods, the team's colour itself for knit ones, black for the big boots on dark teams. */

@@ -11,7 +11,7 @@ out vec3 vPlace; out vec3 vNormal; out vec3 vFoot; out vec2 vSpot;
 flat out int vPiece;
 void main() {
   int side = int(aSpot.w + 0.5);
-  float toe = smoothstep(0.34, 0.52, position.z);
+  float toe = smoothstep(0.38, 0.58, position.z);
   /* A high collar goes with the leg, not with the foot. */
   float leg = smoothstep(0.3, 0.6, position.y) * 0.85;
   vec4 p = vec4(position, 1.0); vec4 d = vec4(normal, 0.0);
@@ -73,7 +73,7 @@ void main() {
   else if (model <= 3) {
     ink = max(ink, stroke((p.z - 0.5 + side * side * 4.0) * unit, line * 0.85, pixel));
     if (model == 1 || model == 2) { vec2 hole = fract(vec2(p.x, p.z) * 27.0) - 0.5; if (p.z > 0.44 && p.z < 0.6 && side < 0.075 && up > 0.5) ink = max(ink, 1.0 - smoothstep(0.16, 0.26, length(hole))); }
-    float guard = p.y - 0.16 - 0.05 * smoothstep(0.2, 0.6, p.z);
+    float guard = (cos((vSpot.y - 0.75) * 6.2831853) + 0.12 - 1.5 * smoothstep(0.6, 0.75, p.z)) * 0.12;
     if (model >= 2 && p.z > 0.16 && guard < 0.0) colour = uPanel;
     if (model >= 2 && p.z > 0.16) ink = max(ink, stroke(guard * unit, line * 0.8, pixel));
   } else {

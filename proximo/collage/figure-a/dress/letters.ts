@@ -1,4 +1,6 @@
-import { CanvasTexture, LinearFilter, type Texture } from "three";
+import { CanvasTexture, LinearFilter, Vector3, type Texture, type Vector4 } from "three";
+import type { Paint } from "../../contract";
+import { cloth, rgb } from "../print/colour";
 
 /** Block letters as lines on a grid four wide and six high, corners cut like on a team shirt. */
 const LETTERS: Record<string, readonly string[]> = {
@@ -27,11 +29,11 @@ export function letterTexture(code: string): Texture {
   if (pen) {
     pen.fillStyle = "#000"; pen.fillRect(0, 0, WIDE, HIGH);
     pen.lineJoin = "miter"; pen.miterLimit = 3;
-    const word = [...code.toUpperCase().slice(0, 3)]; const gap = 58;
+    const word = [...code.toUpperCase().slice(0, 3)]; const gap = 62;
     const total = word.reduce((sum, letter) => sum + wideOf(letter), 0) + gap * (word.length - 1);
-    for (const [width, colour] of [[47, "#0f0"], [30, "#f00"]] as const) {
+    for (const [width, colour] of [[56, "#0f0"], [35, "#f00"]] as const) {
       pen.strokeStyle = colour; pen.lineWidth = width;
-      pen.lineCap = width > 40 ? "square" : "butt";
+      pen.lineCap = width > 45 ? "square" : "butt";
       let left = (WIDE - total) / 2;
       for (const letter of word) {
         for (const line of LETTERS[letter] ?? []) {
@@ -39,7 +41,7 @@ export function letterTexture(code: string): Texture {
           line.split(" ").forEach((mark, at, all) => {
             const [x, y] = spot(mark); let px = left + (letter === "I" ? 0 : x * GRID); let py = (HIGH - 6 * TALL) / 2 + y * TALL;
             /* The fill ends flat, a little short of the outline. */
-            if (width < 40 && (at === 0 || at === all.length - 1)) { const [nx, ny] = spot(all[at === 0 ? 1 : at - 1] as string); const dx = (x - nx) * GRID; const dy = (y - ny) * TALL; const size = Math.hypot(dx, dy) || 1; px += (dx / size) * 15; py += (dy / size) * 15; }
+            if (width < 45 && (at === 0 || at === all.length - 1)) { const [nx, ny] = spot(all[at === 0 ? 1 : at - 1] as string); const dx = (x - nx) * GRID; const dy = (y - ny) * TALL; const size = Math.hypot(dx, dy) || 1; px += (dx / size) * 17; py += (dy / size) * 17; }
             if (at === 0) pen.moveTo(px, py); else pen.lineTo(px, py);
           });
           pen.stroke();
@@ -62,4 +64,26 @@ export class LetterBox {
     return texture;
   }
   dispose(): void { for (const texture of this.made.values()) texture.dispose(); this.made.clear(); }
+}
+
+const CREAM = "#f7efdc"; const INK = "#1c1a19";
+/** Lightness as the eye sees it, the way contrast is measured on the web. */
+const lightness = (colour: Vector3): number => [colour.x, colour.y, colour.z].reduce((sum, value, i) => sum + ([0.2126, 0.7152, 0.0722][i] as number) * (value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4), 0);
+export const contrast = (a: Vector3, b: Vector3): number => { const [x, y] = [lightness(a), lightness(b)]; return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+/** Letters have to be read from the last row. */
+export const READABLE = 4.5;
+
+const probe = new Vector3();
+
+/**
+ * The team's own colours when they can be read on the shirt, otherwise cream, or ink on a light shirt. The fourth number says whether the outline is
+ * ink (around light letters) or bare paper (around dark ones on a coloured shirt). Returns letter against shirt.
+ */
+export function letterColour(paint: Paint, shirt: Vector3, into: Vector4): number {
+  const take = (): number => { into.set(probe.x, probe.y, probe.z, lightness(probe) > 0.1 || lightness(shirt) > 0.7 ? 1 : 0); return contrast(probe, shirt); };
+  for (const hex of [paint.trim, paint.piping]) { cloth(hex, probe); if (contrast(probe, shirt) >= READABLE) return take(); }
+  rgb(CREAM, probe);
+  if (contrast(probe, shirt) >= 3) return take();
+  rgb(INK, probe);
+  return take();
 }

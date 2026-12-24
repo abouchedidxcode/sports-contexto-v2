@@ -31,17 +31,23 @@ float distanceAt(vec4 d) { return ((d.r * 255.0 + d.g) / 255.0 - 0.5) / 0.4; }
 void main() {
   vec2 pixel = 1.0 / uSize.zw;
   vec2 metres = vSpot * uSize.xy;
-  /* A hand that is not a ruler: the whole drawing wanders by about a third of a line. */
-  vec2 wander = (vec2(noise(metres * 21.0 + uSeed * 7.0), noise(metres * 21.0 + 31.0 + uSeed * 5.0)) - 0.5) * uLine * 0.42;
+  /* A hand that is not a ruler: the whole drawing wanders by about a quarter of a line. */
+  vec2 wander = (vec2(noise(metres * 7.0 + uSeed * 7.0), noise(metres * 7.0 + 31.0 + uSeed * 5.0)) - 0.5) * uLine * 0.5;
   vec2 at = vSpot + wander / uSize.xy;
-  vec4 flat0 = vec4(0.0); float ink = 0.0; float solid = 0.0;
-  for (int i = 0; i < 4; i++) {
-    vec2 spot = at + (vec2(float(i % 2), float(i / 2)) - 0.5) * pixel;
-    vec4 f = texture(uFlatMap, spot); vec4 g = texture(uForm, spot); float there = step(0.002, texture(uDepth, spot).r);
-    flat0 += f * there; ink += g.a * there; solid += there;
+  /* A soft window of three by three plate pixels: lines stay smooth although the drawing wanders over the grid. */
+  vec4 flat0 = vec4(0.0); float ink = 0.0; float solid = 0.0; float all = 0.0;
+  vec2 fine = at * uSize.zw - 0.5; ivec2 centre = ivec2(floor(fine + 0.5));
+  for (int i = 0; i < 9; i++) {
+    ivec2 spot = centre + ivec2(i % 3 - 1, i / 3 - 1);
+    vec2 away = abs(vec2(spot) - fine);
+    float weight = max(0.0, 1.5 - away.x) * max(0.0, 1.5 - away.y);
+    float there = step(0.002, texelFetch(uDepth, spot, 0).r) * weight;
+    all += weight; solid += there;
+    if (there <= 0.0) continue;
+    flat0 += texelFetch(uFlatMap, spot, 0) * there; ink += texelFetch(uForm, spot, 0).a * there;
   }
-  float mask = solid * 0.25;
-  if (solid < 0.5) { outFlats = vec4(0.0); outInk = vec4(0.0); return; }
+  float mask = solid / all;
+  if (mask < 0.12) { outFlats = vec4(0.0); outInk = vec4(0.0); return; }
   flat0 /= solid; ink /= solid;
   ivec2 texel = ivec2(at * uSize.zw);
   vec4 form = texelFetch(uForm, texel, 0); vec4 deep = texelFetch(uDepth, texel, 0);

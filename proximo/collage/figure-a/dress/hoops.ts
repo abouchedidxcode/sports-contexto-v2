@@ -33,7 +33,7 @@ export class Hoops {
     const reach = bones.shoulders * 0.62;
     path.thread(rings, tube.first, straight, 0, total, hips.axes[0] as number, hips.axes[1] as number, hips.axes[2] as number, (distance, i) => {
       const high = distance - base;
-      return [reach, own, 0, i < lip ? (lipOut[i] as number) : air * u * 0.5 + (blouse - air * 0.5) * u * (1 - smooth(0.0, 0.17 * u, high))];
+      return [reach, own, 0, i < lip ? (lipOut[i] as number) : air * u * 0.5 + (blouse - air * 0.5) * u * (1 - smooth(0.012 * u, 0.13 * u, high))];
     }, (share) => {
       const i = Math.round(share * (straight - 1));
       return (i < lip ? (lipAt[i] as number) : base - 0.004 * u + (total - base + 0.004 * u) * ((i - lip + 1) / (straight - lip))) / total;
@@ -80,12 +80,12 @@ export class Hoops {
       const wave = outfit.shorts.flow * 0.013 * u;
       path.thread(rings, tube.first, tube.rings, 0, total, hips.axes[0] as number, hips.axes[1] as number, hips.axes[2] as number, (_distance, i) => {
         const extra = i === 0 ? -0.014 * u : i <= 4 ? 0.0045 * u : i > last - 3 ? [-0.022, -0.013, -0.006][last - i]! * u : 0.001 * u;
-        return [reach, own, shared, extra];
+        return [reach, i <= 4 ? 0 : own, shared, extra];
       }, (share) => placeOf(Math.round(share * last)) / total);
       for (let i = 0; i <= last; i++) {
         const down = placeOf(i) / total;
         rings.note(tube.first + i, wave * smooth(0.28, 1, down), i > last - 3 ? 2 : i === 0 ? -1 : down);
-        rings.third(tube.first + i, thigh);
+        rings.third(tube.first + i, i <= 4 ? 0 : thigh);
       }
     }
   }

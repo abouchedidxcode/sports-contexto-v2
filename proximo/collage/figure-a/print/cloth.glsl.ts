@@ -21,6 +21,7 @@ uniform vec4 uBelt;      /* the way up at the hips, and where the shorts end on 
 uniform ivec2 uFolds;
 uniform sampler2D uLetters;
 uniform float uLettered;
+uniform vec4 uLetter;    /* colour, 1 when the outline is ink and 0 when it is bare paper */
 uniform float uLine;
 uniform vec4 uSockRib;   /* stripes, slouch, wear on arms, wear on legs */
 ${PLATES}
@@ -58,7 +59,7 @@ void main() {
   float ink = 0.0;
   if (part <= 6) {
     vec3 colour = uSkin; float skin = 1.0; float garment = SKIN;
-    ink = smoothstep(0.3, 0.12, open) * (part == 5 || part == 6 ? 0.0 : 1.0);
+    ink = smoothstep(0.16, 0.03, open) * (part == 5 || part == 6 ? 0.0 : 0.9);
     if (part == 4 && vNote.y > 0.0) {
       colour = uSock; skin = 0.0; garment = SOCKS;
       float ribs = smoothstep(0.62, 0.9, sin(vSpot.z * 6.2831853 * 26.0)) * 0.5;
@@ -82,24 +83,24 @@ void main() {
     if (edge < 0.0) discard;
     vec3 colour = uJersey; float lit = 0.0;
     float around = min(abs(vSpot.z - 0.5), min(vSpot.z, 1.0 - vSpot.z)) * 1.05;
-    float panel = uTrims.z * 0.9;
+    float panel = uTrims.z * 0.55;
     if (panel > 0.0 && around < panel) { colour = uTrim; }
     if (panel > 0.0) ink = max(ink, stroke(around - panel, line * 0.4, pixel));
     if (edge < uTrims.x) colour = uTrim;
     ink = max(ink, stroke(edge - uTrims.x, line * 0.42, pixel));
     if (uHull.x <= 0.0) ink = max(ink, 1.0 - smoothstep(line * 0.62, line * 0.62 + pixel, edge));
+    crease(n, ink, vPlace, 0, uFolds.x, line * 0.95, pixel);
     if (uLettered > 0.5 && q.z > 0.0) {
       float round2 = 0.17 * uChestSize.w;
       vec2 at = vec2(atan(q.x, q.z + 0.05 * uChestSize.w) * round2, q.y - uChestSize.z) / uChestSize.y;
       vec2 spot = vec2(at.x / 2.56 + 0.5, at.y + 0.5);
       if (spot.x > 0.0 && spot.x < 1.0 && spot.y > 0.0 && spot.y < 1.0) {
         vec2 mark = texture(uLetters, spot).rg;
-        colour = mix(colour, uTrim, step(0.5, mark.r));
-        ink = max(ink, smoothstep(0.35, 0.65, mark.g) * 0.95);
-        lit = -0.3 * step(0.4, max(mark.r, mark.g));
+        colour = mix(colour, mark.r > mark.g || uLetter.w > 0.5 ? uLetter.rgb : uPaper, step(0.5, max(mark.r, mark.g)));
+        ink = mix(ink, smoothstep(0.35, 0.65, mark.g) * uLetter.w, step(0.3, max(mark.r, mark.g)));
+        lit = -0.85 * step(0.4, max(mark.r, mark.g));
       }
     }
-    crease(n, ink, vPlace, 0, uFolds.x, line * 0.95, pixel);
     if (inside) { n = -n; leave(uJersey * 0.3, 0.0, n, JERSEY, 0.0, vPlace.z, 0.0, 0.8); return; }
     leave(colour, 0.0, n, JERSEY, ink, vPlace.z, open, lit);
     return;
