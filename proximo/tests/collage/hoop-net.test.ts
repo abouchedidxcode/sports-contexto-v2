@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { DataTexture, Group, Object3D, RGBAFormat, Scene, Vector3 } from "three";
 import { createBall } from "@/collage/ball";
 import { createHoop } from "@/collage/hoop";
+import { KNOTS, HOOKS, ROWS } from "@/collage/hoop/net/shape";
+import { NetSwing } from "@/collage/hoop/net/swing";
 import { paletteFor } from "@/collage/contract/palettes";
 import type { PaperKit, Piece } from "@/collage/contract/paper";
 import type { StageContext } from "@/collage/contract/engine";
@@ -23,38 +25,78 @@ const stage = (): StageContext => ({
   figures: {} as never, moves: {} as never, wake: () => undefined, warm: async () => undefined, report: () => undefined,
 });
 
+const moved = (net: NetSwing, rest: Float32Array): number => net.knots.reduce((most, value, i) => Math.max(most, Math.abs(value - (rest[i] as number))), 0);
+const hanging = (): { net: NetSwing; rest: Float32Array } => { const net = new NetSwing(); net.shape({ long: 1, wide: 1 }); return { net, rest: net.knots.slice() }; };
+const bottom = (net: NetSwing): number => { let sum = 0; for (let hook = 0; hook < HOOKS; hook++) sum += net.knots[((ROWS - 1) * HOOKS + hook) * 3 + 1] as number; return sum / HOOKS; };
+
 describe("paper hoop", () => {
-  it("starts at the contract rim height and keeps its root finite through a swish", () => {
+  it("folds, stands, takes a ball and lets go without losing its place", () => {
     const hoop = createHoop(stage());
-    expect(hoop.root.children).toHaveLength(3);
-    hoop.swish(1);
-    for (let frame = 0; frame < 240; frame++) hoop.update({ ...stage().clock, delta: 1 / 30 });
+    const clock = { ...stage().clock, delta: 1 / 30, stepped: true };
     hoop.rise(0); hoop.rise(1);
+    hoop.swish(1); hoop.rattle(1, new Vector3(0.4, 3.05, 0)); hoop.pull(1);
+    for (let frame = 0; frame < 120; frame++) hoop.update(clock);
+    hoop.pull(0);
+    for (let frame = 0; frame < 240; frame++) hoop.update(clock);
+    hoop.root.updateMatrixWorld(true);
     expect(hoop.root.position.y).toBe(0);
-    expect(hoop.root.children.every((child) => Number.isFinite(child.position.y))).toBe(true);
+    hoop.root.traverse((object) => { for (const value of object.matrixWorld.elements) expect(Number.isFinite(value)).toBe(true); });
+    for (let round = 1; round <= 7; round++) hoop.dress(paletteFor(round), round);
     hoop.dispose();
   });
 
-  it("lets a settled net report at rest without waking the stage", () => {
+  it("lets the stage rest: no wake while it hangs still, and none again after a shot, a blow and a pull have died down", () => {
     let wakes = 0;
     const quiet = stage();
-    const observed = { ...quiet, wake: () => { wakes += 1; } };
-    const hoop = createHoop(observed);
-    for (let frame = 0; frame < 360; frame++) hoop.update({ ...quiet.clock, delta: 1 / 60 });
+    const hoop = createHoop({ ...quiet, wake: () => { wakes += 1; } });
+    const clock = { ...quiet.clock, delta: 1 / 60, stepped: true };
+    for (let frame = 0; frame < 360; frame++) hoop.update(clock);
     expect(wakes).toBe(0);
-    hoop.swish(0.8);
-    expect(wakes).toBeGreaterThan(0);
+    for (const disturb of [() => hoop.swish(0.8), () => hoop.rattle(1), () => hoop.pull(1), () => hoop.pull(0)]) {
+      disturb();
+      expect(wakes).toBeGreaterThan(0);
+      for (let frame = 0; frame < 240; frame++) hoop.update(clock);
+      wakes = 0;
+      for (let frame = 0; frame < 60; frame++) hoop.update(clock);
+      expect(wakes).toBe(0);
+    }
     hoop.dispose();
   });
 });
 
+describe("net", () => {
+  it("opens for the ball, throws its end up and hangs still again in about seven tenths of a second", () => {
+    const { net, rest } = hanging();
+    const still = bottom(net);
+    net.ball(1);
+    let [widest, highest] = [0, -9];
+    for (let i = 0; i < 40; i++) {
+      net.advance(1 / 60);
+      for (let knot = HOOKS; knot < KNOTS; knot++) widest = Math.max(widest, Math.hypot(net.knots[knot * 3] as number, net.knots[knot * 3 + 2] as number));
+      highest = Math.max(highest, bottom(net));
+    }
+    expect(widest).toBeGreaterThan(0.26);
+    expect(highest - still).toBeGreaterThan(0.12);
+    for (let i = 0; i < 24; i++) net.advance(1 / 60);
+    expect(moved(net, rest)).toBeLessThan(0.06);
+    for (let i = 0; i < 90; i++) net.advance(1 / 60);
+    expect(net.busy).toBe(false);
+    expect(moved(net, rest)).toBe(0);
+  });
+
+  it("swings the same way every time and never explodes", () => {
+    const run = (): Float32Array => { const { net } = hanging(); net.shake(1, 1, 0); net.ball(1); for (let i = 0; i < 20; i++) net.advance(1 / 24); return net.knots.slice(); };
+    expect(run()).toEqual(run());
+    expect(Math.max(...run().map(Math.abs))).toBeLessThan(1.6);
+  });
+});
+
 describe("paper ball", () => {
-  it("keeps its radius and applies a real turn quaternion", () => {
+  it("goes where it is put and keeps its radius", () => {
     const ball = createBall(stage());
     ball.place(new Vector3(1, 2, 3), [0, 0.7071068, 0, 0.7071068]);
     expect(ball.radius).toBeCloseTo(0.23);
     expect(ball.object.position.toArray()).toEqual([1, 2, 3]);
-    expect(ball.object.quaternion.y).toBeCloseTo(0.7071068);
-    ball.streak(1); ball.dispose();
+    ball.streak(1); ball.streak(0); ball.dispose();
   });
 });

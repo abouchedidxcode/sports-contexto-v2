@@ -1,0 +1,152 @@
+import { CanvasTexture, DataTexture, LinearFilter, LinearMipmapLinearFilter, NoColorSpace, RGBAFormat, type Texture } from "three";
+import { drawInk, seeded, type InkOptions, type Point } from "../../draw";
+import { SLIP } from "../measures";
+
+/**
+ * Print separations, as a small press uses them. The fine sheet holds three plates: red is the black ink, green the first spot colour, blue
+ * the second. The coarse sheet holds tones: red is how dense the print dots are, green where glass shines.
+ */
+export type Plate = "ink" | "spot1" | "spot2";
+const ONLY: Record<Plate, string> = { ink: "#ff0000", spot1: "#00ff00", spot2: "#0000ff" };
+const WITHOUT: Record<Plate, string> = { ink: "#00ffff", spot1: "#ff00ff", spot2: "#ffff00" };
+
+export const SHEET = { width: 1408, height: 768 } as const;
+const COARSE = 4;
+
+/** A piece of the sheet, and which part of the world is drawn on it. `left` and `top` are world units, y up. */
+export interface Field { x: number; y: number; width: number; height: number; left: number; top: number; scale: number }
+
+export const uvOf = (field: Field, x: number, y: number): readonly [number, number] => [
+  (field.x + (x - field.left) * field.scale) / SHEET.width,
+  1 - (field.y + (field.top - y) * field.scale) / SHEET.height,
+];
+
+const pathOf = (points: readonly Point[]): Path2D => {
+  const path = new Path2D();
+  points.forEach(([x, y], index) => { if (index === 0) path.moveTo(x, y); else path.lineTo(x, y); });
+  path.closePath();
+  return path;
+};
+
+/** Draws in world units, y up, on one field of the sheet. */
+export class Pen {
+  constructor(readonly fine: CanvasRenderingContext2D, readonly tone: CanvasRenderingContext2D, readonly field: Field) {}
+
+  /** Work inside this field only, starting from bare paper. */
+  draw(work: () => void): void {
+    const { x, y, width, height } = this.field;
+    for (const context of [this.fine, this.tone]) {
+      context.save();
+      context.beginPath();
+      context.rect(x, y, width, height);
+      context.clip();
+    }
+    work();
+    this.fine.restore();
+    this.tone.restore();
+  }
+
+  #at(points: readonly Point[], slip = 0): Point[] {
+    const { x, y, left, top, scale } = this.field;
+    return points.map(([px, py]) => [x + (px + SLIP[0] * slip - left) * scale, y + (top - py - SLIP[1] * slip) * scale]);
+  }
+
+  #on(plate: Plate, path: Path2D, wipe: boolean): void {
+    this.fine.globalCompositeOperation = wipe ? "multiply" : "lighter";
+    this.fine.fillStyle = wipe ? WITHOUT[plate] : ONLY[plate];
+    this.fine.fill(path);
+  }
+
+  /** A flat area. Colours sit a little off the ink, `slip` 0 puts them exactly in place. */
+  fill(plate: Plate, points: readonly Point[], slip = plate === "ink" ? 0 : 1): void { this.#on(plate, pathOf(this.#at(points, slip)), false); }
+  /** Take one plate away here, down to the paper. */
+  wipe(plate: Plate, points: readonly Point[], slip = plate === "ink" ? 0 : 1): void { this.#on(plate, pathOf(this.#at(points, slip)), true); }
+
+  /** A line by hand. Corners stay sharp, everything else swings a little. */
+  line(points: readonly Point[], width: number, options: InkOptions & { plate?: Plate; wipe?: boolean } = {}): void {
+    const { plate = "ink", wipe = false, ...feel } = options;
+    const drawing = drawInk([{ points: this.#at(points, plate === "ink" ? 0 : 1), sharp: true }], { nib: "marker", dry: 0.22, shake: 1, ...feel, width: width * this.field.scale });
+    this.#on(plate, new Path2D(drawing.path), wipe);
+  }
+
+  /** Little places where the colour did not take, most of them near the first point. */
+  specks(plate: Plate, from: Point, to: Point, count: number, seed: string): void {
+    const random = seeded(seed);
+    const { scale } = this.field;
+    const path = new Path2D();
+    for (let i = 0; i < count; i++) {
+      const share = random() ** 1.6;
+      const [[x, y]] = this.#at([[from[0] + (to[0] - from[0]) * share, from[1] + (to[1] - from[1]) * share]], 1) as [Point];
+      const [long, wide, turn] = [(0.004 + 0.016 * random() ** 2) * scale, (0.002 + 0.005 * random()) * scale, random() * 3.1];
+      path.ellipse(x + (random() - 0.5) * 0.05 * scale, y + (random() - 0.5) * 0.05 * scale, long, wide, turn, 0, 7);
+    }
+    this.#on(plate, path, true);
+  }
+
+  /** Print dots in an area, thinning out from one point to another. */
+  dots(points: readonly Point[], from: Point, to: Point, dense: number, thin = 0): void { this.#coarse(points, from, to, dense, thin, "255,0,0", "lighter"); }
+  /** Light on glass. */
+  shine(points: readonly Point[], from: Point, to: Point, bright: number, dull = 0): void { this.#coarse(points, from, to, bright, dull, "0,255,0", "lighter"); }
+  /** No dots here. */
+  clear(points: readonly Point[]): void { this.#coarse(points, [0, 0], [0, 1], 1, 1, "0,255,255", "multiply"); }
+
+  #coarse(points: readonly Point[], from: Point, to: Point, first: number, last: number, colour: string, mode: GlobalCompositeOperation): void {
+    const [[ax, ay], [bx, by]] = this.#at([from, to]) as [Point, Point];
+    const run = this.tone.createLinearGradient(ax, ay, bx, by);
+    run.addColorStop(0, `rgba(${colour},${first})`);
+    run.addColorStop(1, `rgba(${colour},${last})`);
+    this.tone.globalCompositeOperation = mode;
+    this.tone.fillStyle = run;
+    this.tone.fill(pathOf(this.#at(points)));
+  }
+}
+
+export interface Plates {
+  readonly fine: Texture;
+  readonly tone: Texture;
+  /** Start a new print. Null where there is nothing to draw on, as in a test without a browser. */
+  begin(): { on(field: Field): Pen } | null;
+  /** Send the finished print to the graphics card. */
+  finish(): void;
+  dispose(): void;
+}
+
+const blank = (): Texture => { const texture = new DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1, RGBAFormat); texture.needsUpdate = true; return texture; };
+
+function canvas(width: number, height: number): { context: CanvasRenderingContext2D; texture: Texture } | null {
+  if (typeof document === "undefined") return null;
+  const board = document.createElement("canvas");
+  board.width = width;
+  board.height = height;
+  const context = board.getContext("2d", { alpha: false });
+  if (!context) return null;
+  const texture = new CanvasTexture(board);
+  texture.colorSpace = NoColorSpace;
+  texture.minFilter = LinearMipmapLinearFilter;
+  texture.magFilter = LinearFilter;
+  texture.anisotropy = 4;
+  return { context, texture };
+}
+
+export function createPlates(): Plates {
+  const fine = canvas(SHEET.width, SHEET.height);
+  const tone = canvas(SHEET.width / COARSE, SHEET.height / COARSE);
+  const [fineTexture, toneTexture] = [fine?.texture ?? blank(), tone?.texture ?? blank()];
+  return {
+    fine: fineTexture,
+    tone: toneTexture,
+    begin() {
+      if (!fine || !tone) return null;
+      for (const { context } of [fine, tone]) {
+        context.setTransform(1, 0, 0, 1, 0, 0);
+        context.globalCompositeOperation = "source-over";
+        context.fillStyle = "#000000";
+        context.fillRect(0, 0, SHEET.width, SHEET.height);
+      }
+      tone.context.setTransform(1 / COARSE, 0, 0, 1 / COARSE, 0, 0);
+      return { on: (field) => new Pen(fine.context, tone.context, field) };
+    },
+    finish() { fineTexture.needsUpdate = true; toneTexture.needsUpdate = true; },
+    dispose() { fineTexture.dispose(); toneTexture.dispose(); },
+  };
+}
