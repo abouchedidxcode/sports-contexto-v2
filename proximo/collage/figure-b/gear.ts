@@ -9,8 +9,8 @@ export function socks(mesh:Loft,rig:Rig,side:Side,look:Look,g:Girth):void {
   const {at,turn}=rig;
   const knee=v(at[`knee${side}`]), ankle=v(at[`ankle${side}`]);
   const axes=frame(knee,ankle,rotate(turn[`knee${side}`],0,0,1));
-  const high=look.gear.includes("longSocks")||look.cut==="short";
-  const start=high?.187:look.cut==="belted"?.477:look.cut==="slim"?.712:look.cut==="loose"?.552:.656;
+  const high=look.gear.includes("longSocks");
+  const start=high?.187:look.cut==="short"?.381:look.cut==="belted"?.477:look.cut==="slim"?.712:look.cut==="loose"?.552:.656;
   mesh.begin(20,Surface.Sock);
   for(const [t,r] of [[0,.877],[.006,1.024],[.036,1.026],[.113,1.012],[.191,1.031],[.221,1.023],[.35,1.024],
      [.484,1.022],[.61,1.023],[.711,1.091],[.743,1.045],[.781,1.117],[.848,1.053],[.961,1.067],[1.04,1.068]] as const){

@@ -47,7 +47,9 @@ try {
         result.gzipBytes=gzipSync(source).length;
         result.staticAssetsBytes=0;
         result.sharedLightMapBytes=512*512*8;
-        result.method="Synchronous Figure.print wall time, 40 warm-ups then 200 samples, draining prior work outside the timer. GPU completion excluded.";
+        result.letteringBytesPerFigure=Math.ceil(256*112*4*4/3);
+        result.sharedGeometryBytes=24000*9*4+144000*2;
+        result.method="40 warm-ups and 200 samples on each tier. Wall time of synchronous Figure.print and time including a blocking one-pixel ink readback reported separately. Prior work drained before every sample.";
         const json=JSON.stringify(result,null,2)+"\n";
         await writeFile(folder+"/cost.json",json);
         process.stdout.write(json);

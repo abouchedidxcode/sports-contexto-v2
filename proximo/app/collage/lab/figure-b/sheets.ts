@@ -5,6 +5,8 @@ import { Proof, extent } from "./proof";
 import { model } from "./models";
 import { benchmark } from "./bench";
 import { checks } from "./checks";
+import { windmill,stripSteps } from "./windmill";
+import { keyDrawing } from "./keyframes";
 import { portrait } from "./portrait";
 import { viewpoint } from "./angle";
 
@@ -14,14 +16,16 @@ const sizes:Record<string,readonly [number,number]>={
 };
 const moves=createMoves();
 const choices:Partial<Record<MoveName,readonly [step:number,yaw:number]>>={
-  dunk:[17,-49],hook:[10,-26],jumper:[9,-32],windmill:[15,-26],tomahawk:[14,-37],block:[8,24],slam:[10,-21],
+  dunk:[17,-46],hook:[10,-8],jumper:[9,-8],windmill:[14,-6],tomahawk:[14,8],block:[8,24],slam:[10,12],
 };
-const frames=[0,3,5,7,9,11,12,14,17,19,20,23,25,28,30,35];
+
 
 function action(name:MoveName,bones:Bones,strip:number|null):{rig:Rig;rise:number}{
   const [step,angle]=choices[name]??[0,0];
-  const move=moves.move(name,{seed:.43});
-  const at=strip===null?step:frames[strip]!;
+  const study=keyDrawing(name,bones,angle);
+  if(study) return {rig:study,rise:0};
+  const move=name==="windmill"?windmill:moves.move(name,{seed:.43});
+  const at=strip===null?step:stripSteps[strip]!;
   return {rig:viewpoint(move.pose(at,bones),angle),rise:move.travel(at,bones)[1]};
 }
 
