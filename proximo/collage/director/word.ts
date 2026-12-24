@@ -1,6 +1,7 @@
 import { Group, Quaternion, Vector3 } from "three";
 import type { Piece, Shot, StageContext } from "../contract";
 import { mix, slap } from "../engine/ease";
+import { viewFor } from "../engine/framing";
 import { randomOf } from "../engine/random";
 
 /** How the letters come in. Each solve in a chain uses the next one, so the seventh does not look like the first. */
@@ -19,6 +20,8 @@ export interface Word {
 
 const RADIANS = Math.PI / 180;
 const FLIGHT = 0.34;
+/** How far in front of the players the word hangs. */
+const AHEAD = 2.2;
 
 interface Slot { piece: Piece; home: Vector3; tilt: number; from: Vector3; spin: number; delay: number }
 
@@ -37,10 +40,12 @@ export function createWord(stage: StageContext, text: string, shot: Shot, varian
 
   const narrow = shot.width < shot.height * 1.25;
   const lines = narrow && text.includes(" ") ? text.split(" ") : [text];
-  const longest = Math.max(...lines.map((line) => line.length));
-  const size = Math.min((shot.width * 0.92) / (longest * 0.8), shot.height * (lines.length > 1 ? 0.17 : 0.2));
+  /* In front of everybody things look bigger, so there is less room than at the place the shot is aimed at. */
+  const closer = 1 - AHEAD / viewFor(shot, stage.rig.frame, { distance: 1, shiftX: 0, shiftY: 0 }).distance;
+  const room = shot.width * closer * 0.9;
+  const size = shot.height * closer * (lines.length > 1 ? 0.17 : 0.2);
   const entrance = ENTRANCES[variant % ENTRANCES.length] as Entrance;
-  const middle = new Vector3(...shot.target).addScaledVector(up, -shot.height * (lines.length > 1 ? 0.27 : 0.3)).addScaledVector(toward, 2.2);
+  const middle = new Vector3(...shot.target).addScaledVector(up, -shot.height * (lines.length > 1 ? 0.27 : 0.3)).addScaledVector(toward, AHEAD);
   group.position.copy(middle);
   group.visible = false;
 
@@ -65,6 +70,9 @@ export function createWord(stage: StageContext, text: string, shot: Shot, varian
     else slot.from.set(slot.home.x + side * size * 1.4, slot.home.y - size * 0.9, 5);
   };
   slots.forEach(reach);
+  /* Letters come from different magazines and have different widths, so the word is measured before it is made to fit. */
+  const reachesTo = Math.max(...slots.map(({ piece, home }) => Math.abs(home.x) + piece.width * 0.55), 0.1);
+  group.scale.setScalar(Math.min(1, room / 2 / reachesTo));
   stage.scene.add(group);
 
   let gone = false;

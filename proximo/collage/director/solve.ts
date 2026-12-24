@@ -2,6 +2,7 @@ import { Vector3 } from "three";
 import type { AnswerView } from "../contract";
 import { followHero, HERO_SPOT } from "./hero";
 import type { Trail } from "./moments";
+import { freeHeight, freeWidth } from "../engine/framing";
 import { angleFor, finishShot, openness, portraitShot } from "./shots";
 import type { Show } from "./show";
 import type { Take } from "./take";
@@ -28,20 +29,25 @@ const planFor = (round: number): Plan => {
   return { side: round % 2 ? 1 : -1, size, hang: 0.34 + size * 0.22, slowness: 0.3 - size * 0.06, confetti: 2 + Math.round(size * 4), last: round >= ROUNDS };
 };
 
-/** Paper cannons left and right of the court, then one from above the board. Few, big bursts, one after the other. */
-const CANNONS: readonly Vector3[] = [
-  new Vector3(-3.1, 0.4, 2.6), new Vector3(3.1, 0.4, 2.6), new Vector3(0, 5.4, 0.6),
-  new Vector3(-2.2, 0.4, 5), new Vector3(2.2, 0.4, 5), new Vector3(0, 5.8, 1.6),
+/** Paper cannons at the edges of the picture, as shares of the open part of the window: two from below, one from above, and again. Few, big bursts, one after the other. */
+const CANNONS: readonly { x: number; y: number; falling: boolean }[] = [
+  { x: 0.04, y: 0.92, falling: false }, { x: 0.96, y: 0.92, falling: false }, { x: 0.5, y: -0.06, falling: true },
+  { x: 0.02, y: 0.7, falling: false }, { x: 0.98, y: 0.7, falling: false }, { x: 0.3, y: -0.06, falling: true },
 ];
 
+/** The paper kit may be able to take the colour out of everything but the player. */
+interface Hushing { hush?(amount: number): void }
+
 /**
- * The best four seconds of the game. The last guess flies at the mystery player and hits. One held frame. The black paper rips off, and the
- * real one stands there in colour and at full size. Knees, take-off, a long hang, the basket. The board shakes, the hall stands up, the word
- * lands letter by letter, and then nothing moves for a moment, so it can be looked at.
+ * The best four seconds of the game. The last guess flies at the mystery player and hits. One held frame, and all colour leaves the page. The
+ * black paper rips off, and the real one stands there at full size, the only colour in the picture. Knees, take-off, a long hang, the basket: the
+ * colour comes back all at once, the board shakes, the hall stands up, the word lands letter by letter. Then nothing moves for a moment, so it
+ * can be looked at.
  */
 export async function solve(show: Show, answer: AnswerView, take: Take, keep: (word: Word) => void): Promise<void> {
   const { stage, cast, world, tempo, operator, log } = show;
   const { rig } = stage;
+  const paper = stage.paper as typeof stage.paper & Hushing;
   const plan = planFor(answer.round);
   const { side, size } = plan;
   const wide = openness(rig.frame);
@@ -59,6 +65,7 @@ export async function solve(show: Show, answer: AnswerView, take: Take, keep: (w
 
   await trail.reached("hit", LENGTH.fly + 0.8);
   log.mark("impact");
+  paper.hush?.(1);
   tempo.freeze(0.12 + size * 0.03);
   rig.kick(1.1);
   rig.shake(0.55 + size * 0.15);
@@ -79,6 +86,7 @@ export async function solve(show: Show, answer: AnswerView, take: Take, keep: (w
   await finish(show, plan, trail, low);
 
   log.mark("scored");
+  stage.motions.run(0.15, (share) => paper.hush?.(1 - share), { group: "show" });
   tempo.clear();
   tempo.freeze(0.07 + size * 0.03);
   rig.kick(1.2);
@@ -128,12 +136,17 @@ async function finish(show: Show, plan: Plan, trail: Trail, low: number): Promis
 }
 
 function celebrate(show: Show, plan: Plan): void {
-  const { paper, palette } = show.stage;
+  const { paper, palette, rig } = show.stage;
+  const { frame } = rig;
   const tints = [palette.spot1, palette.spot2, palette.cream];
   show.cue("confetti", { power: 0.6 + plan.size * 0.4 });
   for (let i = 0; i < plan.confetti; i++) {
-    const at = CANNONS[i % CANNONS.length] as Vector3;
-    const falling = at.y > 2;
-    void show.wait(i * 0.09).then(() => paper.burst("confetti", at, { count: 26, power: falling ? 0.5 : 1, up: falling ? 0.2 : 1, spread: falling ? 1 : 0.55, tints }));
+    const { x, y, falling } = CANNONS[i % CANNONS.length] as (typeof CANNONS)[number];
+    void show.wait(i * 0.09).then(() => {
+      /* A little in front of the players, wherever the camera is by now. */
+      const depth = rig.screenOf(HERO_SPOT).depth - 1.6;
+      const at = rig.worldAt(frame.left + freeWidth(frame) * x, frame.top + freeHeight(frame) * y, depth, new Vector3());
+      paper.burst("confetti", at, { count: 26, power: falling ? 0.5 : 1.15, up: falling ? 0.15 : 1, spread: falling ? 1 : 0.5, tints });
+    });
   }
 }

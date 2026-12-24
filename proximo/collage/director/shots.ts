@@ -95,6 +95,15 @@ export function finishShot(frame: StageFrame, feet: Vector3, tall: number, angle
   return fitShot(chosen, angle, frame, room);
 }
 
+/**
+ * Somebody landed at half court. The camera drops in front of them and the lens opens wide: they stay as big as they were, and the hoop shoots away
+ * into the distance. The target is the figure itself, so the way there is a real dolly zoom.
+ */
+export function lonelyShot(frame: StageFrame, feet: Vector3): Shot {
+  const height = 8.4;
+  return { target: [feet.x * 0.55, feet.y + 3, feet.z], width: (height * freeWidth(frame)) / freeHeight(frame), height, pitch: 11, yaw: feet.x * -1.2, lens: 60 };
+}
+
 /** Between two pictures. Angles, sizes and places all move together, so the way between them is a straight, calm line. */
 export function mixShot(from: Shot, to: Shot, share: number): Shot {
   return {
@@ -118,16 +127,15 @@ export interface Accent {
   hold: number;
 }
 
-/**
- * Far away the lens goes wide while the figure keeps its size, so the hoop seems to run away from whoever stands at half court. Near the rim it
- * does the opposite: low, long and close. In between the camera mostly stays where it is.
- */
+/** Near the rim the camera goes low and close. In between it mostly stays where it is. At half court it has a joke of its own (`lonelyShot`). */
 export const ACCENTS: Record<Zone, Accent> = {
   target: { push: 0.9, yaw: 0, pitch: -7, lens: 0, hold: 1 },
   rim: { push: 0.85, yaw: 7, pitch: -7, lens: 0, hold: 1.05 },
   paint: { push: 0.7, yaw: 5, pitch: -4, lens: 0, hold: 0.75 },
   midrange: { push: 0.45, yaw: 3, pitch: -2, lens: 0, hold: 0.5 },
   three: { push: 0.25, yaw: 2, pitch: -1, lens: 0, hold: 0.4 },
-  deep: { push: 0.2, yaw: 1, pitch: -1, lens: 2, hold: 0.4 },
-  far: { push: 0.85, yaw: 2, pitch: -6, lens: 14, hold: 0.95 },
+  deep: { push: 0.2, yaw: 1, pitch: -1, lens: 0, hold: 0.4 },
+  far: { push: 0.3, yaw: 1, pitch: -1, lens: 0, hold: 0.4 },
 };
+/** Seconds the joke at half court is held. */
+export const LONELY_HOLD = 1;

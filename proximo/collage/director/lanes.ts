@@ -45,8 +45,10 @@ export function createLanes(hooks: Hooks): Lanes {
   };
   const letThrough = (): void => { for (const pass of gate.splice(0)) pass(open); };
 
-  const perform = async (take: Take, script: (take: Take) => Promise<void>): Promise<void> => {
+  /** `after` runs before anybody hears that it is over, so whoever answers at once finds the court as it is now. */
+  const perform = async (take: Take, script: (take: Take) => Promise<void>, after?: () => void): Promise<void> => {
     try { if (!gone) await script(take); } catch (problem) { hooks.report(problem, `the ${take.name}`); }
+    after?.();
     take.end();
     takes.delete(take);
   };
@@ -66,12 +68,13 @@ export function createLanes(hooks: Hooks): Lanes {
         running = take;
         if (name !== "reveal") open = false;
         if (opening === 0) letThrough();
-        await perform(take, script);
-        running = null;
-        if (!opensCourt) return;
-        opening -= 1;
-        open = opening === 0;
-        if (open) letThrough();
+        await perform(take, script, () => {
+          running = null;
+          if (!opensCourt) return;
+          opening -= 1;
+          open = opening === 0;
+          if (open) letThrough();
+        });
       });
       return take;
     },

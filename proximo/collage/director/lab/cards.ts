@@ -151,6 +151,10 @@ export const createCardCast = ((stage: StageContext): Cast & Telling & { hero: {
         if (card) await fly(card, new Vector3(0, 1, MYSTERY_Z + 0.2), solve.fly, 0.8);
         drop(answer.id);
         tell("hit", new Vector3(0, 1.3, MYSTERY_Z));
+        for (const other of cards.values()) {
+          const { object } = other.piece;
+          void motions.run(0.25, (share) => { object.rotation.x = (-Math.PI / 2) * share * share; }, { delay: object.position.distanceTo(spot) * 0.03 });
+        }
         await motions.wait(solve.crack + solve.rip).done;
         uncover(stage.palette.spot1, tall);
         tell("ripped", spot);

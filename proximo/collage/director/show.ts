@@ -19,6 +19,8 @@ export interface Court {
   spots: Map<string, Vector3>;
   newest: string | null;
   focus: string | null;
+  /** The joke about how far away half court is has been made in this round. */
+  teased: boolean;
 }
 
 /** Everything a script needs: the parts, the camera, the clock and the memory of the court. One object, handed to every script. */
@@ -46,7 +48,7 @@ export interface Show {
   dispose(): void;
 }
 
-const freshCourt = (): Court => ({ open: false, round: 0, best: null, spots: new Map(), newest: null, focus: null });
+const freshCourt = (): Court => ({ open: false, round: 0, best: null, spots: new Map(), newest: null, focus: null, teased: false });
 /** Where exactly somebody stands is the cast's business and comes with the slap. How far away is enough until then. */
 export const roughSpot = (guess: GuessView): Vector3 => new Vector3(0, 0, MYSTERY_Z + rankDistance(guess.rank, guess.zone));
 
@@ -55,6 +57,7 @@ export function remember(court: Court, round: RoundView): void {
   court.round = round.index;
   court.spots.clear();
   [court.focus, court.newest, court.best] = [null, null, null];
+  court.teased = round.guesses.length > 0;
   for (const guess of round.guesses) {
     court.spots.set(guess.id, roughSpot(guess));
     court.newest = guess.id;

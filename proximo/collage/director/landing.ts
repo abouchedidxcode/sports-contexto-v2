@@ -1,7 +1,7 @@
 import type { Vector3 } from "three";
 import type { Zone } from "@/lib/shared/types";
 import type { CrowdMood, Cue, GuessView, PickView } from "../contract";
-import { ACCENTS, landingShot, mixShot, scaleShot } from "./shots";
+import { ACCENTS, landingShot, lonelyShot, LONELY_HOLD, mixShot, scaleShot } from "./shots";
 import { roughSpot, type Show } from "./show";
 import type { Take } from "./take";
 import { IMPACT, LAST_TENTH, LOUDNESS, NOT_BEST, TIMING } from "./timing";
@@ -47,15 +47,23 @@ export function createLandings(show: Show): Landings {
   /** The camera breathes in while the scissors run, so the push that follows has something to push from. */
   const windUp = (): void => operator.aim(() => scaleShot(show.playing(), 1.025), 4);
 
-  const follow = (guess: GuessView): void => {
-    const { push, yaw, pitch, lens } = ACCENTS[guess.zone];
-    const share = push * (guess.best ? 1 : 0.35);
-    if (stage.calm || share < 0.1) { show.home(5); return; }
-    operator.aim(() => {
-      const feet = court.spots.get(guess.id) ?? roughSpot(guess);
-      return mixShot(show.playing(), landingShot(rig.frame, feet, { yaw: yaw * Math.max(-1, Math.min(1, feet.x / 1.5)), pitch, lens }), share);
-    }, 6.5);
+  /** Turns the camera to where this guess is going to land. Returns how long it should stay there. */
+  const follow = (guess: GuessView): number => {
+    const { zone, best } = guess;
+    const { push, yaw, pitch, lens, hold } = ACCENTS[zone];
+    const feet = (): Vector3 => court.spots.get(guess.id) ?? roughSpot(guess);
+    const share = push * (best ? 1 : 0.35);
+    if (stage.calm || (share < 0.1 && !lonely(guess))) { show.home(5); return hold; }
+    if (lonely(guess)) {
+      court.teased = true;
+      operator.aim(() => lonelyShot(rig.frame, feet()), 6);
+      return LONELY_HOLD;
+    }
+    operator.aim(() => mixShot(show.playing(), landingShot(rig.frame, feet(), { yaw: yaw * Math.max(-1, Math.min(1, feet().x / 1.5)), pitch, lens }), share), 6.5);
+    return best ? hold : hold * 0.6;
   };
+  /** Funny once a round, and only when nothing else is going on. */
+  const lonely = ({ zone, best }: GuessView): boolean => zone === "far" && best && !court.teased && air === 1 && !tempo.rushing && !rig.frame.keyboard;
 
   const answer = (guess: GuessView): void => {
     const { zone, best } = guess;
@@ -74,7 +82,6 @@ export function createLandings(show: Show): Landings {
     if (hall.cue) show.cue(hall.cue, { power: hall.power * scale });
     world.crowd(!best && hall.mood === "jump" ? "lean" : hall.mood, hall.power * scale);
     if (best) { world.reach(zone); show.cue("best", { power: 0.35 + LOUDNESS[zone] * 0.65 }); }
-    if (zone === "far" && best && !tempo.rushing) LONELY_BALL.forEach((delay, i) => show.cue("ball.bounce", { delay, power: 0.34 - i * 0.055, pan: 0.5 }));
     operator.refresh();
   };
 
@@ -102,14 +109,17 @@ export function createLandings(show: Show): Landings {
         if (early > 0) await show.wait(early);
         cutAt.delete(guess.id);
         const beats = cast.land(guess);
-        court.spots.set(guess.id, roughSpot(guess));
-        if (mine === turn) { court.newest = guess.id; follow(guess); }
+        /* The camera has to know where it will be before it gets there, or the newest guess lands outside the picture. */
+        court.spots.set(guess.id, cast.flight?.to.clone() ?? roughSpot(guess));
+        if (mine === turn) court.newest = guess.id;
+        const joke = lonely(guess);
+        const hold = mine === turn ? follow(guess) : 0;
         await show.within(beats.shown, TIMING.flight[guess.zone] + 0.5);
         take.show();
         answer(guess);
+        if (joke) LONELY_BALL.forEach((delay, i) => show.cue("ball.bounce", { delay, power: 0.34 - i * 0.055, pan: 0.5 }));
         down();
-        const { hold } = ACCENTS[guess.zone];
-        await Promise.all([show.within(beats.done, TIMING.settle + 1), show.wait(guess.best ? hold : hold * 0.6)]);
+        await Promise.all([show.within(beats.done, TIMING.settle + 1), show.wait(hold)]);
         if (guess.zone === "far" && mine === turn) world.crowd("murmur", 0.4);
       } finally {
         down();
