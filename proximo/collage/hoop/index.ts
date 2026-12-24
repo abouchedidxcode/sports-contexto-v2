@@ -169,6 +169,7 @@ export const createHoop: CreateHoop = (stage: StageContext): Hoop => {
     wavePower = Math.max(0, wavePower - seconds * 0.02);
     writeNet();
   };
+  writeNet();
 
   const dress = (palette: Palette, round: number): void => {
     const wear = Math.min(1, Math.max(0, (round - 1) / 6));
