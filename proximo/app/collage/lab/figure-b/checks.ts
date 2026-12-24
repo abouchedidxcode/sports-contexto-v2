@@ -30,7 +30,7 @@ interface Result { pixelsByGarment:Record<string,number>; identicalBytes:number;
 
 /** Exercise actual MRT textures in the browser, including a solver that reuses its rig. */
 export async function checks(renderer:WebGLRenderer,factory:FigureFactory):Promise<Result>{
-  const moves=createMoves(), {look,paint}=model(2);
+  const moves=createMoves(), {look,paint}=await model("michael-jordan");
   const bones=moves.bonesFor(look), dunk=moves.move("dunk");
   const rig=dunk.pose(14,bones);
   const figures=(["small","court","hero"] as const).map(detail=>factory.figure(look,bones,paint,detail));

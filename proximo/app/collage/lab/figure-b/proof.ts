@@ -15,7 +15,7 @@ export function extent(pic:FigurePicture,rig:Rig,head:Head|null):Extent {
     x0:Math.min(left,x-w,ball?ball.at[0]-.25:Infinity),
     x1:Math.max(left+pic.width,x+w,ball?ball.at[0]+.25:-Infinity),
     y0:Math.min(bottom,ball?ball.at[1]-.25:Infinity),
-    y1:Math.max(bottom+pic.height,y+(head?head.height*head.pin[1]-Math.min(head.reach,rig.bones.neck*.37):0),ball?ball.at[1]+.25:-Infinity),
+    y1:Math.max(bottom+pic.height,y+(head?head.height*head.pin[1]-head.reach:0),ball?ball.at[1]+.25:-Infinity),
   };
 }
 
@@ -64,7 +64,7 @@ export class Proof {
       print:{photo:head.photo,ink:head.ink,news:Number(news),slip:0}}):null;
     if(face&&head){
       const {neck}=pic.anchors;
-      const overlap=Math.min(head.reach,rig.bones.neck*.37);
+      const overlap=head.reach;
       face.object.position.set((neck.at[0]-pic.origin[0])*pic.width-Math.sin(neck.angle)*overlap,
         (pic.origin[1]-neck.at[1])*pic.height-Math.cos(neck.angle)*overlap,.04);
       face.object.rotation.z=head.tilt-neck.angle;

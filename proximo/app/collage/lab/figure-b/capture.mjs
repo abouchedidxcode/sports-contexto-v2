@@ -11,11 +11,12 @@ const lab=await build({
   entryPoints:["app/collage/lab/figure-b/sheets.ts"],bundle:true,write:false,
   format:"iife",globalName:"proofs",define:{"process.env.NODE_ENV":'"production"'},
 });
-const all=["lineup-news","lineup-colour","poses","periods","strip","phone","close","cost"];
+const portraits=["kareem-abdul-jabbar","bob-mcadoo","michael-jordan","vince-carter","tracy-mcgrady","dikembe-mutombo","yao-ming"];
+const all=["seven","seven-news","action","strip","phone","cost"];
 const contest=names.includes("all");
 const folder=contest?"../../captures/figure-contest/b":"../../captures/figure-b";
 try {
-  for(const name of contest?all:names.length?names:["first"]){
+  for(const name of contest?all:names.length?names:["seven"]){
     const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:3});
     const errors=[];
     page.on("console",event=>{if(event.type()==="error") errors.push(event.text());});
@@ -23,6 +24,7 @@ try {
     try {
       const url="http://localhost:3310/collage/lab/figure-b?sheet="+name;
       await page.route(url,route=>route.fulfill({status:200,contentType:"text/html",body:"<!doctype html><canvas></canvas>"}));
+      await page.route("**/collage/looks.json",route=>route.fulfill({path:"public/collage/looks.json",contentType:"application/json"}));
       await page.route("**/collage/faces/**",async route=>{
         const path=new URL(route.request().url()).pathname;
         const bytes=await readFile("public"+path).catch(()=>null);
@@ -30,10 +32,11 @@ try {
       });
       await page.goto(url);
       await page.addScriptTag({content:lab.outputFiles[0].text});
-      await page.evaluate(key=>window.proofs.sheet(document.querySelector("canvas"),key),name);
+      const ids=name==="strip"?["vince-carter"]:portraits;
+      await page.evaluate(({name,ids})=>window.proofs.sheet(document.querySelector("canvas"),name,ids),{name,ids});
       const canvas=page.locator('canvas[data-ready="yes"]');
       await canvas.waitFor({timeout:45000});
-      process.stdout.write(name+" photos "+await canvas.getAttribute("data-photos")+"\n");
+      process.stdout.write(name+" "+await canvas.getAttribute("data-scale")+" photos "+await canvas.getAttribute("data-photos")+"\n");
       if(name==="checks"){
         process.stdout.write(await canvas.getAttribute("data-checks")+"\n");
       }else if(name==="cost"){

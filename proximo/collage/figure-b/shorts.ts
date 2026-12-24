@@ -46,14 +46,15 @@ export function shorts(mesh:Loft,rig:Rig,cut:Cut,g:Girth):void {
     const tight=clamp((radius-widthLimit+.023)/radius);
     const pressed=clamp((.61-length)*3.5);
     mesh.begin(40,side==="L"?Surface.Shorts:Surface.FarShorts,s);
-    for(let i=0;i<=30;i++){
-      const t=Math.min(1,i/28);
+    const rows=mesh.detail==="hero"?28:mesh.detail==="court"?22:18;
+    for(let i=0;i<=rows+2;i++){
+      const t=Math.min(1,i/rows);
       const open=clamp((t-.14+.131*sidePull)*1.52);
       const free=open*open*(3-2*open);
       const low=1-free;
-      const cutback=i===29?.975:i===30?.927:1;
+      const cutback=i===rows+1?.975:i===rows+2?.927:1;
       const belly=hump((t-.36)*2.37);
-      const hemRoll=hump((t-.971)*39);
+      const hemRoll=hump((t-1)*19);
       const w=radius*(.965+.043*t+.034*hemRoll)*cutback;
       const d=w*(1.032-.054*t+.059*pressed);
       const centre=waistband.clone().lerp(hem,t);
@@ -62,7 +63,7 @@ export function shorts(mesh:Loft,rig:Rig,cut:Cut,g:Girth):void {
       const curved=hip.clone().sub(waistband.clone().lerp(hem,position));
       centre.addScaledVector(curved,Math.min(1,t/position,(1-t)/(1-position))*free*.9);
       const offset=centre.clone().sub(waistband);
-      mesh.ring(centre,pelvis,w,d,i>28?1+.028*(i-28):t,(x,z,a,p):void=>{
+      mesh.ring(centre,pelvis,w,d,i>rows?1+.028*(i-rows):t,(x,z,a,p):void=>{
         const u=x*s;
         const inner=Math.min(0,u);
         const seam=clamp(-inner*1.17);
@@ -79,7 +80,7 @@ export function shorts(mesh:Loft,rig:Rig,cut:Cut,g:Girth):void {
         const crotch=low*seam*hump((t-.441)*2.43)*(.018+t*.016);
         const ventRise=vent*hump((a-s*1.57)*2.92);
         const flareY=t*t*(ventRise-.049*inner+.038*Math.sin(a*3+.489*s)+.052*u*lift+sag*(.45+.65*u));
-        const lengthOffset=(i===30?.025:0)-flareY;
+        const lengthOffset=(i===rows+2?.025:0)-flareY;
         const flatten=tight*clamp(angle)*seam;
         point.copy(thigh.x).multiplyScalar(x*(w*(1.-flatten)+folds)).addScaledVector(thigh.z,z*(d+folds))
           .addScaledVector(thigh.y,lengthOffset*bones.thigh*length);

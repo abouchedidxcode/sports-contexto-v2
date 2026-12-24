@@ -63,7 +63,7 @@ void main(){
   float area=0., line=0., applique=0.;
   int period=int(wear.x);
   bool vintage=period<2;
-  if(part==1&&t>=-.06){
+  if(part==1&&t>=0.){
     float collar=length(vec2(a,t*(vintage?2.72:2.3)));
     if(period==4) collar=.58*collar+.42*(side+2.42*t);
     float arm=abs(side-1.57)+t*t*3.51-.08;
@@ -164,7 +164,7 @@ void main(){
   // reaches down over the collar while the left clavicle catches the key.
   float jaw=0.;
   if(part==1){
-    float ellipse=length(vec2((a-.096)*1.65,(t+.103-.073*a)*4.62));
+    float ellipse=length(vec2((a-.132)*1.37,(t+.17-.193*a)*4.05));
     jaw=(1.-smoothstep(.724,1.02,ellipse))*.752;
   }
   float shade=1.-smoothstep(-.426,.96,l);
@@ -178,7 +178,11 @@ void main(){
   // Bright planes of skin and small rims on the folded jersey catch a
   // second, lighter spot tint. No view-dependent or glossy component.
   float sun=smoothstep(.545,.895,l)*(1.-occluded)*(1.-jaw);
-  if(area==0.) colour=mix(colour,bone,sun*.155);
+  if(area==0.){
+    float relief=smoothstep(.069,.95,l)*(1.-occluded*.79)*(1.-jaw);
+    colour=mix(colour,bone,relief*.245);
+    shade*=.89;
+  }
   if(area==.2||area==.4) colour=mix(colour,bone,.157*sun*(1.-applique));
   shade*=1.-applique*.76;
   // Fine tooth on the middle values of the negative. The dots are entirely
@@ -187,7 +191,7 @@ void main(){
   grain+=dot(grain,grain.yzx+33.33);
   float speck=fract((grain.x+grain.y)*grain.z)-.5;
   shade=clamp(shade+.135*speck,0.,1.);
-  line=max(line,smoothstep(.764,.958,shade)*.88);
+  line=max(line,smoothstep(.704,.965,shade)*.88);
   flats=vec4(colour,float(area==0.));
   photo=vec4(line,shade,area,1.);
 }`;

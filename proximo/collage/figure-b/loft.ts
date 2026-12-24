@@ -40,6 +40,7 @@ export class Loft {
   readonly data = new Float32Array(24000 * stride);
   private readonly stream = new InterleavedBuffer(this.data, stride).setUsage(DynamicDrawUsage);
   private readonly triangles = new Uint16BufferAttribute(144000, 1).setUsage(DynamicDrawUsage);
+  detail:"hero"|"court"|"small"="hero";
   tension = 0;
   readonly drape=[0,0];
   count = 0;
@@ -70,7 +71,11 @@ export class Loft {
 
   begin(sides: number, kind: Surface, orientation=1): void {
     this.direction=orientation;
-    this.n = sides;
+    // The last is indexed by shoe pattern stations. All other rings can shed
+    // subdivisions as they recede without changing the muscle profiles.
+    const fewer=this.detail==="small";
+    this.n=this.detail==="hero"||kind===Surface.Shoe?sides:
+      sides<=9?(fewer?5:6):Math.max(8,Math.round(sides*(fewer?.125:.188))*4);
     this.kind = kind;
     this.start = this.count;
   }

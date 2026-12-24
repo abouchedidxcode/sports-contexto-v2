@@ -1,4 +1,4 @@
-import type { Look, Rig } from "../contract/figure";
+import type { Bones, Look, Rig } from "../contract/figure";
 import type { Girth } from "../moves/bones";
 import { clamp, frame, hump, Loft, mix, rotate, Surface, v } from "./loft";
 
@@ -10,10 +10,16 @@ export function pleat(distance:number,width:number):number {
 
 /** The neck, trapezius and the jersey share rings. The neck and arm openings are dye masks
  * on this continuous surface so the fabric can move up with one raised shoulder. */
+export function neckRadius(bones:Bones):number {
+  // The photo extends below the chin. Keep a broad seat behind the jaw,
+  // including on long, light bodies with a much smaller physical neck.
+  return bones.head*(.228+.049*bones.mass);
+}
+
 export function jersey(mesh:Loft,rig:Rig,look:Look,g:Girth):void {
   const { at, bones, turn }=rig;
   const top=v(at.neck), waist=v(at.waist), chest=v(at.chest), chin=v(at.head);
-  const span=bones.shoulders;
+  const span=bones.shoulders, neck=neckRadius(bones);
   const high=rotate(turn.chest,0,0,1), low=rotate(turn.hips,0,0,1);
 
   const neckAxes=frame(chin,top,high);
@@ -33,14 +39,15 @@ export function jersey(mesh:Loft,rig:Rig,look:Look,g:Girth):void {
   const mid=bones.chest/(bones.chest+bones.spine);
   const bulge=chest.clone().sub(top.clone().lerp(waist,mid));
   mesh.begin(48,Surface.Shirt);
-  for(const [t,w,d] of [[1.03,.01,.01],[1,.91,.93],[.62,.92,.97],[.26,1,1],[.19,1.1,1.07]] as const){
+  for(const [t,w,d] of [[1.03,.01,.01],[1,1.01,.94],[.68,1,.95],[.43,.9,1],[.19,.97,1.07]] as const){
     const start=top.clone().lerp(chin,t);
-    mesh.ring(start,neckAxes,g.neck*w,g.neck*d,-t*.32,(_x,z,a,p):void=>{
+    mesh.ring(start,neckAxes,neck*w,g.neck*d,-t*.32,(_x,z,a,p):void=>{
       p.z+=g.neck*.105*hump((Math.abs(a)-.46-t*.63)*3)*z;
     });
   }
-  for(let i=0;i<=40;i++){
-    const t=i/40;
+  const rows=mesh.detail==="hero"?40:mesh.detail==="court"?32:24;
+  for(let i=0;i<=rows;i++){
+    const t=i/rows;
     const yAxis=frame(top,waist,high.clone().lerp(low,t*t));
     const centre=top.clone().lerp(waist,t).addScaledVector(bulge,hump((t-mid)*1.8));
     const chestVolume=hump((t-.31)*1.91);
@@ -49,9 +56,10 @@ export function jersey(mesh:Loft,rig:Rig,look:Look,g:Girth):void {
     const volume=1+.048*loose;
     let w=mix(g.chestWide,g.waistWide,taper)*volume*(1-.064*(1-loose)*hump((t-.16)*3.65))+.011*chestVolume+(.011+.012*loose)*bunch;
     let d=(mix(g.chestDeep,g.waistDeep,taper)*volume+.014*chestVolume+(.009+.011*loose)*bunch);
-    if(i<5){
-      w*=([.56,.81,.933,.986,1] as const)[i]!;
-      d*=([.702,.794,.862,.93,.974] as const)[i]!;
+    const neckRow=Math.round(t*40);
+    if(neckRow<5){
+      w*=([.61,.81,.933,.986,1] as const)[neckRow]!;
+      d*=([.702,.794,.862,.93,.974] as const)[neckRow]!;
     }
     mesh.ring(centre,yAxis,w,d,t,(x,z,a,p):void=>{
       const lateral=Math.abs(x);

@@ -1,90 +1,99 @@
 import { createFigureFactory } from "@/collage/figure-b";
 import { createMoves } from "@/collage/moves";
-import type { Cut, Look, MoveName, Rig } from "@/collage/contract/figure";
+import type { Bones, MoveName, Rig } from "@/collage/contract/figure";
 import { Proof, extent } from "./proof";
-import { viewpoint } from "./angle";
 import { model } from "./models";
-import { checks } from "./checks";
 import { benchmark } from "./bench";
+import { checks } from "./checks";
+import { portrait } from "./portrait";
+import { viewpoint } from "./angle";
 
 const sizes:Record<string,readonly [number,number]>={
-  "lineup-news":[2800,1300],"lineup-colour":[2800,1300],poses:[2800,1800],periods:[2800,1000],
-  views:[2100,1350],dunks:[2100,1350],film:[2100,1350],strip:[3200,700],phone:[1170,2532],close:[1600,1600],cost:[32,32],
+  seven:[2800,1400],"seven-news":[2800,1400],action:[2800,1800],
+  strip:[3200,700],phone:[1170,2532],single:[1300,1550],checks:[32,32],cost:[32,32],
 };
-const poses:readonly [number,MoveName,number][]=[
-  [7,"dribble",3],[3,"jumper",9],[1,"layup",10],[2,"dunk",17],
-  [4,"slam",10],[8,"block",8],[9,"stance",2],[5,"shrug",6],
-];
-const cuts:Cut[]=["belted","short","loose","baggy","slim"];
 const moves=createMoves();
-const dunkFrames=[0,3,5,7,9,11,12,14,17,19,20,23,25,28,30,35];
-const columns=[171,499,843,1231,1661,2127,2562];
+const choices:Partial<Record<MoveName,readonly [step:number,yaw:number]>>={
+  dunk:[17,-49],hook:[10,-26],jumper:[9,-32],windmill:[15,-26],tomahawk:[14,-37],block:[8,24],slam:[10,-21],
+};
+const frames=[0,3,5,7,9,11,12,14,17,19,20,23,25,28,30,35];
 
-function poseFor(look:Look,name:MoveName,step:number):Rig{
-  const bones=moves.bonesFor(look);
-  const move=moves.move(name,{hand:look.hand,seed:.43});
-  return move.pose(step,bones);
+function action(name:MoveName,bones:Bones,strip:number|null):{rig:Rig;rise:number}{
+  const [step,angle]=choices[name]??[0,0];
+  const move=moves.move(name,{seed:.43});
+  const at=strip===null?step:frames[strip]!;
+  return {rig:viewpoint(move.pose(at,bones),angle),rise:move.travel(at,bones)[1]};
 }
 
-export async function sheet(canvas:HTMLCanvasElement,name:string):Promise<void> {
+/** The example order lives only in the local Node capture script.
+ * The development route defaults to a single portrait of a named player. */
+export async function sheet(canvas:HTMLCanvasElement,name:string,ids:readonly string[]):Promise<void> {
   const proof=new Proof();
   const factory=createFigureFactory({renderer:proof.renderer,quality:"high",random:()=>.5});
   const ctx=canvas.getContext("2d")!;
-  const lineup=name.startsWith("lineup");
-  [canvas.width,canvas.height]=sizes[name]??[1600,1600];
+  [canvas.width,canvas.height]=sizes[name]??sizes.single!;
   ctx.fillStyle="#1b1917";
   ctx.fillRect(0,0,canvas.width,canvas.height);
-  const news=name==="lineup-news"||name==="phone"||name==="close"||name==="first";
-  await factory.ready;
-  if(name==="checks"){
-    canvas.dataset.checks=JSON.stringify(await checks(proof.renderer,factory));
-  }else if(name==="cost"){
-    const {look,paint}=model(2);
-    const source=Array.from({length:36},(_,i)=>poseFor(look,"dunk",i));
-    const results=benchmark(proof.renderer,factory,look,paint,source);
-    canvas.dataset.cost=JSON.stringify(results);
-  }else{
-    const film=name==="film"||name==="dunks"||name==="views";
-    const total=film?12:lineup?7:name==="periods"?5:name==="poses"||name==="phone"?8:name==="strip"?16:1;
-    const seen:string[]=[];
-    for(let i=0;i<total;i++){
-      const [player,action,step]=poses[i%8]!;
-      const {look,paint}=model(film?(name==="film"?4:2):lineup?i:total===8?player:2);
-      const head=await proof.heads.take(look.id);
-      paint.skin=head.skin;
-      if(head.photo) seen.push(look.id);
-      const photo=name==="lineup-news"||name==="periods"||name==="first"?null:head;
-      if(name==="periods"){
-        look.cut=cuts[i]!;
-        look.gear=i===1?["longSocks"]:i===4?["legSleeves"]:[];
+  try{
+    await factory.ready;
+    if(name==="checks"){
+      canvas.dataset.checks=JSON.stringify(await checks(proof.renderer,factory));
+    }else if(name==="cost"){
+      const {look,paint}=await model("michael-jordan");
+      const bones=moves.bonesFor(look);
+      const move=moves.move("dunk",{seed:.43});
+      const source=Array.from({length:move.steps},(_,i)=>move.pose(i,bones));
+      canvas.dataset.cost=JSON.stringify(benchmark(proof.renderer,factory,look,paint,source));
+    }else{
+      const strip=name==="strip", phone=name==="phone", line=name.startsWith("seven");
+      const news=name==="seven-news"||phone;
+      const total=strip?16:ids.length;
+      const seen:string[]=[];
+      const studies=await Promise.all(Array.from({length:total},async(_,i)=>{
+        const id=ids[strip?0:i]!;
+        const [{look,paint,costume},head]=await Promise.all([model(id),proof.heads.take(id)]);
+        if(head.photo) seen.push(id);
+        paint.skin=head.skin;
+        const bones=moves.bonesFor(look);
+        const {rig,rise}=strip||name==="action"?action(costume.finish,bones,strip?i:null):{rig:portrait(i,bones),rise:0};
+        const figure=factory.figure(look,bones,paint,strip||phone?"court":"hero");
+        const picture=figure.print(rig);
+        const box=extent(picture,rig,head);
+        return {id,head,rig,rise,figure,picture,box};
+      }));
+      const sum=studies.reduce((w,s)=>w+s.box.x1-s.box.x0,0);
+      const top=Math.max(...studies.map(s=>s.box.y1+s.rise));
+      const span=canvas.width;
+      const common=Math.min((span-36)/sum,(canvas.height-87)/top);
+      let start=(span-sum*common)/2;
+      for(const [i,{box,head,rig,figure,picture,id,rise}] of studies.entries()){
+        const {x0,x1,y0,y1}=box;
+        const count=phone?2:name==="action"?4:1;
+        const rows=phone?4:name==="action"?2:1;
+        const cell=span/count, height=canvas.height/rows;
+        const fit=Math.min((cell-18)/(x1-x0),(height-42)/(y1-y0));
+        let scale=phone?Math.min(171,fit):fit;
+        let x=(i%count+.5)*cell-(x0+x1)*scale*.5;
+        let y=(Math.floor(i/count)+.5)*height+(y1+y0)*scale*.5;
+        if(i>=4&&name==="action") x+=cell/2;
+        if(i===6&&phone) x+=cell/2;
+        if(line||strip){
+          scale=common;
+          x=start-x0*scale;
+          y=(canvas.height+top*scale)*.5-rise*scale;
+          start+=(x1-x0)*scale;
+        }
+        const mono=head.grey||id==="bob-mcadoo";
+        proof.draw(ctx,picture,rig,head,x,y,scale,news||mono);
+        proof.heads.drop(id);
+        figure.dispose();
       }
-      const strip=name==="strip";
-      const raw=name==="views"?poseFor(look,"dunk",17):film?(name==="dunks"?poseFor(look,"dunk",10+i):poseFor(look,"slam",7+i)):total===8?poseFor(look,action,step):strip?poseFor(look,"dunk",dunkFrames[i]!)
-        :total===1?poseFor(look,"stance",4):poseFor(look,"stand",i%2===0?0:26);
-      const angle=lineup?[18,-22,14,-13,21,-17,-19][i]!:name==="views"?-66+i*12:
-        total===8?[17,-28,-24,-47,-23,21,-17,15][i]!:name==="periods"?-16:strip?-31:total===1?-18:0;
-      const pose=viewpoint(raw,angle);
-      const figure=factory.figure(look,pose.bones,paint,strip||name==="phone"?"court":"hero");
-      const pic=figure.print(pose);
-      const {x0,x1,y0,y1}=extent(pic,pose,photo);
-      const phone=name==="phone";
-      const cols=film?6:phone?2:name==="poses"?4:name==="periods"?5:strip?16:1;
-      const rows=film?2:phone?4:name==="poses"?2:1;
-      const w=canvas.width/cols, h=canvas.height/rows;
-      const fit=Math.min((w-16)/(x1-x0),(h-30)/(y1-y0));
-      const scale=lineup?304:name==="periods"?451:phone?Math.min(fit,(290+29*i)/(y1-y0)):strip?Math.min(104,fit):fit;
-      let x=(i%cols+.5)*w-(x0+x1)*scale/2;
-      let y=(Math.floor(i/cols)+.5)*h+(y0+y1)*scale/2;
-      if(lineup){x=columns[i]!;y=news?1031:1138;}
-      if(name==="periods") y=898;
-      if(strip) y=563-scale*moves.move("dunk",{seed:.43}).travel(dunkFrames[i]!,pose.bones)[1];
-      proof.draw(ctx,pic,pose,photo,x,y,scale,news);
-      proof.heads.drop(look.id);
-      figure.dispose();
+      canvas.dataset.photos=seen.join(",");
+      canvas.dataset.scale=String(common);
     }
-    canvas.dataset.photos=seen.join(",");
+  }finally{
+    factory.dispose();
+    proof.dispose();
   }
-  factory.dispose();
-  proof.dispose();
   canvas.dataset.ready="yes";
 }

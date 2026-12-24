@@ -7,6 +7,7 @@ import { Loft } from "./loft";
 import type { Point } from "../contract/paper";
 
 const moves=createMoves(), model=new Loft(), scissors=new Scissors();
+model.detail=process.argv[2]==="small"?"small":process.argv[2]==="court"?"court":"hero";
 const fixtures:Look[]=[
   {id:"short",height:160,weight:61.7,cut:"loose",gear:["wristbands"],hand:"R",style:"handler",source:"typical"},
   {id:"tall",height:231,weight:90.7,cut:"short",gear:["longSocks"],hand:"L",style:"tower",source:"typical"},
@@ -57,5 +58,5 @@ for(const look of fixtures) for(const name of MOVE_NAMES){
   corners=Math.max(corners,maxCorners);
   escaped.push(...misses);
 }
-process.stdout.write(JSON.stringify({poses:count,corners,misses:escaped.length,sample:escaped.slice(0,6)})+"\n");
+process.stdout.write(JSON.stringify({detail:model.detail,poses:count,corners,misses:escaped.length,sample:escaped.slice(0,6)})+"\n");
 if(escaped.length) process.exitCode=1;

@@ -28,6 +28,7 @@ function digit(mesh:Loft,base:Vector3,dir:Vector3,palm:Vector3,bends:number[],le
   let last=0, prev=0;
   mesh.begin(9,Surface.Finger);
   for(const [t,r] of fingerProfile){
+    if(mesh.detail!=="hero"&&(t===.25||t===.713||t===.86)) continue;
     const index=t<.47?0:t<.768?1:2;
     const curl=bends[index]!;
     const a=t===.486||t===.769 ? (prev+curl)/2 : curl;

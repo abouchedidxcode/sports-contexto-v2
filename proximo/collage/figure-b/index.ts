@@ -4,7 +4,7 @@ import {
 import type { CreateFigureFactory, Figure, FigurePicture, Paint, Rig, Vec3 } from "../contract/figure";
 import type { Point } from "../contract/paper";
 import { borderFor, boxFor, Scissors, type Box } from "./cut";
-import { girthOf } from "../moves/bones";
+import { neckRadius } from "./jersey";
 import { copyRig, openRig, type OpenRig } from "../moves/rig";
 import { body } from "./body";
 import { eras } from "./gear";
@@ -19,7 +19,7 @@ function anchors(rig: Rig, box: Box): FigurePicture["anchors"] {
       angle: Math.atan2(point[0]-base[0],point[1]-base[1]), size:size/box.height };
   }
   return {
-    neck: pin(at.head,at.neck,girthOf(bones).neck*2),
+    neck: pin(at.head,at.neck,neckRadius(bones)*2),
     chest: pin(at.chest,at.waist,bones.shoulders),
     handL: pin(at.wristL,at.elbowL,bones.hand), handR: pin(at.wristR,at.elbowR,bones.hand),
     footL: pin(at.ankleL,at.kneeL,bones.foot), footR: pin(at.ankleR,at.kneeR,bones.foot),
@@ -100,6 +100,7 @@ export const createFigureFactory: CreateFigureFactory = ({renderer}) => {
       const figure: Figure = {
         look,bones,
         print(rig): FigurePicture {
+          loft.detail=detail;
           body(loft,rig,look);
           wear.set(eras[look.cut],Number(look.gear.includes("legSleeves")),Number(look.gear.includes("kneePads")),Number(look.gear.includes("undershirt")));
           const border=borderFor(bones.body+bones.head);
