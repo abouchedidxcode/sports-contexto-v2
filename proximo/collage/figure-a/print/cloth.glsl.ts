@@ -132,7 +132,9 @@ void main() {
   float seam = outside * 0.78 * uChestSize.w;
   float left = leg - vSpot.x;
   if (uLegs.z > 0.0) left -= uLegs.z * exp(-pow(outside / 0.07, 2.0));
-  if (uBelt.w - dot(vPlace, uBelt.xyz) < -0.034 * uChestSize.w) discard;
+  /* A lifted thigh may be higher than the belt, so only the cloth near the waist is cut off there. */
+  float waist = uBelt.w - dot(vPlace, uBelt.xyz); bool high = vNote.y < 0.2;
+  if (high && waist < -0.034 * uChestSize.w) discard;
   bool lining = vNote.y > 1.02 || inside || left < 0.0;
   if (left < -0.001 && uLegs.z > 0.0 && vNote.y <= 1.0) discard;
   if (lining && vNote.y > 1.0) { leave(uJersey * 0.4, 0.0, -n, SHORTS, 0.0, vPlace.z, 0.0, 1.0); return; }
@@ -146,11 +148,10 @@ void main() {
   ink = max(ink, stroke(left - uTrims.y * 1.35, line * 0.38, pixel));
   if (uHull.x <= 0.0) ink = max(ink, 1.0 - smoothstep(line * 0.45, line * 0.45 + pixel, left));
   crease(n, ink, vPlace, uFolds.x, uFolds.y, line, pixel);
-  float waist = uBelt.w - dot(vPlace, uBelt.xyz);
-  if (waist < uTrims.w) {
+  if (high && waist < uTrims.w) {
     colour = uLegs.w > 0.5 ? uTrim : uJersey;
     ink = max(stroke(waist - uTrims.w, line * 0.7, pixel), 0.0);
-  } else {
+  } else if (high) {
     float gather = noise(vec2(vSpot.z * 58.0, 1.7));
     float reach = (0.012 + 0.045 * gather * gather) * uChestSize.w;
     float tick = smoothstep(0.72, 0.9, noise(vec2(vSpot.z * 74.0, 9.1)));

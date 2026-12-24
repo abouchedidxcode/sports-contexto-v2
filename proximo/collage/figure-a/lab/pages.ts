@@ -12,8 +12,6 @@ import { Sheet } from "./sheet";
 interface Drawn { guest: Guest; rig: Rig; travel: Vec3; picture: FigurePicture; figure: PrintedFigure; low: Float32Array; high: Float32Array }
 const SIZES: Record<Detail, Size> = { hero: [1024, 1280, 1.5], court: [512, 640, 1.75], small: [224, 280, 2] };
 const BINS = 90; const BIN = 0.06;
-/** Cream borders may lie on each other by this much, metres. */
-const TOUCH = 0.13;
 
 /** Prints somebody and measures how far cut-out and head reach to both sides of the feet, slice by slice, in metres. */
 function draw(printer: Printer, bench: Bench, guest: Guest, rig: Rig, travel: Vec3, detail: Detail): Drawn {
@@ -34,13 +32,13 @@ function draw(printer: Printer, bench: Bench, guest: Guest, rig: Rig, travel: Ve
   return { guest, rig, travel, picture, figure, low, high };
 }
 
-/** Pushes people together until their cut-outs touch, makes everybody as large as the page allows and shares what is left as gaps. */
-function row(page: Sheet, people: readonly Drawn[], most: number, floor: number, news: number, heads: boolean): void {
+/** Pushes people together until their cut-outs lie on each other by `touch` metres, makes everybody as large as the page allows and shares what is left as gaps. */
+function row(page: Sheet, people: readonly Drawn[], most: number, floor: number, news: number, heads: boolean, touch = 0.13): void {
   const places = [0];
   for (let i = 1; i < people.length; i++) {
     const a = people[i - 1] as Drawn; const b = people[i] as Drawn; let apart = -9;
     for (let bin = 0; bin < BINS; bin++) for (let near = Math.max(0, bin - 1); near <= Math.min(BINS - 1, bin + 1); near++) if ((a.high[bin] as number) > -9 && (b.low[near] as number) < 9) apart = Math.max(apart, (a.high[bin] as number) - (b.low[near] as number));
-    places.push((places[i - 1] as number) + apart - TOUCH);
+    places.push((places[i - 1] as number) + apart - touch);
   }
   const first = Math.min(...(people[0] as Drawn).low); const last = (places[places.length - 1] as number) + Math.max(...(people[people.length - 1] as Drawn).high);
   let top = 0;
@@ -77,13 +75,13 @@ export async function action(renderer: WebGLRenderer, wide: number, tall: number
   const guests = await invite(listed(query));
   const page = new Sheet(renderer, wide, tall);
   const printer = new Printer(renderer, 2); const bench = new Bench(printer);
-  const back = (query.get("back") ?? "0,0,2,4,3,0,1").split(",").map(Number);
+  const back = (query.get("back") ?? "0,0,2,3,3,0,1").split(",").map(Number);
   const people = guests.map((guest, i) => {
     const name = (query.get("move") as MoveName | null) ?? guest.finish;
     const { rig, travel } = hold(guest, name, "beat", { seed: 0.3 }, POSTER[name] ?? "release", -(back[i] ?? 0));
     return draw(printer, bench, guest, rig, [0, i % 2 ? Math.min(travel[1], 0.1) : 1.35 + Math.min(travel[1], 0.3), 0], "hero");
   });
-  row(page, people, Number(query.get("scale") ?? (tall * 0.76) / 2.5), tall * 0.05, query.get("news") === "1" ? 1 : 0, true);
+  row(page, people, Number(query.get("scale") ?? (tall * 0.76) / 2.5), tall * 0.05, query.get("news") === "1" ? 1 : 0, true, Number(query.get("touch") ?? 0.02));
 }
 
 /** Shares of a move at which the body has changed by equal amounts, so no drawing looks like its neighbour. */
@@ -113,7 +111,7 @@ export async function strip(renderer: WebGLRenderer, wide: number, tall: number,
 }
 
 /** Places on the court for the playing view: x, z. Close guesses near the hoop, cold ones towards half court. */
-const SPOTS = [[-1.15, 2.1], [1.2, 2.9], [-0.35, 4.0], [1.5, 5.4], [-1.5, 5.9], [0.45, 7.3], [-0.9, 9.0]] as const;
+const SPOTS = [[-1.95, 1.6], [2.05, 1.8], [0.1, 2.2], [-1.0, 5.5], [1.1, 5.8], [-1.35, 9.0], [0.75, 9.3]] as const;
 
 /** The seven as they stand on the court on a phone, at the size of the game. */
 export async function phone(renderer: WebGLRenderer, wide: number, tall: number, query: URLSearchParams): Promise<void> {
@@ -123,7 +121,7 @@ export async function phone(renderer: WebGLRenderer, wide: number, tall: number,
   const ratio = wide / 390;
   const frame: StageFrame = { width: 390, height: 844, top: 58, right: 0, bottom: 150, left: 0, keyboard: false };
   const lens = lensFor(restShot(frame), frame);
-  const order = (query.get("order") ?? "3,0,5,1,2,4,6").split(",").map(Number);
+  const order = (query.get("order") ?? "0,5,6,1,4,2,3").split(",").map(Number);
   SPOTS.forEach(([x, z], i) => {
     const guest = guests[order[i] ?? i];
     if (!guest) return;

@@ -91,7 +91,11 @@ void main() {
   shade += (1.0 - smoothstep(0.1, 0.75, open)) * 0.34;
   if (!skin) shade = smoothstep(0.2, 0.95, shade) * 0.92;
   shade += deep.a * 2.0 - 1.0;
-  shade = clamp(shade, 0.0, 1.0);
+  /* Where hardly any light arrives the dots close to solid black. */
+  shade = clamp(shade + smoothstep(0.7, 0.88, shade) * 0.3, 0.0, 1.0);
+  /* A second, darker pull of the same colour lies under the dots of the shadow, the way a colourist lays two flats. */
+  float under = smoothstep(0.36, 0.42, shade) * (1.0 - smoothstep(0.3, 0.6, ink));
+  flat0.rgb *= mix(vec3(1.0), skin ? vec3(0.83, 0.76, 0.74) : vec3(0.86, 0.85, 0.88), under);
   outFlats = flat0;
   outInk = vec4(ink, shade, garment, mask);
 }
