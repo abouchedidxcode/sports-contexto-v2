@@ -6,7 +6,7 @@ import { createCardCast, createCardWorld } from "./cards";
 import { playList } from "./script";
 
 /**
- * The director's lab without a server and without React, for `collage/director/tools`. Same stage, same query as MotionLab: `play`, `real`,
+ * The director's lab without a server and without React, for `collage/director/tools`. Same stage, same query as MotionLab: `play`, `cards`,
  * `keyboard`, `calm`, `clock=manual`, and `top`, `right`, `bottom`, `left` in pixels for what the interface covers.
  */
 const query = new URLSearchParams(window.location.search);
@@ -15,8 +15,11 @@ Object.assign(document.body.style, { margin: "0", background: "#1b1917", overflo
 Object.assign(canvas.style, { position: "fixed", inset: "0", width: "100%", height: "100%", display: "block" });
 document.body.append(canvas);
 
-const real = query.get("real") === "1";
-const parts: LabParts = { world: real ? createWorld : createCardWorld, cast: real || query.get("cast") === "1" ? createCast : createCardCast, choreographer: createChoreographer };
+/** `cards=world`, `cards=cast` or `cards=both` puts stand-ins in their place. */
+const cards = query.get("cards") ?? "";
+const parts: LabParts = {
+  world: cards === "world" || cards === "both" ? createCardWorld : createWorld, cast: cards === "cast" || cards === "both" ? createCardCast : createCast, choreographer: createChoreographer,
+};
 const stage = createLabStage(canvas, parts, { quality: "high", calm: query.get("calm") === "1" });
 const { innerWidth: width, innerHeight: height } = window;
 const inset = (name: string, otherwise: number): number => Number(query.get(name) ?? otherwise);

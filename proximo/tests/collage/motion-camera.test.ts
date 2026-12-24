@@ -1,0 +1,72 @@
+import { Vector3 } from "three";
+import { describe, expect, it } from "vitest";
+import type { Zone } from "@/lib/shared/types";
+import { BOARD_Z, FIGURE_HEIGHT, MYSTERY_Z, RIM_HEIGHT, ZONE_BAND, type Shot, type StageFrame } from "@/collage/contract";
+import { ACCENTS, courtShot, landingShot, mixShot, restShot, type CourtView } from "@/collage/director/shots";
+import { DrivenClock } from "@/collage/engine/clock";
+import { freeHeight, freeWidth } from "@/collage/engine/framing";
+import { createMotions } from "@/collage/engine/motions";
+import { createRig } from "@/collage/engine/rig";
+
+const window = (width: number, height: number, top: number, bottom: number, more: Partial<StageFrame> = {}): StageFrame => ({ width, height, top, right: 0, bottom, left: 0, keyboard: false, ...more });
+/** Every size the bar names, with about what the interface covers, and phones with their keyboard open. */
+const WINDOWS: readonly (readonly [string, StageFrame])[] = [
+  ["a phone", window(390, 844, 60, 230)], ["a small phone", window(360, 640, 52, 200)], ["a large phone", window(430, 932, 64, 240)],
+  ["a tablet", window(768, 1024, 70, 230)], ["a tablet on its side", window(1024, 768, 70, 180)], ["a laptop", window(1440, 900, 78, 170)],
+  ["a phone with its keyboard open", window(390, 844, 60, 480, { keyboard: true })], ["a small phone with its keyboard open", window(360, 640, 52, 400, { keyboard: true })],
+  ["a phone on its side", window(844, 390, 40, 110)],
+];
+const ZONES: readonly Zone[] = ["rim", "paint", "midrange", "three", "deep", "far"];
+
+/** Where a point is in the free part of the window: 0 and 1 are its edges. */
+function placeIn(frame: StageFrame, shot: Shot, points: readonly Vector3[]): { x: number; y: number }[] {
+  const rig = createRig(createMotions(new DrivenClock()), { x: 0, y: 0, moving: false, dispose: () => undefined }, frame, true);
+  rig.set(shot);
+  rig.update(new DrivenClock());
+  return points.map((point) => { const at = rig.screenOf(point); return { x: (at.x - frame.left) / freeWidth(frame), y: (at.y - frame.top) / freeHeight(frame) }; });
+}
+const inside = (places: readonly { x: number; y: number }[], slack = 0.012): boolean => places.every(({ x, y }) => x >= -slack && x <= 1 + slack && y >= -slack && y <= 1 + slack);
+
+const HOOP = [new Vector3(-0.6, RIM_HEIGHT, 0), new Vector3(0.6, RIM_HEIGHT, 0), new Vector3(0, RIM_HEIGHT + 0.8, BOARD_Z)];
+const personAt = (x: number, z: number): Vector3[] => [new Vector3(x, 0, z), new Vector3(x, FIGURE_HEIGHT, z), new Vector3(x - 0.45, FIGURE_HEIGHT / 2, z), new Vector3(x + 0.45, FIGURE_HEIGHT / 2, z)];
+const MYSTERY = personAt(0, MYSTERY_Z);
+const viewWith = (guess: Vector3 | null, nearness: number, front: number): CourtView => ({ guess, focus: null, front, nearness, heat: 0 });
+/** Places all over a zone that a guess may land on. */
+const spotsIn = (zone: Zone, side: number): Vector3[] => {
+  const [near, far] = ZONE_BAND[zone];
+  return [near + 0.4, (near + far) / 2, Math.min(far - 0.3, 13)].flatMap((distance) => [-1, 0, 1].map((turn) => {
+    const x = Math.max(-side, Math.min(side, turn * distance * 0.7));
+    return new Vector3(x, 0, Math.max(MYSTERY_Z + Math.sqrt(Math.max(distance * distance - x * x, 0)), 0.6));
+  }));
+};
+
+describe.each(WINDOWS)("the picture on %s", (_, frame) => {
+  const side = Math.min(1.75, 1.75 * Math.max(1, freeWidth(frame) / freeHeight(frame)));
+
+  it("holds the hoop and the mystery player of an empty court", () => {
+    expect(inside(placeIn(frame, restShot(frame), [...HOOP, ...MYSTERY]))).toBe(true);
+  });
+
+  it.each(ZONES)("holds hoop, mystery player and the newest guess in the %s zone, however close the round is", (zone) => {
+    for (const nearness of [0, 0.5, 1]) for (const feet of spotsIn(zone, side)) {
+      const shot = courtShot(frame, viewWith(feet, nearness, Math.max(feet.z, 8)));
+      expect(inside(placeIn(frame, shot, [...HOOP, ...MYSTERY, ...personAt(feet.x, feet.z)])), `${zone} at ${feet.toArray().map((n) => n.toFixed(1)).join()}, nearness ${nearness}`).toBe(true);
+    }
+  });
+
+  it.each(ZONES)("keeps them while the camera answers a landing in the %s zone", (zone) => {
+    const { push, yaw, pitch, lens } = ACCENTS[zone];
+    for (const feet of spotsIn(zone, side)) {
+      const home = courtShot(frame, viewWith(feet, 0, feet.z));
+      const close = landingShot(frame, feet, { yaw: yaw * Math.max(-1, Math.min(1, feet.x / 1.5)), pitch, lens });
+      expect(inside(placeIn(frame, mixShot(home, close, push), [...HOOP, ...MYSTERY, ...personAt(feet.x, feet.z)]), 0.05), `${zone} at ${feet.toArray().map((n) => n.toFixed(1)).join()}`).toBe(true);
+    }
+  });
+});
+
+describe("the mystery player", () => {
+  it.each(WINDOWS)("is big enough to be the star on %s", (_, frame) => {
+    const [feet, head] = placeIn(frame, restShot(frame), [new Vector3(0, 0, MYSTERY_Z), new Vector3(0, FIGURE_HEIGHT, MYSTERY_Z)]) as [{ y: number }, { y: number }];
+    expect(feet.y - head.y).toBeGreaterThan(0.17);
+  });
+});

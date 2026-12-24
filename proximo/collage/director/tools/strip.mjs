@@ -2,7 +2,7 @@
 /**
  * Frames of a sequence on one sheet, taken with the stage clock in hand, so the same frames come out every time. Several sheets in one go: separate with `--`.
  *   node collage/qa/slot.mjs -- node collage/director/tools/strip.mjs out.png --play "open:1,g:4" [--from 2.1] [--every 0.0833] [--count 16] [--columns 8]
- *        [--size 390x844] [--real] [--keyboard] [--calm] [--scale 0.5] [--until slap] [--single folder] [-- out2.png --play ...]
+ *        [--size 390x844] [--cards world|cast|both] [--keyboard] [--calm] [--scale 0.5] [--until slap] [--single folder] [-- out2.png --play ...]
  * `--from` counts real seconds from the start of the list, or from the beat named with `--until`.
  */
 import { execFileSync } from "node:child_process";
@@ -24,8 +24,8 @@ for (const [out, ...rest] of jobs) {
   mkdirSync(folder, { recursive: true });
   mkdirSync(dirname(out), { recursive: true });
   const query = { clock: "manual", play: option("play", "open:1") };
-  for (const name of ["real", "keyboard", "calm", "cast"]) if (has(name)) query[name] = "1";
-  for (const name of ["top", "bottom", "left", "right"]) if (has(name)) query[name] = option(name);
+  for (const name of ["keyboard", "calm"]) if (has(name)) query[name] = "1";
+  for (const name of ["cards", "top", "bottom", "left", "right"]) if (has(name)) query[name] = option(name);
   const { browser, page, trouble } = await openLab({ width, height, ratio, query, code });
   try {
     const beat = option("until", null);
