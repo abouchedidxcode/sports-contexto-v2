@@ -8,10 +8,12 @@ import { midnight } from "./midnight";
 import { sunday } from "./sunday";
 import { sherbet } from "./sherbet";
 import { limeade } from "./limeade";
+import { orchard } from "./orchard";
+import { final } from "./final";
 import type { Place } from "./press";
 
 const layers: readonly Layer[] = ["wall","back","middle","front","sides"];
-const places: Record<number, Place> = { 4: highway, 3: limeade, 2: sherbet, 1: sunday, 6: midnight };
+const places: Record<number, Place> = { 4: highway, 7: final, 5: orchard, 3: limeade, 2: sherbet, 1: sunday, 6: midnight };
 
 export function* drawSpread(palette: Palette, round: number, low: boolean): Generator<void, BufferGeometry[]> {
   const pages: BufferGeometry[] = [];

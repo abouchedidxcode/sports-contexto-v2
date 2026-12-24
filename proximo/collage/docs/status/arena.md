@@ -30,6 +30,18 @@ Pictures below are in PROJECT/captures/arena. Each compare.png shows the approve
 ## Narrow pages · pocket1 and pocket2
 - pocket2/phones.jpg shows the moon reaching behind one edge of the black board, the sun behind a lamp and the gym window. The extra shafts in front of the audience were removed after this look. A fan turns, dust moves, washing sways and a loose score sheet shifts on the desk.
 
+## Rounds five and seven · park1 to park5 and final1 to final5
+- final5/compare.png shows light radiating from the hanging lamps in wide. In play the bursts on the rail and the flash sit either side of the board.
+- final4 had square ends on the rays, a faint flash and twin gaps. Cut the wedges to the rail, grew the flash, moved one gap.
+- final3 had tiny bursts on a bare panel and matching cameras. Extended the gold ink and varied camera heights.
+- final2 had floating cameras, clipped paint and a crowded wall. Added hands, shortened rays and took down four banners.
+- final1 buried the cameras behind a gold rail and hid the rays on phone. Raised the cameras, printed bursts, brought down a streamer.
+- park5/compare.png shows the striped peak in wide and a lemonade cart in play.
+- park4 had a cord across faces, a blank apron and a flat rim. Put the cord behind a row and scuffed the cart.
+- park3 had a floating bough, a detached pitcher and twin bales. Added a trunk and handle and varied the straw.
+- park2 had a notch in the tent, a flat bale and a gap in the tree. Cut an arch, scattered straw and added a bough.
+- park1 clipped the peak and the cart wheel, with a cord across heads. Lowered the peak and scaled the cart in portrait.
+
 ## Round four · bowl1 to bowl5
 - bowl5/compare.png has a denser upper deck, split red-orange and blue boards and a small black stair at each shoulder of the hoop. The upper crowd looks flat beside the closer rows. The sideline chairs are too far out to see whole in play.
 - bowl4 had faint upper seats, very even ink and an abrupt end to each ribbon. More flecks, worn print on the fold.

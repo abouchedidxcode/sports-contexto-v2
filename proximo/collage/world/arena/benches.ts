@@ -33,7 +33,22 @@ export function* benches(c: Card, round: number, inks: Inks): Generator<void> {
       }
       c.fray(0,width,()=>h-.051,.021,0xb49773);
     } else if (row.beat===0) {
-      c.box(inks.b,.58,0,.06,width,h-.17);
+      if (round===7 && row.side==="back" && y<1) {
+        c.box(inks.a,.3,0,.07,width,h-.17);
+        const s = x>0 ? 1 : -1, origin = x>0 ? 0 : width;
+        for (const end of [-1,1]) {
+          const edge = .452+end*.34;
+          for (const start of [.33,.88,2.34,5.17]) {
+            c.cut(inks.b,.24,origin,.452,origin+s*start,edge,origin+s*start*1.66,edge);
+          }
+          c.line(black,0,0,edge,width,edge,.045,.027);
+        }
+        c.line(inks.b,.37,origin,.452,origin+s*width,.46,.011,.309);
+        for (let i=1.2; i<width; i+=2.1) {
+          c.box(black,.27,i,.067,.034,h-.175);
+          c.box(silver,.4,i-.07,.72,.038,.039);
+        }
+      } else c.box(inks.b,.58,0,.06,width,h-.17);
       c.fray(0,width,()=>h-.056,.03);
     }
     yield;
