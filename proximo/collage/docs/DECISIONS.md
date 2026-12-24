@@ -31,3 +31,5 @@ Newest at the bottom. "Owner" means the person asked for it. "Lead" means I chos
 | 2026-12-24 | Lead | The owner picks the figure style from a numbered sheet of the same seven players with real faces. Blind critics advise. |
 | 2026-12-24 | Lead | Photo heads are 0.62 m on the court (were 0.74), chosen from three sizes on real bodies. |
 | 2026-12-24 | Lead | Four test browsers at a time instead of six. The owner's computer comes first. |
+| 2026-12-24 | Lead | Longer bodies, smaller heads: figures were dolls next to the approved picture. Heads are 0.59 m, legs nearly half of the body, measured (`contract/court.ts`, `moves/bones.ts`). |
+| 2026-12-24 | Lead | Figure style 3 (inked, own lettering for every team) plays until the owner chooses. Styles 1 and 2 stay one address away: `?style=1`, `?style=2`. |
