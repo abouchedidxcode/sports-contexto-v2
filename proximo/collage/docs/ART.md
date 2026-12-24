@@ -30,7 +30,9 @@ The approved pictures above, and the generated drawings in `<project>/art-src/`,
 7. **Matte always.** No gloss, bloom, glow, lens flare, neon, wet floor or glass. "Glow" is drawn as halftone or torn coloured paper.
 8. **Black construction paper** behind the court, with folds, scratches and scuffs.
 9. **Hand-made details**: masking tape, staples, marker scribbles, stickers, pinned scraps. Each one holds something up or points at something. No random litter.
-10. **Real photo heads on printed paper bodies.** Heads are oversized, about a third of an average figure, so a face reads on a phone. The face itself is never stretched, redrawn, torn or defaced. Bodies look like halftone photographs with an inked outline, as in the approved pictures, and are true to that player's height and build (see FIGURES.md).
+10. **Real photo heads on printed paper bodies.** Heads are a little oversized, a quarter of an average figure (`HEAD_HEIGHT`), so a face reads on a phone and the body still looks like an athlete's.
+   **A fan names Jordan, Iverson, O'Neal and Curry from a still of the playing view on a phone, without the tag.** So the photo keeps its real grey tones and the print dots on a face are fine: at least eight dots
+   across one eye when the camera is close, and at playing distance the tones carry the likeness, not the dots. The face itself is never stretched, redrawn, torn or defaced. Bodies look like halftone photographs with an inked outline, as in the approved pictures, and are true to that player's height and build (see FIGURES.md).
 11. **Black-and-white newsprint while guessing, full colour when solved.** Colour is the reward.
 12. **Motion is stop-motion.** Figures move in crisp steps of 12 per second with held poses. The camera and the interface move smoothly at full frame rate.
 
