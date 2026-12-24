@@ -26,7 +26,10 @@ export function useGame(stage: Stage, sound: Sound, calm: boolean): Game {
   const [help, setHelp] = useState<"title" | "menu" | null>(null);
   const [statsOpen, setStatsOpen] = useState(false);
   const [reviewing, setReviewing] = useState<number | null>(null);
-  const [asking, setAsking] = useState(false);
+  const [asked, setAsked] = useState<string | null>(null);
+  const [paged, setPaged] = useState(false);
+  const [dealing, setDealing] = useState(false);
+  const [visit, setVisit] = useState(0);
   const [note, setNote] = useState<string | null>(null);
   const [muted, setMuted] = useState(false);
   const [focused, setFocused] = useState<string | null>(null);
@@ -46,10 +49,13 @@ export function useGame(stage: Stage, sound: Sound, calm: boolean): Game {
   const complete = isComplete(run.state);
   const live = run.round;
   const nextLevel = live ? nextHintLevel(live) : null;
-  const covered = help !== null || statsOpen || reviewing !== null;
+  /* The pass question is about one player of one chain. Another tab can move on while it is open, and then it is gone. */
+  const table = `${where}:${JSON.stringify(info?.ref ?? null)}:${run.state.current}`;
+  const asking = asked === table && live?.status === "playing";
+  const covered = help !== null || statsOpen || reviewing !== null || paged;
   const running = playing && live !== null && live.status === "playing" && nextLevel !== null && !run.busy && !asking && !covered && !entering;
   const timer = useShotClock({
-    resetKey: `${where}:${run.state.current}:${live?.hints.length ?? 0}`,
+    resetKey: `${visit}:${where}:${run.state.current}:${live?.hints.length ?? 0}`,
     seconds: SHOT_CLOCK_SECONDS,
     running,
     onExpire: () => { hintSource.current = "clock"; sound.play("clock.horn"); void run.requestHint(); },
@@ -92,11 +98,12 @@ export function useGame(stage: Stage, sound: Sound, calm: boolean): Game {
   }, [sound, screen, round, clock.heat, running]);
 
   const say = (text: string): void => { setNote(text); window.clearTimeout(noteTimer.current); noteTimer.current = window.setTimeout(() => setNote(null), NOTE_MS); };
-  const leave = (to: Where): void => { setAsking(false); setReviewing(null); setNote(null); setWhere(to); };
+  /* Whoever comes back finds a full clock, like in the current game. */
+  const leave = (to: Where): void => { setAsked(null); setPaged(false); setReviewing(null); setNote(null); setVisit((now) => now + 1); setWhere(to); };
 
   const actions: GameActions = {
     playDaily: () => leave("daily"),
-    playRandom: () => { void runs.dealPractice().then((dealt) => { if (dealt) leave("practice"); }); },
+    playRandom: () => { setDealing(true); void runs.dealPractice().then((dealt) => { setDealing(false); if (dealt) leave("practice"); }); },
     resumeRandom: () => leave("practice"),
     home: () => leave("title"),
     guess: (id) => {
@@ -106,9 +113,9 @@ export function useGame(stage: Stage, sound: Sound, calm: boolean): Game {
     },
     miss: (term) => { api.event("search_miss", { mode: where === "practice" ? "practice" : "daily", term: term.slice(0, 40) }); sound.play("ui.empty"); say("Not in our list. Try a last name."); },
     hint: () => { hintSource.current = "player"; void run.requestHint(); },
-    askPass: () => setAsking(true),
-    keepPlaying: () => setAsking(false),
-    confirmPass: () => { setAsking(false); void run.pass(); },
+    askPass: () => setAsked(table),
+    keepPlaying: () => setAsked(null),
+    confirmPass: () => { setAsked(null); if (asking) void run.pass(); },
     next: () => run.next(),
     openHelp: () => setHelp(where === "title" ? "title" : "menu"),
     closeHelp: () => setHelp(null),
@@ -119,6 +126,7 @@ export function useGame(stage: Stage, sound: Sound, calm: boolean): Game {
     toggleSound: () => { const next = !muted; setMuted(next); sound.setMuted(next); store.set(SOUND_KEY, !next); },
     typing: (letters) => stage.mood({ typing: letters }),
     focusGuess: (guessId) => { setFocused(guessId); stage.send({ type: "focus", guessId }); },
+    pageOver: setPaged,
     skip: () => stage.skip(),
   };
 
@@ -126,7 +134,7 @@ export function useGame(stage: Stage, sound: Sound, calm: boolean): Game {
   const view: GameView = {
     screen, mode: where === "practice" ? "practice" : "daily",
     title: {
-      dailyReady: runs.daily.ready, dailyNumber: runs.dailyInfo?.number ?? null, daily: runs.daily.state, practice: runs.practiceInfo && runs.practice.ready ? runs.practice.state : null,
+      dailyReady: runs.daily.ready, dailyNumber: runs.dailyInfo?.number ?? null, daily: runs.daily.state, practice: runs.practiceInfo && runs.practice.ready ? runs.practice.state : null, dealing,
       error: runs.problem ?? (runs.savingOff ? "Saving is off in this browser, so progress will not be kept." : null),
     },
     info, state, round, meta, latest: round?.guesses[round.guesses.length - 1] ?? null, pending, entering, clock,

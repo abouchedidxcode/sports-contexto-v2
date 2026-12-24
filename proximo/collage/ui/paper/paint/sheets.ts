@@ -1,4 +1,5 @@
 import { sheet, type EdgeKind, type Spot } from "../contour";
+import { empty } from "../empty";
 import { staple } from "../fixings";
 import { mix } from "../ink";
 import { BLEED, type Job, type Look } from "../looks";
@@ -96,6 +97,7 @@ function lip(job: Job, side: "top" | "bottom"): void {
   back.setTransform(1, 0, 0, 1, 0, 0);
   back.drawImage(layer, 0, 0);
   back.restore();
+  empty(layer);
 }
 
 export function page(job: Job, look: Extract<Look, { kind: "page" }>): void {

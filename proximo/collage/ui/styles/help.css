@@ -37,6 +37,8 @@
 .cg-slide-count { font: 560 16px/1.1 var(--hand); font-variation-settings: "BNCE" 24; color: var(--soft); }
 .cg-slide-count b { font: inherit; font-weight: 700; color: var(--on-cream); }
 .cg-slide-title { margin-top: 9px; font-size: min(12.4vw, 49px); line-height: .9; font-weight: 900; font-stretch: 80%; letter-spacing: -.024em; }
+/* It takes the focus when the page opens, so it is read first. It is not a thing to press, so it wears no ring. */
+.cg-ui .cg-slide-title:focus-visible { outline: none; box-shadow: none; }
 .cg-slide-lines { display: grid; gap: 7px; margin-top: 14px; font-size: 17px; line-height: 1.24; font-weight: 540; }
 .cg-slide-lines b, .cg-slide-note b { font-weight: 800; }
 .cg-slide-note { margin-top: auto; padding-top: 14px; font-size: 14.5px; line-height: 1.28; font-weight: 560; color: var(--soft); }

@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
 export interface SheetProps {
   open: boolean;
@@ -23,19 +23,23 @@ export function Sheet({ open, label, onClose, children, from = "middle", classNa
   const kept = useRef<ReactNode>(null);
   const [alive, setAlive] = useState(open);
   if (open) kept.current = children;
-  useEffect(() => {
+  useLayoutEffect(() => {
     const element = dialog.current;
     if (!element) return undefined;
     if (open) {
       setAlive(true);
+      element.inert = false;
       delete element.dataset["leaving"];
       if (!element.open) element.showModal();
       (first?.current ?? element).focus({ preventScroll: true });
       return undefined;
     }
     if (!element.open) return undefined;
+    /* Focus, keys and touches go back to the game in the same moment. Only the picture of the page takes a little longer to leave. */
     element.dataset["leaving"] = "";
-    const timer = window.setTimeout(() => { delete element.dataset["leaving"]; element.close(); kept.current = null; setAlive(false); }, LEAVE_MS);
+    element.inert = true;
+    element.close();
+    const timer = window.setTimeout(() => { delete element.dataset["leaving"]; kept.current = null; setAlive(false); }, LEAVE_MS);
     return () => window.clearTimeout(timer);
   }, [open, first]);
 

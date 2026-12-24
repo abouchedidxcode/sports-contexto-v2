@@ -29,6 +29,8 @@ export interface TitleView {
   dailyNumber: number | null;
   daily: GauntletState;
   practice: GauntletState | null;
+  /** A random chain has been asked for and is not here yet. */
+  dealing: boolean;
   error: string | null;
 }
 
@@ -99,6 +101,8 @@ export interface GameActions {
   typing(letters: number): void;
   /** Point at a guess: its line opens and the stage shows where it stands. Null lets go. */
   focusGuess(guessId: string | null): void;
+  /** A page of the interface lies over the round (hints, guess list, menu), so nobody can type and the shot clock waits. False when it is gone. */
+  pageOver(open: boolean): void;
   /** Hurry the running sequence. */
   skip(): void;
 }

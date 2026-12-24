@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
 import { TEST_ID, type GameView, type StageFrame, type TestId } from "../../contract";
 import { useFrame } from "../layout/useFrame";
 import { useCover } from "../layout/useCover";
@@ -30,18 +30,17 @@ export function Title({ view, seen, onFrame }: TitleProps): React.ReactElement {
   const { actions } = useTools();
   const { title, stats } = view;
   const plan = startPlan(title, stats);
-  const [dealing, setDealing] = useState(false);
   const name = useRef<HTMLDivElement>(null);
   const foot = useRef<HTMLDivElement>(null);
   const cover = useCover({ strip: name, dock: foot }, seen);
   useFrame(onFrame, seen, cover);
-  useEffect(() => { if (title.error) setDealing(false); }, [title.error]);
   const start = (does: Start): void => {
     if (does === "daily") actions.playDaily();
     else if (does === "resume") actions.resumeRandom();
-    else { setDealing(true); actions.playRandom(); }
+    else actions.playRandom();
   };
-  const waits = (does: Start): boolean => (does === "random" ? dealing : !title.dailyReady);
+  /* A saved random chain is on this device already and waits for nothing. */
+  const waits = (does: Start): boolean => (does === "daily" ? !title.dailyReady : does === "random" && title.dealing);
   return (
     <main className="cg-title" data-testid={TEST_ID.title}>
       <div className="cg-title-name" ref={name}><Masthead /></div>

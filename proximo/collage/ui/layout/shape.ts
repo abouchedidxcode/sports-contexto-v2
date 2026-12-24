@@ -34,5 +34,8 @@ export function viewOf({ width, full, visual, overlay, typing, touch }: Reading)
   return keyboard ? { width, full, top: seen.top, height, keyboard, shape: shapeOf(width, full) } : { width, full, top: 0, height: full, keyboard: false, shape: shapeOf(width, full) };
 }
 
+/** Where the visible part lies, for the style sheet. `--below` is what the keyboard hides. */
+export const viewVars = ({ top, height, full }: View): React.CSSProperties => ({ "--view-top": `${top}px`, "--view-height": `${height}px`, "--below": `${full - top - height}px` }) as React.CSSProperties;
+
 export const sameView = (first: View, second: View): boolean =>
   first.width === second.width && first.full === second.full && first.top === second.top && first.height === second.height && first.keyboard === second.keyboard && first.shape === second.shape;

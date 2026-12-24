@@ -46,7 +46,7 @@ export function useSample(query: URLSearchParams): { view: GameView; actions: Ga
     }),
     askPass: () => change({ asking: true }), keepPlaying: () => change({ asking: false }), confirmPass: () => change({ asking: false, screen: "reveal" }), next: () => change({ screen: "round" }),
     openHelp: () => change({ help: "menu" }), closeHelp: () => change({ help: null }), finishHelp: () => change({ help: null }), openStats: () => change({ statsOpen: true }), closeStats: () => change({ statsOpen: false }),
-    review: (round) => change({ reviewing: round }), toggleSound: () => setView((now) => ({ ...now, muted: !now.muted })), typing: () => undefined, focusGuess: (focused) => change({ focused }), skip: () => undefined,
+    review: (round) => change({ reviewing: round }), toggleSound: () => setView((now) => ({ ...now, muted: !now.muted })), typing: () => undefined, focusGuess: (focused) => change({ focused }), pageOver: () => undefined, skip: () => undefined,
   }), []);
   return { view, actions };
 }

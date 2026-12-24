@@ -25,6 +25,9 @@
 .cg-ui :focus-visible:is(.cg-title *) { outline-color: var(--night); }
 .cg-streak { position: absolute; z-index: 3; right: 12px; top: -58px; display: grid; justify-items: center; align-content: center; gap: 0; width: 92px; height: 92px; color: var(--on-under); font: 640 15px/1 var(--hand); font-variation-settings: "BNCE" 24; animation: cg-slap 280ms var(--out) 520ms backwards; }
 .cg-streak b { font: inherit; font-weight: 760; font-size: 20px; }
+/* While a page lies on the cover, the black sheet with its buttons waits below the edge. */
+.cg-title-foot { transition: transform 240ms var(--out); }
+.cg-ui:has(.cg-sheet[open]:not([data-leaving])) .cg-title-foot { transform: translateY(102%); }
 [data-leaving] .cg-title-foot { animation: cg-sink 230ms cubic-bezier(.5, 0, .75, 0) forwards; }
 [data-leaving] .cg-masthead .cg-letter { animation: cg-peel 230ms ease-in forwards; --to-x: calc((var(--i) - 3) * 26px); --spin: calc((var(--i) - 3) * 14deg); }
 

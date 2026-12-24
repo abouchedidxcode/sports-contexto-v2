@@ -41,7 +41,7 @@ export function sampleView(query: URLSearchParams): GameView {
   const practice = query.get("practice") === "1" ? { ...FULL, current: 3, rounds: FULL.rounds.slice(0, 3) } : null;
   return {
     screen, mode: query.get("mode") === "practice" ? "practice" : "daily",
-    title: { dailyReady: query.get("daily") !== "loading", dailyNumber: 412, daily, practice, error: query.get("trouble") },
+    title: { dailyReady: query.get("daily") !== "loading", dailyNumber: 412, daily, practice, dealing: query.get("daily") === "dealing", error: query.get("trouble") },
     info: INFO, state, round, meta, latest, pending: [], entering: false,
     clock: { remainingMs: seconds * 1000, fraction: Math.min(1, seconds / 24), heat: next === null ? "calm" : seconds < 5 ? "hot" : seconds < 12 ? "warm" : "calm", done: next === null, running: query.get("run") === "1" },
     stakes: stakesFor(round ? clockHints(round) : 0, round?.hints.length ?? 0), nextHint: next, score: totalPoints(state),

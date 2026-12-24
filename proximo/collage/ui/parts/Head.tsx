@@ -1,5 +1,6 @@
 "use client";
-import { memo, useEffect, useRef } from "react";
+import { memo, useEffect, useLayoutEffect, useRef } from "react";
+import { empty } from "../paper/empty";
 import { clear } from "../paper/ink";
 import { patternOf, tiles } from "../paper/tiles";
 import { photoOf } from "./faces";
@@ -90,10 +91,12 @@ function paste(canvas: HTMLCanvasElement, source: CanvasImageSource, ratio: numb
   const stamp = (picture: HTMLCanvasElement, reach: number, x = 0, y = 0): void => {
     for (let i = 0; i < 11; i++) draw.drawImage(picture, margin + x + Math.cos(i * 0.5712 + 0.2) * reach, margin + y + Math.sin(i * 0.5712 + 0.2) * reach);
   };
+  const shade = flat(source, wide, tall, "#120a04");
+  const rim = flat(source, wide, tall, CREAM);
   draw.globalAlpha = 0.09;
-  stamp(flat(source, wide, tall, "#120a04"), border * 1.15, scale * 1.4, scale * 2.4);
+  stamp(shade, border * 1.15, scale * 1.4, scale * 2.4);
   draw.globalAlpha = 1;
-  stamp(flat(source, wide, tall, CREAM), border);
+  stamp(rim, border);
   const print = document.createElement("canvas");
   print.width = wide;
   print.height = tall;
@@ -107,6 +110,7 @@ function paste(canvas: HTMLCanvasElement, source: CanvasImageSource, ratio: numb
   pen.fillStyle = patternOf(pen, tiles().grain, scale, 7);
   pen.fillRect(0, 0, wide, tall);
   draw.drawImage(print, margin, margin);
+  empty(shade, rim, print);
 }
 
 export interface HeadProps {
@@ -122,6 +126,10 @@ export interface HeadProps {
 /** A player's head cut out of a photo, or a bare paper head when there is no photo. */
 export const Head = memo(function Head({ id, size, grey = false, className }: HeadProps): React.ReactElement {
   const canvas = useRef<HTMLCanvasElement>(null);
+  useLayoutEffect(() => {
+    const sheet = canvas.current;
+    return () => empty(sheet);
+  }, []);
   useEffect(() => {
     let left = false;
     const scale = Math.min(3, Math.max(1, window.devicePixelRatio || 1));
@@ -129,7 +137,7 @@ export const Head = memo(function Head({ id, size, grey = false, className }: He
       const target = canvas.current;
       if (left || !target) return;
       if (photo) paste(target, photo, photo.naturalWidth / photo.naturalHeight, size, scale, grey);
-      else { const blank = blankHead(Math.round(size * scale * 1.2)); paste(target, blank, blank.width / blank.height, size, scale, false); }
+      else { const blank = blankHead(Math.round(size * scale * 1.2)); paste(target, blank, blank.width / blank.height, size, scale, false); empty(blank); }
       target.dataset["ready"] = "1";
     });
     return () => { left = true; };

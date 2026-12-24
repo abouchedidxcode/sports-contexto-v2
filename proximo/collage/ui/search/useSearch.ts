@@ -18,7 +18,7 @@ export interface SearchState {
   listed: boolean;
   active: number;
   write: (value: string) => void;
-  /** Steps through the list, around the end and back to the start. */
+  /** Steps through the list and stops at both ends. */
   step: (by: number) => void;
   point: (row: number) => void;
 }
@@ -34,7 +34,7 @@ export function useSearch(items: SearchItem[] | null, most: number): SearchState
     value, rows, active, fuzzy: found.fuzzy, more: found.items.length - rows.length,
     listed: items !== null && value.trim().length >= LETTERS_TO_OPEN,
     write: setValue,
-    step: (by) => setActive((now) => (rows.length === 0 ? 0 : (now + by + rows.length) % rows.length)),
+    step: (by) => setActive((now) => Math.max(0, Math.min(rows.length - 1, now + by))),
     point: setActive,
   };
 }

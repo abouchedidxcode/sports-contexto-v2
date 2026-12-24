@@ -2,6 +2,7 @@
 import { useLayoutEffect, useRef, type CSSProperties, type ElementType, type HTMLAttributes, type ReactNode, type Ref } from "react";
 import type { Theme } from "../theme/theme";
 import { useTheme } from "../theme/ThemeContext";
+import { empty } from "./empty";
 import { BLEED, hasFront, type Line, type Look } from "./looks";
 import { paint } from "./painters";
 import { seedOf } from "./random";
@@ -60,6 +61,12 @@ export function Paper({ look, seed = "scrap", tilt, as: Tag = "div", paperRef, c
   const front = useRef<HTMLCanvasElement>(null);
   const number = seedOf(seed);
   const key = JSON.stringify(look);
+
+  /* Before the effect that prints, so that a second start prints again. */
+  useLayoutEffect(() => {
+    const sheets = [back.current, front.current];
+    return () => empty(...sheets);
+  }, []);
 
   useLayoutEffect(() => {
     const element = root.current;

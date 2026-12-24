@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { GameView, StageFrame } from "../../contract";
 import { GuessList } from "../guesses/GuessList";
 import { GuessPage } from "../guesses/GuessPage";
@@ -7,7 +7,7 @@ import { HintPage } from "../hints/HintPage";
 import { Wall } from "../hints/Wall";
 import { useCover } from "../layout/useCover";
 import { useFrame } from "../layout/useFrame";
-import type { View } from "../layout/shape";
+import { viewVars, type View } from "../layout/shape";
 import { Sheet } from "../pages/Sheet";
 import { Paper } from "../paper/Paper";
 import type { Look } from "../paper/looks";
@@ -31,7 +31,7 @@ export interface RoundProps {
 
 /** A round, laid out around the court. Everything here is paper lying on the picture, and the middle stays free. */
 export function Round({ view, seen, onFrame, onTyping }: RoundProps): React.ReactElement | null {
-  const { play } = useTools();
+  const { actions, play } = useTools();
   const [listed, setListed] = useState(false);
   const [opened, setOpened] = useState<"guesses" | "hints" | null>(null);
   const [chosen, setChosen] = useState(1);
@@ -45,11 +45,16 @@ export function Round({ view, seen, onFrame, onTyping }: RoundProps): React.Reac
   const openHint = useCallback((level: number): void => { setChosen(level); setOpened("hints"); }, []);
   const openAll = useCallback((): void => setOpened("guesses"), []);
   const close = useCallback((): void => setOpened(null), []);
+  useEffect(() => {
+    if (opened === null) return undefined;
+    actions.pageOver(true);
+    return () => actions.pageOver(false);
+  }, [opened, actions]);
   const { round, latest, focused, meta } = view;
   const pointed = useMemo(() => round?.guesses.find((guess) => guess.guessId === focused) ?? null, [round, focused]);
   if (!round) return null;
   return (
-    <main className="cg-round" data-testid={TEST_ID.round} data-listed={listed || undefined} data-entering={view.entering || undefined} data-guessed={round.guesses.length > 0 || undefined}>
+    <main className="cg-round" style={viewVars(seen)} data-testid={TEST_ID.round} data-keyboard={seen.keyboard || undefined} data-listed={listed || undefined} data-entering={view.entering || undefined} data-guessed={round.guesses.length > 0 || undefined}>
       <div className="cg-strip-place" ref={strip}><Strip rounds={view.state.rounds} current={meta.index} where={whereLine(meta)} random={view.mode === "practice"} score={view.score} /></div>
       <Wall hints={round.hints} stacked={wide} onOpen={openHint} hungRef={hung}>
         <Clock clock={view.clock} worth={view.stakes.worthNow} />

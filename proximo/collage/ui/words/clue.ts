@@ -1,3 +1,4 @@
+import { linkPredicate } from "@/components/arcade/linkText";
 import { clueTerms, type Term } from "@/lib/client/keyTerms";
 import type { LinkDTO } from "@/lib/shared/types";
 import type { RoundState } from "@/lib/client/gauntletState";
@@ -12,6 +13,13 @@ export function clueLine(link: LinkDTO): ClueLine {
   const terms = clueTerms(link.text.replace(" (including ", " ("), link.withName);
   const at = terms.findIndex((term) => term.kind === "plain" && term.text === NOTE_START);
   return at < 0 ? { link, main: terms, note: [] } : { link, main: terms.slice(0, at), note: terms.slice(at) };
+}
+
+/** "The next player was teammates with X (Lakers 2004–07)", the sentence the current game says under "Next up". */
+export function nextLine(link: LinkDTO, second: boolean): ClueLine {
+  const sentence = `${second ? "And also " : "The next player "}${linkPredicate(link.text)}`;
+  const parts = /^(.*?)( \([^)]*\))$/.exec(sentence);
+  return { link, main: clueTerms(parts?.[1] ?? sentence, link.withName), note: parts?.[2] ? [{ text: parts[2], kind: "plain" }] : [] };
 }
 
 export const noteText = (note: readonly Term[]): string => note.map((term) => term.text).join("").trim();

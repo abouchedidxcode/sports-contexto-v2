@@ -9,8 +9,8 @@ export function NextUp({ rounds, index, head }: { rounds: readonly RoundState[];
   if (!next) return null;
   return (
     <section className="cg-next-up">
-      <h3 className="cg-kicker">Next up · player {index + 1} of {ROUND_COUNT}</h3>
-      {next.links.length > 0 ? <Connections links={next.links} rounds={rounds} head={head} /> : <p className="cg-clue-line">A new mystery player.</p>}
+      <h3 className="cg-kicker">Next up: player {index + 1} of {ROUND_COUNT}</h3>
+      {next.links.length > 0 ? <Connections links={next.links} rounds={rounds} head={head} told /> : <p className="cg-clue-line">A new mystery player.</p>}
     </section>
   );
 }

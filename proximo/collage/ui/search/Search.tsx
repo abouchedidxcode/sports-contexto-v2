@@ -66,7 +66,7 @@ export const Search = memo(function Search({ items, guessed, solved, busy, most,
   const land = useCallback((key: number): void => setThrows((now) => now.filter((thrown) => thrown.key !== key)), []);
 
   const enter = (): void => {
-    const best = listed ? search.rows[search.active] : undefined;
+    const best = search.rows[search.active];
     if (best) pick(best, document.getElementById(`${listId}-${search.active}`));
     else if (items && search.value.trim().length >= LETTERS_TO_OPEN) actions.miss(search.value.trim());
   };

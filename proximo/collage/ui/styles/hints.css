@@ -4,7 +4,7 @@
  */
 .cg-wall { position: absolute; z-index: 2; top: calc(var(--strip) + var(--safe-top)); left: var(--safe-left); right: var(--safe-right); height: 0; font-size: var(--wall); pointer-events: none; }
 /* The hints with a place of their own hang from this box. The facts, which can be long, follow each other down its right side. */
-.cg-hints { position: absolute; top: 0; left: 0; right: 0; display: flex; flex-direction: column; align-items: flex-end; gap: .45em; padding: 4.95em .7em 0 0; }
+.cg-hints { position: absolute; top: 0; left: 0; right: 0; display: flex; flex-direction: column; align-items: flex-end; gap: .1em; padding: 4.75em .7em 0 0; }
 
 .cg-clock { --digit: var(--one); }
 .cg-clock-box { position: absolute; left: .8em; top: -.35em; display: grid; place-items: center; width: 7.4em; height: 6.3em; animation: cg-slap 300ms var(--out) 120ms backwards; }
@@ -49,10 +49,11 @@
 .cg-shirt { display: block; width: 100%; aspect-ratio: 64 / 72; }
 
 .cg-fact { position: relative; display: flex; align-items: center; gap: .5em; max-width: 12.3em; padding: .75em 1em .7em .85em; color: var(--on-news); --spin: -9deg; }
-.cg-fact.is-slip { padding: .5em 1em .5em .9em; color: var(--on-cream); }
+/* On one line where it fits: a tall player at the rim stands right below it. */
+.cg-fact.is-slip { max-width: 15.6em; padding: .38em 1em .38em .9em; color: var(--on-cream); }
 .cg-hint .cg-fact::before { content: ""; position: absolute; inset: -7px -4px; }
 .cg-fact-mark { flex: none; width: 1.95em; height: 1.95em; }
-.is-slip .cg-fact-mark { width: 1.6em; height: 1.6em; }
+.is-slip .cg-fact-mark { width: 1.5em; height: 1.5em; }
 .cg-fact-words { font-size: 1.3em; line-height: 1.06; font-weight: 740; font-stretch: 88%; text-wrap: balance; }
 .is-slip .cg-fact-words { font-size: 1.22em; font-weight: 700; }
 
