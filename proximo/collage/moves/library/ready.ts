@@ -120,6 +120,7 @@ export const crossover: Recipe = {
       page.key(at + 8, { ...there }, "out");
       page.hold(at + 8, at + 12);
     }
+    page.back(24, 0);
     for (const [at, hand, next] of [[0, "R", "L"], [12, "L", "R"]] as const) {
       bounced(page, at + 1, at + 2, at + 4, page.palmAt(at + 1, hand), page.palmAt(at + 4, hand));
       bounced(page, at + 5, at + 6, at + 8, page.palmAt(at + 5, hand), page.palmAt(at + 8, next));

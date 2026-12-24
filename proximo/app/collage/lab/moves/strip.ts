@@ -1,9 +1,9 @@
 import type { Move } from "@/collage/contract";
+import { mannerOf } from "@/collage/moves";
 import type { Ask, Bench, View } from "./bench";
 
-const AT_THE_RIM = new Set(["dunk", "slam", "tomahawk", "windmill", "reverse", "hang", "drop", "layup", "fingerRoll", "hook", "rebound"]);
 export const viewFor = (move: Move): { view: View; hoop: boolean } =>
-  AT_THE_RIM.has(move.name) ? { view: { left: -2.1, right: 2.1, bottom: -0.15, top: 4.75 }, hoop: true } : { view: { left: -1.35, right: 1.35, bottom: -0.12, top: 3.05 }, hoop: false };
+  mannerOf(move.name).aimed ? { view: { left: -2.1, right: 2.1, bottom: -0.15, top: 4.75 }, hoop: true } : { view: { left: -1.35, right: 1.35, bottom: -0.12, top: 3.05 }, hoop: false };
 
 export interface Sheet { width: number; height: number; cells: { step: number; x: number; y: number; width: number; height: number; view: View; ask: Ask }[] }
 

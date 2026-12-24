@@ -1,4 +1,4 @@
-import { arm, dangle, leg, near, onArm, onCourt, onHip, onKnee, onThigh, plant, swing } from "../goals";
+import { arm, dangle, leg, near, onArm, onCourt, onHip, onKnee, onThigh, plant, swing, type Hand } from "../goals";
 import type { Vec3 } from "../../contract";
 import { live, onLeft, onRight, rest, sink } from "./rest";
 
@@ -78,6 +78,20 @@ export const onHead = rest("onHead", (page, call) => {
   const back = { behind: true, shape: "flat", fingers: [-1, 0.2, 0], palm: [0, 0, 1] } as const;
   page.key(0, { ...onRight(0.12, 0.44), chest: [14, -8, -6], head: [3, -3, 3], shrug: [6, 6], L: arm([0.86, 0.42, -0.05], [-0.6, 0.74, -0.3], back), R: arm([0.84, 0.5, -0.05], [-0.6, 0.72, -0.3], back) });
   live(page, call, -1);
+}, true);
+
+/** Me? What did I do? One hand on the heart, and the other palm asks the whole arena. */
+export const whoMe = rest("whoMe", (page, call) => {
+  const asks = (up: number): Hand => arm([0.6, -0.78, 0.16], [0.82, up, 0.5], { fingers: [0.8, 0.2, 0.5], palm: [0.05, 1, 0.3], shape: "open" });
+  page.key(0, {
+    ...onRight(0.13, 0.44), chest: [18, -3, -7], head: [5, -2, 7], shrug: [9, 4], L: asks(0.12), R: near(-0.08, -0.1, 0.56, { fingers: [-0.85, 0.4, 0.1], palm: [0, 0, -1], shape: "flat", elbow: [1, -0.6, 0.1] }),
+  });
+  live(page, call, -1, (at) => {
+    page.hold(0, at + 3);
+    page.key(at + 5, { hips: [-0.06, 0.945, 0], chest: [8, -5, 3], head: [-4, -3, -7], shrug: [18, 17], L: asks(0.28), R: asks(0.24) }, "out");
+    page.hold(at + 5, at + 13);
+    page.back(at + 18, 0);
+  });
 }, true);
 
 /** Pulls the sleeve up over the elbow. */

@@ -52,7 +52,7 @@ const ROWS: readonly Row[] = [
   ["kyrie-irving", "DAL", 2023, "#1f5fbf", "#ffffff", "#9aa0a6", "dribble", "fingerRoll", "blow"],
   ["larry-bird", "BOS", 1986, "#1f9d55", "#ffffff", "#ffd21f", "wipe", "setShot", "clap"],
   ["lebron-james", "LAL", 2024, "#ffc72c", "#6f3fb5", "#ffffff", "sleeve", "tomahawk", "silencer", ["armSleeve"]],
-  ["luka-doncic", "DAL", 2022, WHITE, "#1f5fbf", "#9aa0a6", "shrug", "stepBack", "armsUp"],
+  ["luka-doncic", "DAL", 2022, WHITE, "#1f5fbf", "#9aa0a6", "whoMe", "stepBack", "armsUp"],
   ["magic-johnson", "LAL", 1986, "#6f3fb5", "#ffc72c", "#ffffff", "spin", "babyHook", "armsUp"],
   ["michael-jordan", "CHI", 1996, "#d0202e", "#111111", "#ffffff", "tug", "doubleClutch", "fist", ["wristbands"]],
   ["nikola-jokic", "DEN", 2023, "#1a5fb4", "#ffc72c", "#e03a3e", "holdLow", "oneLeg", "clap"],

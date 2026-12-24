@@ -34,7 +34,7 @@ export function bendArm(side: "L" | "R", goal: Between<HandGoal>, shrug: number,
   const { bones, at, turn } = rig;
   const sign = side === "L" ? 1 : -1;
   const { from, to, share } = goal;
-  const slides = share > 0 && from !== to && from.on === "ball" && to.on === "ball";
+  const slides = share > 0 && from.on === "ball" && to.on === "ball";
   const [first, blend] = slides ? [slid(from, to, share), 0] : [from, share];
   const [shoulderName, elbowName, wristName] = JOINTS[side];
   const shoulder = pullShoulder(rig, sign, 0, 0, at[shoulderName]);

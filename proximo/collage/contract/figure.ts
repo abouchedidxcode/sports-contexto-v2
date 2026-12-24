@@ -102,7 +102,7 @@ export interface Rig {
 
 export const MOVE_NAMES = [
   "stand", "hips", "crossed", "bounce", "knees", "shrug", "wave", "spin", "think",
-  "oneHip", "hero", "tug", "slouch", "behind", "onHead", "sleeve", "wipe", "overShoulder", "palmBall", "ballHip", "holdLow", "hug", "callIt",
+  "oneHip", "hero", "tug", "slouch", "behind", "onHead", "sleeve", "wipe", "overShoulder", "palmBall", "ballHip", "holdLow", "hug", "callIt", "whoMe",
   "dribble", "crossover", "threat", "run", "stance", "slide",
   "jumper", "setShot", "hook", "layup", "fingerRoll", "rebound", "block",
   "dunk", "slam", "tomahawk", "windmill", "reverse", "hang", "drop",

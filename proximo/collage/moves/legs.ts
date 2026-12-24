@@ -87,7 +87,7 @@ export function bendLeg(side: "L" | "R", step: Step, rig: OpenRig, shift: Shift)
   if (share > 0) lerp(pole, kneePole(to, sign, rig, poleTo), share, pole);
   copy(ankle, at[ankleName]);
   const air = (from.floor ? 0 : 1 - share) + (to.floor ? 0 : share);
-  for (let round = 0; round < 3; round++) {
+  for (let round = 0; ; round++) {
     bendLimb(at[hipName], at[ankleName], bones.thigh, bones.shin, pole, 1, at[kneeName], turn[hipName], turn[kneeName]);
     if (air === 0) { qCopy(step.turn, turn[ankleName]); break; }
     /* A foot in the air follows the shin, a standing foot follows the floor. */
@@ -97,7 +97,8 @@ export function bendLeg(side: "L" | "R", step: Step, rig: OpenRig, shift: Shift)
     qMul(turnA, qAxis(RIGHT, toes, turnB), turnA);
     qMix(step.turn, turnA, air, turn[ankleName]);
     const under = lowest(rig, ankleName) + shift.y;
-    if (under >= -0.001) break;
+    /* The last round only bends, so no shin is ever left too long. */
+    if (under >= -0.001 || round === 3) break;
     at[ankleName][1] -= under;
   }
   const lifted = (from.floor ? Math.max(0, from.heel) * (1 - share) : 0) + (to.floor ? Math.max(0, to.heel) * share : 0);

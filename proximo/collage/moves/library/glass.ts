@@ -10,7 +10,7 @@ const open = (more: HandMore = {}): HandMore => ({ shape: "open", still: true, .
 
 /** He throws the ball at the glass, waits until it comes back and only then remembers to jump. */
 export const offTheGlass: Recipe = {
-  name: "offTheGlass", like: "tomahawk", still: 17, steps: 34, loop: false, travels: true, beats: { release: 6, leave: 12, contact: 17, slam: 20, land: 27 },
+  name: "offTheGlass", like: "tomahawk", still: 17, steps: 35, loop: false, travels: true, beats: { release: 6, leave: 12, contact: 17, slam: 20, land: 27 },
   write(page, { rim }) {
     const { leg: long, bones } = page;
     const z = 0.05;
@@ -85,6 +85,6 @@ export const offTheGlass: Recipe = {
     fly(6, from, 11, glass, -22);
     fly(11, glass, 17, meet, 26);
     page.key(16, { R: arm([0.46, 0.88, 0.05], [0.4, 0.92, 0], open({ palm: [-0.2, 0.3, 1] })) }, "both");
-    thrownDown(page, rim, 21, 33);
+    thrownDown(page, rim, 21, 34);
   },
 };

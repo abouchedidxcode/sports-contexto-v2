@@ -37,21 +37,21 @@ function comeDown(page: Page, touch: number, x: number, z: number): void {
  * From the last step to the ball leaving the hand: knee up, arm long, the ball lies on the fingers like on a tray. He jumps as high as it takes to
  * put it over the ring, and at least `low`.
  */
-function softly(page: Page, { rim }: Call, { from, z, leave, release, low }: { from: number; z: number; leave: number; release: number; low: number }): void {
+function softly(page: Page, { rim }: Call, { from, z, leave, release, low, hand = serve }: { from: number; z: number; leave: number; release: number; low: number; hand?: (more?: HandMore) => HandMore }): void {
   const to = rim[0] + 0.12 + page.arm * 0.44;
   const way = (share: number): void => { page.from(from + (to - from) * share, z + (rim[2] + 0.42 - z) * share); };
   way(0.34);
   page.key(leave + 1, {
-    hips: [0, 1, 0], pelvis: [-34, -4, 8], chest: [-28, -5, 9], head: [-15, -9, 5], ball: palmed("R"), R: arm([0.55, 0.35, 0.65], [0.3, 0.92, 0.2], serve()), L: arm([0.55, 0.25, 0.75], [0.1, 0.7, 0.7], open()),
+    hips: [0, 1, 0], pelvis: [-34, -4, 8], chest: [-28, -5, 9], head: [-15, -9, 5], ball: palmed("R"), R: arm([0.55, 0.35, 0.65], [0.3, 0.92, 0.2], hand()), L: arm([0.55, 0.25, 0.75], [0.1, 0.7, 0.7], open()),
     footL: leg(swing(-16, 3), swing(-38), 46), footR: leg(swing(94, 10), swing(6), 18),
   }, "out");
   way(0.72);
   page.key(release - 1, {
-    hips: [0, 1, 0], pelvis: [-32, -6, 12], chest: [-24, -7, 15], head: [-15, -10, 8], R: arm([0.42, 0.88, 0.2], [0.4, 0.9, 0], serve()), L: arm([0.85, -0.1, 0.45], [0.7, 0.1, 0.65], open()),
+    hips: [0, 1, 0], pelvis: [-32, -6, 12], chest: [-24, -7, 15], head: [-15, -10, 8], R: arm([0.42, 0.88, 0.2], [0.4, 0.9, 0], hand()), L: arm([0.85, -0.1, 0.45], [0.7, 0.1, 0.65], open()),
     footL: leg(swing(-20, 4), swing(-58), 48), footR: leg(swing(78, 12), swing(-14), 26),
   }, "out");
   way(1);
-  page.key(release, { pelvis: [-30, -5, 13], chest: [-22, -6, 17], R: arm([0.38, 0.92, 0.1], [0.36, 0.93, 0], serve({ fingers: [-0.15, 0.95, -0.3] })), footL: leg(swing(-14, 5), swing(-60), 46), footR: leg(swing(60, 12), swing(-26), 30) }, "out");
+  page.key(release, { pelvis: [-30, -5, 13], chest: [-22, -6, 17], R: arm([0.38, 0.92, 0.1], [0.36, 0.93, 0], hand({ fingers: [-0.15, 0.95, -0.3] })), footL: leg(swing(-14, 5), swing(-60), 46), footR: leg(swing(60, 12), swing(-26), 30) }, "out");
   page.key(release + 1, { R: arm([0.36, 0.93, 0.1], [0.3, 0.95, 0], open({ fingers: [-0.5, 0.75, 0.2], palm: [-0.6, 0.3, 0.7] })) }, "out");
   page.key(release, { lift: 0 });
   const peak = Math.max(low, rim[1] + 0.12 - page.palmAt(release, "R")[1]);
@@ -73,6 +73,22 @@ export const fingerRoll: Recipe = {
     const top = page.ballAt(14);
     fly(page, 14, top, 19, [rim[0], rim[1] + 0.1, rim[2]], 34);
     dropsThrough(page, rim, 19, 31);
+  },
+};
+
+/** The first thing anybody learns: left foot, right knee, right hand, and the corner of the square. */
+export const layup: Recipe = {
+  name: "layup", still: 13, steps: 32, loop: false, travels: true, beats: { leave: 10, release: 14, land: 19 },
+  write(page, call) {
+    const { rim } = call;
+    const { leg: long } = page;
+    const way = wayFor(page);
+    driveOutAndBack(page, way);
+    page.from(way.off - 0.24 * long, way.z);
+    page.key(10, { hips: [0, 1, 0], pelvis: [-34, -2, 6], chest: [-28, -4, 7], head: [-14, -8, 4], footL: stood(way.off, way.z, 8, 52), footR: leg(swing(98, 8), swing(12), 14), ball: gripped(-0.7, 0.8, 0.5), ...RISING }, "in");
+    softly(page, call, { from: way.off - 0.24 * long, z: way.z, leave: 10, release: 14, low: 0.28 + long * 0.1, hand: (more) => ({ shape: "palm", palm: [-0.1, 0.35, -1], fingers: [-0.1, 0.95, -0.25], still: true, ...more }) });
+    comeDown(page, 19, rim[0] - 0.08, 0.02);
+    kissed(page, call, 14, 17, 20, 31, 0.24, 0.44);
   },
 };
 
