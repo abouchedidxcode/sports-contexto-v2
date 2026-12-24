@@ -21,8 +21,11 @@ export interface Lanes {
   scene(name: string, script: (take: Take) => Promise<void>, opensCourt?: boolean): Beats;
   /** A sequence that runs beside others. */
   aside(name: string, script: (take: Take) => Promise<void>): Beats;
-  /** True once the court is open, which hurries the page that is opening it. False when there will be no court. */
-  court(): Promise<boolean>;
+  /**
+   * True once the court is open. False when there will be no court. A guess hurries the page that is opening it, because somebody has already typed
+   * a name. A clue that belongs to the new round is `patient` and lets the page open in peace.
+   */
+  court(patient?: boolean): Promise<boolean>;
   hurry(): void;
   /** The name of the scene that is running, or null. */
   readonly running: string | null;
@@ -32,7 +35,7 @@ export interface Lanes {
 
 export function createLanes(hooks: Hooks): Lanes {
   const takes = new Set<Take>();
-  const gate: ((open: boolean) => void)[] = [];
+  const gate: { pass(open: boolean): void; patient: boolean }[] = [];
   let lane: Promise<void> = Promise.resolve();
   let running: Take | null = null;
   let [waiting, opening, age] = [0, 0, 0];
@@ -41,9 +44,9 @@ export function createLanes(hooks: Hooks): Lanes {
   const busy = (): boolean => running !== null || waiting > 0 || hooks.flying();
   const needed = (): boolean => {
     if (!busy()) hurried = false;
-    return !gone && (waiting > 0 || (gate.length > 0 && opening > 0) || hurried);
+    return !gone && (waiting > 0 || (opening > 0 && gate.some(({ patient }) => !patient)) || hurried);
   };
-  const letThrough = (): void => { for (const pass of gate.splice(0)) pass(open); };
+  const letThrough = (): void => { for (const { pass } of gate.splice(0)) pass(open); };
 
   /** `after` runs before anybody hears that it is over, so whoever answers at once finds the court as it is now. */
   const perform = async (take: Take, script: (take: Take) => Promise<void>, after?: () => void): Promise<void> => {
@@ -84,9 +87,9 @@ export function createLanes(hooks: Hooks): Lanes {
       void perform(take, script);
       return take;
     },
-    court() {
+    court(patient = false) {
       if (open || opening === 0) return Promise.resolve(open);
-      return new Promise((resolve) => { gate.push(resolve); hooks.rush(needed); });
+      return new Promise((pass) => { gate.push({ pass, patient }); if (!patient) hooks.rush(needed); });
     },
     hurry() {
       if (!busy() || (running && age < (MUST_BE_SEEN[running.name] ?? 0))) return;

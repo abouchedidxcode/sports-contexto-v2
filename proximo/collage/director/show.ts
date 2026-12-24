@@ -1,6 +1,6 @@
 import { Vector3 } from "three";
 import type { Zone } from "@/lib/shared/types";
-import { MYSTERY_Z, rankDistance, type Cast, type Cue, type CueOptions, type GuessView, type RoundView, type Shot, type StageContext, type World } from "../contract";
+import { MYSTERY_Z, rankDistance, ZONE_BAND, type Cast, type Cue, type CueOptions, type GuessView, type RoundView, type Shot, type StageContext, type World } from "../contract";
 import type { Log } from "./log";
 import { createTrail, type Heard, type Moment, type Trail } from "./moments";
 import { createOperator, type Operator } from "./operator";
@@ -65,6 +65,8 @@ export function remember(court: Court, round: RoundView): void {
   }
 }
 
+/** Everybody with their feet in front of this line belongs to the group around the hoop: the rim and the paint. */
+const CLOSE_BY = MYSTERY_Z + ZONE_BAND.paint[1];
 /** In fast-forward the sounds would pile up into noise, so they get out of the way. */
 const RUSHED_POWER = 0.3;
 
@@ -74,14 +76,16 @@ export function createShow(stage: StageContext, world: World, cast: Cast, log: L
   const tempo = createTempo(clock, () => stage.calm);
   const operator = createOperator(rig, motions, () => stage.calm);
   const listeners = new Set<Heard>();
-  const view: CourtView = { guess: null, focus: null, front: 0, nearness: 0, heat: 0 };
+  const company: Vector3[] = [];
+  const view: CourtView = { guess: null, focus: null, company, front: 0, nearness: 0, heat: 0 };
   const hear = (heard: Heard): (() => void) => { listeners.add(heard); return () => { listeners.delete(heard); }; };
   let gone = false;
   const alive = <Value>(work: Promise<Value>): Promise<Value> => work.then((value) => (gone ? new Promise<Value>(() => undefined) : value));
 
   const playing = (): Shot => {
     let front = 0;
-    for (const feet of court.spots.values()) front = Math.max(front, feet.z);
+    company.length = 0;
+    for (const feet of court.spots.values()) { front = Math.max(front, feet.z); if (feet.z < CLOSE_BY) company.push(feet); }
     view.guess = court.newest ? court.spots.get(court.newest) ?? null : null;
     view.focus = court.focus ? court.spots.get(court.focus) ?? null : null;
     view.front = front;

@@ -113,6 +113,16 @@ describe("things that overlap", () => {
     expect(beatsOf(bench).filter((beat) => beat === "pinned")).toHaveLength(2);
   });
 
+  it("lets the page open in peace when only the first clue waits for it", async () => {
+    const alone = createBench();
+    const opened = alone.send({ type: "open", round: round(1) });
+    const usual = await alone.until(() => opened.doneAt() !== null);
+    const bench = createBench();
+    const beside = bench.send({ type: "open", round: round(1) });
+    bench.send({ type: "hint", from: "start", hint: { level: 1, label: "", text: "" } });
+    expect(await bench.until(() => beside.doneAt() !== null)).toBeCloseTo(usual, 1);
+  });
+
   it("solves while a hint arrives and another cut-out is still in hand", async () => {
     const bench = await onTheCourt();
     bench.send({ type: "throw", pick: pick("star") });

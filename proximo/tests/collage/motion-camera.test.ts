@@ -9,12 +9,12 @@ import { createMotions } from "@/collage/engine/motions";
 import { createRig } from "@/collage/engine/rig";
 
 const window = (width: number, height: number, top: number, bottom: number, more: Partial<StageFrame> = {}): StageFrame => ({ width, height, top, right: 0, bottom, left: 0, keyboard: false, ...more });
-/** Every size the bar names, with about what the interface covers, and phones with their keyboard open. */
+/** Every size the bar names and what Safari leaves of an iPhone, with what the interface really covers there, and phones with their keyboard open. */
 const WINDOWS: readonly (readonly [string, StageFrame])[] = [
-  ["a phone", window(390, 844, 60, 230)], ["a small phone", window(360, 640, 52, 200)], ["a large phone", window(430, 932, 64, 240)],
-  ["a tablet", window(768, 1024, 70, 230)], ["a tablet on its side", window(1024, 768, 70, 180)], ["a laptop", window(1440, 900, 78, 170)],
-  ["a phone with its keyboard open", window(390, 844, 60, 480, { keyboard: true })], ["a small phone with its keyboard open", window(360, 640, 52, 400, { keyboard: true })],
-  ["a phone on its side", window(844, 390, 40, 110)],
+  ["a phone", window(390, 844, 73, 291)], ["an iPhone in Safari", window(390, 664, 73, 267)], ["a small phone", window(360, 640, 73, 267)], ["a large phone", window(430, 932, 73, 291)],
+  ["a tablet", window(768, 1024, 73, 271)], ["a tablet on its side", window(1024, 768, 90, 204, { right: 258 })], ["a laptop", window(1440, 900, 90, 204, { right: 338 })],
+  ["a phone with its keyboard open", window(390, 844, 0, 480, { keyboard: true })], ["a small phone with its keyboard open", window(360, 640, 0, 400, { keyboard: true })],
+  ["a phone on its side", window(844, 390, 73, 0, { right: 397 })],
 ];
 const ZONES: readonly Zone[] = ["rim", "paint", "midrange", "three", "deep", "far"];
 
@@ -32,7 +32,7 @@ const HOOP = [new Vector3(-0.6, RIM_HEIGHT, 0), new Vector3(0.6, RIM_HEIGHT, 0),
 const GIANT = statureFor(231);
 const personAt = (x: number, z: number): Vector3[] => [new Vector3(x, 0, z), new Vector3(x, GIANT, z), new Vector3(x - 0.45, GIANT / 2, z), new Vector3(x + 0.45, GIANT / 2, z)];
 const MYSTERY = personAt(0, MYSTERY_Z);
-const viewWith = (guess: Vector3 | null, nearness: number, front: number): CourtView => ({ guess, focus: null, front, nearness, heat: 0 });
+const viewWith = (guess: Vector3 | null, nearness: number, front: number): CourtView => ({ guess, focus: null, company: [], front, nearness, heat: 0 });
 /** Places all over a zone that a guess may land on. */
 const spotsIn = (zone: Zone, side: number): Vector3[] => {
   const [near, far] = ZONE_BAND[zone];

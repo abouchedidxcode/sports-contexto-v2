@@ -34,6 +34,8 @@ export interface CourtView {
   guess: Vector3 | null;
   /** Feet of a guess the player is pointing at in the list. */
   focus: Vector3 | null;
+  /** Feet of everybody close to the hoop. Whoever got that far is never cut off by the edge of the window. */
+  company: readonly Vector3[];
   /** How far down the court figures are standing, as a z. */
   front: number;
   /** Closest zone reached so far, 0 to 1. Pulls the picture in. */
@@ -41,12 +43,14 @@ export interface CourtView {
   /** Shot clock pressure, 0 to 1. Leans in a little more. */
   heat: number;
 }
-const EMPTY_COURT: CourtView = { guess: null, focus: null, front: 0, nearness: 0, heat: 0 };
+const EMPTY_COURT: CourtView = { guess: null, focus: null, company: [], front: 0, nearness: 0, heat: 0 };
+/** How much closer the camera gets in a round that is nearly solved. Whoever stands further out stays in the picture, too. */
+const CLOSER = 0.42;
 
 const RADIANS = Math.PI / 180;
 /** Half the width of the rim with its bracket. */
 const RING = 0.36;
-const pool: Vector3[] = Array.from({ length: 24 }, () => new Vector3());
+const pool: Vector3[] = Array.from({ length: 48 }, () => new Vector3());
 const chosen: Vector3[] = [];
 const take = (x: number, y: number, z: number): void => { const point = pool[chosen.length]; if (point) chosen.push(point.set(x, y, z)); };
 const person = (feet: Vector3): void => { take(feet.x - PERSON, feet.y, feet.z); take(feet.x + PERSON, feet.y + TALL, feet.z); };
@@ -57,7 +61,7 @@ const around = ({ left, right, low, high, near, far }: Box): void => { for (cons
 export function courtShot(frame: StageFrame, view: CourtView): Shot {
   const open = openness(frame);
   const angle = angleFor(frame);
-  const tight = frame.keyboard ? 1 : view.nearness * 0.8;
+  const tight = frame.keyboard ? 1 : view.nearness * CLOSER;
   chosen.length = 0;
   hoop();
   take(0, 0, MYSTERY_Z);
@@ -67,6 +71,7 @@ export function courtShot(frame: StageFrame, view: CourtView): Shot {
   take(side, 0, near);
   if (view.guess) person(view.guess);
   if (view.focus) person(view.focus);
+  if (!frame.keyboard) for (const feet of view.company) person(feet);
   return fitShot(chosen, { pitch: angle.pitch - view.nearness * 1.5 - view.heat * 0.7, yaw: view.focus ? -view.focus.x * 0.9 : 0, lens: angle.lens }, frame, 0.01);
 }
 

@@ -67,7 +67,7 @@ export const createChoreographer = ((stage, world, cast): Choreographer & Witnes
       case "return": return lanes.aside("return", (take) => landings.putBack(event.pick, take));
       case "hint": return lanes.aside("hint", async (take) => {
         const quiet = (): boolean => lanes.running === null && landings.inTheAir === 0 && court.open;
-        if (lanes.running !== "reveal" && await lanes.court()) await pinHint(show, event.hint, take, quiet);
+        if (lanes.running !== "reveal" && await lanes.court(true)) await pinHint(show, event.hint, take, quiet);
       });
       case "reveal": return lanes.scene("reveal", async (take) => {
         const { answer } = event;
