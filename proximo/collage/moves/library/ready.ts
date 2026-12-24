@@ -1,4 +1,4 @@
-import { air, arm, loose, palmed, plant, type Foot, type Hand } from "../goals";
+import { air, arm, loose, palmed, plant, type Hand } from "../goals";
 import type { V3 } from "../math";
 import type { Page, Recipe } from "../recipe";
 import type { Key } from "../track";
@@ -24,7 +24,8 @@ export const stance = rest("stance", (page, call) => {
   const feet = (at: number): void => {
     page.hold(0, at);
     for (const [step, foot] of [[1, "footL"], [3, "footR"], [5, "footL"], [7, "footR"]] as const) {
-      page.key(at + step, { [foot]: foot === "footL" ? plant(0.53, 0.18, 34, 24) : plant(0.57, -0.1, 42, 34) }, "out");
+      page.back(at + step - 1, 0, "even", foot);
+      page.key(at + step, { [foot]: foot === "footL" ? plant(0.56, 0.16, 34, 26) : plant(0.6, -0.12, 42, 36) }, "out");
       page.back(at + step + 2, 0, "in", foot);
       page.nudge(at + step, { hips: [foot === "footL" ? -0.03 : 0.03, 0.02, 0] }, "both");
     }
@@ -33,7 +34,6 @@ export const stance = rest("stance", (page, call) => {
   perform(page, call, [(at) => stab(at + 5), (at) => feet(at + 3), (at) => { stab(at + 3); stab(at + 10); }, (at) => feet(at + 7)]);
 }, true);
 
-const tiptoes: Foot = plant(0.3, 0.01, 24, 50);
 /** Up on the toes, down, up: the legs are springs and everybody may know it. */
 export const bounce = beat("bounce", (page, call) => {
   const low = { shape: "relaxed" } as const;
@@ -47,7 +47,7 @@ export const bounce = beat("bounce", (page, call) => {
     const [at, side] = [hop * 6, hop % 2 ? 1 : -1];
     page.key(at + 2, { lift: 0, footL: plant(0.34, 0.08, 26, 40), footR: plant(0.3, -0.06, 24, 40) }, "in");
     page.key(at + 3, {
-      hips: [side * 0.02, 0.97, 0], lift: 0.09, pelvis: [side * 4, 0, 0], chest: [side * 8, -4, side * 3], shrug: [14, 14], footL: tiptoes, footR: tiptoes,
+      hips: [side * 0.02, 0.97, 0], lift: 0.09, pelvis: [side * 4, 0, 0], chest: [side * 8, -4, side * 3], shrug: [14, 14], footL: plant(0.34, 0.08, 26, 54), footR: plant(0.3, -0.06, 24, 54),
       L: arm([0.6, -0.8, 0.1], [0.55, -0.75, 0.35], low), R: arm([0.62, -0.78, 0.05], [0.55, -0.78, 0.3], low),
     }, "out");
     page.key(at + 5, { lift: 0, footL: plant(0.34, 0.08, 26, 22), footR: plant(0.3, -0.06, 24, 22) }, "in");
@@ -98,11 +98,11 @@ export const crossover: Recipe = {
     const out = { palm: [-0.35, -1, 0.1], shape: "palm" } as const;
     const wait = { shape: "open", palm: [-0.6, -0.6, 0.6] } as const;
     const right: Key = {
-      hips: [-0.17, 0.66, -0.06], pelvis: [-10, 22, 5], chest: [-16, 30, -9], head: [-6, -2, 4], footL: plant(0.52, 0.1, 30, 14), footR: plant(0.46, 0, 34),
+      hips: [-0.17, 0.66, -0.06], pelvis: [-10, 22, 5], chest: [-16, 30, -9], head: [-6, -2, 4], footL: plant(0.5, 0.05, 32, 16), footR: plant(0.5, 0.05, 32),
       R: arm([0.62, -0.75, 0.2], [0.55, -0.72, 0.42], out), L: arm([0.45, -0.72, 0.52], [0.05, -0.35, 0.93], wait), ball: palmed("R"),
     };
     const left: Key = {
-      hips: [0.17, 0.66, -0.06], pelvis: [10, 22, -5], chest: [16, 30, 9], head: [6, -2, -4], footL: plant(0.46, 0, 34), footR: plant(0.52, 0.1, 30, 14),
+      hips: [0.17, 0.66, -0.06], pelvis: [10, 22, -5], chest: [16, 30, 9], head: [6, -2, -4], footL: plant(0.5, 0.05, 32), footR: plant(0.5, 0.05, 32, 16),
       L: arm([0.62, -0.75, 0.2], [0.55, -0.72, 0.42], out), R: arm([0.45, -0.72, 0.52], [0.05, -0.35, 0.93], wait), ball: palmed("L"),
     };
     page.key(0, right);

@@ -1,4 +1,4 @@
-import { air, arm, leg, loose, onHip, plant, stood, swing, type Hand } from "../goals";
+import { air, arm, fixed, leg, loose, onHip, plant, stood, swing, type Hand } from "../goals";
 import type { Call, Page, Recipe } from "../recipe";
 import type { Key } from "../track";
 import { GRAVITY, STEP } from "./flights";
@@ -44,6 +44,7 @@ export const swat: Recipe = {
     page.key(4, { hips: [0, 0.7, -0.03], pelvis: [-8, 18, -4], chest: [-12, 20, -6], head: [-18, -6, -6], footR: stood(x - wide * long * 0.8, 0.05, 32), footL: stood(wide * long, 0.02, 12, 26) }, "even");
     page.from(x, 0);
     page.key(6, { hips: [0, 0.68, -0.03], pelvis: [-10, 18, -2], chest: [-14, 22, -4], head: [-18, -10, -6], footL: stood(x + wide * long * 0.72, 0.02, 18), L: arm([0.55, -0.8, -0.15], [0.5, -0.7, 0.5], open), R: arm([0.55, -0.82, -0.2], [0.4, -0.85, 0.3], open) }, "even");
+    page.key(7, { L: arm([0.6, -0.62, 0.45], [0.55, -0.2, 0.8], open), R: arm([0.5, -0.55, 0.65], [0.4, 0, 0.9], open) }, "even");
     page.key(8, { hips: [0, 0.995, 0], lift: 0, pelvis: [-8, -2, 3], chest: [-12, -3, 5], head: [-18, -12, -2], footL: stood(x + wide * long * 0.72, 0.02, 18, 46), footR: stood(x - wide * long * 0.8, 0.05, 32, 46), L: arm([0.8, 0.2, 0.4], [0.7, 0.6, 0.3], open), R: arm([0.5, 0.75, 0.4], [0.35, 0.9, 0.2], open) }, "in");
     page.key(9, { lift: 0.26 + 0.1 * long, footL: leg(swing(14, 10), swing(-52, 6), 42), footR: leg(swing(-4, 6), swing(-22, 4), 46), R: arm([0.44, 0.88, 0.1], [0.4, 0.92, 0], open) }, "out");
     const top = 0.34 + 0.16 * long;
@@ -56,10 +57,15 @@ export const swat: Recipe = {
     const [left, right] = [[x * 0.9 + 0.4 * long, 0.05], [x * 0.9 - 0.42 * long, 0.02]] as const;
     page.key(14, { hips: [0, 0.94, 0], lift: 0, pelvis: [-6, 6, 0], chest: [-14, 10, 0], head: [-14, 0, -2], footL: stood(...left, 20, 16), footR: stood(...right, 26, 12), R: air(0.62, -0.5, 0.4, open), L: air(0.8, -0.2, 0.3, open) }, "in");
     page.key(16, { hips: [0, 0.72, -0.03], pelvis: [-4, 18, 0], chest: [-8, 24, 0], head: [-10, 2, 0], footL: stood(...left, 20), footR: stood(...right, 26), R: arm([0.75, -0.6, 0.1], [0.6, -0.6, 0.55], open), L: arm([0.75, -0.6, 0.1], [0.6, -0.6, 0.55], open) }, "out");
-    /* Up to his full height, back to the middle of his own paint. */
-    page.from(x * 0.4, 0.03);
-    page.key(20, { hips: [-0.04, 0.95, 0], pelvis: [-8, 0, 4], chest: [4, -5, -2], head: [-6, -4, 0], footL: stood(0.3 * long, 0.12, 30), R: arm([0.5, -0.82, 0.1], [0.3, -0.7, 0.6], open), L: onHip() }, "both");
+    /* Up to his full height and two steps back to the middle of his own paint. */
+    page.from(x * 0.62, 0.02);
+    page.key(18, { hips: [0, 0.91, 0], pelvis: [-4, 6, -4], chest: [0, 6, 1], head: [-7, -2, 0], footL: leg(swing(16, 18), swing(-26, 4), 14), R: arm([0.55, -0.8, 0.1], [0.35, -0.7, 0.6], open), L: arm([0.6, -0.78, 0.05], [0.4, -0.7, 0.55], open) }, "both");
+    page.stay(18, "footR", 6);
+    page.from(x * 0.2, 0.02);
+    page.key(20, { hips: [0, 0.95, 0], pelvis: [-6, 0, 2], chest: [6, -4, -2], head: [-3, -4, 1], footL: fixed(plant(0.44, 0.12, 40)), L: arm([0.62, -0.75, 0], [0.5, -0.7, 0.4], open) }, "both");
+    page.stay(20, "footR", 32);
     page.from(0, 0);
+    page.key(22, { footR: fixed(plant(0.11, -0.04, 18)) }, "both");
     page.key(23, { ...no(0), R: finger(0.2) }, "both");
     page.key(25, no(1), "in");
     page.key(28, no(-1), "in");

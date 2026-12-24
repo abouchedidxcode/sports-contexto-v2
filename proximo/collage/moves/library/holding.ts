@@ -32,7 +32,7 @@ export const holdLow = rest("holdLow", (page, call) => {
 export const hug = rest("hug", (page, call) => {
   page.key(0, {
     ...onLeft(0.08, 0.3), hips: [0.08, 0.945, 0], pelvis: [9, 2, -4], chest: [-12, 9, 4], head: [-3, 9, -5], shrug: [8, 8], ball: gripped(0.02, -0.12, 0.62, 30),
-    R: onBall(-0.72, -0.2, 0.62, { fingers: [-0.9, 0.3, -0.2], elbow: [0.9, -0.7, 0] }), L: onBall(-0.55, 0.35, 0.72, { fingers: [-0.95, -0.15, -0.2], elbow: [0.9, -0.6, 0] }),
+    R: onBall(-0.42, -0.3, 0.8, { behind: true, fingers: [-0.9, 0.3, -0.1], elbow: [0.9, -0.7, 0] }), L: onBall(-0.45, 0.35, 0.76, { behind: true, fingers: [-0.95, -0.15, -0.2], elbow: [0.9, -0.6, 0] }),
   });
   live(page, call, 1);
 });

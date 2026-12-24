@@ -1,4 +1,4 @@
-import { air, arm, dangle, flying, leg, onHip, plant, stood, swing } from "../goals";
+import { air, arm, dangle, fixed, flying, leg, onHip, plant, stood, swing } from "../goals";
 import type { Page } from "../recipe";
 import type { Key } from "../track";
 
@@ -9,9 +9,20 @@ import type { Key } from "../track";
  * hip, the other one loose.
  */
 export const easy = {
-  hips: [-0.13, 0.955, 0], pelvis: [-12, 0, 7], chest: [17, -4, -6], head: [4, -4, 3], shrug: [0, 0], footR: plant(0.11, -0.05, 18), footL: plant(0.42, 0.13, 40),
+  hips: [-0.13, 0.955, 0], pelvis: [-12, 0, 7], chest: [17, -4, -6], head: [4, -4, 3], shrug: [0, 0], footR: fixed(plant(0.11, -0.05, 18)), footL: fixed(plant(0.42, 0.13, 40)),
   L: dangle(-4, 19, 24), R: onHip(),
 } satisfies Key;
+
+/**
+ * Who celebrates keeps the feet of `easy` where they are and moves the weight over them. A foot that does go somewhere is lifted, and only while the
+ * other one carries.
+ */
+export const feet = (heelL = 0, heelR = 0, turnL = 40, turnR = 18): Pick<Key, "footL" | "footR"> => ({ footL: plant(0.42, 0.13, turnL, heelL), footR: plant(0.11, -0.05, turnR, heelR) });
+/** All of the weight on the right leg, as in `easy`, or on the left one. `by` is how far the hip goes out on top of that. */
+export const overRight = (by = 0): Key => ({ hips: [-0.13 - by, 0.955, 0], lift: 0, pelvis: [-12, -1, 7], chest: [16, -3, -6], head: [4, -2, 2], ...feet() });
+export const overLeft = (by = 0): Key => ({ hips: [0.38 + by, 0.95, 0.07], lift: 0, pelvis: [12, -1, -7], chest: [-16, -3, 6], head: [-4, -2, -2], ...feet(0, 8, 22, 36) });
+/** On both legs, knees over the toes. `high` is the height of the hips. */
+export const square = (high: number, by = 0): Key => ({ hips: [0.155 + by, high, 0], lift: 0, ...feet(0, 0, 30, 28) });
 
 export interface Landing {
   x: number;

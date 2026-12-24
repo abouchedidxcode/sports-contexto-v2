@@ -13,6 +13,9 @@ export const POCKET: Hands = { L: onBall(0.45, 0.6, 0.6, { fingers: [-0.8, -0.1,
 /** On the way up beside the head: the right hand under the ball, the left one steadies it from the front. */
 export const RISING: Hands = { L: onBall(0.75, 0.05, 0.6, { fingers: [-0.4, 0.85, 0.2] }), R: onBall(0.35, -0.75, -0.5, { fingers: [0.1, 0.55, -0.55] }) };
 
+/** High above the head, a hand on either side, elbows wide. The arms may go behind the photo. */
+export const ABOVE: Hands = { L: onBall(1, 0, -0.1, { still: true, behind: true, fingers: [-0.1, 0.85, -0.4], elbow: [1, -0.1, 0.35] }), R: onBall(1, 0, -0.1, { still: true, behind: true, fingers: [-0.1, 0.85, -0.4], elbow: [1, -0.1, 0.35] }) };
+
 /** Fingers over the front edge of the rim, `aside` metres from its middle (plus is the picture's right). */
 export function onRim(rim: Vec3, aside: number, out = 0): Hand {
   const deep = Math.sqrt(Math.max(0, RIM_RADIUS ** 2 - aside ** 2));

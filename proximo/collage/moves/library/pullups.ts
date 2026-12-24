@@ -4,7 +4,7 @@ import { shotAtRim } from "./flights";
 import { POCKET, SIDES, THREAT } from "./holds";
 import { bounced } from "./ready";
 import { strollHome } from "./shooters";
-import { jumpShot } from "./shot";
+import { footing, jumpShot } from "./shot";
 
 /** Shots that somebody had to earn first: the feet do the talking, the jumper is only the last word. */
 
@@ -24,7 +24,7 @@ export const stepBack: Recipe = {
     page.key(1, { hips: [0.12, 0.78, -0.02], pelvis: [4, 16, 4], chest: [2, 20, 9], head: [-4, -4, 5], footR: stood(-0.34 * long, -0.04, 22, 16), ball: gripped(-0.4, -0.35, 0.5), ...POCKET }, "out");
     /* At the hoop, shoulder first. The ball is pushed out in front of him. */
     page.from(-0.12 * long, 0.02).head(-66);
-    page.key(2, { hips: [0, 0.76, 0], pelvis: [-26, 20, -7], chest: [-20, 26, -14], head: [-12, -2, -6], footL: stood(0.34 * long, 0.04, 8, 36), footR: leg(swing(46, 6), swing(-2), 6), ball: palmed("R"), R: arm([0.4, -0.75, 0.55], [0.3, -0.62, 0.75], down), L: air(0.4, -0.35, 0.5) }, "in");
+    page.key(2, { hips: [0, 0.76, 0], pelvis: [-26, 20, -7], chest: [-20, 26, -14], head: [-12, -2, -6], footL: stood(0.34 * long, 0.04, 8, 36), footR: leg(swing(62, 6), swing(-34), 10), ball: palmed("R"), R: arm([0.4, -0.75, 0.55], [0.3, -0.62, 0.75], down), L: air(0.4, -0.35, 0.5) }, "in");
     page.from(stop + 0.3 * long, 0.06);
     page.key(3, { hips: [0, 0.74, 0], pelvis: [-32, 20, -6], chest: [-24, 28, -13], footR: stood(stop + 0.14 * long, -0.1, 6), footL: leg(swing(-10, 5), swing(-62), 32), ball: loose([stop - 0.2 * long, 0.23, 0.05]), R: arm([0.45, -0.7, 0.55], [0.35, -0.7, 0.6], { ...down, shape: "open" }) }, "even");
     /* The inside foot hits the floor far in front of him, and everything that went left is a spring now. */
@@ -36,7 +36,7 @@ export const stepBack: Recipe = {
     page.key(8, { hips: [0, 0.92, 0], lift: 0.12, pelvis: [-38, 2, 9], chest: [-38, 2, 12], head: [-18, -8, 6], footL: leg([-0.1, -0.78, 0.62], [0, -0.9, 0.35], 36), footR: leg([0.1, -0.86, -0.4], [0.1, -0.92, -0.3], 26), ball: gripped(-0.15, 0, 0.58) }, "out");
     jumpShot(page, { x, z, face: FACE, set: 9, dip: 9, leave: 11, release: 14, land: 18, lift: 0.16 + long * 0.16, high: 0.35, tilt: 6, back: 7, drift: 0.12, deep: 0.74 });
     page.key(9, { lift: 0 }, "in");
-    strollHome(page, 25, x + 0.12, z);
+    strollHome(page, 22, x + 0.12, z);
     shotAtRim(page, call, 14, 35, 11);
   },
 };
@@ -66,9 +66,9 @@ export const killerCross: Recipe = {
     page.from(first + 0.1 * long, z).head(60);
     page.key(6, { hips: [0, 0.78, 0], pelvis: [16, 18, 4], chest: [8, 24, 8], footL: stood(first, z + 0.06, 0, -4), footR: leg(swing(-22, 4), swing(-54), 32), ball: loose([first + 0.5 * long, 0.23, z + 0.3]), L: arm([0.52, -0.72, 0.5], [0.4, -0.72, 0.55], { ...down, shape: "open" }), R: air(0.45, -0.42, 0.45) }, "even");
     page.from(x - 0.16 * long, z).head(FACE);
-    page.key(7, { hips: [0, 0.78, 0], pelvis: [-20, 17, -2], chest: [-24, 22, -4], head: [-18, -7, -2], footR: stood(x - 0.2 * long, z + 0.05, 4), footL: leg([0.5, -0.8, 0.3], [0.2, -0.95, -0.35], 20), ball: gripped(-0.15, -0.4, 0.64), ...SIDES }, "even");
+    page.key(7, { hips: [0, 0.78, 0], pelvis: [-20, 17, -2], chest: [-24, 22, -4], head: [-18, -7, -2], footR: stood(...footing({ x, z, face: FACE }, long).right, 4), footL: leg([0.5, -0.8, 0.3], [0.2, -0.95, -0.35], 20), ball: gripped(-0.15, -0.4, 0.64), ...SIDES }, "even");
     jumpShot(page, { x, z, face: FACE, set: 8, dip: 8, leave: 10, release: 13, land: 18, lift: 0.3 + long * 0.3, high: 0.3, legs: "scissors", deep: 0.68, tilt: 5, back: 5 });
-    strollHome(page, 24, x, z);
+    strollHome(page, 22, x, z);
     shotAtRim(page, call, 13, 34, 11);
   },
 };
@@ -90,10 +90,11 @@ export const pullUp: Recipe = {
     bounced(page, 1, 2, 3, page.palmAt(1, "R"), page.palmAt(3, "L"));
     page.from(x * 0.5, z * 0.6).head(60);
     page.key(5, { hips: [0, 0.79, 0], pelvis: [20, 16, 6], chest: [10, 20, 10], footL: stood(0.24 * long, 0.34 * long, 0, 30), footR: leg(swing(40, 5), swing(-6), 6), ball: loose([x * 0.5 + 0.5 * long, 0.23, z + 0.32]), L: arm([0.5, -0.74, 0.45], [0.4, -0.72, 0.55], { ...down, shape: "open" }) }, "even");
+    page.stay(6, "footL", 48);
     page.from(x - 0.1 * long, z).head(FACE);
-    page.key(7, { hips: [0, 0.74, -0.02], pelvis: [-28, 18, -3], chest: [-28, 22, -6], head: [-18, -7, -3], footR: stood(x - 0.2 * long, z + 0.05, 4), footL: leg([0.5, -0.8, 0.3], [0.2, -0.95, -0.35], 20), ball: gripped(-0.15, -0.38, 0.64), ...SIDES }, "in");
+    page.key(7, { hips: [0, 0.74, -0.02], pelvis: [-28, 18, -3], chest: [-28, 22, -6], head: [-18, -7, -3], footR: stood(...footing({ x, z, face: FACE }, long).right, 4), footL: leg([0.5, -0.8, 0.3], [0.2, -0.95, -0.35], 20), ball: gripped(-0.15, -0.38, 0.64), ...SIDES }, "in");
     jumpShot(page, { x, z, face: FACE, set: 8, dip: 8, leave: 10, release: 13, land: 17, lift: 0.18 + long * 0.18, high: 0.4, legs: "scissors", tilt: 9, back: 8, drift: 0.2, deep: 0.72 });
-    strollHome(page, 23, x + 0.2, z);
+    strollHome(page, 21, x + 0.2, z);
     shotAtRim(page, call, 13, 33, 11);
   },
 };

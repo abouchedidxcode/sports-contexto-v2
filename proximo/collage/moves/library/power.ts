@@ -4,7 +4,7 @@ import type { Recipe } from "../recipe";
 import { driveOutAndBack, wayFor } from "./approach";
 import { takeOff, throwDown } from "./fliers";
 import { leap, thrownDown } from "./flights";
-import { onRim, overRim, POCKET, RISING, SIDES } from "./holds";
+import { ABOVE, onRim, POCKET, RISING, SIDES } from "./holds";
 import { landing } from "./parts";
 
 /** Dunks of people the hoop is afraid of, and two of people who hardly notice that it is there. */
@@ -32,17 +32,17 @@ export const slam: Recipe = {
     page.from(x, deep * 0.6);
     page.key(4, { hips: [0, 0.74, 0], footL: stood(...left, 22, 0), footR: stood(-0.44 * long, -0.04, 30, 24) }, "in");
     page.from(x, deep);
-    page.key(6, { hips: [0, 0.6, -0.04], pelvis: [2, 28, 0], chest: [4, 38, 0], head: [2, 4, 0], shrug: [0, 0], footR: stood(...right, 26), footL: stood(...left, 22), ball: gripped(0, -0.72, 0.6) }, "both");
-    page.key(7, { ball: gripped(-0.34, -0.1, 0.62) }, "both");
+    page.key(6, { hips: [0, 0.6, -0.04], pelvis: [2, 28, 0], chest: [4, 38, 0], head: [2, 4, 0], shrug: [0, 0], footR: stood(...right, 26), footL: stood(...left, 22), ball: gripped(0, -0.62, 0.56) }, "both");
+    page.key(7, { ball: gripped(-0.34, 0.05, 0.58), ...SIDES }, "both");
     page.key(8, { hips: [0, 1, 0], lift: 0, pelvis: [2, -2, 2], chest: [8, -6, 5], head: [6, -7, 5], footL: stood(...left, 22, 46), footR: stood(...right, 26, 46), ball: gripped(-0.78, 0.92, 0.32), ...RISING }, "in");
     /* The ball goes behind the head, the chest comes out, the legs open. For a moment the building is quiet. */
-    const far = { behind: true, palm: [-1, 0.15, 0.2], fingers: [0.1, 0.8, -0.6], shape: "hold", still: true } as const;
     page.key(10, {
-      hips: [0, 1, 0.03], pelvis: [2, -12, 3], chest: [4, -16, 5], head: [2, -4, 4], ball: gripped(0.02, 1.95, -0.24), L: arm([0.62, 0.78, 0.05], [-0.42, 0.85, -0.3], far), R: arm([0.62, 0.78, 0.05], [-0.42, 0.85, -0.3], far),
+      hips: [0, 1, 0.03], pelvis: [2, -12, 3], chest: [4, -16, 5], head: [2, -4, 4], ball: gripped(0.02, page.over(0.84), -0.2), ...ABOVE,
       footL: leg([0.5, -0.72, 0.42], [0.2, -0.72, -0.66], 40), footR: leg([0.56, -0.7, 0.36], [0.24, -0.66, -0.7], 42),
     }, "out");
-    page.key(11, { chest: [4, -18, 5], pelvis: [2, -14, 3], ball: gripped(0.02, 1.95, -0.3) }, "both");
-    page.key(13, { hips: [0, 0.98, 0.02], pelvis: [0, 18, 0], chest: [0, 16, 0], head: [0, 9, 0], L: onRim(rim, 0.2), R: onRim(rim, -0.2), footL: leg([0.32, -0.8, 0.5], [0.1, -0.95, -0.2], 30), footR: leg([0.36, -0.8, 0.46], [0.12, -0.95, -0.25], 30) }, "in");
+    page.key(11, { chest: [4, -18, 5], pelvis: [2, -14, 3], ball: gripped(0.02, page.over(0.84), -0.28) }, "both");
+    page.key(12, { chest: [2, -4, 3], pelvis: [1, 2, 2], head: [1, 2, 2], ball: gripped(0, page.over(0.92), 0.16), ...ABOVE }, "in");
+    page.key(13, { hips: [0, 0.98, 0.02], pelvis: [0, 18, 0], chest: [0, 16, 0], head: [0, 9, 0], ball: loose([rim[0], rim[1] + 0.1, rim[2] + 0.05]), L: onRim(rim, 0.2), R: onRim(rim, -0.2), footL: leg([0.32, -0.8, 0.5], [0.1, -0.95, -0.2], 30), footR: leg([0.36, -0.8, 0.46], [0.12, -0.95, -0.25], 30) }, "in");
     const low = Math.max(0.06, page.liftFor(13, "R", 0.84));
     leap(page, 8, 10, 11, 13, low, low + 0.16 + page.arm * 0.12);
     /* He hangs. The knees come up to the chest, the feet to us, then he swings back and has another look around. */
@@ -133,15 +133,17 @@ export const reverse: Recipe = {
     page.key(10, { hips: [0, 1, 0], pelvis: [-34, -2, 7], chest: [-28, -6, 9], head: [-14, -8, 4], footL: stood(way.off, way.z, 8, 54), footR: leg(swing(98, 8), swing(12), 14), ball: gripped(-0.6, 0.5, 0.55), ...RISING }, "in");
     at(0.3);
     page.key(12, { hips: [0, 1, 0], pelvis: [-22, 6, 4], chest: [-12, 14, 2], head: [-10, 0, 0], ball: gripped(-0.1, -0.35, 0.66), L: POCKET.R, R: POCKET.L, footL: leg(swing(-6, 4), swing(-54), 46), footR: leg(swing(84, 14), swing(-24), 26) }, "both");
+    page.key(13, { ball: gripped(0.6, 0.45, 0.5) }, "even");
     /* Turns to us in the air, and everything opens: chest, elbows, knees. */
-    const over = { behind: true, palm: [-1, 0.1, 0.2], fingers: [0.1, 0.85, -0.5], shape: "hold", still: true } as const;
     at(0.66);
     page.key(15, {
-      hips: [0, 1, 0], pelvis: [6, -8, -6], chest: [14, -14, -9], head: [6, -6, -5], ball: gripped(0.04, 2.0, 0.02), L: arm([0.4, 0.9, 0.12], [-0.1, 0.99, 0], over), R: arm([0.4, 0.9, 0.12], [-0.1, 0.99, 0], over),
+      hips: [0, 1, 0], pelvis: [6, -8, -6], chest: [14, -14, -9], head: [6, -6, -5], ball: gripped(0.04, page.over(0.88), 0.06), ...ABOVE,
       footL: leg([0.42, -0.82, 0.1], [0.24, -0.42, -0.86], 46), footR: leg([0.5, -0.78, 0.2], [0.26, -0.36, -0.88], 46),
     }, "out");
     at(0.86);
-    page.key(16, { chest: [16, -17, -11], pelvis: [8, -11, -7], ball: gripped(0.04, 2.02, -0.1) }, "both");
+    page.key(16, { chest: [16, -17, -11], pelvis: [8, -11, -7], ball: gripped(0.04, page.over(0.9), -0.04) }, "both");
+    at(0.93);
+    page.key(17, { ball: gripped(0.04, page.over(0.88), -0.2), ...ABOVE }, "in");
     at(1);
     page.key(18, { hips: [0, 0.98, 0], pelvis: [10, -6, -8], chest: [14, -6, -8], head: [6, 6, -4], L: onRim(rim, 0.24), R: onRim(rim, -0.16), footL: leg([0.36, -0.84, 0.3], [0.2, -0.6, -0.76], 40), footR: leg([0.42, -0.8, 0.36], [0.2, -0.56, -0.8], 40) }, "in");
     const low = Math.max(0.05, page.liftFor(18, "L", 0.86));
@@ -149,7 +151,7 @@ export const reverse: Recipe = {
     page.key(21, { lift: Math.max(0.05, low - page.arm * 0.06), hips: [-0.12, 0.98, 0.08], pelvis: [8, -14, 12], chest: [10, -4, 6], head: [4, 0, 2], footL: leg([0.3, -0.62, 0.7], [0.1, -0.95, 0.2], 26), footR: leg([0.4, -0.66, 0.6], [0.2, -0.95, 0.1], 28) }, "both");
     page.key(23, { lift: Math.max(0.04, low - page.arm * 0.08), hips: [0, 0.98, 0], pelvis: [4, 2, 2], chest: [6, 2, 2], L: onRim(rim, 0.24), R: onRim(rim, -0.16) }, "both");
     landing(page, { x: end, z: deep + 0.08, touch: 25 });
-    page.key(18, { ball: { ...gripped(0, 0, 0), on: "court", at: [rim[0], rim[1] + 0.12, rim[2] + 0.06] } }, "in");
+    page.key(18, { ball: loose([rim[0], rim[1] + 0.1, rim[2] + 0.05]) }, "in");
     thrownDown(page, rim, 19, 33, 0.03);
   },
 };

@@ -44,7 +44,7 @@ export const offTheGlass: Recipe = {
     page.from(off - 0.06, z);
     page.key(12, {
       hips: [0, 1, 0], pelvis: [-26, -2, 5], chest: [-26, -5, 6], head: [-16, -13, 2], footL: stood(off + 0.2 * long, z + 0.06, 6, 50), footR: stood(toss - 0.36 * long, z - 0.02, 10, 50),
-      R: arm([0.5, 0.72, 0.4], [0.4, 0.88, 0.2], open()), L: arm([0.5, 0.6, 0.5], [0.4, 0.8, 0.4], open()),
+      R: arm([0.45, 0.05, 0.88], [0.35, 0.6, 0.7], open()), L: arm([0.5, -0.1, 0.85], [0.42, 0.4, 0.8], open()),
     }, "in");
     const way = (share: number): void => { page.from(off - 0.06 + (end - off + 0.06) * share, z + (deep - z) * share); };
     way(0.3);

@@ -48,14 +48,18 @@ export const GOOSENECK: Hand = arm([0.24, 0.84, 0.46], [0.2, 0.95, 0.25], { palm
 const GUIDE: Hand = onBall(0.85, 0.05, 0.45, { fingers: [-0.15, 0.95, 0.1] });
 const GUIDE_AFTER: Hand = arm([0.25, 0.05, 0.95], [0.18, 0.92, 0.35], { palm: [-1, 0, 0.1], fingers: [0.1, 0.95, 0.25], shape: "open" });
 
+/** Where the feet of a shooter stand: square to the hoop, turned by `face`, the right one a little ahead. In metres. */
+export function footing({ x, z, face, wide = 0.26 }: Pick<Shot, "x" | "z" | "face" | "wide">, long: number): { left: readonly [number, number]; right: readonly [number, number] } {
+  const turn = (face * Math.PI) / 180;
+  const place = (out: number, front: number): readonly [number, number] => [x + (out * Math.cos(turn) + front * Math.sin(turn)) * long, z + (-out * Math.sin(turn) + front * Math.cos(turn)) * long];
+  return { left: place(wide, -0.03), right: place(-wide, 0.07) };
+}
+
 /** From feet set to feet down again, arm still up. Returns nothing the page does not know: ball flight is up to the caller. */
 export function jumpShot(page: Page, shot: Shot): void {
   const { leg: long } = page;
-  const { x, z, face, lift, deep = 0.72, drift = 0, tilt = 0, back = 0, wide = 0.26, high = 0.25, legs = "straight" } = shot;
-  /* Feet square to the hoop: turned by `face`, the right one a little ahead. */
-  const turn = (face * Math.PI) / 180;
-  const place = (out: number, front: number): readonly [number, number] => [x + (out * Math.cos(turn) + front * Math.sin(turn)) * long, z + (-out * Math.sin(turn) + front * Math.cos(turn)) * long];
-  const [left, right] = [place(wide, -0.03), place(-wide, 0.07)];
+  const { x, z, face, lift, deep = 0.72, drift = 0, tilt = 0, back = 0, high = 0.25, legs = "straight" } = shot;
+  const { left, right } = footing(shot, long);
   page.from(x, z).head(face);
   page.key(shot.set, { footL: stood(...left, 6), footR: stood(...right, 4) }, "in");
   page.key(shot.dip, {
@@ -95,5 +99,5 @@ export function jumpShot(page: Page, shot: Shot): void {
     hips: [0, 0.84, -0.03], pelvis: [face, 10, 0], chest: [face, 9, 5], head: [face * 0.5, -6, 2], footL: stood(left[0] + off, left[1], 8), footR: stood(right[0] + off, right[1], 6),
     L: arm([0.3, -0.45, 0.8], [0.15, 0.35, 0.92], { shape: "open" }),
   }, "out");
-  page.key(shot.land + 5, { hips: [0, 0.955, 0], pelvis: [face, 1, 1], chest: [face * 0.9, 0, 5], L: arm([0.45, -0.8, 0.3], [0.1, -0.75, 0.6]) }, "both");
+  page.key(shot.land + 4, { hips: [0, 0.94, 0], pelvis: [face, 2, 1], chest: [face * 0.9, 1, 5], footL: stood(left[0] + off, left[1], 8), footR: stood(right[0] + off, right[1], 6), L: arm([0.45, -0.8, 0.3], [0.1, -0.75, 0.6]) }, "both");
 }

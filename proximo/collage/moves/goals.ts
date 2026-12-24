@@ -122,6 +122,8 @@ export const plant = (out: number, front: number, yaw = 14, heel = 0, more: Foot
   const way = headed([out, 0, front], side, heading);
   return foot({ floor: true, at: [root[0] + sign * way[0] * size, 0, root[1] + way[2] * size], yaw: yaw + heading * sign, heel, roll: 0, knee: null, ...more }, side, heading);
 };
+/** The same footprint wherever the page is: as if it was written from the starting place, looking at the viewer. */
+export const fixed = (print: Foot): Foot => (side, { leg: size }) => print(side, { heading: 0, leg: size, root: [0, 0] });
 /** The ball of the foot at a place on the court, in metres. */
 export const stood = (x: number, z: number, yaw = 14, heel = 0, more: FootMore = {}): Foot => (side, { heading }) =>
   foot({ floor: true, at: [x, 0, z], yaw: yaw + heading * (side === "L" ? 1 : -1), heel, roll: 0, knee: null, ...more }, side, heading);

@@ -98,6 +98,13 @@ export function handTarget(goal: HandGoal, sign: 1 | -1, rig: OpenRig, girth: Gi
   return reach(wrist, finger, -0.52 * bones.hand, wrist);
 }
 
+/** The wrist of a hand that is turned like this and has its palm at its place on the ball. */
+export function palmOnBall(goal: HandGoal, sign: 1 | -1, { bones }: OpenRig, ball: V3, turn: Q4, wrist: V3): V3 {
+  unit(outward(goal.at, sign, normal), normal);
+  reach(ball, normal, BALL_RADIUS + bones.hand * 0.12, wrist);
+  return add(wrist, qRotate(turn, set(out3, 0, 0.52 * bones.hand, 0), out3), wrist);
+}
+
 /** Fingers and palm are written in the picture, or in the chest's own space when the hand rides on it. */
 const way = (goal: HandGoal, wish: Vec3, sign: 1 | -1, rig: OpenRig, into: V3): V3 => (goal.rides ? qRotate(rig.turn.chest, outward(wish, sign, into), into) : outward(wish, sign, into));
 

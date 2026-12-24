@@ -2,7 +2,7 @@ import type { HandShape } from "../contract";
 import type { Shift } from "./ball";
 import { BALL_RADIUS, HEAD_RISE, type Girth } from "./bones";
 import type { HandGoal } from "./goals";
-import { handTarget, handTurn, pullShoulder } from "./hand";
+import { handTarget, handTurn, palmOnBall, pullShoulder } from "./hand";
 import { bendLimb } from "./limb";
 import { copy, FRONT, lerp, mix, q4, qCopy, qMix, qRotate, reach, set, sub, UP, v3, type V3 } from "./math";
 import type { OpenRig } from "./rig";
@@ -20,14 +20,26 @@ const poleTo = v3();
 const turnA = q4();
 const turnB = q4();
 
+/** A hand that goes from one place on the ball to another slides over the leather, it does not take the short way through it. */
+const sliding: HandGoal = { on: "ball", at: [0, 0, 0], fingers: null, palm: null, elbow: null, rides: false, behind: false, shape: "hold" };
+const slidAt = v3();
+const slidFingers = v3();
+function slid(from: HandGoal, to: HandGoal, share: number): HandGoal {
+  sliding.at = lerp(from.at, to.at, share, slidAt);
+  sliding.fingers = from.fingers && to.fingers ? lerp(from.fingers, to.fingers, share, slidFingers) : share < 0.5 ? from.fingers : to.fingers;
+  return sliding;
+}
+
 export function bendArm(side: "L" | "R", goal: Between<HandGoal>, shrug: number, rig: OpenRig, girth: Girth, shift: Shift, ball: V3 | null): HandShape {
   const { bones, at, turn } = rig;
   const sign = side === "L" ? 1 : -1;
   const { from, to, share } = goal;
+  const slides = share > 0 && from !== to && from.on === "ball" && to.on === "ball";
+  const [first, blend] = slides ? [slid(from, to, share), 0] : [from, share];
   const [shoulderName, elbowName, wristName] = JOINTS[side];
   const shoulder = pullShoulder(rig, sign, 0, 0, at[shoulderName]);
-  handTarget(from, sign, rig, girth, shift, ball, shoulder, wish);
-  if (share > 0) blendAround(shoulder, wish, handTarget(to, sign, rig, girth, shift, ball, shoulder, other), share, wish);
+  handTarget(first, sign, rig, girth, shift, ball, shoulder, wish);
+  if (blend > 0) blendAround(shoulder, wish, handTarget(to, sign, rig, girth, shift, ball, shoulder, other), blend, wish);
   pullShoulder(rig, sign, raised(rig, shoulder, wish) + shrug, forward(rig, shoulder, wish), shoulder);
   elbowPole(from, sign, rig, shoulder, wish, pole);
   if (share > 0) lerp(pole, elbowPole(to, sign, rig, shoulder, wish, poleTo), share, pole);
@@ -37,8 +49,16 @@ export function bendArm(side: "L" | "R", goal: Between<HandGoal>, shrug: number,
   bendLimb(shoulder, wrist, bones.upperArm, bones.forearm, pole, -1, at[elbowName], turn[shoulderName], turn[elbowName]);
   const forearm = turn[elbowName];
   qCopy(forearm, turn[wristName]);
-  handTurn(from, sign, rig, forearm, turnA);
-  if (share > 0) qMix(turnA, handTurn(to, sign, rig, forearm, turnB), share, turnA);
+  handTurn(first, sign, rig, forearm, turnA);
+  if (blend > 0) qMix(turnA, handTurn(to, sign, rig, forearm, turnB), blend, turnA);
+  else if (first.on === "ball" && ball) {
+    /* A wrist that cannot bend that far turns the palm away from the ball: the arm brings it back. */
+    for (let round = 0; round < 2; round++) {
+      palmOnBall(first, sign, rig, ball, turnA, wrist);
+      bendLimb(shoulder, wrist, bones.upperArm, bones.forearm, pole, -1, at[elbowName], turn[shoulderName], turn[elbowName]);
+      handTurn(first, sign, rig, forearm, turnA);
+    }
+  }
   qCopy(turnA, turn[wristName]);
   return share < 0.5 ? from.shape : to.shape;
 }

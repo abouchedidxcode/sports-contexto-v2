@@ -128,6 +128,13 @@ export class Sheet implements Ground {
     return this;
   }
 
+  /** This foot stands where it stood last, only the heel comes up (minus: the toes) and the toes may turn. */
+  stay(at: number, name: "footL" | "footR", heel = 0, yaw?: number, pace: Pace = "both"): this {
+    const last = this.track[name].filter((mark) => mark.at <= at && mark.value.floor).at(-1);
+    if (last) this.#put(this.track[name], at, pace, { ...last.value, heel, yaw: yaw ?? last.value.yaw });
+    return this;
+  }
+
   /** Stay as it is at `at` until `until`: the named lines get the same value again. */
   hold(at: number, until: number, ...names: (keyof Track)[]): this {
     for (const name of names.length ? names : (Object.keys(this.track) as (keyof Track)[])) {

@@ -1,4 +1,6 @@
 import { MYSTERY_Z, RIM_HEIGHT, type Bones, type Move, type MoveName, type MoveOptions, type Rig, type Side, type Vec3 } from "../contract";
+import { BALL_RADIUS, SHOULDER_DROP } from "./bones";
+import type { BallGoal, HandGoal } from "./goals";
 import { mix, v3, type V3 } from "./math";
 import { mirrorRig, openRig, type OpenRig } from "./rig";
 import { palmPoint, solve, type Shift } from "./solve";
@@ -44,13 +46,15 @@ export class Page extends Sheet {
     return { rig: this.#rig, shift: this.#shift };
   }
 
-  /** How high the body has to be off the floor so that this hand reaches its goal with the arm `stretch` long (1 is straight). */
+  /** How high the body has to be off the floor so that this hand reaches its goal (or the ball at a place on the court) with the arm `stretch` long (1 is straight). */
   liftFor(step: number, side: Side, stretch: number): number {
     const track = this.view();
     const { rig, shift } = this.pose(step);
     const goal = look(side === "L" ? track.handL : track.handR, step, probe).from;
-    if (goal.on !== "court") return shift.y;
-    const [shoulder, wrist] = side === "L" ? [rig.at.shoulderL, this.#wish(goal.at, goal.fingers, side)] : [rig.at.shoulderR, this.#wish(goal.at, goal.fingers, side)];
+    const ball = look(track.ball, step, thing).from;
+    const at = goal.on === "court" ? goal.at : goal.on === "ball" && ball?.on === "court" ? beside(ball.at, goal.at, side) : null;
+    if (!at) return shift.y;
+    const [shoulder, wrist] = side === "L" ? [rig.at.shoulderL, this.#wish(at, goal.fingers, side)] : [rig.at.shoulderR, this.#wish(at, goal.fingers, side)];
     const aside = Math.hypot(wrist[0] - shoulder[0] - shift.x, wrist[2] - shoulder[2] - shift.z);
     const long = this.arm * stretch;
     return wrist[1] - Math.sqrt(Math.max(0, long * long - aside * aside)) - shoulder[1];
@@ -61,6 +65,13 @@ export class Page extends Sheet {
     const long = Math.hypot(x, y, z) || 1;
     const by = (0.52 * this.bones.hand) / long;
     return v3(at[0] - (side === "L" ? x : -x) * by, at[1] - y * by, at[2] - z * by);
+  }
+
+  /** How high above the chest joint two hands can hold a ball between them, in shoulder widths, when the arms are `stretch` long. */
+  over(stretch: number): number {
+    const { shoulders, chest, hand } = this.bones;
+    const [long, aside] = [this.arm * stretch + hand * 0.5, shoulders / 2 - BALL_RADIUS];
+    return (chest * (1 - SHOULDER_DROP) + Math.sqrt(long * long - aside * aside)) / shoulders;
   }
 
   /** Middle of a ball in this palm at this step, in metres on the court. */
@@ -76,8 +87,14 @@ export class Page extends Sheet {
     return v3(at[0] + shift.x, at[1] + shift.y, at[2] + shift.z);
   }
 }
+/** Where a palm lies on a ball at this place, seen from its middle. */
+function beside(ball: Vec3, way: Vec3, side: Side): Vec3 {
+  const by = BALL_RADIUS / (Math.hypot(way[0], way[1], way[2]) || 1);
+  return [ball[0] + (side === "L" ? way[0] : -way[0]) * by, ball[1] + way[1] * by, ball[2] + way[2] * by];
+}
 const slot = <T>(): Between<T> => ({ from: null as T, to: null as T, share: 0, line: [], index: 0 });
-const probe = slot<import("./goals").HandGoal>();
+const probe = slot<HandGoal>();
+const thing = slot<BallGoal | null>();
 const hips = slot<Vec3>();
 const lift = slot<number>();
 

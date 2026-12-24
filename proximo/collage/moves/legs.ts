@@ -42,19 +42,31 @@ function place(goal: FootGoal, sign: 1 | -1, rig: OpenRig, shift: Shift, long: n
   set(out, hip[0] + sign * goal.at[0] * long, hip[1] + goal.at[1] * long, hip[2] + goal.at[2] * long);
 }
 
-/** Where the ankle wants to be. A foot that goes from one place on the floor to another is lifted over it. */
-export function footGoal(side: "L" | "R", step: Step, rig: OpenRig, shift: Shift, long: number): void {
+/** A foot on its way between two footprints. */
+const step = { floor: true, at: [0, 0, 0] as [number, number, number], yaw: 0, heel: 0, roll: 0, knee: null };
+function footprint(from: FootGoal, to: FootGoal, share: number): FootGoal {
+  for (const axis of [0, 1, 2] as const) step.at[axis] = mix(from.at[axis], to.at[axis], share);
+  step.yaw = mix(from.yaw, to.yaw, share);
+  step.heel = mix(from.heel, to.heel, share);
+  step.roll = mix(from.roll, to.roll, share);
+  return step;
+}
+
+/** Where the ankle wants to be. A foot that goes from one place on the floor to another is lifted over it, one that only turns or tips stays where it is. */
+export function footGoal(side: "L" | "R", leg: Step, rig: OpenRig, shift: Shift, long: number): void {
   const sign = side === "L" ? 1 : -1;
-  const { from, to, share } = step.goal;
-  place(from, sign, rig, shift, long, ankleFrom, step.turn);
-  if (share === 0 || from === to) { copy(ankleFrom, step.ankle); return; }
+  const { from, to, share } = leg.goal;
+  if (share > 0 && from.floor && to.floor) {
+    place(footprint(from, to, share), sign, rig, shift, long, leg.ankle, leg.turn);
+    const far = Math.hypot(to.at[0] - from.at[0], to.at[2] - from.at[2]);
+    if (far > 0.02) leg.ankle[1] += Math.sin(share * Math.PI) * Math.min(0.2 * long, 0.03 + far * 0.3);
+    return;
+  }
+  place(from, sign, rig, shift, long, ankleFrom, leg.turn);
+  if (share === 0 || from === to) { copy(ankleFrom, leg.ankle); return; }
   place(to, sign, rig, shift, long, ankleTo, turnA);
-  lerp(ankleFrom, ankleTo, share, step.ankle);
-  if (from.floor && to.floor) {
-    qMix(step.turn, turnA, share, step.turn);
-    const far = Math.hypot(ankleTo[0] - ankleFrom[0], ankleTo[2] - ankleFrom[2]);
-    if (far > 0.02) step.ankle[1] += Math.sin(share * Math.PI) * Math.min(0.2 * long, far * 0.32);
-  } else if (to.floor) qCopy(turnA, step.turn);
+  lerp(ankleFrom, ankleTo, share, leg.ankle);
+  if (to.floor) qCopy(turnA, leg.turn);
 }
 
 /** Highest the hips may be so that a standing leg still reaches the floor. */

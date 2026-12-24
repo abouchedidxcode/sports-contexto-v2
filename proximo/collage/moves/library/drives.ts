@@ -1,6 +1,6 @@
 import { air, arm, gripped, leg, loose, onBall, palmed, stood, swing, type HandMore } from "../goals";
 import type { Call, Page, Recipe } from "../recipe";
-import { driveOutAndBack, wayFor } from "./approach";
+import { carried, driveOutAndBack, wayFor } from "./approach";
 import { dropsThrough, fly, kissed } from "./flights";
 import { POCKET, RISING, SIDES, THREAT } from "./holds";
 import { easy } from "./parts";
@@ -10,18 +10,26 @@ import { easy } from "./parts";
 const serve = (more: HandMore = {}): HandMore => ({ shape: "palm", palm: [-0.05, 0.95, 0.3], fingers: [-0.35, 0.75, -0.55], still: true, ...more });
 const open = (more: HandMore = {}): HandMore => ({ shape: "open", still: true, ...more });
 
-/** Comes down under the hoop on one foot, then the other, and turns round to us. `x` is where the first foot lands. Ends 13 steps after the touch. */
+/** Glides on under the hoop, brakes on the far leg with everything he has, and stands up out of it. `x` is where the body is when it lands. Ends 10 steps after the touch. */
 function comeDown(page: Page, touch: number, x: number, z: number): void {
   const { leg: long } = page;
-  page.from(x + 0.04, z).head(-40);
-  page.key(touch, { hips: [0, 0.92, 0], lift: 0, pelvis: [-26, 6, 4], chest: [-22, 6, 6], head: [-12, -7, 3], footR: stood(x, z, 0, 18), footL: leg(swing(-18, 6), swing(-54), 34), R: arm([0.45, 0.6, 0.55], [0.3, 0.85, 0.35], open({ shape: "relaxed" })), L: arm([0.8, -0.35, 0.2], [0.7, -0.2, 0.6], open()) }, "in");
-  page.from(x - 0.24 * long, z + 0.03);
-  page.key(touch + 2, { hips: [0, 0.82, 0], pelvis: [-20, 14, 0], chest: [-14, 16, 2], head: [-8, -4, 2], footR: stood(x, z, 0, 30), footL: stood(x - 0.42 * long, z + 0.08, 0, 4), R: arm([0.7, -0.1, 0.5], [0.45, 0.2, 0.8], open({ shape: "relaxed" })) }, "both");
-  /* The turn: the right foot comes round, and he walks back out from under it. */
-  page.from(x * 0.5 - 0.1 * long, z * 0.5).head(20);
-  page.key(touch + 5, { hips: [0, 0.92, 0], pelvis: [4, 5, 4], chest: [12, 3, 5], head: [4, -5, 3], footR: stood(x * 0.5 - 0.08 * long, z * 0.4, 10), footL: leg(swing(-10, 8), swing(-40), 26), R: arm(swing(14, 22), swing(48, 8)), L: arm(swing(-16, 22), swing(8, 8)) }, "both");
-  page.from(0, 0).head(0);
-  page.key(touch + 7, { footL: easy.footL, hips: [0.02, 0.93, 0], pelvis: [-2, 3, 0], chest: [8, 0, 2] }, "both");
+  const right = x - 0.42 * long;
+  page.from(x, z).head(0);
+  page.key(touch - 1, { footR: leg([0.42, -0.84, 0.34], [0.3, -0.94, 0.1], 30), footL: leg([0.36, -0.92, -0.1], [0.5, -0.7, -0.5], 40) }, "both");
+  page.key(touch, {
+    hips: [-0.08, 0.92, 0], lift: 0, pelvis: [-24, 6, 4], chest: [-20, 8, 6], head: [-12, -6, 3], footR: stood(right, z, 36, 24), footL: leg([0.5, -0.82, 0.05], [0.62, -0.62, -0.46], 38),
+    R: arm([0.5, 0.5, 0.5], [0.35, 0.85, 0.35], open({ shape: "relaxed" })), L: arm([0.86, -0.1, 0.25], [0.85, 0.2, 0.4], open()),
+  }, "in");
+  page.key(touch + 1, { footL: stood(0.42 * long, 0.13 * long, 42, 34), footR: stood(right, z, 36, 6) }, "both");
+  page.key(touch + 2, {
+    hips: [-0.2, 0.68, 0], pelvis: [-12, 18, -2], chest: [-8, 25, -10], head: [-6, 0, -5], footR: stood(right, z, 36), footL: stood(0.42 * long, 0.13 * long, 42, 26),
+    R: arm([0.68, -0.6, 0.4], [0.3, -0.25, 0.9], open({ shape: "relaxed" })), L: arm([0.88, 0.12, -0.1], [0.92, 0.1, 0.2], open()),
+  }, "out");
+  page.key(touch + 4, { hips: [0.14, 0.86, 0], pelvis: [-10, 9, 2], chest: [2, 11, -3], head: [-2, -2, 0], footL: easy.footL, L: arm(swing(-6, 34), swing(18, 14)), R: arm(swing(4, 26), swing(36, 10)) }, "both");
+  page.stay(touch + 4, "footR", 32);
+  page.from(0, 0);
+  page.key(touch + 6, { hips: [0.05, 0.95, 0], pelvis: [-12, 2, 5], chest: [12, 0, -4], head: [2, -4, 1], footR: leg(swing(10, 12), swing(-22, 6), 14) }, "both");
+  page.key(touch + 8, { footR: easy.footR }, "in");
   page.key(touch + 9, easy, "both");
 }
 
@@ -61,8 +69,7 @@ export const fingerRoll: Recipe = {
     page.from(way.off - 0.24 * long, way.z);
     page.key(10, { hips: [0, 1, 0], pelvis: [-34, -2, 6], chest: [-28, -4, 7], head: [-14, -8, 4], footL: stood(way.off, way.z, 8, 52), footR: leg(swing(98, 8), swing(12), 14), ball: gripped(-0.7, 0.8, 0.5), ...RISING }, "in");
     softly(page, call, { from: way.off - 0.24 * long, z: way.z, leave: 10, release: 14, low: 0.3 + long * 0.1 });
-    comeDown(page, 19, rim[0] - 0.18, 0.02);
-    page.key(18, { footR: leg(swing(8, 6), swing(-10), 34) }, "both");
+    comeDown(page, 19, rim[0] - 0.1, 0.02);
     const top = page.ballAt(14);
     fly(page, 14, top, 19, [rim[0], rim[1] + 0.1, rim[2]], 34);
     dropsThrough(page, rim, 19, 31);
@@ -97,8 +104,7 @@ export const euroStep: Recipe = {
     page.from(right - 0.2 * long, z).head(-60);
     page.key(11, { hips: [0, 1, 0], pelvis: [-32, -2, 6], chest: [-28, -4, 7], head: [-14, -9, 4], footL: stood(right, z + 0.06, 24, 50), footR: leg(swing(96, 8), swing(10), 14), ball: gripped(-0.7, 0.8, 0.5), ...RISING }, "in");
     softly(page, call, { from: right - 0.2 * long, z, leave: 11, release: 14, low: 0.24 + long * 0.1 });
-    comeDown(page, 19, rim[0] - 0.12, 0.02);
-    page.key(18, { footR: leg(swing(8, 6), swing(-10), 34) }, "both");
+    comeDown(page, 19, rim[0] - 0.08, 0.02);
     kissed(page, call, 14, 17, 20, 33, 0.18, 0.42);
   },
 };
@@ -116,7 +122,9 @@ export const steal: Recipe = {
       L: arm([0.72, -0.62, 0.35], [0.78, -0.12, 0.62], wide), R: arm([0.82, -0.55, 0.05], [0.72, -0.62, 0.3], wide), ball: null,
     });
     /* He has seen it a second before the man who throws it. */
-    page.key(2, { hips: [0.1, 0.63, -0.04], pelvis: [14, 26, 6], chest: [22, 30, 13], head: [16, -4, 8], footR: stood(-0.54 * long, -0.06, 20, 32) }, "out");
+    page.key(2, { hips: [0.02, 0.62, -0.04], pelvis: [14, 26, 6], chest: [22, 30, 13], head: [16, -4, 8], footR: stood(-0.54 * long, -0.06, 20, 32) }, "out");
+    page.stay(2, "footL", 22, 10);
+    page.key(3, { footL: leg([0.62, -0.06, 0.78], [0.42, -0.9, 0.1], 12) }, "in");
     const reach = 0.72 * long;
     page.from(reach * 0.6, 0.04).head(56);
     page.key(4, {
@@ -132,17 +140,18 @@ export const steal: Recipe = {
     page.key(6, { hips: [0, 0.76, 0], pelvis: [22, 18, 5], chest: [18, 24, 10], head: [8, -3, 5], footL: stood(reach + 0.2 * long, 0.12, 6), footR: leg(swing(-14, 6), swing(-58), 32), L: arm([0.62, -0.68, 0.4], [0.45, -0.7, 0.55], { shape: "open", palm: [0, -1, 0] }), R: air(0.4, -0.45, 0.5) }, "out");
     fly(page, 4, hand, 6, [reach + 0.5 * long, 0.23, 0.44], 20);
     page.from(reach + 0.28 * long, 0.08).head(-30);
-    page.key(8, { hips: [0, 0.72, 0], pelvis: [-4, 18, -5], chest: [-10, 24, -10], head: [-10, -5, -5], footR: stood(reach + 0.62 * long, 0.04, 22), footL: stood(reach + 0.2 * long, 0.12, 6, 30), ball: palmed("L"), L: arm([0.5, -0.8, 0.35], [0.2, -0.45, 0.85], { palm: [-0.2, -1, 0], shape: "palm" }), R: air(0.3, -0.6, 0.5) }, "even");
+    page.stay(7, "footL", 34);
+    page.key(8, { hips: [0, 0.72, 0], pelvis: [-4, 18, -5], chest: [-10, 24, -10], head: [-10, -5, -5], footR: stood(reach + 0.62 * long, 0.04, 22), footL: leg([0.34, -0.86, -0.05], [0.4, -0.7, -0.6], 24), ball: palmed("L"), L: arm([0.5, -0.8, 0.35], [0.2, -0.45, 0.85], { palm: [-0.2, -1, 0], shape: "palm" }), R: air(0.3, -0.6, 0.5) }, "even");
     const start = reach + 0.02;
     page.from(start + 0.36 * long, 0.08).head(-60);
-    page.key(10, { hips: [0, 0.77, 0], pelvis: [-30, 17, -7], chest: [-26, 22, -12], head: [-15, -7, -5], footR: stood(reach + 0.62 * long, 0.04, 30, 44), footL: leg(swing(50, 5), swing(8), 0), ball: gripped(-0.5, -0.35, 0.55), ...POCKET }, "even");
+    page.key(10, { hips: [0, 0.77, 0], pelvis: [-30, 17, -7], chest: [-26, 22, -12], head: [-15, -7, -5], footR: stood(reach + 0.62 * long, 0.04, 30, 44), footL: leg(swing(50, 5), swing(8), 0), ball: gripped(-0.5, -0.35, 0.55), ...carried(-0.2) }, "even");
     page.from(start + 0.17 * long, 0.08);
-    page.key(11, { hips: [0, 0.75, 0], pelvis: [-34, 10, -3], chest: [-28, 14, -6], footL: stood(start, 0.08, 8, -8), footR: leg(swing(-18, 5), swing(-60), 34), ball: gripped(-0.6, -0.1, 0.5) }, "even");
+    page.key(11, { hips: [0, 0.75, 0], pelvis: [-34, 10, -3], chest: [-28, 14, -6], footL: stood(start, 0.08, 8, -8), footR: leg(swing(-18, 5), swing(-60), 34), ball: gripped(-0.6, -0.1, 0.5), ...carried(0) }, "even");
+    page.key(12, { ball: gripped(-0.66, 0.35, 0.5), ...carried(0.5) }, "even");
     page.from(start - 0.2 * long, 0.08);
     page.key(13, { hips: [0, 1, 0], pelvis: [-34, -2, 6], chest: [-28, -4, 7], head: [-14, -8, 4], footL: stood(start, 0.08, 8, 52), footR: leg(swing(96, 8), swing(12), 14), ball: gripped(-0.7, 0.8, 0.5), ...RISING }, "in");
     softly(page, call, { from: start - 0.2 * long, z: 0.08, leave: 13, release: 16, low: 0.24 + long * 0.12 });
-    comeDown(page, 20, rim[0] - 0.14, 0.02);
-    page.key(19, { footR: leg(swing(8, 6), swing(-10), 34) }, "both");
+    comeDown(page, 20, rim[0] - 0.08, 0.02);
     kissed(page, call, 16, 18, 21, 35, 0.2, 0.44);
   },
 };

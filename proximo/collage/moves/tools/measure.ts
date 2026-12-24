@@ -1,8 +1,6 @@
-import { JOINTS, type Bones, type Move, type Rig, type Vec3 } from "../../contract";
+import { JOINTS, type Bones, type Joint, type Move, type Rig, type Vec3 } from "../../contract";
 import { BALL_RADIUS, FOOT, TOE_HEIGHT } from "../bones";
 import { qRotate, v3, type V3 } from "../math";
-import { palmPoint } from "../solve";
-import type { OpenRig } from "../rig";
 
 /** What an eye trips over, as numbers. Used by the tests, the lab and `check.ts`. */
 
@@ -12,7 +10,6 @@ export interface Finding { fault: Fault; step: number; part: string; size: numbe
 const add = (a: Vec3 | V3, b: Vec3 | V3): V3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 const sub = (a: Vec3 | V3, b: Vec3 | V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const size = (a: V3): number => Math.hypot(a[0], a[1], a[2]);
-const cross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const dot = (a: V3, b: V3): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 
 /** One step, everything in metres on the court. */
@@ -43,15 +40,16 @@ export function framesOf(move: Move, bones: Bones, every = 1): Frame[] {
   return frames;
 }
 
-const LIMBS = [["shoulderL", "elbowL", "wristL"], ["shoulderR", "elbowR", "wristR"], ["hipL", "kneeL", "ankleL"], ["hipR", "kneeR", "ankleR"]] as const;
-
-/** The side to which a limb is bent, or null when it is as good as straight. */
-function bend({ at }: Rig, [top, middle, end]: (typeof LIMBS)[number]): V3 | null {
-  const [upper, lower] = [sub(at[middle], at[top]), sub(at[end], at[middle])];
-  const side = cross(upper, lower);
-  const share = size(side) / (size(upper) * size(lower) || 1);
-  return share < 0.45 ? null : [side[0] / size(side), side[1] / size(side), side[2] / size(side)];
+/** Air between a palm and the leather, in metres. Less than nothing: the hand is inside the ball. */
+export function palmGap(rig: Rig, side: "L" | "R"): number {
+  if (!rig.ball) return 0;
+  const { at, turn, bones } = rig;
+  const wrist = side === "L" ? "wristL" : "wristR";
+  const palm = add(at[wrist], qRotate(turn[wrist], [0, -0.55 * bones.hand, 0], v3()));
+  return size(sub(palm, rig.ball.at)) - BALL_RADIUS - bones.hand * 0.1;
 }
+
+const LIMBS = [["shoulderL", "elbowL", "wristL"], ["shoulderR", "elbowR", "wristR"], ["hipL", "kneeL", "ankleL"], ["hipR", "kneeR", "ankleR"]] as const;
 
 export function measure(move: Move, bones: Bones): Finding[] {
   const found: Finding[] = [];
@@ -76,13 +74,15 @@ export function measure(move: Move, bones: Bones): Finding[] {
       if (apart < -0.02) note("tangle", step, "feet", -apart);
     }
     if (rig.ball?.held === "both") for (const side of ["L", "R"] as const) {
-      const off = size(sub(palmPoint(rig as unknown as OpenRig, side, v3()), rig.ball.at));
-      if (off > BALL_RADIUS * 0.6) note("grip", step, side, off);
+      const gap = palmGap(rig, side);
+      if (gap > 0.05 || gap < -0.09) note("grip", step, side, gap);
     }
     if (!next) return;
-    for (const limb of LIMBS) {
-      const [now, then] = [bend(rig, limb), bend(next.rig, limb)];
-      if (now && then && dot(now, then) < -0.35) note("flip", step, limb[1], -dot(now, then));
+    /* The middle of a limb that jumps while both its ends hardly move. */
+    for (const [top, middle, end] of LIMBS) {
+      const moved = (joint: Joint): number => size(sub(sub(next.rig.at[joint], next.rig.at.chest), sub(rig.at[joint], rig.at.chest)));
+      const [far, ends] = [moved(middle), Math.max(moved(top), moved(end))];
+      if (far > 0.2 && far > ends * 1.6) note("flip", step, middle, far);
     }
     for (const wrist of ["wristL", "wristR"] as const) {
       const far = size(sub(sub(next.rig.at[wrist], next.rig.at.chest), sub(rig.at[wrist], rig.at.chest)));
