@@ -17,6 +17,8 @@ export const DEVICES = {
   large: phone("large", 430, 932),
   tablet: { name: "tablet", width: 768, height: 1024, scale: 2, touch: true, safe: { top: 24, bottom: 20, left: 0, right: 0 } },
   wide: { name: "wide", width: 1024, height: 768, scale: 2, touch: true, safe: { top: 24, bottom: 20, left: 0, right: 0 } },
+  /** What Safari leaves of an iPhone 14 to 16 between its bars, at the pixel ratio of those phones. */
+  iphone: { name: "iphone", width: 390, height: 664, scale: 3, touch: true },
   desktop: { name: "desktop", width: 1440, height: 900, scale: 1, touch: false },
 } satisfies Record<string, Device>;
 
@@ -28,6 +30,8 @@ export function deviceNamed(name: string): Device {
   if (!found) throw new Error(`Unknown device "${name}". Use one of: ${DEVICE_NAMES.join(", ")}`);
   return found;
 }
+
+export const SAFARI_AGENT = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1";
 
 /** What a phone's browser says it is. Without it the page believes it is on a Mac. */
 export const phoneAgent = (chrome: string): string => `Mozilla/5.0 (Linux; Android 15; Pixel 8a) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${chrome.split(".")[0]}.0.0.0 Mobile Safari/537.36`;

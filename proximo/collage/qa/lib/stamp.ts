@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -19,6 +19,8 @@ const COUNTS = /^(collage\/(?!docs|qa|tools)|app\/|components\/|lib\/|engine\/|d
 
 export interface Stamp {
   name: string;
+  /** Where the page came from: this working tree on the development server, or the commit of a finished build. */
+  server: string;
   started: string;
   command: string;
   commit: string;
@@ -46,12 +48,21 @@ export function sourcePrint(root: string = APP): string {
   return hash.digest("hex").slice(0, 12);
 }
 
-export function takeStamp(name: string): Stamp {
-  const changed = git("status", "--porcelain", "--untracked-files=all", "--", ".")
+/** The production preview (PROJECT/preview) keeps the commit it was built from in a file. */
+function serverOf(base: string): { name: string; commit: string | null } {
+  const port = new URL(base).port;
+  const kept = path.join(PROJECT, "preview", "live");
+  const commit = port === "3320" && existsSync(kept) ? readFileSync(kept, "utf8").trim() : null;
+  return { name: commit ? `production build of ${commit}` : port === "3310" ? "development server, files as they are on disk" : base, commit };
+}
+
+export function takeStamp(name: string, base = "http://localhost:3310"): Stamp {
+  const server = serverOf(base);
+  const changed = server.commit ? [] : git("status", "--porcelain", "--untracked-files=all", "--", ".")
     .split("\n").filter(Boolean).map((line) => line.slice(3).replace(/^"|"$/g, "").replace(/^proximo\//, "")).filter((file) => COUNTS.test(file));
   return {
-    name, started: new Date().toISOString(), command: process.argv.slice(2).join(" "),
-    commit: git("rev-parse", "--short=10", "HEAD"), subject: git("log", "-1", "--format=%s"), clean: changed.length === 0, changed, source: sourcePrint(),
+    name, server: server.name, started: new Date().toISOString(), command: process.argv.slice(2).join(" "),
+    commit: git("rev-parse", "--short=10", server.commit ?? "HEAD"), subject: git("log", "-1", "--format=%s", server.commit ?? "HEAD"), clean: changed.length === 0, changed, source: server.commit ? "as committed" : sourcePrint(),
     machine: { chip: os.cpus()[0]?.model ?? "unknown", cores: os.cpus().length, memoryGb: Math.round(os.totalmem() / 2 ** 30), load: Number(os.loadavg()[0]?.toFixed(1)) },
   };
 }
@@ -65,12 +76,13 @@ export class Run {
   readonly stamp: Stamp;
   private readonly lines: string[] = [];
 
-  constructor(name: string) {
-    this.stamp = takeStamp(name);
+  constructor(name: string, base?: string) {
+    this.stamp = takeStamp(name, base);
     this.folder = path.join(CAPTURES, `${clockName(new Date())}-${name.replace(/[^a-z0-9.-]+/gi, "-").toLowerCase()}`);
     mkdirSync(this.folder, { recursive: true });
     this.json("stamp.json", this.stamp);
     this.say(`run ${path.relative(PROJECT, this.folder)}`);
+    this.say(`${this.stamp.server}`);
     this.say(`commit ${this.stamp.commit} ${this.stamp.clean ? "clean" : `plus ${this.stamp.changed.length} uncommitted game files`} · source ${this.stamp.source} · machine load ${this.stamp.machine.load} on ${this.stamp.machine.cores} cores`);
   }
 
@@ -90,10 +102,13 @@ export class Run {
     writeFileSync(path.join(this.folder, "log.txt"), `${this.lines.join("\n")}\n`);
   }
 
+  /** True when somebody saved a game file while this ran on the development server, so the run is not one single version. */
+  get moved(): boolean { return this.stamp.source !== "as committed" && sourcePrint() !== this.stamp.source; }
+
   /** One line for the corner of a picture. */
   get caption(): string {
-    const { commit, clean, changed, source, started } = this.stamp;
-    return `${commit}${clean ? "" : ` +${changed.length} uncommitted`} · source ${source} · ${started.slice(0, 16).replace("T", " ")} UTC`;
+    const { commit, clean, changed, source, started, server } = this.stamp;
+    return `${server.startsWith("production") ? "production build " : ""}${commit}${clean ? "" : ` +${changed.length} uncommitted`} · source ${source} · ${started.slice(0, 16).replace("T", " ")} UTC`;
   }
 }
 
