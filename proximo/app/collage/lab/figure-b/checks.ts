@@ -16,6 +16,35 @@ function read(renderer: WebGLRenderer, pic: Pick<FigurePicture, "ink">, index: n
   return pixels;
 }
 
+/** Compare the filled cut, including interior openings, to the actual ink
+ * texels. This also tests triangle interiors and brush edges between vertices. */
+export function checkCut(renderer: WebGLRenderer, pic: FigurePicture, pixels = read(renderer, pic, 1)): number {
+  const target = pic.ink.renderTarget;
+  if (!(target instanceof WebGLRenderTarget)) throw new Error("No backing store");
+  const { width, height } = target;
+  const paper = document.createElement("canvas");
+  paper.width = width;
+  paper.height = height;
+  const ctx = paper.getContext("2d")!;
+  ctx.beginPath();
+  for (const loop of [pic.shape.outline, ...(pic.shape.holes ?? [])]) {
+    for (const [i, [x, y]] of loop.entries()) {
+      if (i === 0) ctx.moveTo(x * width, (1 - y) * height);
+      else ctx.lineTo(x * width, (1 - y) * height);
+    }
+    ctx.closePath();
+  }
+  ctx.fill("evenodd");
+  const sheet = ctx.getImageData(0, 0, width, height).data;
+  let drawn = 0;
+  for (let p = 3; p < pixels.length; p += 4) {
+    if (pixels[p]! < 128) continue;
+    if (!sheet[p]) throw new Error("Ink escaped the paper at " + (Math.floor(p / 4) % width) + ", " + Math.floor(p / (4 * width)));
+    drawn++;
+  }
+  return drawn;
+}
+
 async function loseContext(renderer: WebGLRenderer): Promise<void> {
   await new Promise<void>((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error("Context did not return within 8 seconds")), 8000);
@@ -42,6 +71,7 @@ interface Result {
   pixelsByGarment: Record<string, number>;
   identicalBytes: number;
   identicalPhotoBytes: number;
+  cutPixels: number;
   printed: number;
 }
 
@@ -91,6 +121,7 @@ export async function checks(renderer: WebGLRenderer, factory: FigureFactory, he
     return [read(renderer, pic, 0), read(renderer, pic, 1)];
   }
   const before = pictures.map(take);
+  const cutPixels = pictures.reduce((n, pic, i) => n + checkCut(renderer, pic, before[i]![1]!), 0);
   const original = take({ ink: print.plate });
   const allowed = new Set<number>(Object.values(GARMENTS));
   for (const [colour, ink] of before) {
@@ -127,5 +158,5 @@ export async function checks(renderer: WebGLRenderer, factory: FigureFactory, he
     });
   });
   figures.forEach((figure) => figure.dispose());
-  return { pixelsByGarment: histogram, identicalBytes, identicalPhotoBytes, printed: pictures.length };
+  return { pixelsByGarment: histogram, cutPixels, identicalBytes, identicalPhotoBytes, printed: pictures.length };
 }

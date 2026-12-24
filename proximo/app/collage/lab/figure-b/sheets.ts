@@ -7,7 +7,7 @@ import type { Bones, MoveName, Rig } from "@/collage/contract/figure";
 import { Proof, extent } from "./proof";
 import { model } from "./models";
 import { benchmark } from "./bench";
-import { checks } from "./checks";
+import { checks, checkCut } from "./checks";
 import { windmill, stripSteps } from "./windmill";
 import { hook } from "./keyframes";
 import { portrait } from "./portrait";
@@ -104,6 +104,10 @@ export async function sheet(canvas: HTMLCanvasElement, name: string, ids: readon
                 : { rig: portrait(i, bones), rise: 0 };
           const figure = factory.figure(look, bones, paint, strip || phone || survey ? "court" : "hero");
           const picture = figure.print(rig);
+          if (canvas.dataset.audit) {
+            const drew = checkCut(proof.renderer, picture);
+            canvas.dataset.ink = String(Number(canvas.dataset.ink ?? 0) + drew);
+          }
           const box = extent(picture, rig, head);
           return { id, head, rig, rise, figure, picture, box };
         }),

@@ -32,14 +32,43 @@ Run these from the app root. The lab script uses muted headless Chromium with Me
 
 ```sh
 node collage/qa/slot.mjs --quiet --patience 1 -- node app/collage/lab/figure-b/capture.mjs all
-node collage/qa/slot.mjs -- node app/collage/lab/figure-b/capture.mjs checks roster finishes
+FIGURE_AUDIT=1 node collage/qa/slot.mjs -- node app/collage/lab/figure-b/capture.mjs checks seven seven-news action strip phone roster finishes
 node collage/qa/slot.mjs -- node_modules/.bin/tsx collage/figure-b/inspect.ts all
 npx tsc --noEmit -p .
 ```
 
-The first command writes five PNGs and `cost.json` to the project captures folder under `figure-contest/b`. The second checks GPU output and saves two supplementary 36-player contact sheets under `figure-b`. The last visual proofs use the live stance and representative finish frame for each costume. The dev route under `/collage/lab/figure-b?id=...` shows a single example.
+The first command writes five PNGs and `cost.json` to the project captures folder under `figure-contest/b`. The second checks GPU output and repeats the five proofs alongside two supplementary 36-player contact sheets under `figure-b`. Those two sheets use the live stance and representative finish frame for each costume. The dev route under `/collage/lab/figure-b?id=...` shows a single example.
 
 The contest portraits are individual IK studies on the shared skeleton. The action study uses the shared solver, with a custom hook extension and a windmill sequence, the jump shot one frame after release, the low gather of the double clutch, the catch off the glass, the swat and the tiptoe reach. The lab adjusts viewpoint, guide arm and palm rotation to separate silhouettes. The windmill strip shows 16 selected drawings from run-up through landing. The lab's ball, finger depth mask and paper layout are standalone aids. Live gameplay uses its own ball, stage, poses and camera.
 
 The cut check covers all held frames of each example's stance, finish and celebration, plus every named move on five anonymous stress fixtures. It tests finite geometry, depth range and point containment against the cut and its holes. Some names in Moves share recipes. The GPU check reads all six garment codes, changes the original rig, forces a context loss and compares the restored colour and ink bytes at every size and on one photographic head.
 
+## Cost on this Mac
+
+Muted Chromium on Metal, in the quiet lane of the shared queue. The sample cycles through a dunk with wristbands. Each tier had 40 warm-up prints, then 200 timed prints. The synchronous call includes mesh construction, cutting, GPU submission and the copy of the pose for restoration. The last column includes a blocking readback of one ink pixel to ensure completion. The shipped path never reads pixels back.
+
+| Tier | Texture size | Mesh mean, ms | Cut mean, ms | Print median / p95 / worst, ms | With readback median / worst, ms |
+| --- | --- | ---: | ---: | ---: | ---: |
+| hero | 896 × 1280 | 0.5165 | 0.214 | 0.8 / 0.9 / 1 | 1.5 / 2.3 |
+| court | 320 × 480 | 0.316 | 0.1955 | 0.6 / 0.7 / 0.7 | 1.1 / 1.5 |
+| small | 160 × 224 | 0.2415 | 0.181 | 0.5 / 0.6 / 0.7 | 0.9 / 1.5 |
+
+Mesh and scissors times are separate means over 200 calls. The latter holds the mesh fixed. These are diagnostics and should not be added to the overall print time.
+
+| Tier | Vertices | Triangles across three draws | Upload bytes | Pair of output plates with mips, bytes | Shared negative, bytes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| hero | 12,488 | 45,290 | 585,432 | 12,233,344 | 13,762,560 |
+| court | 8,006 | 28,290 | 373,080 | 1,638,336 | 1,843,200 |
+| small | 6,190 | 21,426 | 287,112 | 382,256 | 430,080 |
+
+The shadow and colour passes each draw the figure once. The third draw is a two-triangle rectangle. The shared light map costs 2,097,152 bytes, and the geometry buffers reserve 1,152,000 bytes per copy. Each figure has a 256 × 112 lettering mask of about 152,918 bytes including mipmaps. Texture sizes assume RGBA8 and four bytes per depth sample, excluding driver allocation overhead.
+
+The optional photo pass adds one draw and two triangles. Its paired plates for the sample head take 1,983,176 bytes including mipmaps. Across the three runs its mean submission time was 0.0045–0.008 ms and its median time including a blocking readback was 0.3–0.4 ms. Browser timer precision limits the accuracy of small values.
+
+The standalone body entry was 43,428 bytes minified or 19,040 bytes gzipped with Three.js external. The optional photo entry was 1,961 bytes gzipped. Neither adds static art. These figures exclude the stage, Paper, the existing photo files and the lab.
+
+## Checks and limits
+
+On 24 December the final cut check covered 25,877 poses per tier with zero escaped vertices across the three tiers. The restoration check matched 10,690,560 bytes of body plates and 1,488,000 bytes of photograph plates at level zero. The lab verified that the sheet frame was clear and every requested photo was present. All 13,419,104 body texels at half opacity or above across the five contest sheets and two roster sheets intersected the paper. The five audited PNGs were byte-identical to their contest copies.
+
+At playing size, use court or small, keep the last print visible between held poses and reserve hero for the close shot. The phone sheet is a 390 × 844 layout rendered at 3× on the Mac. The 8 ms target on a physical mid-range phone and the complete path through the game's cover remain unmeasured. In the stage I would first check steep head tilts and contact between a hand and the live ball. The lab uses a depth mask for that contact.

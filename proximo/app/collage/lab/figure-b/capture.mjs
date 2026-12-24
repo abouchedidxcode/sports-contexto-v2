@@ -61,6 +61,10 @@ try {
       });
       await page.goto(url);
       await page.addScriptTag({ content: lab.outputFiles[0].text });
+      if (process.env.FIGURE_AUDIT)
+        await page.locator("canvas").evaluate((el) => {
+          el.dataset.audit = "yes";
+        });
       const ids = name === "strip" ? ["vince-carter"] : portraits;
       await page.evaluate(({ name, ids }) => window.proofs.sheet(document.querySelector("canvas"), name, ids), { name, ids });
       const canvas = page.locator('canvas[data-ready="yes"]');
@@ -68,6 +72,8 @@ try {
       process.stdout.write(
         name + " " + (await canvas.getAttribute("data-scale")) + " photos " + (await canvas.getAttribute("data-photos")) + "\n",
       );
+      if (process.env.FIGURE_AUDIT && name !== "checks")
+        process.stdout.write(name + " ink texels " + (await canvas.getAttribute("data-ink")) + "\n");
       if (name === "checks") {
         process.stdout.write((await canvas.getAttribute("data-checks")) + "\n");
       } else if (name === "cost") {
