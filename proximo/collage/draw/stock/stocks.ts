@@ -7,7 +7,7 @@ export type StockName = "cream" | "news" | "black" | "kraft" | "poster" | "maple
 export interface StockFile {
   /** The finished sheet for the interface, light included. */
   readonly tile: string;
-  /** Greyscale for shaders: tone in the upper half, relief in the lower half, 128 is neutral in both. See `loadStock`. */
+  /** Greyscale for shaders: tone in the upper half, height in the lower half, 128 is neutral in both. `stockTexels` turns it into a texture. */
   readonly map: string;
   /** Pixels per side of one tile. `rows` is its height, the same except for the card edge. */
   readonly size: number;
@@ -16,37 +16,40 @@ export interface StockFile {
   readonly span: number;
   /** Average colour, for the moment before the file is there. */
   readonly paper: string;
-  /** How strongly tone and relief should show in a shader: `1 + (tone - 0.5) * toneGain`. */
+  /** How strongly tone and slope show in the finished tile. `dkPaper` needs both to look the same on the stage. Measured, not guessed. */
   readonly toneGain: number;
-  readonly reliefGain: number;
+  readonly slopeGain: number;
 }
 
-const file = (name: string, paper: string, toneGain: number, reliefGain: number, rows = 512): StockFile =>
-  ({ tile: `/collage/stock/${name}.webp`, map: `/collage/stock/${name}-map.webp`, size: 512, rows, span: 256, paper, toneGain, reliefGain });
+const file = (name: string, paper: string, toneGain: number, slopeGain: number, rows = 512): StockFile =>
+  ({ tile: `/collage/stock/${name}.webp`, map: `/collage/stock/${name}-map.webp`, size: 512, rows, span: 256, paper, toneGain, slopeGain });
 
 export const STOCKS: Readonly<Record<StockName, StockFile>> = {
   /** Uncoated cover paper, calm enough for text. */
-  cream: file("cream", "#f4e9d0", 0.09, 0.07),
+  cream: file("cream", "#f4e9d0", 0.055, 0.055),
   /** Yellowed newsprint, the page behind it shines through. */
-  news: file("news", "#ddd0b4", 0.22, 0.11),
+  news: file("news", "#ddd0b4", 0.216, 0.162),
   /** Black construction paper with undyed fibres. Lay `WEAR.black` over it. */
-  black: file("black", "#1b1917", 1.1, 0.9),
+  black: file("black", "#1b1917", 0.8, 0.97),
   /** Brown card. */
-  kraft: file("kraft", "#b98b58", 0.33, 0.16),
+  kraft: file("kraft", "#b98b58", 0.314, 0.238),
   /** Printed poster paper in middle grey. Lay it over any spot colour with `background-blend-mode: hard-light`. */
-  poster: file("poster", "#808080", 0.24, 0.15),
+  poster: file("poster", "#808080", 0.187, 0.148),
   /** Pale boards cut from paper, running up and down. */
-  maple: file("maple", "#ead8b4", 0.36, 0.1),
+  maple: file("maple", "#ead8b4", 0.394, 0.123),
   /** The soft inside of a sheet, for torn lips. */
   core: file("core", "#e6e1d6", 0.4, 0.32),
   /** Corrugated board seen from the side, 512 by 64. Repeat it sideways only. */
   cardEdge: file("card-edge", "#c09762", 2.2, 0.3, 64),
 };
 
-/** Folds, scratches, scuffs and lint on a sheet of 1024 by 1024 pixels. 128 is untouched: lay it on top with `hard-light`. */
+/**
+ * Folds, scratches, scuffs and lint on a sheet of 1024 by 1024 pixels. 128 is untouched: lay it on top with `hard-light`.
+ * `folds` says where its two long folds run, one upright and one level, as shares of the sheet.
+ */
 export const WEAR = {
-  black: { tile: "/collage/stock/black-wear.webp", size: 1024, span: 512 },
-  poster: { tile: "/collage/stock/poster-wear.webp", size: 1024, span: 512 },
+  black: { tile: "/collage/stock/black-wear.webp", size: 1024, span: 512, folds: { x: 0.705, y: 0.3625 } },
+  poster: { tile: "/collage/stock/poster-wear.webp", size: 1024, span: 512, folds: { x: 0.3425, y: 0.6775 } },
 } as const;
 export type WearName = keyof typeof WEAR;
 
@@ -56,6 +59,7 @@ export interface StockStyle {
   backgroundSize: string;
   backgroundPosition?: string;
   backgroundBlendMode?: string;
+  backgroundRepeat?: string;
 }
 
 export interface PaperStyleOptions {
@@ -68,7 +72,7 @@ export interface PaperStyleOptions {
   seed?: Seed;
   /** Size of the grain, 1 is life size on a phone. */
   zoom?: number;
-  /** A second, larger layer of grain, so no repeat can be seen on a big sheet. Worth it from about 500 pixels wide. */
+  /** For sheets wider than about 500 pixels: a second, larger layer of grain and larger wear, so the repeat is hard to find. `layStock` with `wide` has no repeat at all. */
   wide?: boolean;
 }
 
@@ -79,14 +83,17 @@ export function paperStyle(options: PaperStyleOptions = {}): StockStyle {
   const random = seeded(seed, 401);
   const layers: { url: string; span: number; blend: string }[] = [];
   const worn: WearName | null = wear === true ? (name === "black" && !tint ? "black" : "poster") : wear || null;
-  if (worn) layers.push({ url: WEAR[worn].tile, span: WEAR[worn].span * zoom, blend: "hard-light" });
-  if (wide) layers.push({ url: STOCKS.poster.tile, span: Math.round(stock.span * 1.618 * zoom), blend: name === "black" && !tint ? "color-dodge" : "soft-light" });
+  if (worn) layers.push({ url: WEAR[worn].tile, span: Math.round(WEAR[worn].span * zoom * (wide ? 1.618 : 1)), blend: "hard-light" });
+  // Black stays black: enlarged grain over it would only turn it grey.
+  if (wide && (name !== "black" || tint)) layers.push({ url: STOCKS.poster.tile, span: Math.round(stock.span * 2.236 * zoom), blend: "hard-light" });
   layers.push({ url: stock.tile, span: stock.span * zoom, blend: tint ? "hard-light" : "normal" });
+  const isEdge = name === "cardEdge" && !tint;
   return {
+    ...(isEdge ? { backgroundRepeat: "repeat-x" } : {}),
     backgroundColor: tint ?? stock.paper,
     backgroundImage: layers.map(({ url }) => `url(${url})`).join(", "),
     backgroundSize: layers.map(({ span }) => `${span}px auto`).join(", "),
-    backgroundPosition: layers.map(({ span }) => `${-Math.round(random() * span)}px ${-Math.round(random() * span)}px`).join(", "),
+    backgroundPosition: layers.map(({ span }) => `${-Math.round(random() * span)}px ${isEdge ? 0 : -Math.round(random() * span)}px`).join(", "),
     backgroundBlendMode: layers.map(({ blend }) => blend).join(", "),
   };
 }

@@ -1,4 +1,5 @@
 import type { StockPixels } from "../raster/picture";
+import type { WearMarks } from "../raster/wear";
 import { STOCKS, WEAR } from "./stocks";
 import type { StockName, WearName } from "./stocks";
 
@@ -6,7 +7,7 @@ import type { StockName, WearName } from "./stocks";
 export interface PixelStore {
   readonly stock: Readonly<Partial<Record<StockName, StockPixels>>>;
   /** Folds and scratches, one channel, 128 is untouched. */
-  readonly wear: Readonly<Partial<Record<WearName, { readonly size: number; readonly marks: Uint8Array }>>>;
+  readonly wear: Readonly<Partial<Record<WearName, WearMarks>>>;
 }
 
 export interface Decoded { readonly data: Uint8ClampedArray | Uint8Array; readonly width: number; readonly height: number }

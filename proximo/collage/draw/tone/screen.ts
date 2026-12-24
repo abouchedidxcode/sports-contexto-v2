@@ -8,22 +8,11 @@ import { clamp, mix } from "../seed";
  */
 export const dotHill = (across: number, down: number): number => 0.5 + 0.25 * (Math.cos(across * Math.PI * 2) + Math.cos(down * Math.PI * 2));
 
-let table: Float32Array | null = null;
-
-/** The height at which `dotHill` has to be cut so that a share `tone` of the paper is covered. */
+/** The height at which `dotHill` has to be cut so that a share `tone` of the paper is covered, true to within one percent. The shaders use the same curve. */
 export function dotThreshold(tone: number): number {
-  if (!table) {
-    const side = 96;
-    const hills = new Float32Array(side * side);
-    for (let i = 0; i < hills.length; i++) hills[i] = dotHill(((i % side) + 0.5) / side, (Math.floor(i / side) + 0.5) / side);
-    hills.sort();
-    table = Float32Array.from({ length: 257 }, (_, i) => hills[Math.min(hills.length - 1, Math.round((1 - i / 256) * (hills.length - 1)))] as number);
-    table[0] = 1.02;
-    table[256] = -0.02;
-  }
-  const at = clamp(tone, 0, 1) * 256;
-  const low = Math.min(255, Math.floor(at));
-  return mix(table[low] as number, table[low + 1] as number, at - low);
+  const x = clamp(tone, 0, 1) * 2 - 1;
+  const xx = x * x;
+  return 0.5 + 0.5 * x * (-0.49026238 + xx * (-1.30801317 + xx * (1.98484482 + xx * (-1.83608269 + xx * 0.65055432))));
 }
 
 export interface ScreenLook {
@@ -70,7 +59,8 @@ export function dotPaths(shapes: readonly (readonly Point[])[], tone: DotTone | 
   const turn = (angle * Math.PI) / 180;
   const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
   const read = typeof tone === "function" ? tone : (x: number, y: number): number => toneAt(tone, x, y);
-  const steps = 7;
+  // Enough sizes that no step shows, few enough that a path holds many dots.
+  const steps = 18;
   const groups = Array.from({ length: steps + 1 }, () => ({ at: [0, 0] as [number, number], text: "" }));
   const box = boundsOf(...shapes);
   const corners: Point[] = [[box.x, box.y], [box.x + box.width, box.y], [box.x, box.y + box.height], [box.x + box.width, box.y + box.height]];
@@ -78,7 +68,7 @@ export function dotPaths(shapes: readonly (readonly Point[])[], tone: DotTone | 
   for (let v = Math.floor(Math.min(...vs) / pitch); v <= Math.max(...vs) / pitch; v++) for (let u = Math.floor(Math.min(...us) / pitch); u <= Math.max(...us) / pitch; u++) {
     const [x, y] = [(u * cos - v * sin) * pitch, (u * sin + v * cos) * pitch];
     if (!shapes.some((points) => isInside(points, x, y))) continue;
-    const size = Math.round((Math.sqrt(clamp(read(x, y), 0, 1) / 0.5) * steps) / 1.12);
+    const size = Math.round((Math.sqrt(clamp(read(x, y), 0, 1) / 0.5) * steps) / 1.2);
     const group = groups[Math.min(steps, size)];
     if (size <= 0 || !group) continue;
     const [px, py] = [Math.round(x * 10) / 10, Math.round(y * 10) / 10];
@@ -87,5 +77,5 @@ export function dotPaths(shapes: readonly (readonly Point[])[], tone: DotTone | 
     group.at = [px, py];
   }
   // At a tone of one half the dots touch each other.
-  return groups.flatMap(({ text }, i) => (text ? [{ width: Math.round((i / steps) * 1.12 * pitch * Math.sqrt(0.5 / Math.PI) * 2 * 100) / 100, path: `M0 0${text}` }] : []));
+  return groups.flatMap(({ text }, i) => (text ? [{ width: Math.round((i / steps) * 1.2 * pitch * Math.sqrt(0.5 / Math.PI) * 2 * 100) / 100, path: `M0 0${text}` }] : []));
 }

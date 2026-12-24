@@ -42,6 +42,18 @@ export function wander(seed: Seed, salt = 0): Wander {
   };
 }
 
+/** Smooth noise over a surface, -1 to 1. One unit is one bump. */
+export function wander2(seed: Seed, salt = 0): (x: number, y: number) => number {
+  const key = seedOf(seed, salt);
+  const ease = (share: number): number => share * share * (3 - 2 * share);
+  return (x, y) => {
+    const [cx, cy] = [Math.floor(x), Math.floor(y)];
+    const [sx, sy] = [ease(x - cx), ease(y - cy)];
+    const row = (at: number): number => lattice(key + Math.imul(at, 0x5bd1e995), cx) * (1 - sx) + lattice(key + Math.imul(at, 0x5bd1e995), cx + 1) * sx;
+    return row(cy) * (1 - sy) + row(cy + 1) * sy;
+  };
+}
+
 export const between = (random: Random, low: number, high: number): number => low + random() * (high - low);
 export const clamp = (value: number, low: number, high: number): number => Math.min(high, Math.max(low, value));
 export const mix = (from: number, to: number, share: number): number => from + (to - from) * share;
