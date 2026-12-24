@@ -38,7 +38,7 @@ Need something in another stream's files? Write `collage/docs/requests/<to>-<sho
 
 ## Browsers and heavy work
 - Test browsers are headless, muted and use the GPU: `--headless=new --mute-audio --use-angle=metal --enable-gpu --ignore-gpu-blocklist`. No window ever opens on the owner's screen and no sound ever plays.
-- Run every browser job through the queue: `node collage/qa/slot.mjs -- <command>`. It allows six at a time. One job per person, everything for one look in that job, under four minutes.
+- Run every browser job through the queue: `node collage/qa/slot.mjs -- <command>`. It allows four at a time. One job per person, everything for one look in that job, under four minutes.
 - Close what you open. Leave no process behind.
 
 ## Working as a gauntlet
