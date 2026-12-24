@@ -40,6 +40,9 @@ export interface TapeStrip {
   readonly crepe: { readonly lit: string; readonly shade: string };
   /** Parts lying double, a little darker. Fill in the colour of the tape, about 0.35. */
   readonly doubled: string;
+  /** The same as points, null when nothing lies double. */
+  readonly pleat: readonly Point[] | null;
+  readonly unit: number;
 }
 
 function endOf(random: Random, seed: Seed, salt: number, width: number, ends: "teeth" | "hand"): (share: number) => number {
@@ -50,18 +53,25 @@ function endOf(random: Random, seed: Seed, salt: number, width: number, ends: "t
   return (share) => bow + tilt * (share - 0.5) + slow((share * width) / 7.5) * (ends === "hand" ? 1.9 : 0.9) + (chips ? chips((share * width) / 1.7) * 0.8 : 0);
 }
 
-/** Teeth of the blade: even in width, never in depth, some folded away. */
+/** The end of a strip. A blade leaves small hollows between points, some of them hardly there. A hand leaves a crooked rip. */
 function teeth(random: Random, base: (share: number) => number, width: number, ends: "teeth" | "hand"): [number, number][] {
-  const pitch = ends === "teeth" ? 2.7 : 4.1;
-  const count = Math.max(4, Math.round(width / pitch));
+  const tips: { at: number; out: number }[] = [{ at: 0, out: between(random, 0.1, 0.9) }];
+  const pitch = ends === "teeth" ? 2.5 : 3.6;
+  for (let at = pitch * between(random, 0.5, 1.2); at < width - pitch * 0.4; at += pitch * between(random, 0.55, 1.5)) tips.push({ at, out: random() < 0.22 ? between(random, 0.5, 1) : between(random, 0, 0.45) });
+  tips.push({ at: width, out: between(random, 0.2, 1.2) });
   const out: [number, number][] = [];
-  for (let i = 0; i < count; i++) {
-    const from = i / count;
-    const deep = random() < 0.12 ? 0.3 : between(random, 1.1, 2.5);
-    out.push([from + between(random, 0, 0.16) / count, base(from) + deep]);
-    out.push([(i + between(random, 0.42, 0.62)) / count, Math.max(0, base((i + 0.5) / count) + between(random, -0.4, 0.3))]);
-  }
-  out.push([1, base(1) + between(random, 0.4, 1.8)]);
+  tips.forEach((tip, i) => {
+    const next = tips[i + 1];
+    out.push([tip.at / width, Math.max(0, base(tip.at / width) + tip.out)]);
+    if (!next) return;
+    const deep = random() < 0.24 ? 0.12 : between(random, 0.45, ends === "teeth" ? 1.35 : 1.7);
+    const lean = between(random, 0.3, 0.7);
+    for (const share of [lean * 0.45, lean, lean + (1 - lean) * 0.6]) {
+      const spot = (tip.at + (next.at - tip.at) * share) / width;
+      const hollow = Math.sin(Math.PI * clamp(share < lean ? (share / lean) * 0.5 : 0.5 + ((share - lean) / (1 - lean)) * 0.5, 0, 1));
+      out.push([spot, Math.max(0, base(spot) + mix(tip.out, next.out, share) + deep * hollow)]);
+    }
+  });
   return out;
 }
 
@@ -119,10 +129,11 @@ export function tape(options: TapeOptions): TapeStrip {
   const folded = random() < 0.3 * crumple;
   const foldAt = between(random, 0.2, 0.75) * long;
   const foldWide = between(random, 1.6, 4.5);
+  const pleat = folded ? scaled([[foldAt, 0.4], [foldAt + foldWide, 0.4], [foldAt + foldWide * 1.5 - 1, width - 0.4], [foldAt - foldWide * 0.2, width - 0.4]]) : null;
   return {
-    length, width: wide, points, ridges,
+    length, width: wide, points, ridges, pleat, unit,
     path: pathOf(points, true, digits),
     crepe: { lit: crease(85), shade: crease(86) },
-    doubled: folded ? pathOf(scaled([[foldAt, 0.4], [foldAt + foldWide, 0.4], [foldAt + foldWide * 1.5 - 1, width - 0.4], [foldAt - foldWide * 0.2, width - 0.4]]), true, digits) : "",
+    doubled: pleat ? pathOf(pleat, true, digits) : "",
   };
 }

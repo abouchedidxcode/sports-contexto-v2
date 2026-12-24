@@ -3,11 +3,15 @@ import type { Point } from "../geometry";
 /** A window on a drawing. Pixel i,j looks at `x + (i + 0.5) / scale`, `y + (j + 0.5) / scale` in the drawing's own units. */
 export interface View { readonly x: number; readonly y: number; readonly width: number; readonly height: number; readonly scale: number }
 
+/** Free space around a drawing: the same everywhere, or one number per side. */
+export type Room = number | { readonly left: number; readonly top: number; readonly right: number; readonly bottom: number };
+
 /** A window that shows `box` with room around it. `scale` is pixels per unit. */
-export function viewOf(box: { x: number; y: number; width: number; height: number }, scale: number, room = 0): View {
-  const x = Math.floor((box.x - room) * scale) / scale;
-  const y = Math.floor((box.y - room) * scale) / scale;
-  return { x, y, scale, width: Math.max(1, Math.ceil((box.x + box.width + room - x) * scale)), height: Math.max(1, Math.ceil((box.y + box.height + room - y) * scale)) };
+export function viewOf(box: { x: number; y: number; width: number; height: number }, scale: number, room: Room = 0): View {
+  const { left, top, right, bottom } = typeof room === "number" ? { left: room, top: room, right: room, bottom: room } : room;
+  const x = Math.floor((box.x - left) * scale) / scale;
+  const y = Math.floor((box.y - top) * scale) / scale;
+  return { x, y, scale, width: Math.max(1, Math.ceil((box.x + box.width + right - x) * scale)), height: Math.max(1, Math.ceil((box.y + box.height + bottom - y) * scale)) };
 }
 
 const SUB = 4;
@@ -99,6 +103,52 @@ export function distancesTo(points: readonly Point[], inside: Float32Array, view
   return { away, edge };
 }
 
+export interface Offsets {
+  /** Units to the line: above 0 on its right hand side (y down), below 0 on the left. `reach` where the line is far away. */
+  readonly off: Float32Array;
+  /** How far along the line the nearest spot is, 0 to 1. */
+  readonly share: Float32Array;
+  /** Pixels within reach. */
+  readonly touched: readonly number[];
+}
+
+/** Signed distance to an open line and the place along it, for everything that follows a line: folds, wire, ink, ridges in tape. `round` also reaches past its ends. */
+export function offsetsFrom(line: readonly Point[], view: View, reach: number, round = false): Offsets {
+  const { width, height, scale } = view;
+  const far = Math.fround(reach * scale);
+  const off = new Float32Array(width * height).fill(far);
+  const share = new Float32Array(width * height);
+  const touched: number[] = [];
+  const marks = [0];
+  for (let i = 1; i < line.length; i++) marks.push((marks[i - 1] as number) + Math.hypot((line[i] as Point)[0] - (line[i - 1] as Point)[0], (line[i] as Point)[1] - (line[i - 1] as Point)[1]) * scale);
+  const total = (marks[marks.length - 1] as number) || 1;
+  for (let i = 1; i < line.length; i++) {
+    const [from, to] = [line[i - 1] as Point, line[i] as Point];
+    const [px, py] = [(from[0] - view.x) * scale - 0.5, (from[1] - view.y) * scale - 0.5];
+    const [dx, dy] = [(to[0] - from[0]) * scale, (to[1] - from[1]) * scale];
+    const long = Math.hypot(dx, dy);
+    if (long === 0) continue;
+    const [first, last] = [i === 1 && !round, i === line.length - 1 && !round];
+    const right = Math.min(width - 1, Math.floor(Math.max(px, px + dx) + far));
+    const bottom = Math.min(height - 1, Math.floor(Math.max(py, py + dy) + far));
+    for (let y = Math.max(0, Math.ceil(Math.min(py, py + dy) - far)); y <= bottom; y++) for (let x = Math.max(0, Math.ceil(Math.min(px, px + dx) - far)); x <= right; x++) {
+      const along = ((x - px) * dx + (y - py) * dy) / long;
+      if ((first && along < 0) || (last && along > long)) continue;
+      const spot = along < 0 ? 0 : along > long ? long : along;
+      const [ex, ey] = [x - px - (dx * spot) / long, y - py - (dy * spot) / long];
+      const away = Math.sqrt(ex * ex + ey * ey);
+      const at = y * width + x;
+      const held = off[at] as number;
+      if (away >= Math.abs(held)) continue;
+      if (held === far) touched.push(at);
+      off[at] = ey * dx - ex * dy >= 0 ? away : -away;
+      share[at] = ((marks[i - 1] as number) + spot) / total;
+    }
+  }
+  for (const at of touched) off[at] = (off[at] as number) / scale;
+  return { off, share, touched };
+}
+
 /** Three box blurs on the spot, close to a true soft lens. */
 function blur(out: Float32Array, width: number, height: number, radius: number): void {
   const box = Math.max(1, Math.round((Math.sqrt(4 * radius * radius + 1) - 1) / 2));
@@ -122,27 +172,29 @@ function blur(out: Float32Array, width: number, height: number, radius: number):
 /** Soft copy of a plane. `radius` in pixels. Wide blurs run on a smaller copy, so they cost less than narrow ones. */
 export function softened(plane: Float32Array, width: number, height: number, radius: number): Float32Array {
   if (radius < 0.4) return plane.slice();
-  const cell = radius < 6 ? 1 : 2 ** Math.floor(Math.log2(radius / 3));
+  const cell = radius < 3 ? 1 : 2 ** Math.floor(Math.log2(radius / 1.5));
   if (cell === 1) { const out = plane.slice(); blur(out, width, height, radius); return out; }
   const across = Math.ceil(width / cell) + 1;
   const down = Math.ceil(height / cell) + 1;
   const small = new Float32Array(across * down);
   for (let y = 0; y < height; y++) {
     const row = Math.floor(y / cell) * across;
-    for (let x = 0; x < width; x++) small[row + Math.floor(x / cell)] = (small[row + Math.floor(x / cell)] as number) + (plane[y * width + x] as number) / (cell * cell);
+    for (let x = 0; x < width; x++) { const at = row + ((x / cell) | 0); small[at] = (small[at] as number) + (plane[y * width + x] as number); }
   }
+  for (let i = 0; i < small.length; i++) small[i] = (small[i] as number) / (cell * cell);
   blur(small, across, down, radius / cell);
   const out = new Float32Array(width * height);
+  const line = new Float32Array(across);
   for (let y = 0; y < height; y++) {
     const gy = Math.max(0, (y + 0.5) / cell - 0.5);
     const row = Math.floor(gy);
     const sy = gy - row;
+    for (let x = 0; x < across; x++) line[x] = (small[row * across + x] as number) * (1 - sy) + (small[(row + 1) * across + x] as number) * sy;
     for (let x = 0; x < width; x++) {
       const gx = Math.max(0, (x + 0.5) / cell - 0.5);
-      const col = Math.floor(gx);
-      const sx = gx - col;
-      const at = row * across + col;
-      out[y * width + x] = ((small[at] as number) * (1 - sx) + (small[at + 1] as number) * sx) * (1 - sy) + ((small[at + across] as number) * (1 - sx) + (small[at + across + 1] as number) * sx) * sy;
+      const col = gx | 0;
+      const from = line[col] as number;
+      out[y * width + x] = from + ((line[col + 1] as number) - from) * (gx - col);
     }
   }
   return out;

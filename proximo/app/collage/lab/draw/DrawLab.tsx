@@ -2,8 +2,11 @@
 import { COVER_PALETTE, ROUND_PALETTES } from "@/collage/contract/palettes";
 import type { Palette } from "@/collage/contract/palettes";
 import { Edges } from "./sheets/Edges";
+import { Fixings } from "./sheets/Fixings";
+import { Stickers } from "./sheets/Stickers";
+import { Strokes } from "./sheets/Strokes";
 
-const SHEETS: Record<string, (props: { palette: Palette }) => React.ReactElement> = { edges: Edges };
+const SHEETS: Record<string, (props: { palette: Palette }) => React.ReactElement> = { edges: Edges, fixings: Fixings, strokes: Strokes, stickers: Stickers };
 
 /** The specimen sheet. `?show=edges` for one part, `?palette=sherbet` for one colour set. */
 export function DrawLab({ show, palette }: { show: string; palette: string }): React.ReactElement {

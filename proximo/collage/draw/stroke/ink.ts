@@ -7,8 +7,23 @@ import type { InkFeel, Nib, Ribbon } from "./ribbon";
 
 export interface InkOptions extends Partial<InkFeel> { seed?: Seed }
 
+/** One stroke of a drawing: the tip goes down, runs, and turns sharply or lifts. */
+export interface Pass {
+  /** The way of the tip. */
+  readonly line: readonly Point[];
+  readonly outlines: readonly (readonly Point[])[];
+  /** When it starts and ends, as shares of the whole drawing. */
+  readonly from: number;
+  readonly to: number;
+  /** How dry the tip is at the start and at the end, 0 to 1. */
+  readonly thirst: readonly [number, number];
+}
+
 /** A drawing made by a pen. Everything is in your own units, y down. */
 export interface InkDrawing {
+  readonly feel: InkFeel;
+  /** Its strokes in the order they are made. */
+  readonly passes: readonly Pass[];
   readonly box: Box;
   /** The finished drawing as one shape. Fill it, rule `nonzero`. Never stroke it. */
   readonly path: string;
@@ -54,9 +69,10 @@ function legsOf(movement: Movement, width: number): Point[][] {
   return legs.filter((points) => points.length > 1);
 }
 
-const easeHand = (share: number): number => mix(share, share * share * (3 - 2 * share), 0.75);
+/** How far along a stroke the tip is after a share of its time: slow at the ends, quick in the middle. */
+export const easeHand = (share: number): number => mix(share, share * share * (3 - 2 * share), 0.75);
 
-interface Beat { ribbon: Ribbon; from: number; to: number }
+interface Beat { ribbon: Ribbon; from: number; to: number; thirst: readonly [number, number] }
 
 /** Draws movements one after the other with the same pen. */
 export function drawInk(movements: readonly Movement[], options: InkOptions = {}): InkDrawing {
@@ -74,7 +90,8 @@ export function drawInk(movements: readonly Movement[], options: InkOptions = {}
     const length = lengths[i] as number;
     if (fresh) clock += 0.09;
     const time = 0.05 + 0.055 * (length / feel.width) ** 0.62;
-    beats.push({ ribbon: ribbonOf(points, feel, seedOf(seed, i + 1), [worn(walked), worn(walked + length)]), from: clock, to: clock + time });
+    const thirst = [worn(walked), worn(walked + length)] as const;
+    beats.push({ ribbon: ribbonOf(points, feel, seedOf(seed, i + 1), thirst), from: clock, to: clock + time, thirst });
     clock += time;
     walked += length;
   });
@@ -88,7 +105,8 @@ export function drawInk(movements: readonly Movement[], options: InkOptions = {}
   let whole: Point[][] | undefined;
   let text: string | undefined;
   return {
-    seconds,
+    seconds, feel,
+    get passes() { return beats.map(({ ribbon, from, to, thirst }): Pass => ({ line: ribbon.mid, outlines: outlinesOf(ribbon), from: from / seconds, to: to / seconds, thirst })); },
     get outlines() { return (whole ??= outlinesAt(1)); },
     get box() { return boundsOf(...this.outlines); },
     get path() { return (text ??= write(this.outlines)); },
