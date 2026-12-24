@@ -28,7 +28,7 @@ The 2026-12-24 snapshot has 5,833 query rows and SHA-256 `9fe7cc5af9c98b2029e34e
 
 ## Sources and units
 
-1. `profile` always wins. These are the project's checked inch and pound pairs in the pack, collected in `pipeline/editorial/bbref-profiles.tsv` with per-player Basketball Reference URLs and access dates. Multiply by 2.54 and 0.45359237 respectively.
+1. `profile` always wins, except for eight fathers and sons who share one body in the pack (`tools/looks/families.ts`). These are the project's checked inch and pound pairs in the pack, collected in `pipeline/editorial/bbref-profiles.tsv` with per-player Basketball Reference URLs and access dates. Multiply by 2.54 and 0.45359237 respectively.
 2. `open` requires both measurements from [Wikidata structured data under CC0](https://www.wikidata.org/wiki/Wikidata:Licensing). Join [NBA.com ID P3647](https://www.wikidata.org/wiki/Property:P3647) exactly. Reject ambiguous IDs and unexpected units. Read best-rank [P2048](https://www.wikidata.org/wiki/Property:P2048) in metres, centimetres, inches or decimal feet, and [P2067](https://www.wikidata.org/wiki/Property:P2067) in kilograms or pounds. For each quantity take the lower median of distinct converted values, retaining an actual statement. The report covers exceptions.
 3. `typical` means at least one estimate. Keep a trustworthy height when available. Otherwise average height across complete pairs in the same position group and cut. Average weights within one inch of the chosen height in that group and cut, widening only to the nearest available height if necessary. An empty period falls back to the full position group. Estimates never feed other estimates.
 

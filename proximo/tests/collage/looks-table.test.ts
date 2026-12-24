@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { afterEach, expect, it, vi } from "vitest";
 import { cutFor, readLooks, sources, styles } from "../../collage/looks";
+import { untangle } from "../../collage/tools/looks/families";
 import { build, roster } from "../../collage/tools/looks/table";
 import { indexFacts, leftShots, readFacts, selected } from "../../collage/tools/looks/wikidata";
 
@@ -39,7 +40,20 @@ it("covers exactly the public roster in id order, in under 60 KB", () => {
     expect(look.height).toBe(p.body.h * 2.54);
     expect(look.weight).toBe(p.body.w * 0.45359237);
   }
-  expect(counts).toEqual({ profile: 487, open: 1665, typical: 283 });
+  expect(counts).toEqual({ profile: 480, open: 1671, typical: 284 });
+});
+
+it("gives fathers and sons their own bodies", () => {
+  const of = (id: string): ReturnType<typeof looks.of> => looks.of({ ...unknown, id });
+  const inches = (id: string): number => Math.round(of(id).height / 2.54);
+  expect([inches("larry-nance"), inches("larry-nance-jr")]).toEqual([82, 78]);
+  expect([inches("tim-hardaway"), inches("tim-hardaway-jr")]).toEqual([72, 77]);
+  expect(of("tim-hardaway").source).toBe("profile");
+  expect(of("tim-hardaway-jr").source).toBe("open");
+  const source = "Al Old|a|80|200|\nBo Old|b|75|180|";
+  const same = { h: 70, w: 170 };
+  const family = [{ name: "Al Old", body: same }, { name: "Al Old Jr.", body: same }, { name: "Bo Old", body: same }, { name: "Bo Old II", body: { h: 71, w: 171 } }, { name: "Cy New" }, { name: "Cy New III" }];
+  expect(untangle(family, source).map((player) => player.body)).toEqual([{ h: 80, w: 200 }, undefined, same, { h: 71, w: 171 }, undefined, undefined]);
 });
 
 it("uses the jersey stint and inclusive cut boundaries", () => {

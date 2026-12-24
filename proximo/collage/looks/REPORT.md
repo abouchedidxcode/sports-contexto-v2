@@ -1,6 +1,6 @@
 # Measurement review, 24 December 2026
 
-All 2,435 players have a figure. 2,152 have complete measurement pairs. Among the 283 estimates, 266 retain a recorded height. [Method, sources and licensing](README.md) and [70 left-handed shooters, each with a source](../tools/looks/hands.tsv).
+All 2,435 players have a figure. 2,151 have complete measurement pairs. Among the 284 estimates, 267 retain a recorded height. [Method, sources and licensing](README.md) and [70 left-handed shooters, each with a source](../tools/looks/hands.tsv).
 
 ## What the checks found
 
@@ -14,7 +14,7 @@ The query matched all 2,432 supplied NBA IDs, with no collisions across Wikidata
 
 ## Remaining uncertainty
 
-Several related players share a pack pair. Compare Jaren Jackson and Jr., Jabari Smith and Jr., John Lucas and III, Ron Harper and Jr., Tim Hardaway and Jr., and Larry Nance and Jr. Their separate NBA IDs and the profile sidecar suggest some suffixes may have collapsed during name matching. For example, the sidecar has separate Nance entries at 82 in / 205 lb and 78 in / 245 lb, while the pack gives both 78 in / 245 lb. These are candidates for upstream review. No pack entries were changed. Shawn Bradley's NBA page also favors the heavier Wikidata statement. Jordan keeps the pack's 198 lb despite the figure brief's 216 lb.
+Eight fathers and sons share one body in the pack, although the project's own source file lists some of them separately: Gary Payton and II, Glenn Robinson and III, Jabari Smith and Jr., Jaren Jackson and Jr., John Lucas and III, Larry Nance and Jr., Ron Harper and Jr., Tim Hardaway and Jr. The source file has Larry Nance at 82 in / 205 lb and his son at 78 in / 245 lb, the pack gives both 78 in / 245 lb. For looks each of them now takes the line with his full name, or open data (`tools/looks/families.ts`, added by the lead). The pack itself is unchanged, that is the owner's call. Shawn Bradley's NBA page also favors the heavier Wikidata statement. Jordan keeps the pack's 198 lb despite the figure brief's 216 lb.
 
 The 60-player review below prompted adding three-point contest wins to distinguish Bird and Nowitzki from other forwards and giving high-assist scoring forwards a route to a flying finish. Curry, Thompson and Miller shoot, Jordan and Carter fly, Bogues and Magic handle, and Bol and O'Neal both play above the rim despite very different builds. A single finish loses nuance. Irving shoots despite his handle, Jokić plays as a tower despite his passing and Williamson plays the post despite his vertical game. Players without averages rely more heavily on size and tags. Right is a fallback, so some left shots remain unidentified.
 
@@ -22,9 +22,9 @@ The 60-player review below prompted adding three-point contest wins to distingui
 
 2435 players, 27522 bytes gzipped. 70 left shots.
 
-- profile 487
-- open 1665
-- typical 283
+- profile 480
+- open 1671
+- typical 284
 - Both dimensions estimated 17
 
 ## Absolute differences against profiles

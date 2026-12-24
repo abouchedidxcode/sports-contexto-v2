@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import type { Style } from "../../contract/figure";
 import type { PickView } from "../../contract/views";
 import { cutFor, sources, styles } from "../../looks";
+import { untangle } from "./families";
 
 export interface Player {
   id: string;
@@ -27,7 +28,7 @@ export function roster(): Roster[] {
   const pack: { players: Player[] } = JSON.parse(readFileSync("data/pack/pack.json", "utf8"));
   const search: { items: Search[] } = JSON.parse(readFileSync("public/data/search-index.json", "utf8"));
   const byId = new Map(search.items.map(item => [item.id, item]));
-  return pack.players.filter(p => p.guessable).map(p => {
+  return untangle(pack.players.filter(p => p.guessable)).map(p => {
     const item = byId.get(p.id);
     if (!item) throw new Error("Missing from search index: " + p.id);
     const seasons = p.stints.filter(([, team]) => team === item.t).map(([start]) => start);
