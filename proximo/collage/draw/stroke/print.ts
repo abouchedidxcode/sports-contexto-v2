@@ -2,7 +2,7 @@ import { boundsOf } from "../geometry";
 import { clamp, mix, ramp, seedOf } from "../seed";
 import type { Seed } from "../seed";
 import type { PixelStore } from "../stock/pixels";
-import { pulpOf } from "../raster/paper";
+import { pulpOf } from "../raster/pulp";
 import { rgbOf } from "../raster/picture";
 import type { Picture } from "../raster/picture";
 import { coverageOf, offsetsFrom, viewOf } from "../raster/plane";

@@ -6,7 +6,7 @@ import type { PixelStore } from "../stock/pixels";
 import { dotAt, toneAt } from "../tone/screen";
 import type { ScreenLook } from "../tone/screen";
 import { layStock } from "../raster/fill";
-import { pulpOf } from "../raster/paper";
+import { pulpOf } from "../raster/pulp";
 import { rgbOf, shadowRoom, withShadow } from "../raster/picture";
 import type { Picture, Rgb } from "../raster/picture";
 import { coverageOf, distancesTo, softened, viewOf } from "../raster/plane";

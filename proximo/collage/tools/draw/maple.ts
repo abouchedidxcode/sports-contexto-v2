@@ -33,9 +33,9 @@ function columnsOf(size: number, count: number, random: Random): { left: number;
 
 /** Pale maple boards, each cut out of printed paper and laid next to the last one. Boards run up and down. */
 export function maple(size: number): Baked {
-  const pulp = pulpOf({ seed: "maple paper", size, layers: 6, long: [9, 36], wide: [0.6, 1.4], press: 0.6, flock: 0.2, order: 0.3, tooth: 1 });
+  const pulp = pulpOf({ seed: "maple paper", size, layers: 6, long: [7, 28], wide: [0.7, 1.3], press: 0.6, flock: 0.18, order: 0.3, tooth: 0.6 });
   const random = seeded("maple boards");
-  const sheet = finish(pulp, "#e9d6b0", { hollow: 0.011, side: 0.011, fibre: 0.007, cloud: 0.004 }, [
+  const sheet = finish(pulp, "#e9d6b0", { grit: 0.008, hollow: 0.0085, side: 0.0085, fibre: 0.005, hue: 0.004, cloud: 0.003 }, [
     [inclusions(size, 2600, { length: [3, 11], width: [0.6, 1.3], curl: 0.4, order: 1, grain: Math.PI / 2, tone: () => -(0.25 + random() * 0.75) }, random), 0.085],
   ], 1);
   const columns = columnsOf(size, 10, random);
@@ -59,11 +59,11 @@ export function maple(size: number): Baked {
         const across = drift / right - board.centre;
         const rings = Math.sin(2 * Math.PI * ((v * 0.9) / board.ring + across * across * 5.5 + broad(u, v) * 0.35));
         const flame = board.flame * Math.max(0, rings - 0.35) ** 1.5 * (0.6 + 0.4 * fine(drift, v * 2));
-        const lines = fine(drift, v) * 0.012 + mid(drift, v) * 0.016 + broad(drift, v) * 0.012;
+        const lines = fine(drift, v) * 0.011 + mid(drift, v) * 0.016 + broad(drift, v) * 0.014;
         const ends = Math.min(v, board.long - v);
         const gap = Math.max(0, 1 - edge / 0.9) * 0.13 + Math.max(0, 1 - ends / 0.9) * 0.16;
         const lit = u - lean < 2.2 && u - lean > 0.9 ? 0.022 : 0;
-        const value = 1 + board.tone * 0.058 + lines - flame * 0.075 - gap * (0.75 + 0.25 * fine(3, v * 5 + u * 5)) + lit;
+        const value = 1 + board.tone * 0.082 + lines - flame * 0.075 - gap * (0.75 + 0.25 * fine(3, v * 5 + u * 5)) + lit;
         grain.data[i] = (grain.data[i] as number) * (1 - cover) + value * cover;
         warm.data[i] = board.tone * -0.5 + flame * 0.5;
         step.data[i] = -gap * 4;
@@ -74,9 +74,9 @@ export function maple(size: number): Baked {
   const tone = sheet.tone.copy().map((value, i) => value * (grain.data[i] as number));
   const light = sheet.light.copy().map((value, i) => value * (grain.data[i] as number));
   const colour = paint("#ead8b4", light, 1.15);
-  // Darker boards are also a little redder.
-  colour.r.map((value, i) => value * (1 + (warm.data[i] as number) * 0.008));
-  colour.b.map((value, i) => value * (1 - (warm.data[i] as number) * 0.045));
+  // Darker boards are redder ones: toasted, never olive.
+  colour.r.map((value, i) => value * (1 + (warm.data[i] as number) * 0.05));
+  colour.b.map((value, i) => value * (1 - (warm.data[i] as number) * 0.05));
   return { height, tone, light, colour };
 }
 
@@ -107,7 +107,7 @@ export function cardEdge(size: number): Baked {
     const under = Math.max(0, 1 - (y - top) / 16);
     shape.data[i] = cover + (1 - cover) * (0.5 - deep * 0.2 - under * 0.17);
   });
-  const card = finish(pulp, "#c09762", { hollow: 0.05, side: 0.04, fibre: 0.035, cloud: 0.012 }, [], 1);
+  const card = finish(pulp, "#c09762", { grit: 0.015, hollow: 0.04, side: 0.035, fibre: 0.03, hue: 0.006, cloud: 0.01 }, [], 1);
   const height = pulp.height.copy().map((value, i) => value * 0.3 + (solid.data[i] as number) * 4).normal();
   const rim = relight(solid.blur(0.8));
   const light = card.light.copy().map((value, i) => value * (shape.data[i] as number) * (1 + (rim.data[i] as number) * 0.5));

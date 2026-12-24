@@ -16,7 +16,10 @@ export function Bench({ width, height, zoom = 1, paint, back }: { width: number;
     let gone = false;
     window.__drawBusy = (window.__drawBusy ?? 0) + 1;
     const done = (): void => { window.__drawBusy = (window.__drawBusy ?? 1) - 1; };
-    void loadPixels(["cream", "news", "black", "kraft", "poster", "maple", "core", "cardEdge"], ["black", "poster"]).then((store) => {
+    const paper = loadPixels(["cream", "news", "black", "kraft", "poster", "maple", "core", "cardEdge"], ["black", "poster"]);
+    // Only a sheet that brings these faces has them, everywhere else nothing is loaded.
+    const letters = ["800 20px 'Archivo Variable'", "700 20px 'Shantell Sans Variable'"].map((face) => document.fonts.load(face));
+    void Promise.all([paper, ...letters]).then(([store]) => {
       const target = canvas.current;
       const context = target?.getContext("2d");
       if (gone || !target || !context) return done();

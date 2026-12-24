@@ -22,8 +22,6 @@ export interface PulpSpec {
   order: number;
   /** Strength of the tooth the felt pressed into the sheet, against the fibres. */
   tooth: number;
-  /** Keep the finest grain, for papers with a hard, dry surface. */
-  crisp?: boolean;
 }
 
 export interface Pulp { height: Field; tone: Field; random: Random }
@@ -40,12 +38,13 @@ export function pulpOf(spec: PulpSpec): Pulp {
     length: [spec.long[0] * 2, spec.long[1] * 2], width: [spec.wide[0] * 2, spec.wide[1] * 2], thick: [0.45, 1.2], curl: 1.7, grain: 0.1, order: spec.order,
     tone: () => random() * 2 - 1,
   }, random, flock);
-  const flat = height.blur(size / 70);
+  // Only what is smaller than a grain of sand counts as surface. Anything larger reads as leather.
+  const flat = height.blur(5);
   height.map((value, i) => { const up = value - (flat.data[i] as number); return up > 0 ? up / (1 + up * spec.press) : up * 0.9; }).normal();
-  const felt = clouds(size, size / 9, 2, random, 0.7).normal();
-  const nap = clouds(size, size / 4, 1, random).normal();
-  height.map((value, i) => value + ((felt.data[i] as number) * 0.75 + (nap.data[i] as number) * 0.5) * spec.tooth);
-  return { height: height.blur(spec.crisp ? 0 : 0.7).half().normal(), tone: tone.half().normal(), random };
+  const felt = clouds(size, size / 5, 1, random).normal();
+  const nap = clouds(size, size / 3, 1, random).normal();
+  height.map((value, i) => value + ((felt.data[i] as number) * 0.55 + (nap.data[i] as number) * 0.6) * spec.tooth);
+  return { height: height.half().normal(), tone: tone.half().normal(), random };
 }
 
 /** Single things caught in the sheet: hairs, bran, lint. Values are strengths, not normalised. */
@@ -57,12 +56,16 @@ export function inclusions(size: number, every: number, spec: Partial<FibreSpec>
 
 /** Strength of every layer in the light, as a share of the paper's brightness (0.01 is one percent). */
 export interface Weights {
+  /** The finest grain, where the light catches single ends of fibres. */
+  grit: number;
   /** Hollows between fibres are darker. */
   hollow: number;
   /** Light from the upper left over the relief. */
   side: number;
   /** Fibres of different tone. */
   fibre: number;
+  /** Warm and cold fibres beside each other. */
+  hue: number;
   /** Clouds in the sheet, as you see them against a window. */
   cloud: number;
 }
@@ -73,18 +76,24 @@ const hex = (colour: string): [number, number, number] => [1, 3, 5].map((at) => 
 export function finish(pulp: Pulp, paper: string, weights: Weights, extra: readonly (readonly [Field, number])[] = [], warmth = 1): Baked {
   const { height, tone, random } = pulp;
   const { size } = height;
-  const near = height.blur(1.3);
-  const far = height.blur(4);
-  const hollow = height.copy().map((value, i) => (value - (near.data[i] as number)) * 0.65 + ((near.data[i] as number) - (far.data[i] as number)) * 0.7).normal();
+  const near = height.blur(1);
+  const far = height.blur(3);
+  // Half as much in every larger size: that is what makes a surface read as paper and not as skin or stone.
+  const hollow = height.copy().map((value, i) => value - (near.data[i] as number) * 0.55 - (far.data[i] as number) * 0.4).normal();
   const side = relight(height).normal();
   const cloud = clouds(size, 6, 5, random).normal();
+  const grit = new Field(size).map(() => random() + random() + random()).blur(0.35).normal();
+  const hue = new Field(size).map(() => random()).blur(0.8).normal();
   const flat = new Field(size, 1).map((one, i) => {
-    let sum = one + (hollow.data[i] as number) * weights.hollow + (tone.data[i] as number) * weights.fibre + (cloud.data[i] as number) * weights.cloud;
+    let sum = one + (hollow.data[i] as number) * weights.hollow + (tone.data[i] as number) * weights.fibre + (cloud.data[i] as number) * weights.cloud + (grit.data[i] as number) * weights.grit;
     for (const [field, strength] of extra) sum += (field.data[i] as number) * strength;
     return sum;
   });
   const light = flat.copy().map((value, i) => value + (side.data[i] as number) * weights.side);
-  return { height, tone: flat, light, colour: paint(paper, light, warmth) };
+  const colour = paint(paper, light, warmth);
+  colour.r.map((value, i) => value * (1 + (hue.data[i] as number) * weights.hue));
+  colour.b.map((value, i) => value * (1 - (hue.data[i] as number) * weights.hue * 1.4));
+  return { height, tone: flat, light, colour };
 }
 
 /** Paper colour times light, with the average exactly on the paper colour. */

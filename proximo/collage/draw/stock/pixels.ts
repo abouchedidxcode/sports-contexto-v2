@@ -1,6 +1,6 @@
 import type { StockPixels } from "../raster/picture";
 import type { WearMarks } from "../raster/wear";
-import { STOCKS, WEAR } from "./stocks";
+import { STOCKS, TOOTH, WEAR } from "./stocks";
 import type { StockName, WearName } from "./stocks";
 
 /** Baked paper as numbers, for everything that prints pixel by pixel. */
@@ -8,6 +8,8 @@ export interface PixelStore {
   readonly stock: Readonly<Partial<Record<StockName, StockPixels>>>;
   /** Folds and scratches, one channel, 128 is untouched. */
   readonly wear: Readonly<Partial<Record<WearName, WearMarks>>>;
+  /** The fine tooth every paper gets on top, one channel, 128 is neutral. */
+  readonly tooth?: WearMarks;
 }
 
 export interface Decoded { readonly data: Uint8ClampedArray | Uint8Array; readonly width: number; readonly height: number }
@@ -46,14 +48,17 @@ const once = <T>(key: string, make: () => Promise<T>): Promise<T> => {
   return made;
 };
 
-/** Loads and decodes what you name. Asking twice costs nothing. Pass `decode` outside a browser. */
+const planeOf = (key: string, path: string, decode: Decode): Promise<WearMarks> => once(key, async () => {
+  const picture = await decode(path);
+  return { size: picture.width, marks: single(picture, 0, picture.width * picture.height) };
+});
+
+/** Loads and decodes what you name, and the tooth. Asking twice costs nothing. Pass `decode` outside a browser. */
 export async function loadPixels(stocks: readonly StockName[] = ["cream", "poster", "core"], wear: readonly WearName[] = ["poster"], decode: Decode = decodeImage): Promise<PixelStore> {
-  const [sheets, marks] = await Promise.all([
+  const [sheets, marks, tooth] = await Promise.all([
     Promise.all(stocks.map(async (name) => [name, await once(`stock ${name}`, () => sheetOf(name, decode))] as const)),
-    Promise.all(wear.map(async (name) => [name, await once(`wear ${name}`, async () => {
-      const picture = await decode(WEAR[name].tile);
-      return { size: picture.width, marks: single(picture, 0, picture.width * picture.height) };
-    })] as const)),
+    Promise.all(wear.map(async (name) => [name, await planeOf(`wear ${name}`, WEAR[name].tile, decode)] as const)),
+    planeOf("tooth", TOOTH.tile, decode),
   ]);
-  return { stock: Object.fromEntries(sheets), wear: Object.fromEntries(marks) };
+  return { stock: Object.fromEntries(sheets), wear: Object.fromEntries(marks), tooth };
 }

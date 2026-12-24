@@ -14,7 +14,7 @@ export function Stickers({ palette }: { palette: Palette }): React.ReactElement 
   const cell = { width: 98, height: 100 };
   const rows = Math.ceil(NAMES.length / across);
   const table = (names: readonly (keyof typeof ART)[], size: number, columns: number, step: { width: number; height: number }): Paint => (context, store, scale) => {
-    fillWith(context, store, "black");
+    fillWith(context, store, { stock: "black", wear: 0.9, seed: 12 });
     names.forEach((name, i) => {
       const art = ART[name]();
       const wide = (art.width / art.height) * size;

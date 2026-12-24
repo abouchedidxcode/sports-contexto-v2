@@ -9,6 +9,7 @@ import type { Field } from "./field";
 import { cardEdge, EDGE_ROWS, maple } from "./maple";
 import { black, core, cream, kraft, news, poster } from "./papers";
 import type { Baked } from "./pulp";
+import { tooth } from "./tooth";
 import { blackWear, posterWear } from "./wear";
 
 const OUT = process.env["DRAW_OUT"] ?? join(process.cwd(), "public/collage/stock");
@@ -30,6 +31,9 @@ const WEAR: Record<string, { make: (size: number) => Field; quality: number }> =
   "black-wear": { make: blackWear, quality: 84 },
   "poster-wear": { make: posterWear, quality: 84 },
 };
+
+/** Side of the shared tooth in pixels, and how many steps of brightness one spread of it is worth. */
+const TOOTH = { size: 256, steps: 1.6 };
 
 const byte = (value: number): number => Math.max(0, Math.min(255, Math.round(value * 255)));
 const kilo = (name: string): number => statSync(join(OUT, `${name}.webp`)).size / 1024;
@@ -62,6 +66,13 @@ async function writeWear(name: string, field: Field, quality: number): Promise<v
   await save(pixels, field.size, field.size, 1, name, quality);
 }
 
+/** The one file without loss: a dozen shades of grey around 128. */
+async function writeTooth(): Promise<void> {
+  const field = tooth(TOOTH.size);
+  const pixels = Buffer.from(Uint8Array.from(field.data, (value) => Math.round(128 + value * TOOTH.steps)));
+  await sharp(pixels, { raw: { width: TOOTH.size, height: TOOTH.size, channels: 1 } }).webp({ lossless: true, effort: 6 }).toFile(join(OUT, "tooth.webp"));
+}
+
 async function main(wanted: readonly string[]): Promise<void> {
   mkdirSync(OUT, { recursive: true });
   const asked = (name: string): boolean => wanted.length === 0 || wanted.includes(name);
@@ -80,6 +91,7 @@ async function main(wanted: readonly string[]): Promise<void> {
     await writeWear(name, make(SIZE * 2), quality);
     say(name, `${kilo(name).toFixed(1)} KB`, started);
   }
+  if (asked("tooth")) { const started = performance.now(); await writeTooth(); say("tooth", `${kilo("tooth").toFixed(1)} KB`, started); }
   const total = readdirSync(OUT).filter((file) => file.endsWith(".webp")).reduce((sum, file) => sum + statSync(join(OUT, file)).size, 0);
   process.stdout.write(`all files together ${(total / 1024).toFixed(0)} KB\n`);
 }

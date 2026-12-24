@@ -5,7 +5,7 @@ import type { InkDrawing, InkLook, InkReel } from "@/collage/draw";
 import type { Palette } from "@/collage/contract/palettes";
 import { Bench } from "../Bench";
 import type { Paint } from "../Bench";
-import { fillWith, put } from "./tools";
+import { fillWith, tableOf } from "./tools";
 
 /** Every stroke draws itself, over and over. */
 function Live({ palette }: { palette: Palette }): React.ReactElement {
@@ -44,14 +44,14 @@ function Live({ palette }: { palette: Palette }): React.ReactElement {
 export function Strokes({ palette }: { palette: Palette }): React.ReactElement {
   const { spot1, spot2, cream } = palette;
   const scene: Paint = (context, store, scale) => {
-    fillWith(context, store, "black");
+    fillWith(context, store, { stock: "black", wear: 0.9, seed: 12 });
     const draw = (x: number, y: number, drawing: InkDrawing, look: InkLook = {}): void => {
       context.save();
       context.translate(x, y);
       stamp(context, printInk(drawing, look, scale, store));
       context.restore();
     };
-    put(context, store, scale, 10, 10, { width: 370, height: 196, seed: "ink", edges: { bottom: "torn" } }, { wear: 0.4 });
+    tableOf(context, store, scale).sheet(10, 10, 0, { width: 370, height: 196, seed: "ink", edges: { bottom: "torn" } }, { wear: 0.4 });
     draw(28, 26, circled(118, 50, { seed: 3 }), { colour: spot2 });
     draw(170, 34, underline(124, { seed: 5 }));
     draw(170, 56, underline(124, { seed: 6, nib: "brush", width: 10 }), { colour: spot1 });

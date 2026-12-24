@@ -12,7 +12,7 @@ export interface StockFile {
   /** Pixels per side of one tile. `rows` is its height, the same except for the card edge. */
   readonly size: number;
   readonly rows: number;
-  /** Width of one tile on screen, in CSS pixels. */
+  /** Width of one tile on screen, in CSS pixels. Three pixels of the tile for one of these where fine grain matters, two elsewhere. */
   readonly span: number;
   /** Average colour, for the moment before the file is there. */
   readonly paper: string;
@@ -21,27 +21,33 @@ export interface StockFile {
   readonly slopeGain: number;
 }
 
-const file = (name: string, paper: string, toneGain: number, slopeGain: number, rows = 512): StockFile =>
-  ({ tile: `/collage/stock/${name}.webp`, map: `/collage/stock/${name}-map.webp`, size: 512, rows, span: 256, paper, toneGain, slopeGain });
+const file = (name: string, paper: string, density: 2 | 3, toneGain: number, slopeGain: number, rows = 512): StockFile =>
+  ({ tile: `/collage/stock/${name}.webp`, map: `/collage/stock/${name}-map.webp`, size: 512, rows, span: 512 / density, paper, toneGain, slopeGain });
 
 export const STOCKS: Readonly<Record<StockName, StockFile>> = {
   /** Uncoated cover paper, calm enough for text. */
-  cream: file("cream", "#f4e9d0", 0.055, 0.055),
+  cream: file("cream", "#f4e9d0", 3, 0.055, 0.055),
   /** Yellowed newsprint, the page behind it shines through. */
-  news: file("news", "#ddd0b4", 0.216, 0.162),
+  news: file("news", "#ddd0b4", 2, 0.216, 0.162),
   /** Black construction paper with undyed fibres. Lay `WEAR.black` over it. */
-  black: file("black", "#1b1917", 0.8, 0.97),
+  black: file("black", "#1b1917", 3, 0.8, 0.97),
   /** Brown card. */
-  kraft: file("kraft", "#b98b58", 0.314, 0.238),
+  kraft: file("kraft", "#b98b58", 3, 0.314, 0.238),
   /** Printed poster paper in middle grey. Lay it over any spot colour with `background-blend-mode: hard-light`. */
-  poster: file("poster", "#808080", 0.187, 0.148),
+  poster: file("poster", "#808080", 3, 0.187, 0.148),
   /** Pale boards cut from paper, running up and down. */
-  maple: file("maple", "#ead8b4", 0.394, 0.123),
+  maple: file("maple", "#ead8b4", 2, 0.394, 0.123),
   /** The soft inside of a sheet, for torn lips. */
-  core: file("core", "#e6e1d6", 0.4, 0.32),
+  core: file("core", "#e6e1d6", 2, 0.4, 0.32),
   /** Corrugated board seen from the side, 512 by 64. Repeat it sideways only. */
-  cardEdge: file("card-edge", "#c09762", 2.2, 0.3, 64),
+  cardEdge: file("card-edge", "#c09762", 2, 2.2, 0.3, 64),
 };
+
+/**
+ * The tooth all papers share, without which they look like plastic: grains about half a CSS pixel wide, 128 is neutral. Lay it over a finished sheet
+ * with `hard-light`: cream gets dark specks and black gets pale ones, as real paper does. `steps` is one spread of it, out of 255.
+ */
+export const TOOTH = { tile: "/collage/stock/tooth.webp", size: 256, span: 256 / 3, steps: 1.6 } as const;
 
 /**
  * Folds, scratches, scuffs and lint on a sheet of 1024 by 1024 pixels. 128 is untouched: lay it on top with `hard-light`.
@@ -83,16 +89,17 @@ export function paperStyle(options: PaperStyleOptions = {}): StockStyle {
   const random = seeded(seed, 401);
   const layers: { url: string; span: number; blend: string }[] = [];
   const worn: WearName | null = wear === true ? (name === "black" && !tint ? "black" : "poster") : wear || null;
-  if (worn) layers.push({ url: WEAR[worn].tile, span: Math.round(WEAR[worn].span * zoom * (wide ? 1.618 : 1)), blend: "hard-light" });
-  // Black stays black: enlarged grain over it would only turn it grey.
-  if (wide && (name !== "black" || tint)) layers.push({ url: STOCKS.poster.tile, span: Math.round(stock.span * 2.236 * zoom), blend: "hard-light" });
-  layers.push({ url: stock.tile, span: stock.span * zoom, blend: tint ? "hard-light" : "normal" });
   const isEdge = name === "cardEdge" && !tint;
+  if (worn) layers.push({ url: WEAR[worn].tile, span: WEAR[worn].span * zoom * (wide ? 1.618 : 1), blend: "hard-light" });
+  if (!isEdge) layers.push({ url: TOOTH.tile, span: TOOTH.span * zoom, blend: "hard-light" });
+  // Black stays black: enlarged grain over it would only turn it grey.
+  if (wide && (name !== "black" || tint)) layers.push({ url: STOCKS.poster.tile, span: stock.span * 2.236 * zoom, blend: "hard-light" });
+  layers.push({ url: stock.tile, span: stock.span * zoom, blend: tint ? "hard-light" : "normal" });
   return {
     ...(isEdge ? { backgroundRepeat: "repeat-x" } : {}),
     backgroundColor: tint ?? stock.paper,
     backgroundImage: layers.map(({ url }) => `url(${url})`).join(", "),
-    backgroundSize: layers.map(({ span }) => `${span}px auto`).join(", "),
+    backgroundSize: layers.map(({ span }) => `${Number(span.toFixed(3))}px auto`).join(", "),
     backgroundPosition: layers.map(({ span }) => `${-Math.round(random() * span)}px ${isEdge ? 0 : -Math.round(random() * span)}px`).join(", "),
     backgroundBlendMode: layers.map(({ blend }) => blend).join(", "),
   };

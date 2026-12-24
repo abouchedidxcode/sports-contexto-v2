@@ -36,8 +36,8 @@ export function fluffOf(trace: Trace, seed: Seed, unit = 1, density = 1): Fluff 
     const band = Math.hypot(inner[0] - outer[0], inner[1] - outer[1]);
     const out2 = Math.atan2(away[1], away[0]);
     // A clean rip has a fringe here and there, not a beard: loose fibres come where the core is wide.
-    if (random() < (0.03 + 0.05 * Math.min(1, band / (3 * unit))) * density) {
-      const long = between(random, 0.5, 1.3 + random() ** 3 * 4.5) * unit;
+    if (random() < (0.014 + 0.026 * Math.min(1, band / (3 * unit))) * density) {
+      const long = between(random, 0.3, 0.9 + random() ** 4 * 2.6) * unit;
       const start: Point = [outer[0] - away[0] * 0.6 * unit, outer[1] - away[1] * 0.6 * unit];
       out.loose.push(arc(start, out2 + (random() - 0.5) * 2.3, long + 0.6 * unit, (random() - 0.5) * 1.8));
     }

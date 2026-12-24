@@ -1,11 +1,11 @@
-import { pathOf, simplify } from "../geometry";
+import { pathOf, simplify, unlooped } from "../geometry";
 import type { Point } from "../geometry";
 import { seeded } from "../seed";
 import type { Seed } from "../seed";
 import { fluffOf, linesPath } from "./fibres";
 import type { EdgeKind, TearSize } from "./profile";
 import { chipsOf, rimsOf } from "./rims";
-import { traceEdges } from "./trace";
+import { tearAlong, traceEdges } from "./trace";
 import type { Trace } from "./trace";
 
 export type SheetSide = "top" | "right" | "bottom" | "left";
@@ -83,6 +83,16 @@ function outlineOf(trace: Trace, seed: Seed, unit: number): PaperOutline {
 export function scrap(corners: readonly Point[], kinds: readonly EdgeKind[], options: TearOptions = {}): PaperOutline {
   const { seed = 1, unit = 1, depth = DEFAULT_TEAR.depth, lip = DEFAULT_TEAR.lip } = options;
   return outlineOf(traceEdges(corners, kinds, seed, { depth, lip }, unit), seed, unit);
+}
+
+/**
+ * Paper with one long rip along any curve, such as a band of the court. The paper lies to the right of the way you draw `line` (y down),
+ * `rest` are the corners that close the piece, in the same direction. They stay straight: they belong under something or outside the window.
+ */
+export function band(line: readonly Point[], rest: readonly Point[], options: TearOptions = {}): PaperOutline {
+  const { seed = 1, unit = 1, depth = DEFAULT_TEAR.depth, lip = DEFAULT_TEAR.lip } = options;
+  const { points, face, rim } = tearAlong(line, seed, { depth, lip }, unit);
+  return outlineOf({ points: [...points, ...rest], face: [...unlooped(face), ...rest], rim: [...rim.slice(0, -1), null, ...rest.map(() => null)] }, seed, unit);
 }
 
 /** A rectangle of paper that fits inside `width` by `height`. */

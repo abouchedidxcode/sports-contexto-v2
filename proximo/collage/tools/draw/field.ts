@@ -20,24 +20,38 @@ export class Field {
   /** Average 0, standard deviation 1. */
   normal(): this { const mean = this.mean(); const spread = this.spread() || 1; return this.map((value) => (value - mean) / spread); }
 
-  /** Three box blurs, close to a Gaussian, around the seam. */
+  /** Gaussian blur around the seam. Exact for small radii, where boxes would blur far too much, three boxes for large ones. */
   blur(radius: number): Field {
-    const out = this.copy();
-    if (radius < 0.3) return out;
-    const boxes = [0, 1, 2].map(() => Math.max(1, Math.round((Math.sqrt((12 * radius * radius) / 3 + 1) - 1) / 2)));
+    if (radius < 0.15) return this.copy();
     const { size } = this;
+    const reach = Math.ceil(radius * 3);
+    const bell = Float32Array.from({ length: reach * 2 + 1 }, (_, i) => Math.exp(-((i - reach) ** 2) / (2 * radius * radius)));
+    const total = bell.reduce((sum, value) => sum + value, 0);
+    const box = Math.max(1, Math.round((Math.sqrt((12 * radius * radius) / 3 + 1) - 1) / 2));
     const line = new Float32Array(size);
-    for (const box of boxes) for (const across of [true, false]) {
+    const exact = (data: Float32Array, start: number, step: number): void => {
+      for (let i = 0; i < size; i++) {
+        let sum = 0;
+        for (let k = -reach; k <= reach; k++) sum += (line[this.wrap(i + k)] as number) * (bell[k + reach] as number);
+        data[start + i * step] = sum / total;
+      }
+    };
+    const boxed = (data: Float32Array, start: number, step: number): void => {
+      let sum = 0;
+      for (let i = -box; i <= box; i++) sum += line[this.wrap(i)] as number;
+      for (let i = 0; i < size; i++) {
+        data[start + i * step] = sum / (box * 2 + 1);
+        sum += (line[this.wrap(i + box + 1)] as number) - (line[this.wrap(i - box)] as number);
+      }
+    };
+    const out = this.copy();
+    const isSmall = radius < 2.6;
+    for (let pass = 0; pass < (isSmall ? 1 : 3); pass++) for (const across of [true, false]) {
       const step = across ? 1 : size;
       for (let row = 0; row < size; row++) {
         const start = across ? row * size : row;
         for (let i = 0; i < size; i++) line[i] = out.data[start + i * step] as number;
-        let sum = 0;
-        for (let i = -box; i <= box; i++) sum += line[this.wrap(i)] as number;
-        for (let i = 0; i < size; i++) {
-          out.data[start + i * step] = sum / (box * 2 + 1);
-          sum += (line[(i + box + 1) % size] as number) - (line[this.wrap(i - box)] as number);
-        }
+        (isSmall ? exact : boxed)(out.data, start, step);
       }
     }
     return out;
