@@ -163,8 +163,10 @@ export function* final(c: Card,p: Inks): Generator<void> {
   }
   if(c.name==="middle") for(const s of [-1,1]) {
     c.hinge(-4.32,.41);
+    c.pocket=[s*-1.68,.61,.545];
     c.box(black,.32,s*8.22,1.24,s*1.49,4.77);
     standard(c,s*8.78,6.33,1.41,4.88,p);
+    c.pocket=[0,0,1];
     for(let i=0;i<8;i++) serpentine(c,s*(2.16+c.roll()*9.77),2.79+c.roll()*2.93,p);
     serpentine(c,s*2.84,3.03,p);
   }

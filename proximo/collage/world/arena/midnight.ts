@@ -2,6 +2,25 @@ import type { Card } from "./card";
 import { black, bone, graphite, scratch, silver, smoke, tube, type Inks } from "./press";
 import { aerial, disc, tank } from "./sky";
 
+/** Banks of low cloud with a rubbed-out edge. The moon itself is on the next print. */
+function clouds(c: Card): void {
+  for(const [x,y,length,rise] of [[-14.76,7.86,15.24,2.48],[-1.51,7.23,15.82,2.54],[3.68,4.04,11.04,2.14]] as const) {
+    const top=(t:number): number => {
+      const arc=Math.sin(t*Math.PI);
+      const billow = Math.sqrt(Math.max(0,1-(2*((t*4.31)%1)-1)**2));
+      return y+rise*(arc*(.44+.57*billow+.14*Math.cos(12*t))-.12*t+.023*Math.sin(t*124));
+    };
+    const low=(t:number): number => y-.18*rise*Math.sin(t*Math.PI)-t*.5;
+    for(let i=0;i<53;i++) {
+      const a=i/53,b=(i+1)/53,u=x+length*a,v=x+length*b;
+      c.quad(0x384273,.64,[u,low(a)],[v,low(b)],[v,top(b)],[u,top(a)]);
+      c.quad(0x26284d,.49,[u,low(a)],[v,low(b)],[v,top(b)*.64+low(b)*.36],[u,top(a)*.64+low(a)*.36]);
+      if (i%9<6) c.line(0x676380,.61,u,top(a),v,top(b),.021,.047);
+    }
+    c.line(0x53537e,.46,x+.94,y+.16,x+length-.26,y-.35,.083,.008);
+  }
+}
+
 function skyline(c: Card, s: number, heights: number[], p: Inks): void {
   let x=2.04;
   const width=12.4/heights.length;
@@ -63,15 +82,17 @@ function vent(c: Card,x: number,y: number,w: number,p: Inks): void {
 
 export function* midnight(c: Card,p: Inks): Generator<void> {
   if(c.name==="wall") {
+    clouds(c);
+    yield;
     for (let i=0;i<19;i++) {
       const x=i%2===0?-14.34:14.43, y=4.84+i*.32;
-      c.line(0x242c5f,.73,x,y,x*(.18+c.roll()*.4),y-.79,.43,.035);
+      c.line(0x242c5f,.81,x,y,x*(.18+c.roll()*.4),y-.79,.43,.035);
     }
     for(let i=0;i<88;i++) {
       const x=c.roll()*28-14, y=3+c.roll()*10;
       c.box(i%3?p.b:silver,.41,x,y,.029,.021+c.roll()*.054);
     }
-    c.pocket=[-.76,.24,.395];
+    c.pocket=[-.09,-.08,.54];
     c.moon=true;
     disc(c,-4.35,4.63,4.21,0xf3d975,.29,bone);
     yield;
@@ -126,14 +147,16 @@ export function* midnight(c: Card,p: Inks): Generator<void> {
   }
   if(c.name==="front") for(const s of [-1,1]) {
     if (s<0) {
-      c.hinge(-5.97,.8);
-      const heights=[1.53,1.88,2.12,1.54,1.71];
+      c.hinge(-5.31,.78);
+      c.pocket=[0,.31,1];
+      const heights=[2.09,2.48,2.84,2.33,2.59];
       for(const [i,h] of heights.entries()) {
         const x=-2.07-i*.46;
         c.box(0x11121b,.2,x,.04,-.49,h-.04);
         c.box(black,0,x-.31,h,.16,.13);
         for(let j=0;j<6;j++) if(c.roll()<.75) c.box(c.roll()<.4?p.a:0x777ab0,.25,x-.17-.14*(j%2),h-.19-.14*Math.floor(j/2),.07,.083);
       }
+      c.pocket=[0,0,1];
     }
     c.hinge(-3.82,.04);
     c.box(0x181927,.23,2.04*s,0,10.37*s,.87);
@@ -148,12 +171,12 @@ export function* midnight(c: Card,p: Inks): Generator<void> {
     if(s<0) {
       vent(c,-3.64,.08,1.49,p);
       const x=-2.97,y=.74;
-      c.oval(silver,.34,x,y,.56,.54,18);
+      c.oval(silver,.24,x,y,.56,.54,18);
       c.oval(black,0,x,y,.52,.51,18);
       c.spindle=[x,y];
       for (let i=0;i<6;i++) {
         const a=i*Math.PI/3;
-        c.line(0x60658a,.26,x,y,x+.43*Math.cos(a),y+.43*Math.sin(a),.07,.21);
+        c.line(0x8793be,.25,x,y,x+.43*Math.cos(a),y+.43*Math.sin(a),.07,.21);
       }
       c.spindle=null;
       c.oval(black,0,x,y,.14,.14);
@@ -165,11 +188,20 @@ export function* midnight(c: Card,p: Inks): Generator<void> {
     }
     else {
       c.hinge(-3.66,.14);
+      c.pocket=[.996,-.223,.61];
       c.box(0x141424,0,2.16,.64,1.64,2.13);
       c.box(black,0,2.18,.59,1.61,.28);
       c.line(silver,.37,2.21,.82,3.76,.82,.048);
-      tank(c,2.98,.81,.56,0x7384cc);
+      tank(c,2.94,.52,.62,0x8f9ac3);
+      c.line(0xe8ce89,.28,2.21,2.97,2.911,3.468,.047,.025);
+      c.line(bone,.24,2.31,2.97,2.31,1.62,.052,.017);
+      c.line(silver,.3,2.28,1.55,2.12,.55,.046,.015);
+      c.line(0xc9aa72,.24,2.86,2.91,2.58,2.95,.216,.07);
+      c.oval(p.a,.18,2.916,3.556,.038,.047,6);
+      c.box(black,0,2.13,.44,1.54,.14);
+      c.line(smoke,.34,2.15,.58,3.7,.57,.04);
       scratch(c,2.33,.32,.38,.81);
+      c.pocket=[0,0,1];
     }
     yield;
   }

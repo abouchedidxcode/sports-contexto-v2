@@ -3,6 +3,7 @@ import type { Card } from "./card";
 import { black, graphite, silver, smoke, type Inks } from "./press";
 
 export function* benches(c: Card, round: number, inks: Inks): Generator<void> {
+  let count = 0;
   for (const row of seatsFor(round)) {
     const layer = row.side !== "back" ? "sides" : row.beat === 0 ? "front" : row.beat > .55 ? "back" : "middle";
     if (c.name !== layer) continue;
@@ -11,8 +12,8 @@ export function* benches(c: Card, round: number, inks: Inks): Generator<void> {
     const dx = to[0]-x, dz = to[2]-z, width = Math.hypot(dx,dz);
     c.hinge(z+.12*dx/width,row.beat,x-.12*dz/width,Math.atan2(dz,dx));
     const h = y+HIDDEN;
-    if (row.beat===0) c.foot(0,width,Math.min(.36,Math.max(.05,-z-3.71)));
-    c.box(black,.2,0,0,width,h-.03);
+    if (row.beat===0 && (z < -3.73 || row.side!=="back")) c.foot(0,width,row.side==="back" ? Math.min(.36,-z-3.72) : .05);
+    c.box(black,.2,0,0,width,h);
     c.box(graphite,.53,0,h-.38,width,.34);
     c.box(smoke,.7,0,h-.145,width,.125);
     c.box(black,0,0,h-.094,width,.063);
@@ -32,8 +33,8 @@ export function* benches(c: Card, round: number, inks: Inks): Generator<void> {
         c.line(0xaf705d,.61,i+.08,h-.13,i+.52,h-.13,.045);
       }
       c.fray(0,width,()=>h-.051,.021,0xb49773);
-    } else if (row.beat===0) {
-      if (round===7 && row.side==="back" && y<1) {
+    } else if (row.beat===0 && y<1) {
+      if (round===7 && row.side==="back") {
         c.box(inks.a,.3,0,.07,width,h-.17);
         const s = x>0 ? 1 : -1, origin = x>0 ? 0 : width;
         for (const end of [-1,1]) {
@@ -51,6 +52,6 @@ export function* benches(c: Card, round: number, inks: Inks): Generator<void> {
       } else c.box(inks.b,.58,0,.06,width,h-.17);
       c.fray(0,width,()=>h-.056,.03);
     }
-    yield;
+    if (++count % 4 === 0) yield;
   }
 }

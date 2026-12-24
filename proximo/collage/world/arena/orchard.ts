@@ -118,6 +118,29 @@ function cart(c: Card,x: number,p: Inks): void {
   canvas(c,x,2.43,1.28,.89,7,p);
 }
 
+/** A corner of the tent, stretched out over the first bench on a lower spar. */
+function valance(c: Card,p: Inks): void {
+  c.hinge(-4.19,.28);
+  c.pocket=[.78,.07,.56];
+  const hem=(x:number): number => 4.62-.57*Math.sin((x-2.37)*.8);
+  for (let i=0;i<9;i++) {
+    const a=2.37+i*.763,b=a+.763;
+    const l=hem(a),r=hem(b), ink=i%2?p.a:0xdec791;
+    c.quad(black,.17,[a,l-.21],[b,r-.24],[b+.61,r+1.25],[a+.61,l+1.25]);
+    c.quad(ink,.27,[a,l],[b,r],[b+.61,r+1.25],[a+.61,l+1.25]);
+    c.line(black,.01,a,l,a+.61,l+1.24,.062,.018);
+    c.line(silver,.34,a+.06,l,a+.69,l+1.23,.022,.064);
+    c.loose=.049;
+    c.cut(black,0,a,l,b,r,b-.03,r-.21,a+.43,l-.48,a+.06,l-.32);
+    c.cut(ink,.47,a,l,b,r,b-.03,r-.18,a+.41,l-.4,a+.06,l-.29);
+    c.loose=0;
+  }
+  c.fray(2.37,9.23,hem,.04);
+  tube(c,2.37,0,2.37,4.68,.105);
+  tube(c,9.23,0,9.23,5.1,.089);
+  c.pocket=[0,0,1];
+}
+
 export function* orchard(c: Card,p: Inks): Generator<void> {
   if(c.name==="wall") {
     for(const s of [-1,1]) {
@@ -146,12 +169,13 @@ export function* orchard(c: Card,p: Inks): Generator<void> {
   }
   if(c.name==="front") {
     c.hinge(-3.69,.07);
+    c.pocket=[4.81,.012,-.582];
     c.foot(-4.53,2.21,.084);
-    c.pocket=[-.52,.02,.755];
     c.box(0x181f17,.44,-4.29,.91,1.77,1.48);
     cart(c,-3.28,p);
     c.pocket=[0,0,1];
     yield;
+    c.pocket=[-6.04,0,-1];
     bale(c,2.18,.04);
     c.foot(2.16,1.53,.08);
     scratch(c,2.48,.11,.22,.9);
@@ -159,6 +183,7 @@ export function* orchard(c: Card,p: Inks): Generator<void> {
       const x=2.19+c.roll()*1.36;
       c.line(j%3===0?bone:0x995620,.23,x,.57,x+.09*c.roll(),.77+c.roll()*.16,.023,.012);
     }
+    c.pocket=[0,0,1];
     c.hinge(-4.35,.33);
     tube(c,2.09,0,2.28,3.15,.072);
     c.line(black,0,2.34,.3,2.42,2.1,.29,.18);
@@ -169,5 +194,7 @@ export function* orchard(c: Card,p: Inks): Generator<void> {
     bough(c,3.45,3.71,1.08,p);
     tube(c,8.92,.02,8.94,3.31,.084);
     festoon(c,2.24,8.94,3.22,.54,p);
+    yield;
+    valance(c,p);
   }
 }

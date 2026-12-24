@@ -1,4 +1,5 @@
 import { BufferGeometry, InterleavedBuffer, InterleavedBufferAttribute, Uint16BufferAttribute } from "three";
+import { PAGE_LENGTH, WING_X } from "../layout";
 import { dice, type Dice } from "../print/dice";
 
 export type Point = readonly [number, number];
@@ -16,9 +17,9 @@ export class Card {
   private z = 0.032;
   private delay = 0;
   loose = 0;
-  /** Alternate placement of a single clipping on narrow pages. */
+  /** Alternate placement in portrait. A negative scale switches sides in one step. */
   pocket: readonly [number, number, number] = [0,0,1];
-  /** Rotation centre of a moving part. Negative radius lets the moon overlap the board. */
+  /** Rotation centre of a moving part. The third pivot coordinate distinguishes this from the moon. */
   spindle: Point | null = null;
   moon = false;
   readonly roll: Dice;
@@ -34,9 +35,14 @@ export class Card {
   }
 
   private vertex(x: number, y: number, ink: number, shade: number): void {
-    this.vertices.push(this.x + x*this.dx, y, this.z + x*this.dz,
+    // Clip the tips of broad strokes to their stock before the page curls.
+    if (this.name === "wall") {
+      x = Math.max(-WING_X,Math.min(WING_X,x));
+      y = Math.min(PAGE_LENGTH,y);
+    }
+    this.vertices.push(this.x + x*this.dx, Math.max(0,y), this.z + x*this.dz,
       (ink >> 16)/255, ((ink >> 8)&255)/255, (ink&255)/255, shade,
-      -this.dz, this.dx, this.delay, this.loose, this.order, ...this.pocket,
+      -this.dz, this.dx, this.delay, this.loose, this.order, this.pocket[0], this.pocket[1], this.pocket[2],
       this.spindle?.[0] ?? 0, this.spindle?.[1] ?? 0, this.moon ? -1 : this.spindle ? 1 : 0);
   }
 

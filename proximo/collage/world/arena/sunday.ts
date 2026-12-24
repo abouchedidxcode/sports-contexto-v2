@@ -1,6 +1,37 @@
 import type { Card } from "./card";
 import { black, bone, graphite, scratch, silver, smoke, truss, tube, type Inks } from "./press";
 
+/** The roof slopes away from the window. A belt of clerestory dust catches a little daylight. */
+function timber(c: Card): void {
+  c.quad(0x35312b,.56,[-13.9,.5],[-4.62,.51],[-1.71,10.53],[-13.9,12.49]);
+  c.quad(0x36322b,.54,[4.56,.51],[14.47,.51],[14.47,10.53],[2.16,10.56]);
+  c.quad(0x292620,.49,[-4.34,8.11],[7.52,6.78],[7.94,11.39],[-3.61,11.67]);
+  c.quad(0x544935,.58,[-3.6,10.49],[14.42,5.44],[14.45,10.91],[-3.59,12.52]);
+  for (let i=0;i<12;i++) {
+    const x=-3.37+i*1.394, y=12.58-i*.147;
+    c.line(black,.35,x,y-1.8,x+2.36,y+.24,.162,.086);
+    c.line(0x7c6a4f,.57,x+.12,y-1.74,x+2.48,y+.25,.031,.019);
+  }
+  for (let i=0;i<7;i++) {
+    const x=-2.84+i*2.51,y=9.79-i*.44;
+    c.line(0x181716,.19,x,y+.35,x+.61,y-2.31,.63,.31);
+    c.line(0x615d4f,.51,x-.15,y+.59,x+.44,y-2.17,.069,.024);
+    c.line(black,.13,x+.62,y-2.27,x+2.47,y-.34,.31,.18);
+    c.line(0x756c56,.49,x+.48,y-2.14,x+2.46,y-.24,.063,.02);
+  }
+  c.line(black,.16,-3.68,10.31,14.52,7.08,.67,.5);
+  c.line(0xa18863,.54,-3.68,10.58,14.52,7.26,.098,.042);
+  c.line(black,.24,-3.6,7.85,14.56,4.69,.23,.14);
+  c.line(0x544d3d,.46,-3.57,7.97,14.54,4.78,.053,.021);
+  for(const [x,y] of [[4.43,6.53],[11.07,5.48]] as const) {
+    tube(c,x,y+.28,x,y+2.15,.043,smoke);
+    c.line(black,.23,x-.073,y+.36,x+.073,y+.36,.24);
+    c.quad(black,0,[x-.53,y],[x+.48,y],[x+.15,y+.38],[x-.17,y+.38]);
+    c.line(0x8c775b,.51,x-.49,y+.046,x-.18,y+.36,.058,.12);
+    c.oval(0xad9161,.62,x,y,.431,.074,9);
+  }
+}
+
 function clerestory(c: Card): void {
   c.box(0x34302a,.54,-12.9,2.28,9.53,10.25);
   c.box(black,.01,-12.62,2.44,9.16,9.89);
@@ -24,7 +55,7 @@ function clerestory(c: Card): void {
   c.fray(-12.99,-3.24,()=>2.43,.056);
   for (let i=0;i<4;i++) {
     const x=-12.34+i*1.507;
-    c.quad(i===2?0xf2bd59:0xc49040,.56+i*.037,[x,2.32],[x+1.34,2.32],[x+5.27,.16],[x+3.83,.16]);
+    c.quad(i===2?0xf2bd59:0xc49040,.46+i*.037,[x,2.32],[x+1.34,2.32],[x+5.27,.16],[x+3.83,.16]);
     if (i===2) continue;
     c.line(bone,.38,x+.07,2.32,x+3.92,.18,.034,.012);
   }
@@ -102,7 +133,9 @@ function rope(c: Card, x: number): void {
 
 export function* sunday(c: Card,p: Inks): Generator<void> {
   if(c.name==="wall") {
-    c.pocket=[-.56,.35,.433];
+    timber(c);
+    yield;
+    c.pocket=[-.59,.09,.433];
     clerestory(c);
     c.pocket=[0,0,1];
     yield;

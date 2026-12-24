@@ -32,7 +32,10 @@ void main() {
     float turn = -1.12*uTime;
     p.xy = pivot.xy + mat2(cos(turn),sin(turn),-sin(turn),cos(turn))*(p.xy-pivot.xy);
   }
-  p.xy = mix(p.xy, p.xy*narrow.z+narrow.xy, uPortrait);
+  // Some props change sides to clear the portrait clock. Never slide through the hoop.
+  float reframe = narrow.z < 0. ? step(.68,uPortrait) : uPortrait;
+  p.xy = mix(p.xy, p.xy*abs(narrow.z)+narrow.xy, reframe);
+  p.y = max(0.,p.y);
   vStage = vec3(p.xy,pivot.z);
   float phase = 1.14*uTime+.53*p.x;
   p.x += abs(fold.w)*(.55*sin(phase) + uHeat*sin(5.*phase));

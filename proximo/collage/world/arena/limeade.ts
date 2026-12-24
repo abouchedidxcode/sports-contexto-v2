@@ -9,13 +9,13 @@ function pennant(c: Card,x: number,y: number,u: number,v: number,w: number,ink: 
   c.line(ink,.31,x,y,u,v,w*2,.044);
   c.quad(ink,.63,[x,y],[u,v],[u,v-.024],[x-a,y-b]);
   c.line(edge,.34,x+a,y+b,u,v,.056,.011);
-  if (len>4) {
+  if (len>4 || w<.5) {
     c.line(edge,.31,x-a*.76,y-b*.76,u,v,.092,.014);
     const m=x+(u-x)*.26,n=y+(v-y)*.26;
     for (let i=0;i<3;i++) {
-      const dx=(u-x)*i*.055,dy=(v-y)*i*.055;
-      c.line(edge,.21,m+dx+a*.4,n+dy+b*.4,m+dx+(u-x)*.074,n+dy+(v-y)*.074,.16);
-      c.line(edge,.24,m+dx-a*.4,n+dy-b*.4,m+dx+(u-x)*.074,n+dy+(v-y)*.074,.16);
+      const dx=(u-x)*i*.067,dy=(v-y)*i*.067;
+      c.line(edge,.21,m+dx+a*.4,n+dy+b*.4,m+dx+(u-x)*.074,n+dy+(v-y)*.074,w*.166);
+      c.line(edge,.24,m+dx-a*.4,n+dy-b*.4,m+dx+(u-x)*.074,n+dy+(v-y)*.074,w*.166);
     }
   }
   c.line(black,.25,x-a,y-b,u,v,.066,.02);
@@ -129,8 +129,10 @@ export function* limeade(c: Card,p: Inks): Generator<void> {
     }
     c.fray(-9.79,-2.16,()=>.83,.028,0xb3afa0);
     c.fray(2.12,9.78,()=>.83,.027,0x96877d);
-    c.foot(-4.19,1.94,.07);
-    drum(c,-2.91,.88,.82,p);
+    c.pocket=[5.78,.015,-.94];
+    c.foot(-4.19,1.94,.059);
+    drum(c,-2.84,.88,.82,p);
+    c.pocket=[-5.8,.04,-1];
     c.hinge(-3.61,.18);
     c.box(0x161223,.22,2.06,.19,1.39,3.23);
     for(let i=0;i<6;i++) {
@@ -138,14 +140,16 @@ export function* limeade(c: Card,p: Inks): Generator<void> {
       c.line(i%2===0 ? 0x382071:0x231444,.58,x,.44,x+.046,3.41,.192,.224);
     }
     c.fray(2.06,3.45,()=>3.39,.045);
-    c.pocket=[.55,.4,.72];
+    c.pocket=[-5.31,.39,-.69];
     for(let i=0;i<3;i++) {
       const x=2.24+i*.13,y=3.16-i*.86;
       tube(c,x,y,2.66,.38,.043);
-      pennant(c,x,y,3.96+i*.26,y+.47-i*.45,.39,i%2?p.b:p.a,i%2?silver:p.b);
+      pennant(c,x,y,4.04+i*.14,y+.47-i*.45,.416,i%2?p.b:p.a,i%2?bone:p.b);
     }
-    c.pocket=[0,0,1];
-    scratch(c,-3.12,.64,.21,-.2);
+    c.pocket=[-5.8,.04,-1];
     tube(c,2.22,.38,2.29,3.43,.046);
+    c.pocket=[5.78,.015,-.94];
+    scratch(c,-3.12,.64,.21,-.2);
+    c.pocket=[0,0,1];
   }
 }

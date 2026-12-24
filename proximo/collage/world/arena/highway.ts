@@ -100,16 +100,38 @@ function flights(c: Card, s: number): void {
   c.hinge(-3.64,.15);
   const origin = s<0 ? 2.05 : 2.12;
   const steps = 9;
-  const point = (i:number): number => s*(origin+i*.067);
+  const point = (i:number): number => s*(origin+i*(s<0?.039:.086));
   c.quad(black,0,[point(0),.77],[point(0)+s*.96,.77],[point(steps)+s*.48,2.61],[point(steps),2.61]);
   for(let i=0;i<steps;i++) {
     const off = point(i), y=.91+i*.189;
     const right = off+s*(.91-.054*i);
-    c.line(i===5 ? graphite : 0x857967,.22+i*.019,off,y,right,y-.009,.074,.086);
+    const chipped = (s<0 && i===4) || (s>0 && i===7);
+    c.line(0x463c34,.37,off,y+.043,right,y+.034,.143,.12);
+    if (!chipped) {
+      c.line(0xa58f77,.29+i*.024,off,y,right,y-.009,.044,.057);
+      c.line(silver,.38,off,y+.063,off+s*.27,y+.054,.024,.003);
+    } else c.line(smoke,.24,off+.13*s,y,right,y-.042,.026,.064);
     if(i%4===0) tube(c,off,y,off,y+.44,.038);
   }
-  tube(c,point(0),1.35,point(8),2.84,.042);
+  tube(c,point(0),1.35,point(8),2.84,.062);
+  tube(c,point(0)+s*.94,.91,point(8)+s*.51,2.46,.058,smoke);
+  c.line(graphite,.4,point(0)+s*1.03,.94,point(8)+s*.59,2.44,.13,.022);
   c.box(black,0,point(steps)-s*.04,2.5,.54*s,.22);
+}
+
+/** A paper cup and its straw on top of the scorer’s table. */
+function drink(c: Card,x: number,p: Inks): void {
+  c.oval(black,.02,x+.13,.976,.39,.058,9);
+  c.line(black,.16,x,.967,x-.045,1.46,.296,.415);
+  c.line(p.a,.39,x,.99,x-.05,1.42,.239,.34);
+  c.line(0x64341c,.56,x+.083,1.01,x+.063,1.45,.077,.11);
+  c.line(bone,.29,x-.153,1.2,x+.113,1.28,.061,.093);
+  c.oval(black,0,x-.051,1.46,.218,.081,10);
+  c.oval(silver,.29,x-.066,1.478,.196,.056,10);
+  c.line(bone,.21,x-.259,1.46,x+.08,1.445,.04,.021);
+  c.line(black,0,x-.048,1.483,x-.12,1.75,.068);
+  c.line(p.a,.12,x-.064,1.483,x-.133,1.73,.036);
+  c.line(bone,.23,x-.135,1.731,x-.248,1.784,.039);
 }
 
 function desk(c: Card, s: number, p: Inks): void {
@@ -126,9 +148,10 @@ function desk(c: Card, s: number, p: Inks): void {
   scratch(c,s*2.6,.12,s*.34,1.43*s);
   for (let i=0;i<4;i++) scratch(c,s*(end-1.75+c.roll()),.16+c.roll()*.33,s*.21,1.22*s);
   // Table mic, score sheets and a coil of cable.
-  const mic=s*(s===1?3.17:4.39);
+  const mic=s*(s===1?2.9:4.39);
   c.oval(black,0,mic,.99,.22,.042);
-  c.line(black,.1,mic,.99,mic+.056,1.24,.046);
+  c.line(black,.1,mic,.99,mic+.056,1.24,.077);
+  c.line(silver,.26,mic-.024,.99,mic+.029,1.24,.026);
   c.line(black,0,mic+.056,1.22,mic-.21,1.36,.051);
   c.oval(black,.1,mic-.22,1.36,.09,.066);
   c.line(silver,.19,mic-.26,1.398,mic-.17,1.403,.02);
@@ -136,8 +159,9 @@ function desk(c: Card, s: number, p: Inks): void {
   c.line(black,0,mic+.37,.84,mic+.49,.94,.026,.009);
   c.quad(silver,.26,[s*3.72,.96],[s*4.22,.966],[s*4.09,1.06],[s*3.79,1.052]);
   c.line(bone,.22,s*3.69,.945,s*4.25,.953,.031,.013);
-  c.loose=.025;
-  c.quad(0xb3a894,.37,[s*4.19,.93],[s*4.38,.89],[s*4.48,.76],[s*4.24,.81]);
+  if(s<0) drink(c,-3.06,p);
+  c.loose=-.056;
+  c.quad(0xb3a894,.37,[s*3.49,.96],[s*3.82,.91],[s*3.95,.71],[s*3.58,.79]);
   c.loose=0;
   c.line(black,.2,s*(end-1),.04,s*(end-.12),.34,.065,.003);
 }

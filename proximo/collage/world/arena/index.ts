@@ -22,6 +22,7 @@ interface Edition {
   steps: ReturnType<typeof drawSpread>;
   sheets?: BufferGeometry[];
   printed: boolean;
+  warming?: { root: Group };
 }
 const shelves = new WeakMap<StageContext, Map<string, Edition>>();
 
@@ -59,6 +60,7 @@ export function createArena(stage: StageContext, shade: Shade): Arena {
   const release = (): void => {
     root.clear();
     pressed = false;
+    if (book?.warming?.root === root) delete book.warming;
     if (book && --book.readers === 0) {
       book.sheets?.forEach(sheet => sheet.dispose());
       shelf.delete(key);
@@ -81,17 +83,27 @@ export function createArena(stage: StageContext, shade: Shade): Arena {
         root.add(mesh);
       }
       pressed = true;
-      if (!force && !copy.printed) void stage.warm(root).then(() => { copy.printed = true; });
     }
-    if (force && !copy.printed) {
+    if (copy.printed) return;
+    if (force) {
       printNow(stage,root);
       copy.printed = true;
+    } else if (!copy.warming) {
+      // Two readers can open the same page while the first draw is still queued.
+      // If that reader leaves, only a draw of the remaining root can mark it ready.
+      const job = { root };
+      copy.warming = job;
+      void stage.warm(root).then(() => {
+        if (copy.warming !== job) return;
+        delete copy.warming;
+        copy.printed = true;
+      });
     }
   };
 
   return {
     root, bind,
-    get ready() { return pressed && !!book?.printed; },
+    get ready(): boolean { return pressed && !!book?.printed; },
     dress(palette, round) {
       const low = stage.quality === "low";
       const next = [round,palette.spot1,palette.spot2,low].join("/");
@@ -108,7 +120,7 @@ export function createArena(stage: StageContext, shade: Shade): Arena {
       wallInk.uniforms.uHeat!.value = floorInk.uniforms.uHeat!.value = stage.calm ? 0 : level;
     },
     update(clock) {
-      if (!pressed) progress(false);
+      if (book && (!pressed || !book.printed)) progress(false);
       const { width, height } = stage.rig.frame;
       const narrow = Math.max(0,Math.min(1,(1.18-width/Math.max(1,height))/.59));
       wallInk.uniforms.uPortrait!.value = floorInk.uniforms.uPortrait!.value = narrow;

@@ -2,6 +2,32 @@ import type { Card } from "./card";
 import { black, bone, graphite, silver, smoke, tube, type Inks } from "./press";
 import { aerial, disc, tank } from "./sky";
 
+/** The mills at the far end of the block. The afternoon sun grazes only the right cheeks of the chimneys. */
+function brick(c: Card): void {
+  c.quad(0x472426,.72,[-14.11,3.28],[-2.16,3.27],[-2.79,6.28],[-14.11,9.33]);
+  for (const [x,y,w] of [[-14.46,9.36,4.26],[-10.32,7.86,3.74],[-7.05,8.75,4.82],[-3.08,7.52,1.01],[10.81,6.3,3.47]] as const) {
+    c.box(0x48282a,.38,x,.23,w,y-.23);
+    c.line(black,.31,x-.05,y,x+w+.12,y+.03,.14);
+    c.line(0xa34f38,.5,x+w-.035,2.19,x+w-.02,y+.05,.093);
+    for(let j=0;j<4;j++) {
+      const u=x+.18+w*j*.225;
+      c.box(0x191518,.31,u,y-.89,w*.162,.53);
+      c.line(0x884934,.61,u,y-.91,u+w*.15,y-.91,.062);
+    }
+    for(let i=0;i<7;i++) {
+      const u=x+w*(.23+.19*Math.sin(i*1.71)),v=y-.19*i-.08;
+      c.line(0x965b4c,.7,u,v,u+.54,v+.01,.093,.047);
+    }
+  }
+  for(const [x,h] of [[-9.63,11.18],[-8.54,10.67],[-3.66,9.97],[12.24,8.56]] as const) {
+    c.line(0x321e20,.3,x,6.14,x+.016,h,.74,.49);
+    c.line(0x9d5840,.51,x+.26,6.42,x+.19,h,.095,.034);
+    c.box(black,.1,x-.33,h-.19,.67,.17);
+    c.line(smoke,.47,x-.29,h,x+.31,h,.044);
+    for(let i=0;i<3;i++) c.box(0x542e27,.33,x-.22,h-.38-i*.22,.41,.114);
+  }
+}
+
 function stoop(c: Card,x: number,h: number,body: number,lit: number): void {
   c.box(black,.2,x,.04,3,h);
   c.box(body,.55,x+.066,.1,2.77,h-.1);
@@ -46,6 +72,33 @@ function washing(c: Card,a: number,b: number,y: number,p: Inks): void {
     if (i%2) c.line(ink,.59,x-w*.39,v-.15,x+w*1.44,v-.12,.25,.22);
     c.loose=0;
   }
+}
+
+/** The near end of a clothesline, a team shirt and a single striped sock. */
+function lineEnd(c: Card,p: Inks): void {
+  c.pocket=[5.8,-1.12,-1];
+  tube(c,-2.19,.04,-2.25,3.23,.069,smoke);
+  const line=(x:number): number => 3.09+(x+2.25)*.39+.082*(x+2.25)**2;
+  for(let i=0;i<11;i++) {
+    const x=-2.25-.31*i;
+    c.line(black,0,x,line(x),x-.31,line(x-.31),.043);
+    c.line(silver,.34,x,line(x)+.012,x-.31,line(x-.31)+.012,.016);
+  }
+  c.loose=.06;
+  c.quad(black,0,[-3.44,2.79],[-2.91,2.87],[-2.71,1.99],[-3.36,1.9]);
+  c.quad(p.b,.44,[-3.47,2.83],[-2.93,2.87],[-2.76,2.07],[-3.39,1.97]);
+  c.quad(p.b,.29,[-3.46,2.83],[-3.71,2.54],[-3.56,2.37],[-3.32,2.59]);
+  c.quad(p.b,.4,[-2.96,2.88],[-2.66,2.75],[-2.72,2.54],[-3.04,2.61]);
+  c.line(black,.31,-3.46,2.6,-3.32,2.04,.092,.012);
+  c.line(bone,.21,-3.34,2.09,-2.79,2.16,.044);
+  c.oval(black,.15,-3.23,2.82,.113,.077,8);
+  c.line(bone,.4,-2.52,2.99,-2.5,2.43,.174,.132);
+  c.line(bone,.37,-2.56,2.45,-2.32,2.48,.142,.11);
+  for(let i=0;i<2;i++) c.line(p.a,.18,-2.61,2.92-i*.08,-2.44,2.94-i*.08,.036);
+  c.loose=0;
+  for(const x of [-3.45,-2.94,-2.55]) c.line(bone,.27,x,line(x)+.064,x+.038,line(x)-.147,.038,.052);
+  tube(c,-5.66,.03,-5.66,line(-5.66)+.06,.086,smoke);
+  c.pocket=[0,0,1];
 }
 
 /** Clip both directions of the mesh to a missing diamond and pull its cut ends loose. */
@@ -98,7 +151,9 @@ function lamp(c: Card,x: number): void {
 
 export function* sherbet(c: Card,p: Inks): Generator<void> {
   if(c.name==="wall") {
-    c.pocket=[1.48,.66,.286];
+    brick(c);
+    yield;
+    c.pocket=[.92,.11,.52];
     disc(c,6.76,5.36,4.69,p.a,.31,0xf3a18a);
     for(let i=0;i<7;i++) {
       const y=3.41+i*.32;
@@ -148,6 +203,7 @@ export function* sherbet(c: Card,p: Inks): Generator<void> {
     c.foot(-6.76,4.22,.26);
     c.foot(3.58,.62,.22);
     lamp(c,3.89);
+    lineEnd(c,p);
     for(const x of [-6.42,-3.01]) {
       tube(c,x,.05,x-.16,1.13,.106,smoke);
       tube(c,x-.04,.54,x+.16,0,.094);
