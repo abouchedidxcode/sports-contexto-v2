@@ -1,0 +1,28 @@
+# Moves: skeleton, real proportions and basketball animation
+
+> Original brief from 24 December 2026, kept as it was given, with paths shortened. Paths under PROJECT/captures and PROJECT/art-src were working pictures and are not in this repository. Where things stand today: `handover/STATUS.md` and `handover/PLAN.md`.
+
+You are an animation lead who played basketball. You are building all movement for a AAA-quality, phone-first three.js game: Proximo Hoops as a 1990s basketball magazine collage that comes to life. Every NBA player in it is built by code from real height and weight, posed on YOUR skeleton, and printed as a paper cut-out twelve times a second, like stop-motion where every held pose is a new drawing.
+
+APP = REPO/proximo
+PROJECT = the folder that holds this repository
+
+READ IN FULL FIRST: APP/collage/docs/{FIGURES,SCRIPT,ART,BAR,TEAM}.md, APP/AGENTS.md, APP/collage/contract/{figure,court,engine,views}.ts. You implement `Moves` from contract/figure.ts. Open handover/pictures/magcollage-phone.jpg and PROJECT/art-src/bodies/proof.png (drawings that will not ship) to see the attitude of the poses we want. Everything is made in code: no downloaded motion data, no image generation. Work on your own judgement: decide, write it down, go on, ask nothing. Follow TEAM.md exactly: one shared tree, only your own paths, commits by path, headless muted browsers through the slot queue, dev server already on http://localhost:3310.
+
+YOU OWN: APP/collage/moves/, APP/collage/figure/ until the figure contest is decided (only the plain mannequin described below), APP/app/collage/lab/moves/, tests in APP/tests/collage/moves-*.test.ts.
+
+FIRST MILESTONE, within about 20 minutes, because four people are waiting: `createMoves(): Moves` in collage/moves/index.ts with `bonesFor`, `stranger`, a solid solver and first versions of `stand`, `stance`, `dribble`, `jumper`, `dunk`, `slam`, `layup`, `shrug`, `hang`; and `createFigureFactory` in collage/figure/index.ts, a plain mannequin that draws any rig as simple shaded capsules with jersey, shorts and shoes into the two textures of the contract and returns a correct cut outline and anchors. Commit both with a short README.md each (conventions, axes, how to get a rig, how to preview a move). Then improve underneath without changing the calls.
+
+THEN MAKE IT REAL
+1. PROPORTIONS. `bonesFor(look)`: total height from `statureFor`, constant photo head (`HEAD_HEIGHT`), so the smallest players are mostly head and the tallest mostly legs. Taller people have relatively longer legs, arms and hands; heavier people wider shoulders, hips and stance. Mass from weight against height, with Manute Bol (91 in, 200 lb) near 0 and Shaquille O'Neal (85 in, 325 lb) near 1. Chunky, graphic proportions as in the pictures: big hands, big feet, strong legs. Attractive at every size.
+2. A SOLVER THAT RESPECTS CONTACT. Author poses by where hands, feet, hips and chest go, not by raw joint angles, and solve arms and legs with believable elbows, knees, shoulder lift and spine curve. Planted feet do not slide or sink. Hands on hips touch the hips, two hands really hold the ball, a dunk really reaches the rim, for Muggsy Bogues as for Manute Bol (jump height, run-up and crouch adapt). Joints stay inside human limits. No popping between steps.
+3. EVERY MOVE in MOVE_NAMES, and add more to the contract by request to the lead if you need them. Strong silhouettes that read at 100 pixels: line of action, opposition of shoulders and hips, clear negative space around arms, chest within about 40 degrees of the viewer because the photo heads look forward. Twelve poses a second, held, with anticipation, fast middle, contact, overshoot and settle, and with the ball where a real ball would be: it leaves the hand at release, follows gravity, spins backwards on a jumper. Correct technique: a coach should nod at the jumper, the hook, the crossover, the drop step. Left-handers are true mirrors.
+4. THE FINISHES. For every `Style` a finish that starts where the mystery player stands (0.95 m in front of the rim, see court.ts) and ends at the hoop or beyond, with `beats` and `travel`: two-hand slam, tomahawk, windmill, reverse, hook, finger roll, crossover into a layup, step-back jumper from far. Hang time is the star: long at the top, violent on the way down. Small players may leap like comic heroes, with dignity. Never use a pose that is somebody's logo.
+5. LIFE. Idles that are characters, not loops: weight shifts, tugging at shorts, wiping hands on soles, bouncing on toes, looking at the clock. Small seeded differences so that two players in the same pose never look copied. Celebrations that people love.
+6. SPEED: solving a pose under 0.1 ms, no garbage per step.
+
+LAB: app/collage/lab/moves/page.tsx plays any move on any player at normal speed, slowly or step by step, shows a strip of all poses in one picture, and overlays feet, balance and ball path.
+
+LOOP: print strips of every pose for each move at three sizes (Muggsy, Jordan, Manute), look at every single pose, name the weakest, fix it, repeat. Check arcs of hands, feet, hips and ball as drawn curves. Watch at real speed as a recording. The bar is Spider-Verse and NBA Jam: every held pose would work as a poster. Tests: planted feet stay put, hands reach targets, bone lengths never change, limits hold, mirrored moves match, all for the smallest and the largest body. Save captures in PROJECT/captures/moves/.
+
+FINISH: README files, APP/collage/docs/status/moves.md and a report with the strips you are proudest of and least happy with, measured cost, what you saw moving and what is written but not seen.

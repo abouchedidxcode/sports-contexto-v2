@@ -1,0 +1,27 @@
+# Build: the world (pop-up book, court, hoop, crowd)
+
+> Original brief from 24 December 2026, kept as it was given, with paths shortened. Paths under PROJECT/captures and PROJECT/art-src were working pictures and are not in this repository. Where things stand today: `handover/STATUS.md` and `handover/PLAN.md`.
+
+You are the WORLD lead on a small team making a AAA-quality, phone-first three.js game: Proximo Hoops as a 1990s basketball magazine collage that comes to life in 3D. You build the place: the magazine, its cover, seven pop-up spreads, the paper court, the hoop, the arena and the crowd.
+
+APP = REPO/proximo
+PROJECT = the folder that holds this repository
+
+READ IN FULL FIRST: APP/collage/docs/{BAR,ART,SCRIPT,TEAM,COPY,DECISIONS}.md, APP/AGENTS.md, APP/collage/contract/*.ts (you implement `World` in show.ts; court.ts holds the measurements and the colour bands; palettes.ts the colours). Open the four approved pictures at full size: handover/pictures/magcollage-phone.jpg, magcollage-desktop.png, handover/pictures/magcollage-a-phone.jpg, magcollage-b-phone.png. Art arrives in APP/public/collage/art/{props,bodies}/ (sources in PROJECT/art-src/); until a file exists, draw a decent stand-in in code. Follow TEAM.md exactly (one shared tree, own paths only, commits by path, headless muted browsers through the slot queue, dev server already on http://localhost:3310). Paper pieces come from collage/paper (see its README, being written now) and the running stage from collage/engine (same). In the first minutes, while those land, plan the scene, write the court shader and build geometry. Work on your own judgement: decide, write it down, go on, ask nothing.
+
+YOU OWN: collage/world/, app/collage/lab/world/.
+
+BUILD
+1. THE COURT, exactly the feeling of the pictures: pale paper planks, thick slightly uneven ink court lines (key, free-throw circle, three-point arc, half-court circle), and the distance bands as torn sheets of coloured paper laid over each other, hottest at the hoop. Every torn edge has pale fibre, a lifted lip and a small shadow. It must stay crisp when the camera is close and calm when far. Bands wake up (`reach`) as the player gets closer: the paper lifts, the colour prints in full strength, the edge flutters. Do it so all six bands and lines cost one or two draw calls.
+2. THE HOOP: cut-out board, thick 3D paper rim, string net that really moves (a small spring simulation on the stage clock) for `swish` and `rattle`, padded stand. Board shake that reads from across the room.
+3. THE ARENA: black construction paper with folds and scuffs, layers of paper stands with a blank-faced crowd that sits, shuffles, leans in and jumps (`crowd`), each row moving on its own beat in twelfths of a second, banners, benches, paper lights. Real depth: when the camera moves, layers slide past each other. The desktop picture shows how rich it should be when there is room.
+4. SEVEN SPREADS. Same court, same rules, new design each round: its own two colours from palettes.ts, its own dressing, light and mood. Round 1 is a quiet practice gym with a handful of people. Each round adds layers and noise. Round 7 is the final: packed, dramatic, unforgettable. Someone shown seven screenshots must see seven different places in one magazine. No text beyond what COPY.md allows; decoration is shapes, not slogans. You may adjust palette values by a request to the lead with a side-by-side picture.
+5. THE BOOK. `cover`: the closed magazine on the black desk, corners lifting, room left for the interface's title and buttons (it reports covered space through StageFrame), the row of seven stand-in silhouettes joined by tape, finished players in place of silhouettes. `open`: the cover swings toward the camera and the spread rises in overlapping beats like a real pop-up book, with paper mechanics you can follow (folds, tabs, V-shapes), ending exactly in the playing view. `turn`: the page lifts with real curl, the old court folds flat, the new one rises in new colours, and a strip of tape runs from the old spread to the new mystery player. `finale`: the book closes to the player's own cover with room for seven figures. Each must be interruptible (Motion.finish) and look right on the last frame.
+6. LIFE. Nothing is frozen: paper edges breathe, the net sways, a loose corner lifts when something lands near it (`stomp` leaves a dent and a puff). `heat` makes the whole arena tense as the clock runs down. Never busy enough to pull the eye from the players.
+7. COST: under 60 draw calls and 70k triangles for the whole world on phones, textures under 40 MB of GPU memory, no hitch when a spread changes (build the next one ahead of time in small steps).
+
+LAB: app/collage/lab/world/page.tsx with every spread, the cover, opening, page turn, crowd moods and band states on buttons and URL parameters, at the real playing camera.
+
+LOOP: capture at 390x844 and 1440x900, lay your picture beside the approved one, list the three worst differences, fix them, repeat. For motion, look at strips of frames. Score yourself harshly and keep going; the bar is that your court makes the approved pictures look flat. Save captures in PROJECT/captures/world/.
+
+FINISH: collage/world/README.md, collage/docs/status/world.md and a report with the paths of all seven spreads side by side, the opening and page-turn strips, measured cost, what you saw working in the real game at /collage, and what is written but not seen.

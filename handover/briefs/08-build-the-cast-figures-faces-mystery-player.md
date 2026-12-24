@@ -1,0 +1,28 @@
+# Build: the cast (figures, faces, mystery player)
+
+> Original brief from 24 December 2026, kept as it was given, with paths shortened. Paths under PROJECT/captures and PROJECT/art-src were working pictures and are not in this repository. Where things stand today: `handover/STATUS.md` and `handover/PLAN.md`.
+
+You are the CAST lead on a small team making a AAA-quality, phone-first three.js game: Proximo Hoops as a 1990s basketball magazine collage that comes to life in 3D. You make the characters: drawn paper bodies with real photo heads, the black-paper mystery player, and everything they do.
+
+APP = REPO/proximo
+PROJECT = the folder that holds this repository
+
+READ IN FULL FIRST: APP/collage/docs/{BAR,ART,SCRIPT,TEAM,COPY,DECISIONS}.md, APP/AGENTS.md, APP/collage/contract/*.ts (you implement `Cast` in show.ts; court.ts has measurements and `rankDistance`). Open the four approved pictures at full size: handover/pictures/magcollage-phone.jpg, magcollage-desktop.png, handover/pictures/magcollage-a-phone.jpg, magcollage-b-phone.png, and the drawn bodies in PROJECT/art-src/bodies/*.png. Processed bodies land in APP/public/collage/art/bodies/ with bodies.json, heads in APP/public/collage/faces/ with faces.json (formats in ART.md and in the tools folders' READMEs). Both are being made right now: write to the format, use the sources for early tests. Follow TEAM.md exactly (one shared tree, own paths only, commits by path, headless muted browsers through the slot queue, dev server already on http://localhost:3310). Paper pieces, the rip and tags come from collage/paper (see its README, being written now), the running stage from collage/engine (same). Work on your own judgement: decide, write it down, go on, ask nothing.
+
+YOU OWN: collage/cast/, app/collage/lab/cast/.
+
+BUILD
+1. FIGURES. Body cut-out plus separate photo head pinned at the neck, about a third of the total height, with its own cream border and card thickness, slightly in front of the body, tilted by the pose. Jersey in the franchise's colours (components/arcade/teamColors.ts and jerseyTrim.ts), three-letter franchise code on the chest, never a real number. Newsprint black-and-white skin and photo while guessing; full natural colour with the player's own skin tone when solved. Guards a little smaller, centres a little taller (GROUP_SCALE). The face is never stretched or covered. No photo: a blank paper head that looks intended.
+2. ACTING. Sixteen drawn poses. Figures change pose and hold it, in twelfths of a second, like stop-motion: anticipation, contact, settle. The head bobbles on its pin with a small spring and keeps some life when idle. Pick poses that fit the zone (SCRIPT.md) and never repeat the same one next to each other. A separate paper ball where the pose wants one: dribbling, spinning on a finger, palmed for the dunk.
+3. A GUESS: `cut` (a page scrap flips up near the bottom of the window, scissors race around the outline, waste paper drops away), `land` (tumbles through the air showing its cardboard back once, slaps down with weight, tag "#38" taped on, pose). Exact feel is tuned with the motion lead, who owns timing and camera and calls you through the contract.
+4. THE CROWD OF GUESSES. Distance comes from `rankDistance`; you choose the angle so that figures never hide each other, the mystery player or the newest guess, and always stay inside the visible part of the court for the current camera, portrait or landscape. The newest and the closest six or so stand. Older ones drop flat and become floor stickers in their band, still readable. Twenty or forty guesses must look good and stay fast. `place` puts a saved game back instantly. `focus` makes one step forward.
+5. THE MYSTERY PLAYER: a black-paper silhouette under the rim with a big paper "?" taped on, alive from the first second. Listens while you type, leans, gets nervous and excited as guesses come close, glances toward a landing, shivers when the clock is hot. The black paper shows more small rips the closer the best guess is, but never anything about who it is: nothing about this figure may depend on data the browser should not have. Same silhouette every round.
+6. THE REVEAL. The last cut-out hits; the black paper rips away in strips (`paper.tear`); the real player stands there in full colour; crouch, take-off, hang, one-handed slam with the ball, swing on the rim, land, celebrate. Load the photo the moment the answer is known and never show an empty head: hold the rip a beat if it is late, with the blank head as the last resort. A pass peels off gently into a newsprint figure with a friendly shrug.
+7. THE LINE-UP for the cover and the finale: seven shoulder to shoulder with overlapping poses like a team photo, solved in colour, passed in newsprint.
+8. COST: under 40 draw calls and 60k triangles with 12 standing figures, heads loaded only when needed and freed when gone, no hitch when a figure appears (decode off the main thread, upload in small steps).
+
+LAB: app/collage/lab/cast/page.tsx with every pose on several players, a real guess at every zone, 5, 12 and 40 guesses, the mystery player's moods, solve, pass and line-up, on buttons and URL parameters.
+
+LOOP: capture at 390x844 and 1440x900, compare with the approved pictures, list the three worst things, fix, repeat. Check at real phone size that you can recognise the faces. For motion, look at strips of frames, one by one, for weight and clean silhouettes. Save captures in PROJECT/captures/cast/.
+
+FINISH: collage/cast/README.md, collage/docs/status/cast.md and a report with paths of your best and weakest pictures, the reveal as a frame strip, measured cost, what you saw working in the real game at /collage, and what is written but not seen.
