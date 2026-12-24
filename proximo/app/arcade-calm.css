@@ -1,0 +1,124 @@
+/* Calm single-screen play layout for the custom keyboard mode: three type sizes (20 / 15 / 12), 2px frames, 1px dividers, no offset shadows.
+   Spacing follows the available height: the tightest values (568px tall) are the minimums, and spare height is spread over gaps, card padding, banner and rows. */
+html[data-kbd="custom"] {
+  --gap: clamp(3px, calc(3px + (100dvh - 568px) * 0.033), 12px);
+  --pad: clamp(6px, calc(6px + (100dvh - 568px) * 0.03), 14px);
+  --banner-h: clamp(36px, calc(36px + (100dvh - 568px) * 0.07), 56px);
+  --gutter: 8px;
+  --ghost-row: var(--row-h);
+  --row-h: clamp(40px, calc(40px + (100dvh - 700px) * 0.03), 44px);
+}
+html[data-kbd="custom"] .app { height: 100dvh; display: flex; flex-direction: column; overflow: hidden; padding: var(--gap) var(--gutter) calc(var(--kbd-dock-h, 0px) + 6px); gap: var(--gap); }
+/* Header: the whole PROXIMO HOOPS emblem (a transparent logo asset, never the cropped banner) centered, menu at the right */
+html[data-kbd="custom"] .masthead { margin: 0; flex: none; width: 100%; height: var(--banner-h); }
+html[data-kbd="custom"] .banner { height: 100%; border: 0; box-shadow: none; background: none; display: flex; align-items: center; justify-content: center; }
+html[data-kbd="custom"] .masthead .banner-home { width: auto; height: 100%; display: flex; align-items: center; justify-content: center; padding: 0; }
+html[data-kbd="custom"] .banner-img:not(.banner-logo) { display: none; }
+.banner-logo { display: none; }
+html[data-kbd="custom"] .banner-logo { display: block; height: 100%; width: auto; max-width: calc(100vw - 2 * var(--gutter) - 96px); object-fit: contain; }
+html[data-kbd="custom"] .menu-wrap { top: calc((var(--banner-h) - 40px) / 2); right: 0; }
+html[data-kbd="custom"] .menu-btn { width: 40px; height: 40px; border-width: 2px; box-shadow: none; }
+html[data-kbd="custom"] .menu-bars { gap: 4px; }
+html[data-kbd="custom"] .menu-bars i { width: 20px; height: 3px; }
+html[data-kbd="custom"] .menu-pop { top: 44px; box-shadow: none; border-width: 2px; }
+html[data-kbd="custom"] .menu-item { font-size: var(--t-body); }
+
+/* HUD: chips, score, and one status band; no box */
+html[data-kbd="custom"] .hud { flex: none; padding: 0; border: 0; background: none; box-shadow: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--gap) 10px; }
+html[data-kbd="custom"] .hud-top { display: contents; }
+html[data-kbd="custom"] .hud-title, html[data-kbd="custom"] .hud-cell.right, html[data-kbd="custom"] .trail, html[data-kbd="custom"] .board-ties { display: none; }
+html[data-kbd="custom"] .hud-cell { grid-column: 2; grid-row: 1; flex-direction: row; align-items: baseline; gap: 6px; }
+html[data-kbd="custom"] .hud-k { font-size: var(--t-label); letter-spacing: 0.1em; }
+html[data-kbd="custom"] .hud-cell .num { font-size: var(--t-display); }
+html[data-kbd="custom"] .board { grid-column: 1; grid-row: 1; }
+html[data-kbd="custom"] .board-row { max-width: none; width: 100%; height: 24px; margin: 0; gap: 0; counter-reset: chip; justify-content: space-between; align-items: center; }
+html[data-kbd="custom"] .board-wrap .bnode, html[data-kbd="custom"] .board-wrap .bnode:first-child, html[data-kbd="custom"] .bnode { flex: none; width: 24px; height: 24px; min-width: 0; display: flex; align-items: center; justify-content: center; counter-increment: chip; }
+html[data-kbd="custom"] .bline, html[data-kbd="custom"] .bnode-btn .sprite { display: none; }
+html[data-kbd="custom"] .bnode-btn { flex: none; width: 40px; max-width: none; min-width: 0; height: 40px; padding: 0; border: 0; background: none; box-shadow: none; opacity: 1; overflow: visible; font-size: var(--t-label); }
+html[data-kbd="custom"] .bnode-btn::after { content: counter(chip); display: grid; place-items: center; width: 24px; height: 24px; font: 700 var(--t-label)/1 var(--body); color: var(--dim); border: 1px solid var(--dim); }
+html[data-kbd="custom"] .bnode.solved .bnode-btn::after { background: var(--edge); border-color: var(--edge); color: var(--night); }
+html[data-kbd="custom"] .bnode.passed .bnode-btn::after { background: var(--dim); border-color: var(--dim); color: var(--night); }
+html[data-kbd="custom"] .bnode.current .bnode-btn { box-shadow: none; }
+html[data-kbd="custom"] .bnode.current .bnode-btn::after { border: 2px solid var(--ink); color: var(--ink); }
+html[data-kbd="custom"] .hud .score { color: var(--ink); }
+html[data-kbd="custom"] .mystery.strip.calm { grid-column: 1 / -1; padding: calc(var(--pad) * 0.6) var(--pad); border: 1px solid var(--edge); gap: calc(var(--gap) * 0.5); display: flex; flex-direction: column; align-items: stretch; }
+html[data-kbd="custom"] .status-line { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 0; font: 500 var(--t-body)/1.2 var(--body); text-align: left; }
+html[data-kbd="custom"] .status-line b { color: var(--ink); font-weight: 700; }
+html[data-kbd="custom"] .value-bar { height: 6px; background: var(--night); border: 1px solid var(--edge); }
+html[data-kbd="custom"] .value-fill { background: var(--cyan); }
+
+/* Body: clue, one reveal button, then the scrolling hints and history */
+html[data-kbd="custom"] .screen { margin: 0; flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; overflow-y: auto; }
+html[data-kbd="custom"] .play-compact { flex: 1 1 auto; min-height: 0; gap: var(--gap); }
+html[data-kbd="custom"] .pc-scroll { flex: 1 1 0; min-height: 56px; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: var(--gap); }
+html[data-kbd="custom"] .pc-scroll:focus-visible { outline-offset: -2px; }
+html[data-kbd="custom"] .plate, html[data-kbd="custom"] .plate.thin { box-shadow: none; }
+html[data-kbd="custom"] .carry { flex: none; padding: var(--pad) calc(var(--pad) + 2px); border: 2px solid var(--edge); background: var(--panel); display: flex; flex-direction: column; gap: calc(var(--gap) * 0.5); }
+html[data-kbd="custom"] .clue-line { font: 500 var(--t-body)/1.3 var(--body); margin: 0; }
+html[data-kbd="custom"] .clue-who { font-weight: 700; }
+html[data-kbd="custom"] .carry.hero { padding: var(--pad) calc(var(--pad) + 2px); gap: calc(var(--gap) + 2px); }
+.hero-h { font: 700 var(--t-display, 20px)/1.15 var(--body); color: var(--ink); }
+.hero-clue { font: 500 var(--t-body, 15px)/1.3 var(--body); color: var(--ink); padding-top: 8px; border-top: 1px solid var(--raised); }
+.hero-pointer { font: 700 var(--t-body, 15px)/1.2 var(--body); color: var(--yellow); }
+
+html[data-kbd="custom"] .hints-reveal { flex: none; }
+html[data-kbd="custom"] .hint-btn.reveal-all { width: 100%; min-height: 40px; padding: 0 10px; justify-content: center; gap: 0; background: none; border: 1px solid var(--edge); box-shadow: none; color: var(--ink); font: 700 var(--t-body)/1.2 var(--body); text-transform: none; transform: none; }
+html[data-kbd="custom"] .hints-texts { padding: 0; border: 0; background: none; gap: 4px; }
+html[data-kbd="custom"] .hints-texts .hint-ladder { gap: 4px; }
+html[data-kbd="custom"] .hints-texts .hint-ladder .hint.open { display: block; padding: 0; border: 0; background: none; }
+html[data-kbd="custom"] .hints-texts .hint-n { display: none; }
+html[data-kbd="custom"] .hints-texts .hint-ladder .hint.open .hint-body > b { font-size: var(--t-label); letter-spacing: 0.1em; color: var(--dim); }
+html[data-kbd="custom"] .hints-texts .hint-ladder .hint.open .hint-body > span { font: 500 var(--t-body)/1.3 var(--body); }
+
+/* Guesses: one framed list, 1px dividers */
+html[data-kbd="custom"] .feed { flex: none; border: 2px solid var(--edge); background: var(--panel); }
+html[data-kbd="custom"] .feed-bar { margin: 0; padding: 0 0 0 10px; border-bottom: 1px solid var(--raised); display: flex; justify-content: space-between; align-items: center; flex-wrap: nowrap; }
+.sort-ctl { min-height: 40px; padding: 0 8px; background: none; border: 0; color: var(--ink); font: 700 var(--t-label)/1 var(--body); letter-spacing: 0.1em; text-transform: uppercase; touch-action: manipulation; }
+html[data-kbd="custom"] .feed ol { display: flex; flex-direction: column; gap: 0; border: 0; background: none; }
+html[data-kbd="custom"] .row { display: block; min-height: var(--row-h); padding: 0; background: none; border: 0; border-bottom: 1px solid var(--raised); box-shadow: none; }
+html[data-kbd="custom"] .row:last-child { border-bottom: 0; }
+html[data-kbd="custom"] .row.is-latest { background: var(--raised); outline: 2px solid var(--yellow); outline-offset: -2px; }
+html[data-kbd="custom"] .row-btn { width: 100%; min-height: var(--row-h); display: grid; grid-template-columns: minmax(44px, auto) minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 4px 10px; background: none; border: 0; color: inherit; text-align: left; font: inherit; }
+html[data-kbd="custom"] .row .rk { font: 400 var(--t-display)/1 var(--num); color: var(--c); white-space: nowrap; }
+html[data-kbd="custom"] .row .who { display: flex; flex-direction: column; min-width: 0; }
+html[data-kbd="custom"] .row .nm { font: 700 var(--t-body)/1.25 var(--body); overflow-wrap: anywhere; }
+html[data-kbd="custom"] .row .why { font: 500 var(--t-label)/1.3 var(--body); color: var(--soft); overflow-wrap: anywhere; }
+html[data-kbd="custom"] .row.is-latest .row-btn, html[data-kbd="custom"] .row.open .row-btn { min-height: 60px; }
+html[data-kbd="custom"] .row .zl { font: 700 var(--t-label)/1.2 var(--body); color: var(--c); text-transform: uppercase; max-width: none; }
+html[data-kbd="custom"] .ghost-feed { border: 1px dashed var(--dim); background: none; }
+html[data-kbd="custom"] .ghost-feed .row.ghost:first-child { border-top: 0; }
+html[data-kbd="custom"] .ghost-feed .row.ghost { background: none; border: 0; border-top: 1px dashed var(--raised); flex: none; min-height: 0; height: var(--ghost-row); display: flex; align-items: center; padding: 4px 10px; color: var(--dim); }
+html[data-kbd="custom"] .ghost-feed .row.ghost .nm { font: 500 var(--t-body)/1.3 var(--body); color: var(--dim); }
+html[data-kbd="custom"] .passbar { flex: none; }
+html[data-kbd="custom"] .pc-mid { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: var(--gap); }
+html[data-kbd="custom"] .pc-mid .carry.hero { flex: none; }
+html[data-kbd="custom"] .pc-mid .ghost-feed { flex: none; }
+html[data-kbd="custom"] .ghost-feed ol { display: flex; flex-direction: column; gap: 0; padding: 0; }
+html[data-kbd="custom"] .is-first .passbar { padding-bottom: var(--gap); }
+html[data-kbd="custom"] .passbar .btn.small { min-height: 40px; font: 500 var(--t-body)/1 var(--body); background: none; border: 0; box-shadow: none; color: var(--dim); text-transform: none; text-decoration: underline; text-underline-offset: 3px; transform: none; }
+
+/* Short screens and the open dock */
+@media (max-height: 700px) {
+  html[data-kbd="custom"] .menu-wrap { top: -6px; }
+  html[data-kbd="custom"] .suggest li:nth-child(n+3) { display: none; }
+  html[data-kbd-open] .hero-pointer, html[data-kbd-open] .sort-ctl { display: none; }
+  html[data-kbd-open] .carry.hero { padding: 8px 10px; gap: 4px; }
+  html[data-kbd-open] .hero-clue { padding-top: 4px; }
+}
+@media (max-height: 600px) {
+  html[data-kbd="custom"] .row.is-latest .row-btn, html[data-kbd="custom"] .row.open .row-btn { min-height: 48px; }
+  html[data-kbd="custom"] { --ghost-row: 28px; }
+  html[data-kbd="custom"] .value-bar { display: none; }
+  html[data-kbd="custom"] .clamp { -webkit-line-clamp: 2; }
+  html[data-kbd-open] .hints-reveal { display: none; }
+  html[data-kbd-open] .clamp { -webkit-line-clamp: 2; }
+}
+html[data-kbd-open] .ghost-feed { display: none; }
+html[data-kbd="custom"] .board-wrap:has(.board-ties) { margin-bottom: 0; }
+/* The era half of the merged opener steps aside while the dock is open on shorter screens, so the latest guess result keeps a visible row, and on very short screens (about 568px tall) it steps aside entirely. It returns when the dock closes. */
+@media (max-height: 800px) {
+  html[data-kbd-open] .clue-era { display: none; }
+}
+@media (max-height: 600px) {
+  html[data-kbd="custom"] .clue-era { display: none; }
+}

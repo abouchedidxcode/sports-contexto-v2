@@ -1,0 +1,655 @@
+{
+ "summary": {
+  "oldEdges": 126526,
+  "newEdges": 132088,
+  "created": 5562,
+  "removed": 0,
+  "seasonsChanged": 0,
+  "createdBothGuessable": 3537,
+  "createdLedgerShared0": 126,
+  "createdLedgerShared1": 5358,
+  "createdLedgerShared2": 70,
+  "createdLedgerShared3plus": 8,
+  "createdStrong3plus": 9,
+  "createdStrong3plusBothGuessable": 9,
+  "singleSeasonShare": 98
+ },
+ "sample": [
+  {
+   "pair": "Matt Barnes / Vonteego Cummings",
+   "seasons": 1,
+   "ledgerShared": 1,
+   "shared": "2002 CLE",
+   "bothGuessable": true,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "Cedric Lewis / Chris Webber",
+   "seasons": 1,
+   "ledgerShared": 1,
+   "shared": "1995 WAS",
+   "bothGuessable": false,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "Axel Toupane / Wilson Chandler",
+   "seasons": 1,
+   "ledgerShared": 1,
+   "shared": "2015 DEN",
+   "bothGuessable": true,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "Charles Bassey / DeAndre Jordan",
+   "seasons": 1,
+   "ledgerShared": 1,
+   "shared": "2021 PHI",
+   "bothGuessable": true,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "Dion Waiters / Rajon Rondo",
+   "seasons": 1,
+   "ledgerShared": 1,
+   "shared": "2019 LAL",
+   "bothGuessable": true,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "Kyle O'Quinn / Ryan Broekhoff",
+   "seasons": 1,
+   "ledgerShared": 1,
+   "shared": "2019 PHI",
+   "bothGuessable": false,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "Didi Louzada / Steven Adams",
+   "seasons": 1,
+   "ledgerShared": 1,
+   "shared": "2020 NOP",
+   "bothGuessable": false,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "Corey Brewer / Shelden Williams",
+   "seasons": 1,
+   "ledgerShared": 1,
+   "shared": "2008 MIN",
+   "bothGuessable": true,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "Curtis Borchardt / Karl Malone",
+   "seasons": 1,
+   "ledgerShared": 1,
+   "shared": "2002 UTA",
+   "bothGuessable": true,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "Obinna Ekezie / Olumide Oyedeji",
+   "seasons": 1,
+   "ledgerShared": 1,
+   "shared": "2002 ORL",
+   "bothGuessable": true,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "Greg Minor / Steve Hamer",
+   "seasons": 1,
+   "ledgerShared": 0,
+   "shared": "",
+   "bothGuessable": false,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "David Stockton / Thabo Sefolosha",
+   "seasons": 1,
+   "ledgerShared": 1,
+   "shared": "2017 UTA",
+   "bothGuessable": false,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "Ike Diogu / Sean Marks",
+   "seasons": 1,
+   "ledgerShared": 1,
+   "shared": "2009 NOP",
+   "bothGuessable": true,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "David Robinson / Mikki Moore",
+   "seasons": 1,
+   "ledgerShared": 1,
+   "shared": "2002 SAS",
+   "bothGuessable": true,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "Duane Washington Jr. / RJ Barrett",
+   "seasons": 1,
+   "ledgerShared": 1,
+   "shared": "2022 NYK",
+   "bothGuessable": true,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "Alfonzo McKinnie / Dylan Windler",
+   "seasons": 1,
+   "ledgerShared": 1,
+   "shared": "2019 CLE",
+   "bothGuessable": true,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "Cole Anthony / Ja Morant",
+   "seasons": 1,
+   "ledgerShared": 1,
+   "shared": "2024 MEM",
+   "bothGuessable": true,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "Derrick Williams / Tony Wroten",
+   "seasons": 1,
+   "ledgerShared": 1,
+   "shared": "2015 NYK",
+   "bothGuessable": true,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "Royce White / Terrence Jones",
+   "seasons": 1,
+   "ledgerShared": 1,
+   "shared": "2012 HOU",
+   "bothGuessable": false,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "Omar Cook / Travis Outlaw",
+   "seasons": 1,
+   "ledgerShared": 1,
+   "shared": "2003 POR",
+   "bothGuessable": true,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "Bilal Coulibaly / D'Angelo Russell",
+   "seasons": 1,
+   "ledgerShared": 1,
+   "shared": "2025 WAS",
+   "bothGuessable": true,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "Kendrick Nunn / Victor Oladipo",
+   "seasons": 1,
+   "ledgerShared": 1,
+   "shared": "2020 MIA",
+   "bothGuessable": true,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "Chandler Hutchison / Max Strus",
+   "seasons": 1,
+   "ledgerShared": 1,
+   "shared": "2019 CHI",
+   "bothGuessable": true,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "Mario Elie / Steve Johnson",
+   "seasons": 1,
+   "ledgerShared": 1,
+   "shared": "1990 GSW",
+   "bothGuessable": true,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "John Wall / Ty Lawson",
+   "seasons": 1,
+   "ledgerShared": 1,
+   "shared": "2017 WAS",
+   "bothGuessable": true,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "Darius Miles / Matt Barnes",
+   "seasons": 1,
+   "ledgerShared": 1,
+   "shared": "2002 CLE",
+   "bothGuessable": true,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "Justin Holiday / Kwame Brown",
+   "seasons": 1,
+   "ledgerShared": 1,
+   "shared": "2012 PHI",
+   "bothGuessable": true,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "De'Anthony Melton / Keon Johnson",
+   "seasons": 1,
+   "ledgerShared": 1,
+   "shared": "2024 BKN",
+   "bothGuessable": true,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "Doug Christie / Ronnie Grandison",
+   "seasons": 1,
+   "ledgerShared": 1,
+   "shared": "1994 NYK",
+   "bothGuessable": true,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "Earl Barron / Jonathan Bender",
+   "seasons": 1,
+   "ledgerShared": 1,
+   "shared": "2009 NYK",
+   "bothGuessable": true,
+   "maxPerTeamSeasonRoster": 0
+  }
+ ],
+ "strongSample": [
+  {
+   "pair": "Bob Sura / Rafer Alston",
+   "seasons": 3,
+   "ledgerShared": 3,
+   "shared": "2002 GSW, 2005 HOU, 2006 HOU",
+   "bothGuessable": true,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "Danny Manning / Loy Vaught",
+   "seasons": 3,
+   "ledgerShared": 3,
+   "shared": "1990 LAC, 1991 LAC, 1992 LAC",
+   "bothGuessable": true,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "Elmore Spencer / Loy Vaught",
+   "seasons": 3,
+   "ledgerShared": 3,
+   "shared": "1992 LAC, 1993 LAC, 1994 LAC",
+   "bothGuessable": true,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "Gary Grant / Loy Vaught",
+   "seasons": 5,
+   "ledgerShared": 5,
+   "shared": "1990 LAC, 1991 LAC, 1992 LAC, 1993 LAC, 1994 LAC",
+   "bothGuessable": true,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "Ike Austin / Jeff Malone",
+   "seasons": 3,
+   "ledgerShared": 3,
+   "shared": "1991 UTA, 1992 UTA, 1993 PHI",
+   "bothGuessable": true,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "Ken Norman / Loy Vaught",
+   "seasons": 3,
+   "ledgerShared": 3,
+   "shared": "1990 LAC, 1991 LAC, 1992 LAC",
+   "bothGuessable": true,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "Loy Vaught / Randy Woods",
+   "seasons": 3,
+   "ledgerShared": 3,
+   "shared": "1992 LAC, 1993 LAC, 1994 LAC",
+   "bothGuessable": true,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "Loy Vaught / Ron Harper",
+   "seasons": 4,
+   "ledgerShared": 4,
+   "shared": "1990 LAC, 1991 LAC, 1992 LAC, 1993 LAC",
+   "bothGuessable": true,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "Mike Harris / Yao Ming",
+   "seasons": 3,
+   "ledgerShared": 2,
+   "shared": "2007 HOU, 2009 HOU",
+   "bothGuessable": true,
+   "maxPerTeamSeasonRoster": 0
+  }
+ ],
+ "suspiciousZeroLedger": [
+  {
+   "pair": "Adrian Dantley / Larry Krystkowiak",
+   "seasons": 1,
+   "ledgerShared": 0,
+   "shared": "",
+   "bothGuessable": true,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "Al Harrington / Kevin Ollie",
+   "seasons": 1,
+   "ledgerShared": 0,
+   "shared": "",
+   "bothGuessable": true,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "Alvin Williams / Eric Williams",
+   "seasons": 1,
+   "ledgerShared": 0,
+   "shared": "",
+   "bothGuessable": true,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "Alvin Williams / Omar Cook",
+   "seasons": 1,
+   "ledgerShared": 0,
+   "shared": "",
+   "bothGuessable": true,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "Anfernee Hardaway / David Benoit",
+   "seasons": 1,
+   "ledgerShared": 0,
+   "shared": "",
+   "bothGuessable": true,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "Anfernee Hardaway / Elliot Perry",
+   "seasons": 1,
+   "ledgerShared": 0,
+   "shared": "",
+   "bothGuessable": true,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "Antawn Jamison / Billy Owens",
+   "seasons": 1,
+   "ledgerShared": 0,
+   "shared": "",
+   "bothGuessable": true,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "Anthony Goldwire / T.J. Ford",
+   "seasons": 1,
+   "ledgerShared": 0,
+   "shared": "",
+   "bothGuessable": true,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "Anthony Mason / Chuck Person",
+   "seasons": 1,
+   "ledgerShared": 0,
+   "shared": "",
+   "bothGuessable": true,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "Anthony Tolliver / Beno Udrih",
+   "seasons": 1,
+   "ledgerShared": 0,
+   "shared": "",
+   "bothGuessable": true,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "Anthony Tolliver / Michael Gbinije",
+   "seasons": 1,
+   "ledgerShared": 0,
+   "shared": "",
+   "bothGuessable": false,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "Antonis Fotsis / Michael Dickerson",
+   "seasons": 1,
+   "ledgerShared": 0,
+   "shared": "",
+   "bothGuessable": false,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "Armen Gilliam / Earl Cureton",
+   "seasons": 1,
+   "ledgerShared": 0,
+   "shared": "",
+   "bothGuessable": true,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "Arvydas Sabonis / Steve Kerr",
+   "seasons": 1,
+   "ledgerShared": 0,
+   "shared": "",
+   "bothGuessable": true,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "Avery Johnson / Tim Hardaway",
+   "seasons": 1,
+   "ledgerShared": 0,
+   "shared": "",
+   "bothGuessable": true,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "Bernard King / Fred Cofield",
+   "seasons": 1,
+   "ledgerShared": 0,
+   "shared": "",
+   "bothGuessable": false,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "Bill Wennington / Bison Dele",
+   "seasons": 1,
+   "ledgerShared": 0,
+   "shared": "",
+   "bothGuessable": true,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "Brent Barry / Mike Harris",
+   "seasons": 1,
+   "ledgerShared": 0,
+   "shared": "",
+   "bothGuessable": true,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "Brent Price / Brian Oliver",
+   "seasons": 1,
+   "ledgerShared": 0,
+   "shared": "",
+   "bothGuessable": true,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "Brent Price / Scott Skiles",
+   "seasons": 1,
+   "ledgerShared": 0,
+   "shared": "",
+   "bothGuessable": true,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "Brian Skinner / Etdrick Bohannon",
+   "seasons": 1,
+   "ledgerShared": 0,
+   "shared": "",
+   "bothGuessable": false,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "Brian Skinner / Pete Chilcutt",
+   "seasons": 1,
+   "ledgerShared": 0,
+   "shared": "",
+   "bothGuessable": true,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "Bryant Reeves / Makhtar N'Diaye",
+   "seasons": 1,
+   "ledgerShared": 0,
+   "shared": "",
+   "bothGuessable": false,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "Bryant Reeves / Terry Dehere",
+   "seasons": 1,
+   "ledgerShared": 0,
+   "shared": "",
+   "bothGuessable": true,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "Calvin Booth / T.J. Ford",
+   "seasons": 1,
+   "ledgerShared": 0,
+   "shared": "",
+   "bothGuessable": true,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "Cartier Martin / Larry Owens",
+   "seasons": 1,
+   "ledgerShared": 0,
+   "shared": "",
+   "bothGuessable": false,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "Cedric Henderson / Michael Redd",
+   "seasons": 1,
+   "ledgerShared": 0,
+   "shared": "",
+   "bothGuessable": true,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "Chris Chiozza / Luc Mbah a Moute",
+   "seasons": 1,
+   "ledgerShared": 0,
+   "shared": "",
+   "bothGuessable": true,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "Chris Crawford / Leon Smith",
+   "seasons": 1,
+   "ledgerShared": 0,
+   "shared": "",
+   "bothGuessable": false,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "Chris Crawford / Mark Strickland",
+   "seasons": 1,
+   "ledgerShared": 0,
+   "shared": "",
+   "bothGuessable": true,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "Chris Duarte / Terence Davis",
+   "seasons": 1,
+   "ledgerShared": 0,
+   "shared": "",
+   "bothGuessable": true,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "Chris Morris / Kevin Johnson",
+   "seasons": 1,
+   "ledgerShared": 0,
+   "shared": "",
+   "bothGuessable": true,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "Chris Webber / Tim Hardaway",
+   "seasons": 1,
+   "ledgerShared": 0,
+   "shared": "",
+   "bothGuessable": true,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "Chris Whitney / David Vanterpool",
+   "seasons": 1,
+   "ledgerShared": 0,
+   "shared": "",
+   "bothGuessable": false,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "Chuck Person / Dominique Wilkins",
+   "seasons": 1,
+   "ledgerShared": 0,
+   "shared": "",
+   "bothGuessable": true,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "Chuck Person / Jamie Feick",
+   "seasons": 1,
+   "ledgerShared": 0,
+   "shared": "",
+   "bothGuessable": true,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "Colby Jones / Terence Davis",
+   "seasons": 1,
+   "ledgerShared": 0,
+   "shared": "",
+   "bothGuessable": false,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "Corey Beck / Malik Rose",
+   "seasons": 1,
+   "ledgerShared": 0,
+   "shared": "",
+   "bothGuessable": true,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "Corey Beck / Ricky Pierce",
+   "seasons": 1,
+   "ledgerShared": 0,
+   "shared": "",
+   "bothGuessable": true,
+   "maxPerTeamSeasonRoster": 0
+  },
+  {
+   "pair": "Corey Beck / Tony Smith",
+   "seasons": 1,
+   "ledgerShared": 0,
+   "shared": "",
+   "bothGuessable": true,
+   "maxPerTeamSeasonRoster": 0
+  }
+ ]
+}

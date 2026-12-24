@@ -1,0 +1,41 @@
+{
+ "name": "Jayson Tatum",
+ "pos": "Small Forward and Power Forward        ▪",
+ "college": "Duke",
+ "birthplace": "in St. Louis, Missouri",
+ "relatives": null,
+ "bling": [
+  "6x All Star",
+  "2024 NBA Champ",
+  "5x All-NBA",
+  "2017-18 All-Rookie",
+  "2021-22 ECF MVP",
+  "2022-23 AS MVP"
+ ],
+ "seasons": [
+  "2017-18 BOS NBA ROY-3",
+  "2018-19 BOS NBA ",
+  "2019-20 BOS NBA MVP-12,AS,NBA3",
+  "2020-21 BOS NBA AS",
+  "2021-22 BOS NBA MVP-6,AS,NBA1",
+  "2022-23 BOS NBA MVP-4,CPOY-10,AS,NBA1",
+  "2023-24 BOS NBA MVP-6,CPOY-9,AS,NBA1",
+  "2024-25 BOS NBA MVP-4,CPOY-10,AS,NBA1",
+  "2025-26 BOS NBA "
+ ],
+ "flags": [
+  "us"
+ ],
+ "team_header": {
+  "abbr": "BOS",
+  "season_end": "2027",
+  "name": "Boston Celtics"
+ },
+ "all_star_by_lg": {
+  "NBA": 6
+ },
+ "id": "tatumja01",
+ "http": "200",
+ "url": "https://www.basketball-reference.com/players/t/tatumja01.html",
+ "accessed": "2026-10-17"
+}

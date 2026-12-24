@@ -1,0 +1,48 @@
+/* Regular shell round layout: one live player card, then the answer area, then history. The column keeps its 720px width so
+   the page's left and right rails stay free (for ads). */
+.play-regular { display: flex; flex-direction: column; gap: 12px; }
+.play-regular .player-card { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px 14px; }
+.play-regular .who { margin: 4px 0 2px; font-size: clamp(18px, 3.4vw, 26px); line-height: 1.2; text-align: center; color: var(--yellow); }
+.play-regular .player-card .carry { margin: 0; padding: 10px 12px; background: var(--night); border: 2px solid var(--edge); border-left: 6px solid var(--yellow); box-shadow: none; }
+.play-regular .player-card .carry-clue { font-size: 17px; line-height: 1.35; }
+.play-regular .player-card .carry-clue b { color: var(--yellow); text-transform: uppercase; }
+
+.play-regular .answer-area { display: flex; flex-direction: column; gap: 10px; }
+.play-regular .answer-area .shot-clock { margin: 0; }
+.play-regular .answer-area .sc-line { margin: 0 0 6px; font: 400 12px/1.3 var(--display); letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink); }
+.play-regular .answer-area .dock { position: static; padding: 0; background: none; border: 0; box-shadow: none; }
+.play-regular .answer-area .dock input { min-height: 60px; font: 400 15px var(--display); letter-spacing: 0.04em; background: var(--night); border: 3px solid var(--yellow); outline: none; box-shadow: 0 0 0 0 transparent; }
+.play-regular .answer-area .dock input::placeholder { color: #8f97ad; text-transform: uppercase; }
+.play-regular .answer-area .dock input:focus, .play-regular .answer-area .dock input:focus-visible { outline: none; border-color: var(--yellow); box-shadow: 0 0 0 3px rgba(255, 214, 46, 0.35), 0 0 16px rgba(255, 214, 46, 0.35); }
+.play-regular .answer-area .dock .pending, .play-regular .answer-area .dock .error { color: var(--dim); }
+.play-regular .answer-actions { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 10px; align-items: stretch; }
+.play-regular .answer-actions .hints-reveal, .play-regular .answer-actions .passbar { display: flex; margin: 0; }
+.play-regular .answer-actions:not(:has(.hints-reveal)) { grid-template-columns: 1fr; }
+.play-regular .reveal-named, .play-regular .pass-btn { flex: 1; min-height: 48px; padding: 8px 12px; font: 400 13px/1.3 var(--display); letter-spacing: 0.03em; text-transform: uppercase; box-shadow: none; transform: none; }
+.play-regular .reveal-named { justify-content: center; text-align: center; gap: 8px; color: var(--yellow); background: var(--night); border: 3px solid var(--yellow); }
+.play-regular .reveal-named .cost { white-space: nowrap; }
+.play-regular .pass-btn { color: var(--ink); background: var(--night); border: 3px solid var(--edge); }
+.play-regular .answer-actions .passbar > span { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 14px; }
+@media (max-width: 480px) {
+  .play-regular .answer-actions { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 8px; }
+  .play-regular .reveal-named, .play-regular .pass-btn { font-size: 10px; padding: 6px 8px; }
+  .play-regular .answer-area .sc-line { font-size: 10px; }
+  .play-regular .answer-area .dock input { font-size: 13px; }
+}
+
+/* In-play header strip (regular shell): a shallow hardwood band with the logo at the left and the menu at the right. */
+html:not([data-kbd="custom"]) .masthead.compact .banner-home { position: relative; height: clamp(56px, 11cqw, 80px); display: flex; align-items: center; justify-content: flex-start; }
+/* Until the strip art ships (AppHeader STRIP_SRC), a plain hardwood fill: the banner has its own logo baked in, so it cannot be cropped. */
+html:not([data-kbd="custom"]) .masthead.compact .banner-home { background: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.08) 0 2px, transparent 2px 46px), linear-gradient(180deg, #e0913f, #c46e24 70%, #a85a1c); }
+html:not([data-kbd="custom"]) .masthead.compact .banner-img:not(.banner-logo):not(.banner-strip) { display: none; }
+html:not([data-kbd="custom"]) .masthead.compact .banner-strip { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center bottom; }
+html:not([data-kbd="custom"]) .masthead.compact .banner-logo { display: block; position: relative; height: 82%; width: auto; margin-left: 10px; filter: drop-shadow(0 0 6px rgba(0, 0, 0, 0.6)); }
+
+/* Souvenir jerseys: points under each finished player; passed players get a dashed outline */
+.bnode { position: relative; }
+.bnode-pts { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); margin-top: 2px; font-size: 15px; line-height: 1; color: var(--yellow); white-space: nowrap; }
+.bnode.passed .bnode-pts { color: var(--dim); font-size: 13px; }
+.bnode.passed .bnode-btn { border-style: dashed; border-color: var(--dim); }
+.board:has(.bnode-pts) .board-wrap { padding-bottom: 16px; }
+html[data-kbd="custom"] .bnode-pts { display: none; }
+html[data-kbd="custom"] .board:has(.bnode-pts) .board-wrap { padding-bottom: 0; }

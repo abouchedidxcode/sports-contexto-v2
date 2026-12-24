@@ -1,0 +1,7 @@
+# Test fixture only (invented rows; never the real sidecar). Columns: name|bbrefId|heightIn|weightLb|born|draftYear|draftRound|draftPick|ppg|rpg|apg|games|source|accessed
+name|bbrefId|heightIn|weightLb|born|draftYear|draftRound|draftPick|ppg|rpg|apg|games|source|accessed
+Michael Jordan|x01|78|216|1963-02-17|1984|1|3|30.1|6.2|5.3|1072|bbref|2026-10-19
+Draymond Green|x02|79|230||2012|2|35|8.8|7.3|6.9|800|bbref|2026-10-19
+Nikola Jokic|x03|83||1995-02-19|2014|2|41|20.0|10.0|7.0|700|bbref|2026-10-19
+Stephen Curry|x04|74|185|1988-03-14|2009|1|7|24.0|4.6|6.5|900|bbref|2026-10-19
+Stephen Curry|x04|74|185|1988-03-14|2009|1|7|24.5|4.7|6.6|901|bbref|2026-10-19

@@ -1,0 +1,5594 @@
+[
+ {
+  "id": "a-c-green",
+  "name": "A.C. Green",
+  "tier": 3,
+  "pass": true,
+  "reach": 21,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "aaron-gordon",
+  "name": "Aaron Gordon",
+  "tier": 2,
+  "pass": true,
+  "reach": 14,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "adrian-dantley",
+  "name": "Adrian Dantley",
+  "tier": 2,
+  "pass": true,
+  "reach": 19,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "al-horford",
+  "name": "Al Horford",
+  "tier": 2,
+  "pass": true,
+  "reach": 22,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "al-jefferson",
+  "name": "Al Jefferson",
+  "tier": 3,
+  "pass": false,
+  "reach": 10,
+  "evidence": 50,
+  "failures": [
+   "weak-signature",
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "alex-caruso",
+  "name": "Alex Caruso",
+  "tier": 2,
+  "pass": true,
+  "reach": 19,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "alex-english",
+  "name": "Alex English",
+  "tier": 2,
+  "pass": true,
+  "reach": 12,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "allan-houston",
+  "name": "Allan Houston",
+  "tier": 3,
+  "pass": true,
+  "reach": 12,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "allen-iverson",
+  "name": "Allen Iverson",
+  "tier": 1,
+  "pass": true,
+  "reach": 20,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "alonzo-mourning",
+  "name": "Alonzo Mourning",
+  "tier": 2,
+  "pass": true,
+  "reach": 21,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "alperen-sengun",
+  "name": "Alperen Sengun",
+  "tier": 2,
+  "pass": false,
+  "reach": 12,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "alvan-adams",
+  "name": "Alvan Adams",
+  "tier": 3,
+  "pass": true,
+  "reach": 10,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "amar-e-stoudemire",
+  "name": "Amar'e Stoudemire",
+  "tier": 2,
+  "pass": true,
+  "reach": 21,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "amen-thompson",
+  "name": "Amen Thompson",
+  "tier": 3,
+  "pass": false,
+  "reach": 6,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "anderson-varejao",
+  "name": "Anderson Varejao",
+  "tier": 3,
+  "pass": true,
+  "reach": 19,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "andre-drummond",
+  "name": "Andre Drummond",
+  "tier": 3,
+  "pass": true,
+  "reach": 14,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "andre-iguodala",
+  "name": "Andre Iguodala",
+  "tier": 2,
+  "pass": true,
+  "reach": 21,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "andre-miller",
+  "name": "Andre Miller",
+  "tier": 3,
+  "pass": true,
+  "reach": 13,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "andrei-kirilenko",
+  "name": "Andrei Kirilenko",
+  "tier": 3,
+  "pass": false,
+  "reach": 15,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "andrew-bogut",
+  "name": "Andrew Bogut",
+  "tier": 3,
+  "pass": true,
+  "reach": 20,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "andrew-bynum",
+  "name": "Andrew Bynum",
+  "tier": 2,
+  "pass": true,
+  "reach": 16,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "andrew-toney",
+  "name": "Andrew Toney",
+  "tier": 3,
+  "pass": true,
+  "reach": 8,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "andrew-wiggins",
+  "name": "Andrew Wiggins",
+  "tier": 2,
+  "pass": true,
+  "reach": 18,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "anfernee-hardaway",
+  "name": "Anfernee Hardaway",
+  "tier": 1,
+  "pass": true,
+  "reach": 19,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "antawn-jamison",
+  "name": "Antawn Jamison",
+  "tier": 3,
+  "pass": true,
+  "reach": 12,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "anthony-bennett",
+  "name": "Anthony Bennett",
+  "tier": 2,
+  "pass": false,
+  "reach": 13,
+  "evidence": 50,
+  "failures": [
+   "weak-path"
+  ]
+ },
+ {
+  "id": "anthony-davis",
+  "name": "Anthony Davis",
+  "tier": 1,
+  "pass": true,
+  "reach": 19,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "anthony-edwards",
+  "name": "Anthony Edwards",
+  "tier": 1,
+  "pass": true,
+  "reach": 14,
+  "evidence": 49,
+  "failures": []
+ },
+ {
+  "id": "anthony-mason",
+  "name": "Anthony Mason",
+  "tier": 3,
+  "pass": true,
+  "reach": 14,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "antoine-walker",
+  "name": "Antoine Walker",
+  "tier": 2,
+  "pass": true,
+  "reach": 17,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "antonio-mcdyess",
+  "name": "Antonio McDyess",
+  "tier": 3,
+  "pass": true,
+  "reach": 16,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "aron-baynes",
+  "name": "Aron Baynes",
+  "tier": 3,
+  "pass": true,
+  "reach": 19,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "artis-gilmore",
+  "name": "Artis Gilmore",
+  "tier": 3,
+  "pass": true,
+  "reach": 15,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "arvydas-sabonis",
+  "name": "Arvydas Sabonis",
+  "tier": 2,
+  "pass": true,
+  "reach": 15,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "ausar-thompson",
+  "name": "Ausar Thompson",
+  "tier": 3,
+  "pass": false,
+  "reach": 5,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "austin-reaves",
+  "name": "Austin Reaves",
+  "tier": 2,
+  "pass": true,
+  "reach": 12,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "austin-rivers",
+  "name": "Austin Rivers",
+  "tier": 3,
+  "pass": true,
+  "reach": 14,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "avery-bradley",
+  "name": "Avery Bradley",
+  "tier": 3,
+  "pass": true,
+  "reach": 17,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "avery-johnson",
+  "name": "Avery Johnson",
+  "tier": 3,
+  "pass": true,
+  "reach": 17,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "b-j-armstrong",
+  "name": "B.J. Armstrong",
+  "tier": 3,
+  "pass": true,
+  "reach": 21,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "bam-adebayo",
+  "name": "Bam Adebayo",
+  "tier": 2,
+  "pass": true,
+  "reach": 17,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "baron-davis",
+  "name": "Baron Davis",
+  "tier": 2,
+  "pass": true,
+  "reach": 16,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "ben-gordon",
+  "name": "Ben Gordon",
+  "tier": 3,
+  "pass": false,
+  "reach": 13,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "ben-simmons",
+  "name": "Ben Simmons",
+  "tier": 2,
+  "pass": true,
+  "reach": 19,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "ben-wallace",
+  "name": "Ben Wallace",
+  "tier": 1,
+  "pass": true,
+  "reach": 25,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "bernard-king",
+  "name": "Bernard King",
+  "tier": 2,
+  "pass": true,
+  "reach": 8,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "bilal-coulibaly",
+  "name": "Bilal Coulibaly",
+  "tier": 3,
+  "pass": false,
+  "reach": 6,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "bill-bradley",
+  "name": "Bill Bradley",
+  "tier": 3,
+  "pass": true,
+  "reach": 18,
+  "evidence": 45,
+  "failures": []
+ },
+ {
+  "id": "bill-cartwright",
+  "name": "Bill Cartwright",
+  "tier": 3,
+  "pass": true,
+  "reach": 14,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "bill-laimbeer",
+  "name": "Bill Laimbeer",
+  "tier": 2,
+  "pass": true,
+  "reach": 13,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "bill-russell",
+  "name": "Bill Russell",
+  "tier": 1,
+  "pass": true,
+  "reach": 30,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "bill-sharman",
+  "name": "Bill Sharman",
+  "tier": 3,
+  "pass": true,
+  "reach": 30,
+  "evidence": 49,
+  "failures": []
+ },
+ {
+  "id": "bill-walton",
+  "name": "Bill Walton",
+  "tier": 3,
+  "pass": true,
+  "reach": 17,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "bill-wennington",
+  "name": "Bill Wennington",
+  "tier": 3,
+  "pass": true,
+  "reach": 20,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "billy-cunningham",
+  "name": "Billy Cunningham",
+  "tier": 3,
+  "pass": true,
+  "reach": 19,
+  "evidence": 48,
+  "failures": []
+ },
+ {
+  "id": "bismack-biyombo",
+  "name": "Bismack Biyombo",
+  "tier": 3,
+  "pass": false,
+  "reach": 16,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "blake-griffin",
+  "name": "Blake Griffin",
+  "tier": 1,
+  "pass": true,
+  "reach": 17,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "bob-cousy",
+  "name": "Bob Cousy",
+  "tier": 1,
+  "pass": true,
+  "reach": 30,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "bob-dandridge",
+  "name": "Bob Dandridge",
+  "tier": 3,
+  "pass": true,
+  "reach": 9,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "bob-lanier",
+  "name": "Bob Lanier",
+  "tier": 3,
+  "pass": true,
+  "reach": 15,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "bob-love",
+  "name": "Bob Love",
+  "tier": 3,
+  "pass": true,
+  "reach": 11,
+  "evidence": 40,
+  "failures": []
+ },
+ {
+  "id": "bob-mcadoo",
+  "name": "Bob McAdoo",
+  "tier": 3,
+  "pass": true,
+  "reach": 23,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "bob-pettit",
+  "name": "Bob Pettit",
+  "tier": 2,
+  "pass": true,
+  "reach": 30,
+  "evidence": 49,
+  "failures": []
+ },
+ {
+  "id": "boban-marjanovic",
+  "name": "Boban Marjanović",
+  "tier": 3,
+  "pass": false,
+  "reach": 16,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "bobby-hurley",
+  "name": "Bobby Hurley",
+  "tier": 3,
+  "pass": false,
+  "reach": 8,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "bobby-jackson",
+  "name": "Bobby Jackson",
+  "tier": 3,
+  "pass": false,
+  "reach": 13,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "bobby-jones-1974",
+  "name": "Bobby Jones",
+  "tier": 3,
+  "pass": true,
+  "reach": 17,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "bobby-portis",
+  "name": "Bobby Portis",
+  "tier": 3,
+  "pass": true,
+  "reach": 14,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "bojan-bogdanovic",
+  "name": "Bojan Bogdanović",
+  "tier": 3,
+  "pass": false,
+  "reach": 13,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "boris-diaw",
+  "name": "Boris Diaw",
+  "tier": 3,
+  "pass": true,
+  "reach": 21,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "brad-daugherty",
+  "name": "Brad Daugherty",
+  "tier": 3,
+  "pass": true,
+  "reach": 12,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "brad-miller",
+  "name": "Brad Miller",
+  "tier": 2,
+  "pass": true,
+  "reach": 11,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "bradley-beal",
+  "name": "Bradley Beal",
+  "tier": 2,
+  "pass": true,
+  "reach": 14,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "brandon-ingram",
+  "name": "Brandon Ingram",
+  "tier": 3,
+  "pass": false,
+  "reach": 18,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "brandon-miller",
+  "name": "Brandon Miller",
+  "tier": 3,
+  "pass": false,
+  "reach": 3,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier",
+   "reach=3"
+  ]
+ },
+ {
+  "id": "brandon-roy",
+  "name": "Brandon Roy",
+  "tier": 2,
+  "pass": true,
+  "reach": 8,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "brent-barry",
+  "name": "Brent Barry",
+  "tier": 3,
+  "pass": true,
+  "reach": 16,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "brian-scalabrine",
+  "name": "Brian Scalabrine",
+  "tier": 3,
+  "pass": true,
+  "reach": 16,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "brian-shaw",
+  "name": "Brian Shaw",
+  "tier": 3,
+  "pass": true,
+  "reach": 19,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "bronny-james",
+  "name": "Bronny James",
+  "tier": 2,
+  "pass": false,
+  "reach": 3,
+  "evidence": 50,
+  "failures": [
+   "weak-path",
+   "reach=3"
+  ]
+ },
+ {
+  "id": "brook-lopez",
+  "name": "Brook Lopez",
+  "tier": 2,
+  "pass": true,
+  "reach": 22,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "bruce-bowen",
+  "name": "Bruce Bowen",
+  "tier": 2,
+  "pass": true,
+  "reach": 22,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "bruce-brown",
+  "name": "Bruce Brown",
+  "tier": 3,
+  "pass": true,
+  "reach": 10,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "bryon-russell",
+  "name": "Bryon Russell",
+  "tier": 3,
+  "pass": true,
+  "reach": 9,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "buck-williams",
+  "name": "Buck Williams",
+  "tier": 3,
+  "pass": true,
+  "reach": 17,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "buddy-hield",
+  "name": "Buddy Hield",
+  "tier": 3,
+  "pass": true,
+  "reach": 11,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "byron-scott",
+  "name": "Byron Scott",
+  "tier": 3,
+  "pass": true,
+  "reach": 18,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "cade-cunningham",
+  "name": "Cade Cunningham",
+  "tier": 2,
+  "pass": false,
+  "reach": 6,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "calvin-murphy",
+  "name": "Calvin Murphy",
+  "tier": 3,
+  "pass": true,
+  "reach": 9,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "carlos-boozer",
+  "name": "Carlos Boozer",
+  "tier": 3,
+  "pass": true,
+  "reach": 16,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "carmelo-anthony",
+  "name": "Carmelo Anthony",
+  "tier": 1,
+  "pass": true,
+  "reach": 22,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "caron-butler",
+  "name": "Caron Butler",
+  "tier": 3,
+  "pass": true,
+  "reach": 13,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "cedric-ceballos",
+  "name": "Cedric Ceballos",
+  "tier": 2,
+  "pass": true,
+  "reach": 17,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "cedric-maxwell",
+  "name": "Cedric Maxwell",
+  "tier": 3,
+  "pass": true,
+  "reach": 15,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "channing-frye",
+  "name": "Channing Frye",
+  "tier": 3,
+  "pass": true,
+  "reach": 22,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "charles-barkley",
+  "name": "Charles Barkley",
+  "tier": 1,
+  "pass": true,
+  "reach": 17,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "charles-oakley",
+  "name": "Charles Oakley",
+  "tier": 2,
+  "pass": true,
+  "reach": 18,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "charlie-ward",
+  "name": "Charlie Ward",
+  "tier": 3,
+  "pass": true,
+  "reach": 17,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "chauncey-billups",
+  "name": "Chauncey Billups",
+  "tier": 1,
+  "pass": true,
+  "reach": 24,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "chet-holmgren",
+  "name": "Chet Holmgren",
+  "tier": 2,
+  "pass": true,
+  "reach": 16,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "chet-walker",
+  "name": "Chet Walker",
+  "tier": 3,
+  "pass": true,
+  "reach": 19,
+  "evidence": 44,
+  "failures": []
+ },
+ {
+  "id": "chris-andersen",
+  "name": "Chris Andersen",
+  "tier": 3,
+  "pass": true,
+  "reach": 22,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "chris-bosh",
+  "name": "Chris Bosh",
+  "tier": 1,
+  "pass": true,
+  "reach": 19,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "chris-dudley",
+  "name": "Chris Dudley",
+  "tier": 3,
+  "pass": true,
+  "reach": 19,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "chris-mullin",
+  "name": "Chris Mullin",
+  "tier": 2,
+  "pass": true,
+  "reach": 16,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "chris-paul",
+  "name": "Chris Paul",
+  "tier": 1,
+  "pass": true,
+  "reach": 21,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "chris-webber",
+  "name": "Chris Webber",
+  "tier": 2,
+  "pass": true,
+  "reach": 18,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "christian-braun",
+  "name": "Christian Braun",
+  "tier": 3,
+  "pass": true,
+  "reach": 8,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "christian-laettner",
+  "name": "Christian Laettner",
+  "tier": 3,
+  "pass": false,
+  "reach": 6,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "cj-mccollum",
+  "name": "CJ McCollum",
+  "tier": 2,
+  "pass": false,
+  "reach": 13,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "clifford-robinson",
+  "name": "Clifford Robinson",
+  "tier": 3,
+  "pass": true,
+  "reach": 18,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "clint-capela",
+  "name": "Clint Capela",
+  "tier": 3,
+  "pass": true,
+  "reach": 19,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "clyde-drexler",
+  "name": "Clyde Drexler",
+  "tier": 1,
+  "pass": true,
+  "reach": 20,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "collin-sexton",
+  "name": "Collin Sexton",
+  "tier": 3,
+  "pass": false,
+  "reach": 13,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "connie-hawkins",
+  "name": "Connie Hawkins",
+  "tier": 3,
+  "pass": true,
+  "reach": 14,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "cooper-flagg",
+  "name": "Cooper Flagg",
+  "tier": 2,
+  "pass": false,
+  "reach": 5,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier",
+   "weak-path"
+  ]
+ },
+ {
+  "id": "corey-brewer",
+  "name": "Corey Brewer",
+  "tier": 3,
+  "pass": true,
+  "reach": 16,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "corliss-williamson",
+  "name": "Corliss Williamson",
+  "tier": 3,
+  "pass": true,
+  "reach": 10,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "craig-hodges",
+  "name": "Craig Hodges",
+  "tier": 3,
+  "pass": true,
+  "reach": 10,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "cuttino-mobley",
+  "name": "Cuttino Mobley",
+  "tier": 2,
+  "pass": true,
+  "reach": 15,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "d-angelo-russell",
+  "name": "D'Angelo Russell",
+  "tier": 3,
+  "pass": true,
+  "reach": 12,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "dale-ellis",
+  "name": "Dale Ellis",
+  "tier": 3,
+  "pass": true,
+  "reach": 14,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "damian-lillard",
+  "name": "Damian Lillard",
+  "tier": 1,
+  "pass": true,
+  "reach": 13,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "damon-stoudamire",
+  "name": "Damon Stoudamire",
+  "tier": 3,
+  "pass": true,
+  "reach": 14,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "dan-issel",
+  "name": "Dan Issel",
+  "tier": 3,
+  "pass": true,
+  "reach": 19,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "dan-majerle",
+  "name": "Dan Majerle",
+  "tier": 3,
+  "pass": true,
+  "reach": 16,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "dan-roundfield",
+  "name": "Dan Roundfield",
+  "tier": 3,
+  "pass": true,
+  "reach": 4,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "dan-schayes",
+  "name": "Dan Schayes",
+  "tier": 3,
+  "pass": false,
+  "reach": 11,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "danilo-gallinari",
+  "name": "Danilo Gallinari",
+  "tier": 3,
+  "pass": false,
+  "reach": 16,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "danny-ainge",
+  "name": "Danny Ainge",
+  "tier": 3,
+  "pass": true,
+  "reach": 17,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "danny-ferry",
+  "name": "Danny Ferry",
+  "tier": 3,
+  "pass": true,
+  "reach": 14,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "danny-granger",
+  "name": "Danny Granger",
+  "tier": 2,
+  "pass": false,
+  "reach": 9,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "danny-green",
+  "name": "Danny Green",
+  "tier": 3,
+  "pass": true,
+  "reach": 19,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "danny-manning",
+  "name": "Danny Manning",
+  "tier": 2,
+  "pass": true,
+  "reach": 10,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "dario-saric",
+  "name": "Dario Šarić",
+  "tier": 3,
+  "pass": false,
+  "reach": 13,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "darius-garland",
+  "name": "Darius Garland",
+  "tier": 3,
+  "pass": false,
+  "reach": 10,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "darko-milicic",
+  "name": "Darko Miličić",
+  "tier": 2,
+  "pass": true,
+  "reach": 16,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "darrell-griffith",
+  "name": "Darrell Griffith",
+  "tier": 2,
+  "pass": true,
+  "reach": 9,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "darryl-dawkins",
+  "name": "Darryl Dawkins",
+  "tier": 3,
+  "pass": false,
+  "reach": 13,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "dave-bing",
+  "name": "Dave Bing",
+  "tier": 3,
+  "pass": true,
+  "reach": 15,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "dave-cowens",
+  "name": "Dave Cowens",
+  "tier": 3,
+  "pass": true,
+  "reach": 21,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "dave-debusschere",
+  "name": "Dave DeBusschere",
+  "tier": 3,
+  "pass": true,
+  "reach": 25,
+  "evidence": 47,
+  "failures": []
+ },
+ {
+  "id": "david-lee",
+  "name": "David Lee",
+  "tier": 3,
+  "pass": true,
+  "reach": 16,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "david-robinson",
+  "name": "David Robinson",
+  "tier": 1,
+  "pass": true,
+  "reach": 22,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "david-thompson",
+  "name": "David Thompson",
+  "tier": 3,
+  "pass": true,
+  "reach": 10,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "david-west",
+  "name": "David West",
+  "tier": 3,
+  "pass": true,
+  "reach": 18,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "de-aaron-fox",
+  "name": "De'Aaron Fox",
+  "tier": 2,
+  "pass": false,
+  "reach": 10,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "deandre-ayton",
+  "name": "Deandre Ayton",
+  "tier": 3,
+  "pass": true,
+  "reach": 14,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "deandre-jordan",
+  "name": "DeAndre Jordan",
+  "tier": 2,
+  "pass": true,
+  "reach": 21,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "dee-brown-1990",
+  "name": "Dee Brown",
+  "tier": 3,
+  "pass": true,
+  "reach": 9,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "dejounte-murray",
+  "name": "Dejounte Murray",
+  "tier": 3,
+  "pass": false,
+  "reach": 15,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "dell-curry",
+  "name": "Dell Curry",
+  "tier": 2,
+  "pass": true,
+  "reach": 16,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "demar-derozan",
+  "name": "DeMar DeRozan",
+  "tier": 2,
+  "pass": true,
+  "reach": 15,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "demarcus-cousins",
+  "name": "DeMarcus Cousins",
+  "tier": 2,
+  "pass": true,
+  "reach": 14,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "deni-avdija",
+  "name": "Deni Avdija",
+  "tier": 3,
+  "pass": false,
+  "reach": 4,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "dennis-johnson",
+  "name": "Dennis Johnson",
+  "tier": 3,
+  "pass": true,
+  "reach": 19,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "dennis-rodman",
+  "name": "Dennis Rodman",
+  "tier": 1,
+  "pass": true,
+  "reach": 24,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "dennis-schroder",
+  "name": "Dennis Schröder",
+  "tier": 3,
+  "pass": true,
+  "reach": 14,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "dennis-scott",
+  "name": "Dennis Scott",
+  "tier": 3,
+  "pass": true,
+  "reach": 12,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "dereck-lively-ii",
+  "name": "Dereck Lively II",
+  "tier": 3,
+  "pass": false,
+  "reach": 13,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "derek-fisher",
+  "name": "Derek Fisher",
+  "tier": 2,
+  "pass": true,
+  "reach": 23,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "derek-harper",
+  "name": "Derek Harper",
+  "tier": 3,
+  "pass": true,
+  "reach": 12,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "deron-williams",
+  "name": "Deron Williams",
+  "tier": 2,
+  "pass": true,
+  "reach": 18,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "derrick-coleman",
+  "name": "Derrick Coleman",
+  "tier": 3,
+  "pass": true,
+  "reach": 10,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "derrick-rose",
+  "name": "Derrick Rose",
+  "tier": 1,
+  "pass": true,
+  "reach": 21,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "derrick-white",
+  "name": "Derrick White",
+  "tier": 2,
+  "pass": true,
+  "reach": 20,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "desmond-bane",
+  "name": "Desmond Bane",
+  "tier": 3,
+  "pass": false,
+  "reach": 9,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "detlef-schrempf",
+  "name": "Detlef Schrempf",
+  "tier": 3,
+  "pass": true,
+  "reach": 15,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "devin-booker",
+  "name": "Devin Booker",
+  "tier": 1,
+  "pass": true,
+  "reach": 16,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "devin-harris",
+  "name": "Devin Harris",
+  "tier": 2,
+  "pass": true,
+  "reach": 18,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "dikembe-mutombo",
+  "name": "Dikembe Mutombo",
+  "tier": 1,
+  "pass": true,
+  "reach": 20,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "dillon-brooks",
+  "name": "Dillon Brooks",
+  "tier": 3,
+  "pass": true,
+  "reach": 19,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "dino-radja",
+  "name": "Dino Radja",
+  "tier": 3,
+  "pass": false,
+  "reach": 9,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "dirk-nowitzki",
+  "name": "Dirk Nowitzki",
+  "tier": 1,
+  "pass": true,
+  "reach": 22,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "doc-rivers",
+  "name": "Doc Rivers",
+  "tier": 3,
+  "pass": true,
+  "reach": 10,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "dolph-schayes",
+  "name": "Dolph Schayes",
+  "tier": 3,
+  "pass": true,
+  "reach": 30,
+  "evidence": 49,
+  "failures": []
+ },
+ {
+  "id": "domantas-sabonis",
+  "name": "Domantas Sabonis",
+  "tier": 2,
+  "pass": true,
+  "reach": 15,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "dominique-wilkins",
+  "name": "Dominique Wilkins",
+  "tier": 1,
+  "pass": true,
+  "reach": 16,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "donovan-clingan",
+  "name": "Donovan Clingan",
+  "tier": 3,
+  "pass": false,
+  "reach": 11,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier",
+   "weak-path"
+  ]
+ },
+ {
+  "id": "donovan-mitchell",
+  "name": "Donovan Mitchell",
+  "tier": 1,
+  "pass": true,
+  "reach": 19,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "donte-divincenzo",
+  "name": "Donte DiVincenzo",
+  "tier": 3,
+  "pass": true,
+  "reach": 14,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "doug-christie",
+  "name": "Doug Christie",
+  "tier": 3,
+  "pass": false,
+  "reach": 13,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "draymond-green",
+  "name": "Draymond Green",
+  "tier": 1,
+  "pass": true,
+  "reach": 22,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "drazen-petrovic",
+  "name": "Drazen Petrovic",
+  "tier": 2,
+  "pass": true,
+  "reach": 16,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "drew-gooden",
+  "name": "Drew Gooden",
+  "tier": 3,
+  "pass": true,
+  "reach": 19,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "duncan-robinson",
+  "name": "Duncan Robinson",
+  "tier": 3,
+  "pass": false,
+  "reach": 11,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "dwight-howard",
+  "name": "Dwight Howard",
+  "tier": 1,
+  "pass": true,
+  "reach": 24,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "dwyane-wade",
+  "name": "Dwyane Wade",
+  "tier": 1,
+  "pass": true,
+  "reach": 23,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "dylan-harper",
+  "name": "Dylan Harper",
+  "tier": 3,
+  "pass": false,
+  "reach": 4,
+  "evidence": 50,
+  "failures": [
+   "weak-path"
+  ]
+ },
+ {
+  "id": "dyson-daniels",
+  "name": "Dyson Daniels",
+  "tier": 3,
+  "pass": false,
+  "reach": 10,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "earl-boykins",
+  "name": "Earl Boykins",
+  "tier": 3,
+  "pass": true,
+  "reach": 15,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "earl-monroe",
+  "name": "Earl Monroe",
+  "tier": 3,
+  "pass": true,
+  "reach": 18,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "eddie-jones",
+  "name": "Eddie Jones",
+  "tier": 3,
+  "pass": true,
+  "reach": 14,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "eduardo-najera",
+  "name": "Eduardo Nájera",
+  "tier": 3,
+  "pass": true,
+  "reach": 19,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "elden-campbell",
+  "name": "Elden Campbell",
+  "tier": 2,
+  "pass": true,
+  "reach": 17,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "elgin-baylor",
+  "name": "Elgin Baylor",
+  "tier": 3,
+  "pass": true,
+  "reach": 25,
+  "evidence": 48,
+  "failures": []
+ },
+ {
+  "id": "elton-brand",
+  "name": "Elton Brand",
+  "tier": 3,
+  "pass": true,
+  "reach": 11,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "elvin-hayes",
+  "name": "Elvin Hayes",
+  "tier": 3,
+  "pass": true,
+  "reach": 15,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "eric-gordon",
+  "name": "Eric Gordon",
+  "tier": 3,
+  "pass": true,
+  "reach": 17,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "evan-mobley",
+  "name": "Evan Mobley",
+  "tier": 2,
+  "pass": true,
+  "reach": 15,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "frank-ramsey",
+  "name": "Frank Ramsey",
+  "tier": 3,
+  "pass": true,
+  "reach": 30,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "franz-wagner",
+  "name": "Franz Wagner",
+  "tier": 2,
+  "pass": true,
+  "reach": 12,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "fred-brown",
+  "name": "Fred Brown",
+  "tier": 3,
+  "pass": true,
+  "reach": 9,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "fred-hoiberg",
+  "name": "Fred Hoiberg",
+  "tier": 3,
+  "pass": false,
+  "reach": 11,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "fred-vanvleet",
+  "name": "Fred VanVleet",
+  "tier": 3,
+  "pass": true,
+  "reach": 14,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "gail-goodrich",
+  "name": "Gail Goodrich",
+  "tier": 3,
+  "pass": true,
+  "reach": 14,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "gary-payton",
+  "name": "Gary Payton",
+  "tier": 1,
+  "pass": true,
+  "reach": 22,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "gary-payton-ii",
+  "name": "Gary Payton II",
+  "tier": 3,
+  "pass": true,
+  "reach": 21,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "george-gervin",
+  "name": "George Gervin",
+  "tier": 3,
+  "pass": true,
+  "reach": 7,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "george-hill",
+  "name": "George Hill",
+  "tier": 3,
+  "pass": true,
+  "reach": 18,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "george-mikan",
+  "name": "George Mikan",
+  "tier": 3,
+  "pass": true,
+  "reach": 30,
+  "evidence": 46,
+  "failures": []
+ },
+ {
+  "id": "gerald-henderson-1979",
+  "name": "Gerald Henderson (1979)",
+  "tier": 3,
+  "pass": true,
+  "reach": 16,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "gerald-wallace",
+  "name": "Gerald Wallace",
+  "tier": 3,
+  "pass": false,
+  "reach": 14,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "gerald-wilkins",
+  "name": "Gerald Wilkins",
+  "tier": 3,
+  "pass": true,
+  "reach": 14,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "gheorghe-muresan",
+  "name": "Gheorghe Mureșan",
+  "tier": 3,
+  "pass": false,
+  "reach": 6,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "giannis-antetokounmpo",
+  "name": "Giannis Antetokounmpo",
+  "tier": 1,
+  "pass": true,
+  "reach": 21,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "gilbert-arenas",
+  "name": "Gilbert Arenas",
+  "tier": 2,
+  "pass": true,
+  "reach": 11,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "glen-rice-1989",
+  "name": "Glen Rice",
+  "tier": 3,
+  "pass": true,
+  "reach": 17,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "glenn-robinson",
+  "name": "Glenn Robinson",
+  "tier": 2,
+  "pass": true,
+  "reach": 10,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "goran-dragic",
+  "name": "Goran Dragić",
+  "tier": 3,
+  "pass": true,
+  "reach": 15,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "gordon-hayward",
+  "name": "Gordon Hayward",
+  "tier": 3,
+  "pass": false,
+  "reach": 10,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "grant-hill",
+  "name": "Grant Hill",
+  "tier": 1,
+  "pass": true,
+  "reach": 18,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "grayson-allen",
+  "name": "Grayson Allen",
+  "tier": 3,
+  "pass": true,
+  "reach": 14,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "greg-oden",
+  "name": "Greg Oden",
+  "tier": 2,
+  "pass": false,
+  "reach": 16,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "gus-williams",
+  "name": "Gus Williams",
+  "tier": 3,
+  "pass": true,
+  "reach": 11,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "hakeem-olajuwon",
+  "name": "Hakeem Olajuwon",
+  "tier": 1,
+  "pass": true,
+  "reach": 23,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "hal-greer",
+  "name": "Hal Greer",
+  "tier": 3,
+  "pass": true,
+  "reach": 24,
+  "evidence": 49,
+  "failures": []
+ },
+ {
+  "id": "harrison-barnes",
+  "name": "Harrison Barnes",
+  "tier": 3,
+  "pass": true,
+  "reach": 10,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "harvey-grant",
+  "name": "Harvey Grant",
+  "tier": 3,
+  "pass": true,
+  "reach": 13,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "hassan-whiteside",
+  "name": "Hassan Whiteside",
+  "tier": 3,
+  "pass": true,
+  "reach": 13,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "hedo-turkoglu",
+  "name": "Hedo Türkoğlu",
+  "tier": 3,
+  "pass": true,
+  "reach": 18,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "henry-bibby",
+  "name": "Henry Bibby",
+  "tier": 3,
+  "pass": true,
+  "reach": 10,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "herbert-jones",
+  "name": "Herbert Jones",
+  "tier": 3,
+  "pass": false,
+  "reach": 14,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "hersey-hawkins",
+  "name": "Hersey Hawkins",
+  "tier": 3,
+  "pass": true,
+  "reach": 19,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "horace-grant",
+  "name": "Horace Grant",
+  "tier": 3,
+  "pass": true,
+  "reach": 21,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "iman-shumpert",
+  "name": "Iman Shumpert",
+  "tier": 3,
+  "pass": true,
+  "reach": 16,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "immanuel-quickley",
+  "name": "Immanuel Quickley",
+  "tier": 3,
+  "pass": false,
+  "reach": 14,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "isaiah-hartenstein",
+  "name": "Isaiah Hartenstein",
+  "tier": 3,
+  "pass": true,
+  "reach": 20,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "isaiah-thomas",
+  "name": "Isaiah Thomas",
+  "tier": 2,
+  "pass": true,
+  "reach": 15,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "isiah-thomas",
+  "name": "Isiah Thomas",
+  "tier": 1,
+  "pass": true,
+  "reach": 15,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "ivica-zubac",
+  "name": "Ivica Zubac",
+  "tier": 3,
+  "pass": true,
+  "reach": 18,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "ja-morant",
+  "name": "Ja Morant",
+  "tier": 1,
+  "pass": true,
+  "reach": 16,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "jabari-parker",
+  "name": "Jabari Parker",
+  "tier": 3,
+  "pass": true,
+  "reach": 10,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "jabari-smith-jr",
+  "name": "Jabari Smith Jr.",
+  "tier": 3,
+  "pass": true,
+  "reach": 7,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "jack-sikma",
+  "name": "Jack Sikma",
+  "tier": 3,
+  "pass": true,
+  "reach": 14,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "jae-crowder",
+  "name": "Jae Crowder",
+  "tier": 3,
+  "pass": true,
+  "reach": 19,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "jakob-poeltl",
+  "name": "Jakob Poeltl",
+  "tier": 3,
+  "pass": true,
+  "reach": 15,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "jalen-brunson",
+  "name": "Jalen Brunson",
+  "tier": 1,
+  "pass": true,
+  "reach": 18,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "jalen-green",
+  "name": "Jalen Green",
+  "tier": 3,
+  "pass": false,
+  "reach": 8,
+  "evidence": 50,
+  "failures": [
+   "weak-signature",
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "jalen-johnson",
+  "name": "Jalen Johnson",
+  "tier": 3,
+  "pass": false,
+  "reach": 11,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "jalen-rose",
+  "name": "Jalen Rose",
+  "tier": 2,
+  "pass": true,
+  "reach": 10,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "jalen-suggs",
+  "name": "Jalen Suggs",
+  "tier": 3,
+  "pass": false,
+  "reach": 10,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "jalen-williams",
+  "name": "Jalen Williams",
+  "tier": 2,
+  "pass": true,
+  "reach": 7,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "jamaal-wilkes",
+  "name": "Jamaal Wilkes",
+  "tier": 3,
+  "pass": true,
+  "reach": 17,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "jamal-crawford",
+  "name": "Jamal Crawford",
+  "tier": 2,
+  "pass": false,
+  "reach": 18,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "jamal-mashburn",
+  "name": "Jamal Mashburn",
+  "tier": 2,
+  "pass": true,
+  "reach": 15,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "jamal-murray",
+  "name": "Jamal Murray",
+  "tier": 2,
+  "pass": true,
+  "reach": 17,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "jameer-nelson",
+  "name": "Jameer Nelson",
+  "tier": 2,
+  "pass": true,
+  "reach": 14,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "james-harden",
+  "name": "James Harden",
+  "tier": 1,
+  "pass": true,
+  "reach": 24,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "james-posey",
+  "name": "James Posey",
+  "tier": 3,
+  "pass": true,
+  "reach": 16,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "james-worthy",
+  "name": "James Worthy",
+  "tier": 2,
+  "pass": true,
+  "reach": 19,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "jared-dudley",
+  "name": "Jared Dudley",
+  "tier": 3,
+  "pass": true,
+  "reach": 17,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "jaren-jackson-jr",
+  "name": "Jaren Jackson Jr.",
+  "tier": 3,
+  "pass": true,
+  "reach": 14,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "jarrett-allen",
+  "name": "Jarrett Allen",
+  "tier": 3,
+  "pass": false,
+  "reach": 12,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "jason-kidd",
+  "name": "Jason Kidd",
+  "tier": 1,
+  "pass": true,
+  "reach": 19,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "jason-richardson",
+  "name": "Jason Richardson",
+  "tier": 2,
+  "pass": true,
+  "reach": 20,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "jason-terry",
+  "name": "Jason Terry",
+  "tier": 2,
+  "pass": true,
+  "reach": 13,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "jason-williams",
+  "name": "Jason Williams",
+  "tier": 2,
+  "pass": true,
+  "reach": 19,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "javale-mcgee",
+  "name": "JaVale McGee",
+  "tier": 3,
+  "pass": true,
+  "reach": 22,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "jaylen-brown",
+  "name": "Jaylen Brown",
+  "tier": 1,
+  "pass": true,
+  "reach": 22,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "jayson-tatum",
+  "name": "Jayson Tatum",
+  "tier": 1,
+  "pass": true,
+  "reach": 18,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "jeff-green",
+  "name": "Jeff Green",
+  "tier": 3,
+  "pass": true,
+  "reach": 16,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "jeff-hornacek",
+  "name": "Jeff Hornacek",
+  "tier": 3,
+  "pass": true,
+  "reach": 11,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "jeff-teague",
+  "name": "Jeff Teague",
+  "tier": 2,
+  "pass": false,
+  "reach": 15,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "jerami-grant",
+  "name": "Jerami Grant",
+  "tier": 3,
+  "pass": true,
+  "reach": 14,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "jeremy-lin",
+  "name": "Jeremy Lin",
+  "tier": 2,
+  "pass": true,
+  "reach": 12,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "jermaine-o-neal",
+  "name": "Jermaine O'Neal",
+  "tier": 2,
+  "pass": false,
+  "reach": 18,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "jerome-kersey",
+  "name": "Jerome Kersey",
+  "tier": 3,
+  "pass": true,
+  "reach": 19,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "jerry-lucas",
+  "name": "Jerry Lucas",
+  "tier": 3,
+  "pass": true,
+  "reach": 23,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "jerry-stackhouse",
+  "name": "Jerry Stackhouse",
+  "tier": 3,
+  "pass": true,
+  "reach": 12,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "jerry-west",
+  "name": "Jerry West",
+  "tier": 1,
+  "pass": true,
+  "reach": 23,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "jim-paxson",
+  "name": "Jim Paxson",
+  "tier": 3,
+  "pass": true,
+  "reach": 13,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "jimmy-butler",
+  "name": "Jimmy Butler",
+  "tier": 1,
+  "pass": true,
+  "reach": 22,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "jj-redick",
+  "name": "JJ Redick",
+  "tier": 2,
+  "pass": true,
+  "reach": 19,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "joakim-noah",
+  "name": "Joakim Noah",
+  "tier": 2,
+  "pass": true,
+  "reach": 20,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "joe-barry-carroll",
+  "name": "Joe Barry Carroll",
+  "tier": 3,
+  "pass": false,
+  "reach": 6,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "joe-bryant",
+  "name": "Joe Bryant",
+  "tier": 3,
+  "pass": true,
+  "reach": 7,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "joe-dumars",
+  "name": "Joe Dumars",
+  "tier": 2,
+  "pass": true,
+  "reach": 20,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "joe-ingles",
+  "name": "Joe Ingles",
+  "tier": 3,
+  "pass": false,
+  "reach": 16,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "joe-johnson",
+  "name": "Joe Johnson",
+  "tier": 2,
+  "pass": true,
+  "reach": 20,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "joel-embiid",
+  "name": "Joel Embiid",
+  "tier": 1,
+  "pass": true,
+  "reach": 20,
+  "evidence": 49,
+  "failures": []
+ },
+ {
+  "id": "john-havlicek",
+  "name": "John Havlicek",
+  "tier": 1,
+  "pass": true,
+  "reach": 24,
+  "evidence": 49,
+  "failures": []
+ },
+ {
+  "id": "john-lucas",
+  "name": "John Lucas",
+  "tier": 3,
+  "pass": true,
+  "reach": 6,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "john-paxson",
+  "name": "John Paxson",
+  "tier": 3,
+  "pass": true,
+  "reach": 13,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "john-salley",
+  "name": "John Salley",
+  "tier": 3,
+  "pass": true,
+  "reach": 21,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "john-starks",
+  "name": "John Starks",
+  "tier": 3,
+  "pass": true,
+  "reach": 19,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "john-stockton",
+  "name": "John Stockton",
+  "tier": 1,
+  "pass": true,
+  "reach": 13,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "john-wall",
+  "name": "John Wall",
+  "tier": 2,
+  "pass": true,
+  "reach": 14,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "jo-jo-white",
+  "name": "Jo Jo White",
+  "tier": 3,
+  "pass": true,
+  "reach": 19,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "jonas-valanciunas",
+  "name": "Jonas Valančiūnas",
+  "tier": 3,
+  "pass": false,
+  "reach": 17,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "jonathan-isaac",
+  "name": "Jonathan Isaac",
+  "tier": 3,
+  "pass": false,
+  "reach": 15,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "jordan-clarkson",
+  "name": "Jordan Clarkson",
+  "tier": 3,
+  "pass": false,
+  "reach": 18,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "jordan-poole",
+  "name": "Jordan Poole",
+  "tier": 3,
+  "pass": true,
+  "reach": 13,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "jose-calderon",
+  "name": "José Calderón",
+  "tier": 3,
+  "pass": true,
+  "reach": 14,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "josh-giddey",
+  "name": "Josh Giddey",
+  "tier": 3,
+  "pass": false,
+  "reach": 10,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "josh-hart",
+  "name": "Josh Hart",
+  "tier": 3,
+  "pass": false,
+  "reach": 17,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "josh-howard",
+  "name": "Josh Howard",
+  "tier": 2,
+  "pass": true,
+  "reach": 16,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "josh-smith",
+  "name": "Josh Smith",
+  "tier": 3,
+  "pass": false,
+  "reach": 15,
+  "evidence": 50,
+  "failures": [
+   "weak-signature",
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "j-r-smith",
+  "name": "J.R. Smith",
+  "tier": 2,
+  "pass": true,
+  "reach": 22,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "jrue-holiday",
+  "name": "Jrue Holiday",
+  "tier": 2,
+  "pass": true,
+  "reach": 17,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "julius-erving",
+  "name": "Julius Erving",
+  "tier": 1,
+  "pass": true,
+  "reach": 20,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "julius-randle",
+  "name": "Julius Randle",
+  "tier": 2,
+  "pass": true,
+  "reach": 18,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "jusuf-nurkic",
+  "name": "Jusuf Nurkić",
+  "tier": 3,
+  "pass": false,
+  "reach": 11,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "juwan-howard",
+  "name": "Juwan Howard",
+  "tier": 2,
+  "pass": true,
+  "reach": 19,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "k-c-jones",
+  "name": "K. C. Jones",
+  "tier": 3,
+  "pass": true,
+  "reach": 30,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "kareem-abdul-jabbar",
+  "name": "Kareem Abdul-Jabbar",
+  "tier": 1,
+  "pass": true,
+  "reach": 26,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "karl-malone",
+  "name": "Karl Malone",
+  "tier": 1,
+  "pass": true,
+  "reach": 18,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "karl-anthony-towns",
+  "name": "Karl-Anthony Towns",
+  "tier": 1,
+  "pass": true,
+  "reach": 19,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "kawhi-leonard",
+  "name": "Kawhi Leonard",
+  "tier": 1,
+  "pass": true,
+  "reach": 22,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "kelly-olynyk",
+  "name": "Kelly Olynyk",
+  "tier": 3,
+  "pass": true,
+  "reach": 18,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "kelly-oubre-jr",
+  "name": "Kelly Oubre Jr.",
+  "tier": 3,
+  "pass": false,
+  "reach": 19,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "kelly-tripucka",
+  "name": "Kelly Tripucka",
+  "tier": 2,
+  "pass": true,
+  "reach": 14,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "kemba-walker",
+  "name": "Kemba Walker",
+  "tier": 2,
+  "pass": true,
+  "reach": 11,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "kendrick-perkins",
+  "name": "Kendrick Perkins",
+  "tier": 2,
+  "pass": true,
+  "reach": 21,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "kenny-anderson",
+  "name": "Kenny Anderson",
+  "tier": 2,
+  "pass": true,
+  "reach": 11,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "kenny-smith",
+  "name": "Kenny Smith",
+  "tier": 3,
+  "pass": true,
+  "reach": 12,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "kentavious-caldwell-pope",
+  "name": "Kentavious Caldwell-Pope",
+  "tier": 3,
+  "pass": true,
+  "reach": 18,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "kenyon-martin",
+  "name": "Kenyon Martin",
+  "tier": 2,
+  "pass": true,
+  "reach": 19,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "kermit-washington",
+  "name": "Kermit Washington",
+  "tier": 3,
+  "pass": false,
+  "reach": 6,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "kevin-duckworth",
+  "name": "Kevin Duckworth",
+  "tier": 2,
+  "pass": true,
+  "reach": 14,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "kevin-durant",
+  "name": "Kevin Durant",
+  "tier": 1,
+  "pass": true,
+  "reach": 25,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "kevin-garnett",
+  "name": "Kevin Garnett",
+  "tier": 1,
+  "pass": true,
+  "reach": 24,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "kevin-johnson",
+  "name": "Kevin Johnson",
+  "tier": 2,
+  "pass": true,
+  "reach": 16,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "kevin-love",
+  "name": "Kevin Love",
+  "tier": 1,
+  "pass": true,
+  "reach": 18,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "kevin-mchale",
+  "name": "Kevin McHale",
+  "tier": 2,
+  "pass": true,
+  "reach": 15,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "kevin-willis",
+  "name": "Kevin Willis",
+  "tier": 2,
+  "pass": false,
+  "reach": 14,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "kevon-looney",
+  "name": "Kevon Looney",
+  "tier": 3,
+  "pass": true,
+  "reach": 19,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "khris-middleton",
+  "name": "Khris Middleton",
+  "tier": 2,
+  "pass": true,
+  "reach": 18,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "kiki-vandeweghe",
+  "name": "Kiki Vandeweghe",
+  "tier": 2,
+  "pass": true,
+  "reach": 14,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "kirk-hinrich",
+  "name": "Kirk Hinrich",
+  "tier": 2,
+  "pass": false,
+  "reach": 19,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "klay-thompson",
+  "name": "Klay Thompson",
+  "tier": 1,
+  "pass": true,
+  "reach": 23,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "kobe-bryant",
+  "name": "Kobe Bryant",
+  "tier": 1,
+  "pass": true,
+  "reach": 25,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "kon-knueppel",
+  "name": "Kon Knueppel",
+  "tier": 3,
+  "pass": false,
+  "reach": 6,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier",
+   "weak-path"
+  ]
+ },
+ {
+  "id": "kristaps-porzingis",
+  "name": "Kristaps Porziņģis",
+  "tier": 2,
+  "pass": true,
+  "reach": 16,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "kurt-rambis",
+  "name": "Kurt Rambis",
+  "tier": 3,
+  "pass": true,
+  "reach": 14,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "kurt-thomas",
+  "name": "Kurt Thomas",
+  "tier": 2,
+  "pass": false,
+  "reach": 19,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "kyle-korver",
+  "name": "Kyle Korver",
+  "tier": 2,
+  "pass": true,
+  "reach": 17,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "kyle-kuzma",
+  "name": "Kyle Kuzma",
+  "tier": 3,
+  "pass": true,
+  "reach": 14,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "kyle-lowry",
+  "name": "Kyle Lowry",
+  "tier": 2,
+  "pass": true,
+  "reach": 17,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "kyrie-irving",
+  "name": "Kyrie Irving",
+  "tier": 1,
+  "pass": true,
+  "reach": 25,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "lafayette-lever",
+  "name": "Lafayette Lever",
+  "tier": 2,
+  "pass": true,
+  "reach": 10,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "lamar-odom",
+  "name": "Lamar Odom",
+  "tier": 2,
+  "pass": true,
+  "reach": 17,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "lamarcus-aldridge",
+  "name": "LaMarcus Aldridge",
+  "tier": 2,
+  "pass": true,
+  "reach": 19,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "lamelo-ball",
+  "name": "LaMelo Ball",
+  "tier": 2,
+  "pass": true,
+  "reach": 9,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "lance-stephenson",
+  "name": "Lance Stephenson",
+  "tier": 3,
+  "pass": false,
+  "reach": 13,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "larry-bird",
+  "name": "Larry Bird",
+  "tier": 1,
+  "pass": true,
+  "reach": 21,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "larry-hughes",
+  "name": "Larry Hughes",
+  "tier": 2,
+  "pass": true,
+  "reach": 15,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "larry-johnson-1991",
+  "name": "Larry Johnson",
+  "tier": 2,
+  "pass": true,
+  "reach": 18,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "larry-nance",
+  "name": "Larry Nance",
+  "tier": 3,
+  "pass": true,
+  "reach": 12,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "larry-nance-jr",
+  "name": "Larry Nance Jr.",
+  "tier": 3,
+  "pass": true,
+  "reach": 17,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "latrell-sprewell",
+  "name": "Latrell Sprewell",
+  "tier": 2,
+  "pass": true,
+  "reach": 11,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "lauri-markkanen",
+  "name": "Lauri Markkanen",
+  "tier": 3,
+  "pass": true,
+  "reach": 14,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "leandro-barbosa",
+  "name": "Leandro Barbosa",
+  "tier": 3,
+  "pass": true,
+  "reach": 19,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "lebron-james",
+  "name": "LeBron James",
+  "tier": 1,
+  "pass": true,
+  "reach": 27,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "lenny-wilkens",
+  "name": "Lenny Wilkens",
+  "tier": 3,
+  "pass": true,
+  "reach": 19,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "lonzo-ball",
+  "name": "Lonzo Ball",
+  "tier": 3,
+  "pass": false,
+  "reach": 15,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "lou-hudson",
+  "name": "Lou Hudson",
+  "tier": 3,
+  "pass": true,
+  "reach": 16,
+  "evidence": 47,
+  "failures": []
+ },
+ {
+  "id": "lou-williams",
+  "name": "Lou Williams",
+  "tier": 2,
+  "pass": false,
+  "reach": 16,
+  "evidence": 50,
+  "failures": [
+   "weak-signature",
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "luc-longley",
+  "name": "Luc Longley",
+  "tier": 3,
+  "pass": true,
+  "reach": 17,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "luguentz-dort",
+  "name": "Luguentz Dort",
+  "tier": 3,
+  "pass": true,
+  "reach": 12,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "luis-scola",
+  "name": "Luis Scola",
+  "tier": 3,
+  "pass": false,
+  "reach": 11,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "luka-doncic",
+  "name": "Luka Dončić",
+  "tier": 1,
+  "pass": true,
+  "reach": 13,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "luke-kornet",
+  "name": "Luke Kornet",
+  "tier": 3,
+  "pass": true,
+  "reach": 16,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "luke-walton",
+  "name": "Luke Walton",
+  "tier": 3,
+  "pass": true,
+  "reach": 18,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "luol-deng",
+  "name": "Luol Deng",
+  "tier": 3,
+  "pass": true,
+  "reach": 16,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "magic-johnson",
+  "name": "Magic Johnson",
+  "tier": 1,
+  "pass": true,
+  "reach": 22,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "mahmoud-abdul-rauf",
+  "name": "Mahmoud Abdul-Rauf",
+  "tier": 3,
+  "pass": true,
+  "reach": 9,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "malcolm-brogdon",
+  "name": "Malcolm Brogdon",
+  "tier": 3,
+  "pass": true,
+  "reach": 16,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "malik-rose",
+  "name": "Malik Rose",
+  "tier": 3,
+  "pass": true,
+  "reach": 19,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "manu-ginobili",
+  "name": "Manu Ginobili",
+  "tier": 1,
+  "pass": true,
+  "reach": 20,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "manute-bol",
+  "name": "Manute Bol",
+  "tier": 2,
+  "pass": true,
+  "reach": 12,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "marc-gasol",
+  "name": "Marc Gasol",
+  "tier": 2,
+  "pass": true,
+  "reach": 20,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "marcin-gortat",
+  "name": "Marcin Gortat",
+  "tier": 3,
+  "pass": true,
+  "reach": 18,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "marco-belinelli",
+  "name": "Marco Belinelli",
+  "tier": 3,
+  "pass": true,
+  "reach": 15,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "marcus-camby",
+  "name": "Marcus Camby",
+  "tier": 3,
+  "pass": true,
+  "reach": 18,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "marcus-smart",
+  "name": "Marcus Smart",
+  "tier": 2,
+  "pass": true,
+  "reach": 21,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "mario-chalmers",
+  "name": "Mario Chalmers",
+  "tier": 3,
+  "pass": true,
+  "reach": 14,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "mario-elie",
+  "name": "Mario Elie",
+  "tier": 3,
+  "pass": true,
+  "reach": 17,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "mark-aguirre",
+  "name": "Mark Aguirre",
+  "tier": 3,
+  "pass": true,
+  "reach": 18,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "mark-eaton",
+  "name": "Mark Eaton",
+  "tier": 3,
+  "pass": true,
+  "reach": 8,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "mark-jackson",
+  "name": "Mark Jackson",
+  "tier": 3,
+  "pass": true,
+  "reach": 17,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "mark-madsen",
+  "name": "Mark Madsen",
+  "tier": 3,
+  "pass": true,
+  "reach": 15,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "mark-price",
+  "name": "Mark Price",
+  "tier": 3,
+  "pass": true,
+  "reach": 18,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "markelle-fultz",
+  "name": "Markelle Fultz",
+  "tier": 3,
+  "pass": false,
+  "reach": 11,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "markieff-morris",
+  "name": "Markieff Morris",
+  "tier": 3,
+  "pass": true,
+  "reach": 14,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "marques-johnson",
+  "name": "Marques Johnson",
+  "tier": 3,
+  "pass": true,
+  "reach": 13,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "marreese-speights",
+  "name": "Marreese Speights",
+  "tier": 3,
+  "pass": true,
+  "reach": 21,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "matisse-thybulle",
+  "name": "Matisse Thybulle",
+  "tier": 3,
+  "pass": false,
+  "reach": 15,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "matt-bonner",
+  "name": "Matt Bonner",
+  "tier": 3,
+  "pass": true,
+  "reach": 18,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "matthew-dellavedova",
+  "name": "Matthew Dellavedova",
+  "tier": 3,
+  "pass": true,
+  "reach": 20,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "maurice-cheeks",
+  "name": "Maurice Cheeks",
+  "tier": 3,
+  "pass": true,
+  "reach": 17,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "maurice-lucas",
+  "name": "Maurice Lucas",
+  "tier": 3,
+  "pass": true,
+  "reach": 14,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "mehmet-okur",
+  "name": "Mehmet Okur",
+  "tier": 2,
+  "pass": true,
+  "reach": 15,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "metta-world-peace",
+  "name": "Metta World Peace",
+  "tier": 2,
+  "pass": true,
+  "reach": 18,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "michael-adams",
+  "name": "Michael Adams",
+  "tier": 3,
+  "pass": false,
+  "reach": 11,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "michael-beasley",
+  "name": "Michael Beasley",
+  "tier": 3,
+  "pass": true,
+  "reach": 14,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "michael-cooper",
+  "name": "Michael Cooper",
+  "tier": 3,
+  "pass": true,
+  "reach": 19,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "michael-finley",
+  "name": "Michael Finley",
+  "tier": 3,
+  "pass": true,
+  "reach": 19,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "michael-jordan",
+  "name": "Michael Jordan",
+  "tier": 1,
+  "pass": true,
+  "reach": 28,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "michael-porter-jr",
+  "name": "Michael Porter Jr.",
+  "tier": 3,
+  "pass": true,
+  "reach": 10,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "michael-redd",
+  "name": "Michael Redd",
+  "tier": 3,
+  "pass": true,
+  "reach": 10,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "micheal-ray-richardson",
+  "name": "Micheal Ray Richardson",
+  "tier": 3,
+  "pass": true,
+  "reach": 10,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "mikal-bridges",
+  "name": "Mikal Bridges",
+  "tier": 2,
+  "pass": false,
+  "reach": 16,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "mike-bibby",
+  "name": "Mike Bibby",
+  "tier": 3,
+  "pass": true,
+  "reach": 22,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "mike-conley",
+  "name": "Mike Conley",
+  "tier": 2,
+  "pass": false,
+  "reach": 14,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "mike-dunleavy",
+  "name": "Mike Dunleavy (2002)",
+  "tier": 3,
+  "pass": true,
+  "reach": 14,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "mike-miller",
+  "name": "Mike Miller",
+  "tier": 3,
+  "pass": true,
+  "reach": 14,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "mitch-richmond",
+  "name": "Mitch Richmond",
+  "tier": 2,
+  "pass": true,
+  "reach": 16,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "mitchell-robinson",
+  "name": "Mitchell Robinson",
+  "tier": 3,
+  "pass": false,
+  "reach": 17,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "mo-williams",
+  "name": "Mo Williams",
+  "tier": 2,
+  "pass": true,
+  "reach": 11,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "monta-ellis",
+  "name": "Monta Ellis",
+  "tier": 3,
+  "pass": false,
+  "reach": 11,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "montrezl-harrell",
+  "name": "Montrezl Harrell",
+  "tier": 3,
+  "pass": true,
+  "reach": 19,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "mookie-blaylock",
+  "name": "Mookie Blaylock",
+  "tier": 3,
+  "pass": true,
+  "reach": 13,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "moritz-wagner",
+  "name": "Moritz Wagner",
+  "tier": 3,
+  "pass": true,
+  "reach": 15,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "moses-malone",
+  "name": "Moses Malone",
+  "tier": 1,
+  "pass": true,
+  "reach": 23,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "muggsy-bogues",
+  "name": "Muggsy Bogues",
+  "tier": 2,
+  "pass": true,
+  "reach": 16,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "mychal-thompson",
+  "name": "Mychal Thompson",
+  "tier": 3,
+  "pass": true,
+  "reach": 12,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "myles-turner",
+  "name": "Myles Turner",
+  "tier": 3,
+  "pass": false,
+  "reach": 16,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "nate-archibald",
+  "name": "Nate Archibald",
+  "tier": 3,
+  "pass": true,
+  "reach": 18,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "nate-mcmillan",
+  "name": "Nate McMillan",
+  "tier": 3,
+  "pass": true,
+  "reach": 13,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "nate-robinson",
+  "name": "Nate Robinson",
+  "tier": 3,
+  "pass": false,
+  "reach": 16,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "nate-thurmond",
+  "name": "Nate Thurmond",
+  "tier": 3,
+  "pass": true,
+  "reach": 16,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "naz-reid",
+  "name": "Naz Reid",
+  "tier": 3,
+  "pass": false,
+  "reach": 13,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "nene",
+  "name": "Nenê",
+  "tier": 3,
+  "pass": true,
+  "reach": 18,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "nic-claxton",
+  "name": "Nic Claxton",
+  "tier": 3,
+  "pass": true,
+  "reach": 13,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "nick-anderson",
+  "name": "Nick Anderson",
+  "tier": 3,
+  "pass": true,
+  "reach": 15,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "nick-collison",
+  "name": "Nick Collison",
+  "tier": 3,
+  "pass": true,
+  "reach": 16,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "nick-van-exel",
+  "name": "Nick Van Exel",
+  "tier": 3,
+  "pass": false,
+  "reach": 14,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "nick-young",
+  "name": "Nick Young",
+  "tier": 3,
+  "pass": true,
+  "reach": 15,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "nicolas-batum",
+  "name": "Nicolas Batum",
+  "tier": 3,
+  "pass": true,
+  "reach": 15,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "nikola-jokic",
+  "name": "Nikola Jokić",
+  "tier": 1,
+  "pass": true,
+  "reach": 18,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "nikola-vucevic",
+  "name": "Nikola Vučević",
+  "tier": 3,
+  "pass": true,
+  "reach": 12,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "norm-nixon",
+  "name": "Norm Nixon",
+  "tier": 3,
+  "pass": true,
+  "reach": 11,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "og-anunoby",
+  "name": "OG Anunoby",
+  "tier": 3,
+  "pass": true,
+  "reach": 14,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "orlando-woolridge",
+  "name": "Orlando Woolridge",
+  "tier": 3,
+  "pass": false,
+  "reach": 10,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "oscar-robertson",
+  "name": "Oscar Robertson",
+  "tier": 1,
+  "pass": true,
+  "reach": 24,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "otis-birdsong",
+  "name": "Otis Birdsong",
+  "tier": 3,
+  "pass": true,
+  "reach": 11,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "otis-thorpe",
+  "name": "Otis Thorpe",
+  "tier": 3,
+  "pass": true,
+  "reach": 11,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "otto-porter-jr",
+  "name": "Otto Porter Jr.",
+  "tier": 3,
+  "pass": true,
+  "reach": 12,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "paolo-banchero",
+  "name": "Paolo Banchero",
+  "tier": 2,
+  "pass": false,
+  "reach": 7,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "pascal-siakam",
+  "name": "Pascal Siakam",
+  "tier": 2,
+  "pass": true,
+  "reach": 16,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "pat-connaughton",
+  "name": "Pat Connaughton",
+  "tier": 3,
+  "pass": true,
+  "reach": 14,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "patrick-beverley",
+  "name": "Patrick Beverley",
+  "tier": 2,
+  "pass": true,
+  "reach": 23,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "patrick-ewing",
+  "name": "Patrick Ewing",
+  "tier": 1,
+  "pass": true,
+  "reach": 20,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "patty-mills",
+  "name": "Patty Mills",
+  "tier": 3,
+  "pass": true,
+  "reach": 22,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "pau-gasol",
+  "name": "Pau Gasol",
+  "tier": 1,
+  "pass": true,
+  "reach": 21,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "paul-arizin",
+  "name": "Paul Arizin",
+  "tier": 3,
+  "pass": true,
+  "reach": 30,
+  "evidence": 48,
+  "failures": []
+ },
+ {
+  "id": "paul-george",
+  "name": "Paul George",
+  "tier": 1,
+  "pass": true,
+  "reach": 19,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "paul-millsap",
+  "name": "Paul Millsap",
+  "tier": 2,
+  "pass": true,
+  "reach": 12,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "paul-pierce",
+  "name": "Paul Pierce",
+  "tier": 1,
+  "pass": true,
+  "reach": 19,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "paul-silas",
+  "name": "Paul Silas",
+  "tier": 3,
+  "pass": true,
+  "reach": 15,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "paul-westphal",
+  "name": "Paul Westphal",
+  "tier": 3,
+  "pass": true,
+  "reach": 16,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "payton-pritchard",
+  "name": "Payton Pritchard",
+  "tier": 3,
+  "pass": true,
+  "reach": 14,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "peja-stojakovic",
+  "name": "Peja Stojakovic",
+  "tier": 2,
+  "pass": true,
+  "reach": 22,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "pete-maravich",
+  "name": "Pete Maravich",
+  "tier": 3,
+  "pass": true,
+  "reach": 13,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "phil-chenier",
+  "name": "Phil Chenier",
+  "tier": 3,
+  "pass": true,
+  "reach": 6,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "raja-bell",
+  "name": "Raja Bell",
+  "tier": 3,
+  "pass": true,
+  "reach": 14,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "rajon-rondo",
+  "name": "Rajon Rondo",
+  "tier": 2,
+  "pass": true,
+  "reach": 19,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "ralph-sampson",
+  "name": "Ralph Sampson",
+  "tier": 3,
+  "pass": true,
+  "reach": 7,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "rashard-lewis",
+  "name": "Rashard Lewis",
+  "tier": 3,
+  "pass": true,
+  "reach": 13,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "rasheed-wallace",
+  "name": "Rasheed Wallace",
+  "tier": 2,
+  "pass": true,
+  "reach": 19,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "rasho-nesterovic",
+  "name": "Rasho Nesterović",
+  "tier": 3,
+  "pass": true,
+  "reach": 11,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "ray-allen",
+  "name": "Ray Allen",
+  "tier": 1,
+  "pass": true,
+  "reach": 21,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "reggie-miller",
+  "name": "Reggie Miller",
+  "tier": 1,
+  "pass": true,
+  "reach": 14,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "reggie-theus",
+  "name": "Reggie Theus",
+  "tier": 2,
+  "pass": true,
+  "reach": 6,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "rex-chapman",
+  "name": "Rex Chapman",
+  "tier": 3,
+  "pass": true,
+  "reach": 17,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "richard-hamilton",
+  "name": "Richard Hamilton",
+  "tier": 2,
+  "pass": true,
+  "reach": 15,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "richard-jefferson",
+  "name": "Richard Jefferson",
+  "tier": 3,
+  "pass": true,
+  "reach": 23,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "rick-barry",
+  "name": "Rick Barry",
+  "tier": 3,
+  "pass": true,
+  "reach": 16,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "rick-fox",
+  "name": "Rick Fox",
+  "tier": 3,
+  "pass": true,
+  "reach": 16,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "rick-mahorn",
+  "name": "Rick Mahorn",
+  "tier": 3,
+  "pass": true,
+  "reach": 13,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "rickey-green",
+  "name": "Rickey Green",
+  "tier": 2,
+  "pass": true,
+  "reach": 13,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "ricky-rubio",
+  "name": "Ricky Rubio",
+  "tier": 3,
+  "pass": false,
+  "reach": 12,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "rik-smits",
+  "name": "Rik Smits",
+  "tier": 3,
+  "pass": true,
+  "reach": 8,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "rj-barrett",
+  "name": "RJ Barrett",
+  "tier": 3,
+  "pass": true,
+  "reach": 19,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "robert-horry",
+  "name": "Robert Horry",
+  "tier": 2,
+  "pass": true,
+  "reach": 21,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "robert-parish",
+  "name": "Robert Parish",
+  "tier": 2,
+  "pass": true,
+  "reach": 19,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "robert-williams-iii",
+  "name": "Robert Williams III",
+  "tier": 3,
+  "pass": false,
+  "reach": 20,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "robin-lopez",
+  "name": "Robin Lopez",
+  "tier": 3,
+  "pass": true,
+  "reach": 20,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "rod-strickland",
+  "name": "Rod Strickland",
+  "tier": 3,
+  "pass": true,
+  "reach": 15,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "rodney-rogers",
+  "name": "Rodney Rogers",
+  "tier": 3,
+  "pass": true,
+  "reach": 9,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "rolando-blackman",
+  "name": "Rolando Blackman",
+  "tier": 3,
+  "pass": true,
+  "reach": 14,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "ron-harper",
+  "name": "Ron Harper",
+  "tier": 3,
+  "pass": true,
+  "reach": 20,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "ronny-turiaf",
+  "name": "Ronny Turiaf",
+  "tier": 3,
+  "pass": true,
+  "reach": 14,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "roy-hibbert",
+  "name": "Roy Hibbert",
+  "tier": 2,
+  "pass": true,
+  "reach": 17,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "rudy-gay",
+  "name": "Rudy Gay",
+  "tier": 3,
+  "pass": false,
+  "reach": 11,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "rudy-gobert",
+  "name": "Rudy Gobert",
+  "tier": 1,
+  "pass": true,
+  "reach": 18,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "rudy-tomjanovich",
+  "name": "Rudy Tomjanovich",
+  "tier": 3,
+  "pass": true,
+  "reach": 11,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "rui-hachimura",
+  "name": "Rui Hachimura",
+  "tier": 3,
+  "pass": true,
+  "reach": 8,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "russell-westbrook",
+  "name": "Russell Westbrook",
+  "tier": 1,
+  "pass": true,
+  "reach": 22,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "sam-bowie",
+  "name": "Sam Bowie",
+  "tier": 3,
+  "pass": true,
+  "reach": 11,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "sam-cassell",
+  "name": "Sam Cassell",
+  "tier": 3,
+  "pass": true,
+  "reach": 16,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "sam-hauser",
+  "name": "Sam Hauser",
+  "tier": 3,
+  "pass": true,
+  "reach": 10,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "sam-jones",
+  "name": "Sam Jones",
+  "tier": 3,
+  "pass": true,
+  "reach": 30,
+  "evidence": 49,
+  "failures": []
+ },
+ {
+  "id": "sam-perkins",
+  "name": "Sam Perkins",
+  "tier": 3,
+  "pass": true,
+  "reach": 16,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "sarunas-marciulionis",
+  "name": "Šarūnas Marčiulionis",
+  "tier": 3,
+  "pass": true,
+  "reach": 16,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "sasha-vujacic",
+  "name": "Sasha Vujačić",
+  "tier": 3,
+  "pass": true,
+  "reach": 20,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "scoot-henderson",
+  "name": "Scoot Henderson",
+  "tier": 3,
+  "pass": false,
+  "reach": 2,
+  "evidence": 50,
+  "failures": [
+   "weak-signature",
+   "weak-identifier",
+   "reach=2"
+  ]
+ },
+ {
+  "id": "scott-skiles",
+  "name": "Scott Skiles",
+  "tier": 3,
+  "pass": false,
+  "reach": 7,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "scottie-barnes",
+  "name": "Scottie Barnes",
+  "tier": 2,
+  "pass": false,
+  "reach": 11,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "scottie-pippen",
+  "name": "Scottie Pippen",
+  "tier": 1,
+  "pass": true,
+  "reach": 23,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "sean-elliott",
+  "name": "Sean Elliott",
+  "tier": 3,
+  "pass": true,
+  "reach": 11,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "serge-ibaka",
+  "name": "Serge Ibaka",
+  "tier": 3,
+  "pass": true,
+  "reach": 17,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "seth-curry",
+  "name": "Seth Curry",
+  "tier": 3,
+  "pass": true,
+  "reach": 17,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "shai-gilgeous-alexander",
+  "name": "Shai Gilgeous-Alexander",
+  "tier": 1,
+  "pass": true,
+  "reach": 19,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "shane-battier",
+  "name": "Shane Battier",
+  "tier": 2,
+  "pass": true,
+  "reach": 18,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "shaquille-o-neal",
+  "name": "Shaquille O'Neal",
+  "tier": 1,
+  "pass": true,
+  "reach": 26,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "shareef-abdur-rahim",
+  "name": "Shareef Abdur-Rahim",
+  "tier": 3,
+  "pass": false,
+  "reach": 8,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "shaun-livingston",
+  "name": "Shaun Livingston",
+  "tier": 3,
+  "pass": true,
+  "reach": 19,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "shawn-bradley",
+  "name": "Shawn Bradley",
+  "tier": 3,
+  "pass": true,
+  "reach": 10,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "shawn-kemp",
+  "name": "Shawn Kemp",
+  "tier": 1,
+  "pass": true,
+  "reach": 13,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "shawn-marion",
+  "name": "Shawn Marion",
+  "tier": 2,
+  "pass": true,
+  "reach": 20,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "sidney-moncrief",
+  "name": "Sidney Moncrief",
+  "tier": 3,
+  "pass": true,
+  "reach": 15,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "sidney-wicks",
+  "name": "Sidney Wicks",
+  "tier": 3,
+  "pass": true,
+  "reach": 8,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "sleepy-floyd",
+  "name": "Sleepy Floyd",
+  "tier": 3,
+  "pass": true,
+  "reach": 9,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "spencer-haywood",
+  "name": "Spencer Haywood",
+  "tier": 3,
+  "pass": true,
+  "reach": 20,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "spud-webb",
+  "name": "Spud Webb",
+  "tier": 2,
+  "pass": true,
+  "reach": 11,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "stacey-augmon",
+  "name": "Stacey Augmon",
+  "tier": 3,
+  "pass": false,
+  "reach": 14,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "stacey-king",
+  "name": "Stacey King",
+  "tier": 3,
+  "pass": true,
+  "reach": 16,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "stephen-curry",
+  "name": "Stephen Curry",
+  "tier": 1,
+  "pass": true,
+  "reach": 26,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "stephen-jackson",
+  "name": "Stephen Jackson",
+  "tier": 3,
+  "pass": true,
+  "reach": 18,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "stephon-castle",
+  "name": "Stephon Castle",
+  "tier": 3,
+  "pass": false,
+  "reach": 4,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier",
+   "weak-path"
+  ]
+ },
+ {
+  "id": "stephon-marbury",
+  "name": "Stephon Marbury",
+  "tier": 2,
+  "pass": true,
+  "reach": 16,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "steve-francis",
+  "name": "Steve Francis",
+  "tier": 3,
+  "pass": true,
+  "reach": 13,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "steve-kerr",
+  "name": "Steve Kerr",
+  "tier": 2,
+  "pass": true,
+  "reach": 20,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "steve-nash",
+  "name": "Steve Nash",
+  "tier": 1,
+  "pass": true,
+  "reach": 27,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "steven-adams",
+  "name": "Steven Adams",
+  "tier": 3,
+  "pass": true,
+  "reach": 15,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "steven-smith",
+  "name": "Steven Smith",
+  "tier": 2,
+  "pass": true,
+  "reach": 16,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "tayshaun-prince",
+  "name": "Tayshaun Prince",
+  "tier": 2,
+  "pass": true,
+  "reach": 15,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "terrell-brandon",
+  "name": "Terrell Brandon",
+  "tier": 3,
+  "pass": true,
+  "reach": 7,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "terry-cummings",
+  "name": "Terry Cummings",
+  "tier": 3,
+  "pass": true,
+  "reach": 10,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "terry-porter",
+  "name": "Terry Porter",
+  "tier": 3,
+  "pass": true,
+  "reach": 17,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "terry-rozier",
+  "name": "Terry Rozier",
+  "tier": 3,
+  "pass": false,
+  "reach": 14,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "thanasis-antetokounmpo",
+  "name": "Thanasis Antetokounmpo",
+  "tier": 3,
+  "pass": true,
+  "reach": 14,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "satch-sanders",
+  "name": "Satch Sanders",
+  "tier": 3,
+  "pass": true,
+  "reach": 26,
+  "evidence": 32,
+  "failures": []
+ },
+ {
+  "id": "tiago-splitter",
+  "name": "Tiago Splitter",
+  "tier": 3,
+  "pass": true,
+  "reach": 15,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "tim-duncan",
+  "name": "Tim Duncan",
+  "tier": 1,
+  "pass": true,
+  "reach": 27,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "tim-hardaway",
+  "name": "Tim Hardaway",
+  "tier": 2,
+  "pass": true,
+  "reach": 17,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "tim-hardaway-jr",
+  "name": "Tim Hardaway Jr.",
+  "tier": 3,
+  "pass": true,
+  "reach": 12,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "timofey-mozgov",
+  "name": "Timofey Mozgov",
+  "tier": 3,
+  "pass": true,
+  "reach": 15,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "tobias-harris",
+  "name": "Tobias Harris",
+  "tier": 3,
+  "pass": false,
+  "reach": 13,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "tom-chambers",
+  "name": "Tom Chambers",
+  "tier": 3,
+  "pass": true,
+  "reach": 14,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "tom-heinsohn",
+  "name": "Tom Heinsohn",
+  "tier": 3,
+  "pass": true,
+  "reach": 30,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "toni-kukoc",
+  "name": "Toni Kukoč",
+  "tier": 2,
+  "pass": true,
+  "reach": 17,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "tony-allen",
+  "name": "Tony Allen",
+  "tier": 2,
+  "pass": true,
+  "reach": 19,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "tony-parker",
+  "name": "Tony Parker",
+  "tier": 1,
+  "pass": true,
+  "reach": 22,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "tracy-mcgrady",
+  "name": "Tracy McGrady",
+  "tier": 1,
+  "pass": true,
+  "reach": 17,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "trae-young",
+  "name": "Trae Young",
+  "tier": 1,
+  "pass": true,
+  "reach": 12,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "trevor-ariza",
+  "name": "Trevor Ariza",
+  "tier": 3,
+  "pass": true,
+  "reach": 18,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "trey-murphy-iii",
+  "name": "Trey Murphy III",
+  "tier": 3,
+  "pass": false,
+  "reach": 11,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "tristan-thompson",
+  "name": "Tristan Thompson",
+  "tier": 3,
+  "pass": true,
+  "reach": 23,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "tyler-herro",
+  "name": "Tyler Herro",
+  "tier": 2,
+  "pass": false,
+  "reach": 16,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "tyreke-evans",
+  "name": "Tyreke Evans",
+  "tier": 3,
+  "pass": false,
+  "reach": 9,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "tyrese-haliburton",
+  "name": "Tyrese Haliburton",
+  "tier": 1,
+  "pass": true,
+  "reach": 15,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "tyrese-maxey",
+  "name": "Tyrese Maxey",
+  "tier": 2,
+  "pass": false,
+  "reach": 16,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "tyrone-hill",
+  "name": "Tyrone Hill",
+  "tier": 2,
+  "pass": true,
+  "reach": 10,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "tyronn-lue",
+  "name": "Tyronn Lue",
+  "tier": 3,
+  "pass": true,
+  "reach": 15,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "tyson-chandler",
+  "name": "Tyson Chandler",
+  "tier": 2,
+  "pass": true,
+  "reach": 19,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "tyus-jones",
+  "name": "Tyus Jones",
+  "tier": 3,
+  "pass": false,
+  "reach": 16,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "udonis-haslem",
+  "name": "Udonis Haslem",
+  "tier": 3,
+  "pass": true,
+  "reach": 22,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "vernon-maxwell",
+  "name": "Vernon Maxwell",
+  "tier": 3,
+  "pass": true,
+  "reach": 16,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "victor-wembanyama",
+  "name": "Victor Wembanyama",
+  "tier": 1,
+  "pass": false,
+  "reach": 14,
+  "evidence": 47,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "vin-baker",
+  "name": "Vin Baker",
+  "tier": 3,
+  "pass": true,
+  "reach": 13,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "vince-carter",
+  "name": "Vince Carter",
+  "tier": 1,
+  "pass": true,
+  "reach": 16,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "vinnie-johnson",
+  "name": "Vinnie Johnson",
+  "tier": 3,
+  "pass": true,
+  "reach": 14,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "vj-edgecombe",
+  "name": "VJ Edgecombe",
+  "tier": 3,
+  "pass": false,
+  "reach": 3,
+  "evidence": 50,
+  "failures": [
+   "weak-path",
+   "reach=3"
+  ]
+ },
+ {
+  "id": "vlade-divac",
+  "name": "Vlade Divac",
+  "tier": 2,
+  "pass": true,
+  "reach": 18,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "walker-kessler",
+  "name": "Walker Kessler",
+  "tier": 3,
+  "pass": false,
+  "reach": 12,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "wally-szczerbiak",
+  "name": "Wally Szczerbiak",
+  "tier": 2,
+  "pass": true,
+  "reach": 14,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "walt-bellamy",
+  "name": "Walt Bellamy",
+  "tier": 3,
+  "pass": true,
+  "reach": 14,
+  "evidence": 45,
+  "failures": []
+ },
+ {
+  "id": "walt-frazier",
+  "name": "Walt Frazier",
+  "tier": 3,
+  "pass": true,
+  "reach": 15,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "walter-davis",
+  "name": "Walter Davis",
+  "tier": 3,
+  "pass": true,
+  "reach": 12,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "wes-unseld",
+  "name": "Wes Unseld",
+  "tier": 3,
+  "pass": true,
+  "reach": 20,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "wesley-matthews",
+  "name": "Wesley Matthews",
+  "tier": 3,
+  "pass": true,
+  "reach": 23,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "willis-reed",
+  "name": "Willis Reed",
+  "tier": 3,
+  "pass": true,
+  "reach": 24,
+  "evidence": 49,
+  "failures": []
+ },
+ {
+  "id": "wilt-chamberlain",
+  "name": "Wilt Chamberlain",
+  "tier": 1,
+  "pass": true,
+  "reach": 26,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "world-b-free",
+  "name": "World B. Free",
+  "tier": 3,
+  "pass": true,
+  "reach": 7,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "xavier-mcdaniel",
+  "name": "Xavier McDaniel",
+  "tier": 3,
+  "pass": false,
+  "reach": 10,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "yao-ming",
+  "name": "Yao Ming",
+  "tier": 1,
+  "pass": true,
+  "reach": 15,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "zaccharie-risacher",
+  "name": "Zaccharie Risacher",
+  "tier": 3,
+  "pass": false,
+  "reach": 4,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier",
+   "weak-path"
+  ]
+ },
+ {
+  "id": "zach-edey",
+  "name": "Zach Edey",
+  "tier": 3,
+  "pass": false,
+  "reach": 11,
+  "evidence": 50,
+  "failures": [
+   "weak-path"
+  ]
+ },
+ {
+  "id": "zach-lavine",
+  "name": "Zach LaVine",
+  "tier": 2,
+  "pass": true,
+  "reach": 10,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "zach-randolph",
+  "name": "Zach Randolph",
+  "tier": 2,
+  "pass": true,
+  "reach": 17,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "zaza-pachulia",
+  "name": "Zaza Pachulia",
+  "tier": 3,
+  "pass": true,
+  "reach": 19,
+  "evidence": 50,
+  "failures": []
+ },
+ {
+  "id": "zion-williamson",
+  "name": "Zion Williamson",
+  "tier": 1,
+  "pass": false,
+  "reach": 13,
+  "evidence": 50,
+  "failures": [
+   "weak-identifier"
+  ]
+ },
+ {
+  "id": "zydrunas-ilgauskas",
+  "name": "Zydrunas Ilgauskas",
+  "tier": 2,
+  "pass": true,
+  "reach": 7,
+  "evidence": 50,
+  "failures": []
+ }
+]

@@ -1,0 +1,49 @@
+{
+ "name": "Metta World Peace",
+ "pos": "Small Forward        ▪",
+ "college": "St. John's",
+ "birthplace": "in Queensbridge, New York",
+ "relatives": null,
+ "bling": [
+  "1x All Star",
+  "2010 NBA Champ",
+  "2003-04 All-NBA",
+  "1999-00 All-Rookie",
+  "4x All-Defensive",
+  "2003-04 Def. POY"
+ ],
+ "seasons": [
+  "1999-00 CHI NBA ",
+  "2000-01 CHI NBA ",
+  "2001-02 2TM NBA ",
+  "2001-02 CHI NBA ",
+  "2001-02 IND NBA ",
+  "2002-03 IND NBA DPOY-2,DEF2",
+  "2003-04 IND NBA DPOY-1,AS,NBA3,DEF1",
+  "2004-05 IND NBA ",
+  "2005-06 2TM NBA DPOY-4,DEF1",
+  "2005-06 IND NBA ",
+  "2005-06 SAC NBA ",
+  "2006-07 SAC NBA DPOY-8",
+  "2007-08 SAC NBA DPOY-16",
+  "2008-09 HOU NBA DPOY-5,DEF2",
+  "2009-10 LAL NBA DPOY-6",
+  "2010-11 LAL NBA DPOY-18",
+  "2011-12 LAL NBA ",
+  "2012-13 LAL NBA ",
+  "2013-14 NYK NBA ",
+  "2014-15 Did not play - other pro league (China & Italy) ? ",
+  "2015-16 LAL NBA ",
+  "2016-17 LAL NBA "
+ ],
+ "flags": [
+  "us"
+ ],
+ "all_star_by_lg": {
+  "NBA": 1
+ },
+ "id": "artesro01",
+ "http": "200",
+ "url": "https://www.basketball-reference.com/players/a/artesro01.html",
+ "accessed": "2026-10-17"
+}

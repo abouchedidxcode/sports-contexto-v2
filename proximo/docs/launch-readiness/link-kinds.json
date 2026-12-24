@@ -1,0 +1,98 @@
+{
+ "proximo-dev-secret-not": {
+  "kinds": {
+   "teammates": 261,
+   "college": 99
+  },
+  "daysWithRunOf3PlusCollegeLinks": 12,
+  "daysWithRunOf4Plus": 6,
+  "longestRun": 6,
+  "daysAllSixLinksCollege": 1,
+  "examples": [
+   "day 5: Devin Booker > Bam Adebayo > Rajon Rondo > Jamal Mashburn > Tayshaun Prince > Antonio McDyess > James Posey",
+   "day 9: Kyrie Irving > JJ Redick > Seth Curry > RJ Barrett > Austin Rivers > Mike Dunleavy (2002) > Jabari Parker",
+   "day 25: Nikola Jokić > Aaron Gordon > Deandre Ayton > Lauri Markkanen > Luke Walton > Channing Frye > Mike Bibby"
+  ],
+  "distinctOpeners": 50
+ },
+ "qa-throwaway-secret-1-": {
+  "kinds": {
+   "teammates": 266,
+   "college": 94
+  },
+  "daysWithRunOf3PlusCollegeLinks": 12,
+  "daysWithRunOf4Plus": 7,
+  "longestRun": 5,
+  "daysAllSixLinksCollege": 0,
+  "examples": [
+   "day 1: Dwight Howard > Grant Hill > JJ Redick > Seth Curry > Shane Battier > Luol Deng > Danny Ferry",
+   "day 20: Magic Johnson > James Worthy > Rasheed Wallace > Brad Daugherty > Kenny Smith > Sam Perkins > Hersey Hawkins",
+   "day 30: Nikola Jokić > DeAndre Jordan > Aaron Gordon > Lauri Markkanen > Deandre Ayton > Channing Frye > Mike Bibby"
+  ],
+  "distinctOpeners": 52
+ },
+ "qa-throwaway-secret-2-": {
+  "kinds": {
+   "teammates": 266,
+   "college": 94
+  },
+  "daysWithRunOf3PlusCollegeLinks": 8,
+  "daysWithRunOf4Plus": 3,
+  "longestRun": 4,
+  "daysAllSixLinksCollege": 0,
+  "examples": [
+   "day 24: Luka Dončić > Kyrie Irving > Seth Curry > RJ Barrett > Luol Deng > Carlos Boozer > Danny Ferry",
+   "day 27: Devin Booker > Bam Adebayo > Julius Randle > DeMarcus Cousins > Tayshaun Prince > Antonio McDyess > James Posey",
+   "day 45: Nikola Jokić > Aaron Gordon > Deandre Ayton > Lauri Markkanen > Channing Frye > Damon Stoudamire > Mike Miller"
+  ],
+  "distinctOpeners": 51
+ },
+ "qa-throwaway-secret-3-": {
+  "kinds": {
+   "teammates": 279,
+   "college": 81
+  },
+  "daysWithRunOf3PlusCollegeLinks": 6,
+  "daysWithRunOf4Plus": 3,
+  "longestRun": 5,
+  "daysAllSixLinksCollege": 0,
+  "examples": [
+   "day 4: Scottie Pippen > Michael Jordan > James Worthy > Brad Daugherty > Rick Fox > Jerry Stackhouse > Sam Perkins",
+   "day 17: Nikola Jokić > DeAndre Jordan > Aaron Gordon > Gilbert Arenas > Luke Walton > Channing Frye > Richard Jefferson",
+   "day 22: Blake Griffin > JJ Redick > Grayson Allen > RJ Barrett > Luol Deng > Austin Rivers > Jabari Parker"
+  ],
+  "distinctOpeners": 51
+ },
+ "qa-throwaway-secret-4-": {
+  "kinds": {
+   "teammates": 268,
+   "college": 92
+  },
+  "daysWithRunOf3PlusCollegeLinks": 9,
+  "daysWithRunOf4Plus": 4,
+  "longestRun": 6,
+  "daysAllSixLinksCollege": 1,
+  "examples": [
+   "day 5: Draymond Green > Andrew Wiggins > Christian Braun > Markieff Morris > Mario Chalmers > Nick Collison > Jeff Green",
+   "day 12: Jaylen Brown > Jayson Tatum > RJ Barrett > Grayson Allen > Luol Deng > Elton Brand > Danny Ferry",
+   "day 14: Kyrie Irving > JJ Redick > Seth Curry > Shane Battier > Carlos Boozer > Austin Rivers > Jabari Parker"
+  ],
+  "distinctOpeners": 50
+ },
+ "qa-throwaway-secret-5-": {
+  "kinds": {
+   "teammates": 267,
+   "college": 93
+  },
+  "daysWithRunOf3PlusCollegeLinks": 10,
+  "daysWithRunOf4Plus": 3,
+  "longestRun": 5,
+  "daysAllSixLinksCollege": 0,
+  "examples": [
+   "day 2: Joel Embiid > Andrew Wiggins > Christian Braun > Markieff Morris > Mario Chalmers > Chris Andersen > Udonis Haslem",
+   "day 10: Dwight Howard > JJ Redick > RJ Barrett > Grayson Allen > Luol Deng > Elton Brand > Carlos Boozer",
+   "day 12: Dennis Rodman > Michael Jordan > Bob McAdoo > Walter Davis > Kenny Smith > Jerry Stackhouse > Antawn Jamison"
+  ],
+  "distinctOpeners": 52
+ }
+}

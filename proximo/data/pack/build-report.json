@@ -1,0 +1,33 @@
+{
+  "legacyRowsDropped": 2,
+  "duplicateLedgerIdsMerged": 2,
+  "editorialRows": 596,
+  "editorialCreatedNew": [
+    "Bob Pettit (1954) -> created editorial-only record",
+    "Dolph Schayes (1948) -> created editorial-only record",
+    "Paul Arizin (1950) -> created editorial-only record"
+  ],
+  "version": "e4682bc941cd",
+  "players": 4042,
+  "guessable": 2435,
+  "tiers": {
+    "t1": 86,
+    "t2": 148,
+    "t3": 362
+  },
+  "teammateEdges": 132088,
+  "oraclePairsUsed": 96956,
+  "stintPairSeasons": 47327,
+  "familyEdges": 82,
+  "familyRowsNotResolved": [
+    "Dolph Schayes | Danny Schayes",
+    "Jaren Jackson Sr. | Jaren Jackson Jr.",
+    "Gary Trent Sr. | Gary Trent Jr.",
+    "Glenn Robinson | Glenn Robinson III"
+  ],
+  "withCountry": 596,
+  "withCollege": 1520,
+  "honorsKnown": 596,
+  "gapSeasonsFilled": 119,
+  "warnings": []
+}

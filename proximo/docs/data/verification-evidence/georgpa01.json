@@ -1,0 +1,48 @@
+{
+ "name": "Paul George",
+ "pos": "Small Forward, Power Forward, and Shooting Guard        ▪",
+ "college": "Fresno State",
+ "birthplace": "in Palmdale, California",
+ "relatives": null,
+ "bling": [
+  "9x All Star",
+  "2018-19 STL Champ",
+  "6x All-NBA",
+  "2010-11 All-Rookie",
+  "4x All-Defensive",
+  "2012-13 Most Improved"
+ ],
+ "seasons": [
+  "2010-11 IND NBA ",
+  "2011-12 IND NBA ",
+  "2012-13 IND NBA DPOY-8,MIP-1,AS,NBA3,DEF2",
+  "2013-14 IND NBA MVP-9,DPOY-7,AS,NBA3,DEF1",
+  "2014-15 IND NBA ",
+  "2015-16 IND NBA AS,NBA3,DEF2",
+  "2016-17 IND NBA AS",
+  "2017-18 OKC NBA DPOY-4,AS,NBA3",
+  "2018-19 OKC NBA MVP-3,DPOY-3,AS,NBA1,DEF1",
+  "2019-20 LAC NBA ",
+  "2020-21 LAC NBA AS,NBA3",
+  "2021-22 LAC NBA ",
+  "2022-23 LAC NBA AS",
+  "2023-24 LAC NBA AS",
+  "2024-25 PHI NBA ",
+  "2025-26 PHI NBA "
+ ],
+ "flags": [
+  "us"
+ ],
+ "team_header": {
+  "abbr": "BOS",
+  "season_end": "2027",
+  "name": "Boston Celtics"
+ },
+ "all_star_by_lg": {
+  "NBA": 9
+ },
+ "id": "georgpa01",
+ "http": "200",
+ "url": "https://www.basketball-reference.com/players/g/georgpa01.html",
+ "accessed": "2026-10-17"
+}

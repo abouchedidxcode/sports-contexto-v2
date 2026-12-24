@@ -1,0 +1,50 @@
+{
+ "name": "Russell Westbrook",
+ "pos": "Point Guard and Small Forward        ▪",
+ "college": "UCLA",
+ "birthplace": "in Long Beach, California",
+ "relatives": null,
+ "bling": [
+  "9x All Star",
+  "2x Scoring Champ",
+  "3x AST Champ",
+  "9x All-NBA",
+  "2008-09 All-Rookie",
+  "2x AS MVP",
+  "2016-17 MVP",
+  "NBA 75th Anniv. Team"
+ ],
+ "seasons": [
+  "2008-09 OKC NBA ROY-4",
+  "2009-10 OKC NBA ",
+  "2010-11 OKC NBA AS,NBA2",
+  "2011-12 OKC NBA MVP-12,DPOY-18,AS,NBA2",
+  "2012-13 OKC NBA MVP-9,DPOY-17,AS,NBA2",
+  "2013-14 OKC NBA ",
+  "2014-15 OKC NBA MVP-4,AS,NBA2",
+  "2015-16 OKC NBA MVP-4,AS,NBA1",
+  "2016-17 OKC NBA MVP-1,AS,NBA1",
+  "2017-18 OKC NBA MVP-5,AS,NBA2",
+  "2018-19 OKC NBA MVP-10,AS,NBA3",
+  "2019-20 HOU NBA AS,NBA3",
+  "2020-21 WAS NBA MVP-11",
+  "2021-22 LAL NBA ",
+  "2022-23 2TM NBA 6MOY-9",
+  "2022-23 LAL NBA ",
+  "2022-23 LAC NBA ",
+  "2023-24 LAC NBA 6MOY-7",
+  "2024-25 DEN NBA 6MOY-7",
+  "2025-26 SAC NBA "
+ ],
+ "flags": [
+  "us"
+ ],
+ "team_header": null,
+ "all_star_by_lg": {
+  "NBA": 9
+ },
+ "id": "westbru01",
+ "http": "200",
+ "url": "https://www.basketball-reference.com/players/w/westbru01.html",
+ "accessed": "2026-10-17"
+}

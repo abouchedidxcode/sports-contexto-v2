@@ -1,0 +1,42 @@
+{
+ "name": "Bernard King",
+ "pos": "Small Forward        ▪",
+ "college": "Tennessee",
+ "birthplace": "in Brooklyn, New York",
+ "relatives": "Brother Albert King",
+ "bling": [
+  "Hall of Fame",
+  "4x All Star",
+  "1984-85 Scoring Champ",
+  "4x All-NBA",
+  "1977-78 All-Rookie"
+ ],
+ "seasons": [
+  "1977-78 NJN NBA ROY-3",
+  "1978-79 NJN NBA ",
+  "1979-80 UTA NBA ",
+  "1980-81 GSW NBA MVP-14",
+  "1981-82 GSW NBA MVP-14,AS,NBA2",
+  "1982-83 NYK NBA MVP-16",
+  "1983-84 NYK NBA MVP-2,AS,NBA1",
+  "1984-85 NYK NBA MVP-7,AS,NBA1",
+  "1985-86 Did not play - injured (knee) ? ",
+  "1986-87 NYK NBA ",
+  "1987-88 WSB NBA ",
+  "1988-89 WSB NBA ",
+  "1989-90 WSB NBA ",
+  "1990-91 WSB NBA MVP-16,AS,NBA3",
+  "1991-92 Did not play - injured (knee) ? ",
+  "1992-93 NJN NBA "
+ ],
+ "flags": [
+  "us"
+ ],
+ "all_star_by_lg": {
+  "NBA": 4
+ },
+ "id": "kingbe01",
+ "http": "200",
+ "url": "https://www.basketball-reference.com/players/k/kingbe01.html",
+ "accessed": "2026-10-17"
+}

@@ -1,0 +1,31 @@
+/* v3.0 dialogs and menu: the same lit cabinet panel as the screens. Sizes stay within the How to play fit budgets
+   (e2e/howto.spec.ts): borders get thinner, never thicker, and the type runs narrower than the pixel face it replaces. */
+html:not([data-kbd="custom"]) .sheet h2 { color: #fff; }
+
+html:not([data-kbd="custom"]) .howto-sheet {
+  position: relative; border: 1px solid var(--rim); border-radius: var(--r-lg); background: var(--panel-fill); box-shadow: var(--lift), 0 30px 80px -20px rgba(0, 0, 0, 0.9);
+}
+html:not([data-kbd="custom"]) .howto-sheet::before { content: ""; position: absolute; inset: 1px 1px auto; height: 48px; border-radius: calc(var(--r-lg) - 1px) calc(var(--r-lg) - 1px) 0 0; background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0)); pointer-events: none; }
+html:not([data-kbd="custom"]) .howto-eyebrow { letter-spacing: 0.18em; color: #ffe27a; }
+html:not([data-kbd="custom"]) .howto-slide h2 {
+  font: italic 700 clamp(20px, 5.6vw, 24px)/1.1 var(--body); letter-spacing: 0.01em;
+  background: var(--chrome); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  filter: drop-shadow(0 2px 0 #8a2a0e);
+}
+@media (forced-colors: active) { html:not([data-kbd="custom"]) .howto-slide h2 { color: CanvasText; background: none; filter: none; } }
+html:not([data-kbd="custom"]) .ht-demo { border: 0; border-radius: var(--r); background: var(--well-fill); box-shadow: var(--well); }
+html:not([data-kbd="custom"]) .ht-input { border: 0; border-radius: var(--r-sm); background: #060d33; box-shadow: 0 0 0 2px rgba(255, 214, 46, 0.75); }
+html:not([data-kbd="custom"]) .ht-ranks li { border-radius: var(--r-sm); background: linear-gradient(90deg, #13287a, #0d1c58); box-shadow: 0 0 0 1px rgba(74, 163, 255, 0.3) inset; }
+html:not([data-kbd="custom"]) .ht-ranks .is-answer { border: 0; padding: 6px 8px; box-shadow: 0 0 0 2px #ffd62e inset, 0 0 14px -4px rgba(255, 214, 46, 0.6); }
+html:not([data-kbd="custom"]) .ht-clue { border-radius: var(--r-sm); background: rgba(74, 163, 255, 0.14); }
+html:not([data-kbd="custom"]) .howto-dots button::after { border-radius: 50%; border-color: rgba(74, 163, 255, 0.8); }
+html:not([data-kbd="custom"]) .howto-dots button.on::after { border-color: #fff3a0; box-shadow: 0 0 8px rgba(255, 214, 46, 0.7); }
+html:not([data-kbd="custom"]) .howto-sheet .btn { border: 0; }
+html:not([data-kbd="custom"]) .howto-sheet .btn:not(.go) { background: rgba(6, 13, 51, 0.55); text-shadow: none; box-shadow: 0 0 0 1px var(--rim) inset, var(--lip-flat); }
+html:not([data-kbd="custom"]) .howto-sheet .btn:focus-visible, html:not([data-kbd="custom"]) .sheet .btn:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+
+/* The rounded banner clips its art, not its menu: the popover must escape the frame */
+html:not([data-kbd="custom"]) .banner { overflow: visible; }
+html:not([data-kbd="custom"]) .banner-home { border-radius: inherit; overflow: hidden; }
+html:not([data-kbd="custom"]) .banner::after { z-index: 1; }
+html:not([data-kbd="custom"]) .menu-wrap { z-index: 6; }

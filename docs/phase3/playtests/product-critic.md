@@ -1,0 +1,87 @@
+# Product critic: Connected 7 (build /tmp/p3-preview-r1.html)
+
+Scope: played the daily chain on 390x844 and 1280x800 (title, tutorial, round 1-7, round clear, final, pass, reload mid-round, review sheet). Preview is an r1 build; the source tree in components/arcade is already ahead of it in a few places (noted). Screenshots: docs/phase3/playtests/critic/. I did a genuine first-time-style play but I am a basketball-literate player; my guess counts are an upper bound on ease for casuals, a lower bound for superfans.
+
+## What I played (observed)
+Chain today: 1 Kobe Bryant (1 guess), 2 Elden Campbell (2 guesses, 1 paid hint), 3 Cedric Ceballos (3), 4 Michael Finley (2), 5 Matt Bonner (7, free hint), 6 Boris Diaw (3), 7 Leandro Barbosa (5). 23 guesses for the whole chain, first-guess hits on R1. Final screen graded a replay of this chain "HALL OF FAME 4,740" (my replays used known answers, so the grade is not representative; the real first run was roughly 23 guesses).
+Every clue was a roster clue: "Shared a roster with X (Lakers 1996-98)". Pattern in all 6 later rounds: guess a famous teammate from that team and years, read the rank, then guess the unfamous teammates. Chain walked Lakers 90s, Lakers/Mavs, Spurs, Spurs/Suns. Language scan of screens and source: no "wrong/invalid/failed/incorrect/game over" shown. Pass copy is kind ("Passing is fine. Keep going.").
+
+## Direct answers
+- Is it enjoyable? The moment-to-moment loop (type, rank, "CLOSER") is good and calm. The chain itself was pleasant for about 3 rounds, then became a repeated "which Spur is this" lookup. I never felt tension; no round exceeded 7 guesses.
+- Is Connected 7 better than seven unrelated players? Better in one specific way: the opener clue means no blind start, and the "Kobe -> Campbell -> Ceballos" reveal trail is a nice memory aid. Worse in two ways: (a) the game becomes roster lookup rather than semantic intuition (the ranks mostly echo "Teammates: Spurs 2011-16" on every row, so the engine's reasoning and the clue say the same thing), (b) it removes the ramp (below). Net: concept is fine, current execution is "more reading, easier".
+- Does carryover make rounds too easy or too tedious? Too easy. Stint-level text ("Spurs 2011-16") defines a pool of about 15-25 players and the first famous pick returns a rank in the top 15 (Dirk #6, Duncan #4/#12, Ginobili #7, Raja Bell #4). Median 3 guesses. The ladder promises FINAL BOSS and delivers a 5-guess roster lookup. Not tedious in time, but tedious in texture (identical sentence shape every round).
+- Title screen: one clear primary action, yes (yellow PLAY CONNECTED 7 at y=495 on desktop, visible at 390). But three stacked buttons of near equal weight (HOW TO PLAY is as large as a secondary action, "Or play a random chain" quiet), and when a daily is unfinished while a random chain is active, source TitleScreen.tsx:48 adds a second big button. First load also auto-opens the tutorial modal on top of the title (observed), so the very first impression is a modal over a dimmed title with a half-hidden art row.
+- All buttons work: tutorial next/back/skip/close, play, continue, pass confirm, review, reload-resume, final screen. No dead control found. Misleading controls: see O5, O6.
+- Arcade identity: coherent (pixel banner, jerseys, gold plate buttons, stars). Tone clashes slightly with the tiers (below).
+- First-time understanding without tutorial: mostly yes for the loop (rank text "Lower rank means closer" exists), and the THE CONNECTION card is readable ("Your mystery player / Shared a roster with Kobe Bryant"). Hard to know what "(including Lakers 1996-98)" means (including what?). Nothing tells a newcomer that the same text style under their guess ("Teammates: Lakers 1996-98") is about a DIFFERENT pair (guess vs mystery, not guess vs Kobe). I confused it myself for one round.
+- Unnecessary features: the sticky name trail under the board (wraps to 3 lines at 390 and pushes content down, duplicates the board), the "Who is it?" instruction card on every round (third place that explains rank, after the mystery card and tutorial), the heat meter plus "CLOSEST #n" in the HUD plus latest-guess rank (rank shown 3-4 times), Latest Guess panel plus feed duplicating the last row (required by objective 1, but the feed row could stand in for the panel on mobile), score + points + grade + streak as replay hooks.
+- Weak replayability claims: Streak (single-player local, resets silently, no stakes) and score/grade (uncalibrated; replays with known answers hit Hall of Fame; thresholds untouched since Phase 2). Share card shows squares and score only: no shape, no network, nothing to compare. "Play another chain" gives a random chain with no distinguishing hook.
+- What would make someone play another chain: a final network picture that is different every time and worth showing off, plus a reason the next chain differs (theme, shape, a link type they have not found yet). Today the final screen is a text list that says "X shared a roster with Y" six times.
+
+## Observed usability problems (O) vs subjective (S)
+O1. Tier labels are false and unrising. Round 1 is "ROOKIE" and the text says "The first player is an NBA superstar" (Kobe). R4 "ALL-NBA" is Michael Finley (2x All-Star), R6 "LEGEND" is Boris Diaw, R3 "ALL-STAR" is Ceballos (1x). The "Worth up to" points rise but difficulty does not. A fan will call this out (basketball authenticity 2). The design review item 4 asked for factual labels; not done in r1.
+O2. Round 1 free clue ("A guard who debuted in the 1990s, final seasons 2010s") plus "NBA superstar" gives Kobe on guess 1 for any fan; the opener tension is zero and the "ROOKIE" label and "+400" are the reward. The free clue also sits below the input and heat meter, under a card telling you it is "below".
+O3. Weak and contradictory clue text. "(including Lakers 1996-98)" appears for several links (R2, R3, R7) because the ledger undercounts; it reads as an unfinished sentence. R2's Elden Campbell: Lakers 1990-99, so "1996-98" is a partial window the player cannot interpret. R3's second chord "Shared a roster with Kobe Bryant" has no team or years: a pool of hundreds, gives nothing, and sits under a gold "ALSO" like it matters.
+O4. Same sentence shape, same chip text. The mystery-card clue and the guess chip ("Teammates: Lakers 1996-98") look identical but refer to different anchors. No FITS LINK badge was implemented (design review 3). The link cannot be "played" except by guessing and reading rank.
+O5. "free hint only" claim. Round clear for Kobe says "ROOKIE: 1 guess, free hint only" though the player never opened a hint (the opener hint is auto-shown). Reads as if the player used a hint.
+O6. Round-clear Continue button is below the fold: 1075px page at 390x844 (button at y~987), and y=875 on 1280x800. The transition's one action needs a scroll on both viewports; the next-up card is above it so the order is right, the height is the problem. Same on desktop: the board plus banner plus stars take 340px before the answer.
+O7. First-load modal over title (see above); on desktop the hamburger sits on the banner and the dimmed title is cut at 800px height (scrollHeight 842).
+O8. Tutorial step 3 on 390px: example row wraps "Klay Thompso/n" mid-word; step 4 example ("A teammate of Stephen Curry. A forward who debuted in the 2000s.") does not match the real clue format ("Shared a roster with ... (Team years)"), and the tutorial never shows the carry card. Step 1 chain demo contradicts the title row (colors differ).
+O9. Review sheet (mid-round open of board node): sorts guesses by rank, not by order; omits points and per-round link when the round was solved in one guess; Escape returns focus to the board node button, not the guess input (design review wanted the input). Works, no leak.
+O10. Reload mid-round restores everything incl. carry, free hint, guesses; "Continue Connected 7" replaces the primary label correctly. Pass flow works; passed round still shows "How they connect" and next-up. No bug found.
+O11. Stale term "lineup" and "Unlimited play" appear in this r1 build (final screen buttons "Unlimited play", "New daily lineup at midnight"). The current source (FinalResults.tsx:56,60, TitleScreen.tsx:34) already says chain, so this only affects the r1 preview.
+O12. No horizontal overflow at 390; all buttons and the input are at least 44px (measured). Jersey does not rotate on gameplay screens; only the pop-in scale animation runs on the mystery jersey. The title jersey row still animates (allowed).
+
+## Code review (file:line)
+C1. engine/chain.ts:63-72 `extraLinks` accepts any earlier-player link with strength >= 40 and sorts by strength, not by narrowness; no size gate, no cold-start gate. Combined with engine/carryover.ts:30-35 (first chord only), a round can show a chord like "Shared a roster with Kobe Bryant" with no years (observed R3). OPENING_MIN/MAX (chain.ts:11-12) only gate the spine link, via `qualifierCount` (engine/connections.ts:99-115) which counts teammates with >= 3 seasons only, while the displayed text can describe a 1-season "including" link. Spine and displayed link can disagree in difficulty. Recommend: size-gate the chord, require years in chord text, or drop chords.
+C2. engine/carryover.ts:17-27 `linksFor` always uses the previous player as spine anchor (`round - 2`), so the graph is a strict chain plus an optional chord, which is the structure the design review warned against for late rounds: R5-R7 anchors are role players (Finley, Bonner, Diaw) with narrow stints. This is why late rounds are easy but also why a stuck player has no useful second angle.
+C3. engine/connections.ts:68-71 teammate phrase "Shared a roster with X (including ...)" is generated only when the ledger undercounts (connections.ts:60); the user-visible string exposes data uncertainty ("including") rather than being phrased as a partial claim or filtered. Also `phraseLeaks` (connections.ts:81-84) only tests tokens >= 4 letters of the answer name against the sentence; short surnames ("Ming", "Yao" is 3) pass through. Anchor-name collisions (e.g. answer "Jackson" and anchor "Jackson") are caught only if the full anchor name contains the token. Low risk today; add a test with 3-letter names. PLAUSIBLE, unverified.
+C4. lib/client/gauntletState.ts:94-98 `applyCarry`: if a hint is requested before the carry fetch resolves in round 1 (slow network or retry path at useGauntlet.ts:82-86 `carryAsked` reset on failure), the carry arrives with `r.hints.length > 0` and returns `{...r, carry}`, so carryFree stays false and hint 1 was bought at -12%. The opener free hint is lost. PLAUSIBLE (race not forced).
+C5. gauntletState.ts:25 `paidHints` = hints - freeHintUsed - carryFree. In rounds 2+ carry.context is "" so carryFree false and hint 1 costs 12% even though round 2+ shows the roster link; the "(free)" label (HintPanel.tsx:23) only appears for round 1. Intended but inconsistent with the tutorial's "one hint is free after 5 guesses". Round 1 effectively has two free hints (opener + nudge) and later rounds one. Not a bug, a rule players cannot discover.
+C6. gauntletState.ts:104-109 `breakdown` says "free hint only" whenever `r.hints.length` is nonzero and paid is 0, which includes the auto-shown opener (O5). Fix: count opener separately.
+C7. components/arcade/ChainBoard.tsx:25 sets `aria-current="step"` on a disabled button for the current node and `disabled={!done}` on locked nodes: disabled buttons are skipped by keyboard and some screen readers, so the board is a read-only list for them and the progress is only conveyed through aria-label on non-focusable items. The trail `<p>` (line 32) is the real accessible source of truth but has no aria-live and is not associated with the list. ChainBoard.tsx:32 condition `rounds.length <= ROUND_COUNT && current <= ROUND_COUNT` is always true while playing and appends " -> ?" even in the final celebration when only the last round is open.
+C8. components/arcade/ReviewSheet.tsx:46 sorts by rank not by time; 51 shows `answer.teams` but no points; `onClose` returns focus to the invoking board button via the Dialog, not the guess input. components/arcade/RoundClear.tsx:111 duplicates link-sentence formatting inline instead of using `linkSentence` (linkText.ts:2), risking drift.
+C9. components/arcade/TitleScreen.tsx:48 adds a second `btn big` ("Continue random chain") next to the primary and HOW TO PLAY, which undermines objective 5 when both exist. TitleScreen.tsx:41 labels jerseys with ROUND_TITLES sr-only text ("ROOKIE ... FINAL BOSS") so screen readers hear the false ladder (O1).
+C10. lib/client/share.ts:6-15 share card has no network or link info; fine for spoilers, weak as a hook. `SQUARE` uses emoji in source (project rule: emoji only in comments/docs); borderline.
+C11. FinalResults.tsx:48-53 "YOUR CHAIN" renders the link sentences with the answer name repeated ("Elden Campbell shared a roster with Kobe Bryant ...") six times; the actual "network" is plain text. No graph, no reveal sequence (design review 8).
+
+## Rubric (1-5)
+| Criterion | Score | Evidence |
+|---|---|---|
+| Clarity | 3 | Card readable; "(including ...)" and guess-chip vs clue-chip confusion (O3/O4); tutorial misses the carry card (O8). |
+| Feedback quality | 3 | Rank, zone, CLOSER are strong; chips repeat the same teammate line; no badge for link fit. |
+| Progression | 2 | Points rise, difficulty does not; tiers false (O1); chain not felt as a ramp (3, 2, 3, 2, 7, 3, 5 guesses). |
+| Difficulty | 2 | Median 3 guesses, 5 of 7 rounds 3 or fewer; two rounds (R1, R4) a near gimme for fans. R5 (7 guesses) is the only one that resisted. |
+| Discovery | 3 | The reveal trail is nice; "I did not know that" moments are few; chain was all 90s Lakers/Spurs, little to learn. |
+| Visual quality | 4 | Cohesive arcade, no clipping at 390 or 1280, calm motion; below-fold CTA, 3-line trail, redundant panels. |
+| Replayability | 2 | Streak/grade weak; no chain shape, no network visual, no reason the next chain differs. |
+| Basketball authenticity | 3 | Roster facts matched what I know and the ledger-generated text avoids hand-authored claims; labels (O1) and "including" wording would be called out. Verify R2/R3 stints against the ledger (per nba-fact-verification) before trusting my memory. |
+| Mobile | 4 | No overflow, taps >= 44px, input at y=437 not covered; Continue below fold, content scroll heavy (1244px play page). |
+| Fun | 3 | Pleasant, finished, no "one more" impulse; round 5 was the only moment of real puzzle. |
+Gates: language PASS; cold start PASS (every round had an obvious first guess, a famous teammate) which is also the problem.
+Average about 2.9, below the 4 target; Progression, Difficulty and Replayability are 2.
+
+## Three highest-impact weaknesses
+1. The difficulty ramp is fake and the tier labels are wrong: ROOKIE for Kobe, ALL-NBA for Finley, LEGEND for Diaw; stint-level roster clues give a 15-25 player pool and most rounds end in 2-3 guesses. The game promises a final boss and delivers a lookup.
+2. Roster-only, same-shaped clues: every link is "Shared a roster with X (Team years)", chips repeat the same sentence about a different pair, there is no FITS LINK signal, and chords can be uninformative. It reads as more reading rather than more reasoning.
+3. The payoff and the replay hook are thin: the final chain is a text list, the share card carries no shape, and streak plus an uncalibrated grade are the only reasons to return. Nothing makes the second chain feel different.
+
+## Single most valuable missing feature
+A final network reveal that is a real picture (seven jerseys, edges labeled by relation type, drawn in order) with a "Links you found" count and a shareable anonymous shape, driven by chains that vary in link type (college, country, family, awards, not just teammate).
+
+## Prioritized fix list
+P0 (before ship)
+1. Replace tier labels with data-true ones (or neutral "Player 1..7" plus fame band wording) and fix ROOKIE for round 1. (O1, C9)
+2. Add numeric gates for displayed links (not just spine): pool size band and a rank-of-best-member gate; drop or gate the chord; include years/team in every teammate link or do not show it. (C1, O3)
+3. Make the rise real: later rounds should show less obvious anchors or require two links to intersect; calibrate with a link-aware sim and recompute grade thresholds. (design review 6)
+4. Fix "free hint only" copy and the lost free opener race. (C4, C6)
+5. Put Continue in the first screen of the clear screen (sticky bottom bar or compress banner/stars), both viewports. (O6)
+P1
+6. Add FITS LINK badge or at minimum a different chip style for link-fit vs reason chips; rename guess chips to say "with the mystery player". (O4)
+7. Tutorial: add a real carry-card step, fix mobile wrap, and do not auto-open over the title; show it once after first PLAY instead. (O7, O8)
+8. Final network graph plus accessible list; replace "X shared a roster with Y" repetition with shorter relation lines. (C11)
+9. Title: remove the second big button when both exist; keep one primary. (C9)
+P2
+10. Varied link types and chain shapes with a visible "today's shape" in the share card. (replay)
+11. Drop redundant panels (trail, "Who is it?" after round 1, duplicate rank displays) to cut the 1244px play page.
+12. Review sheet order/focus; board a11y (live region, non-disabled nodes). (C7, C8)

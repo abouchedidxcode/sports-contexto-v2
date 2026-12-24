@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  proximo:
+    name: Proximo typecheck, tests, engine eval, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: proximo
+    env:
+      PROXIMO_SECRET: ci-build-secret-0123456789
+      PROXIMO_EPOCH: "2026-10-19"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: proximo/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Generate Next.js types
+        run: npx next typegen
+
+      - name: Typecheck
+        run: npx tsc --noEmit -p .
+
+      - name: Unit tests
+        run: npx vitest run
+
+      - name: Engine eval
+        run: npm run engine:eval
+
+      - name: Build check
+        run: npx next build

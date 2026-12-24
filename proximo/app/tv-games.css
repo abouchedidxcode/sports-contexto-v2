@@ -1,0 +1,25 @@
+/* The games card on the results screen: an LED well with the lead game's jersey, then one row per game. */
+.tv-card { display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: var(--r); background: var(--well-fill); box-shadow: var(--well); text-align: left; }
+.final .tv-card .sec-label, .found .tv-card .sec-label, html:not([data-kbd="custom"]) .tv-card .sec-label { color: #ffe27a; }
+.tv-lead { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px 14px; }
+.tv-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tv-head { margin: 0; font: italic 700 22px/1.15 var(--body); color: var(--ink); text-wrap: balance; }
+.tv-when { margin: 0; font: 500 14px/1.35 var(--body); color: #b4c1ee; }
+.tv-btn { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; width: 100%; text-decoration: none; }
+.tv-rows { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.tv-row {
+  display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 12px 6px 8px; border-radius: var(--r-sm); color: var(--ink); text-decoration: none;
+  background: linear-gradient(90deg, #13287a 0%, #0f2066 60%, #0c1a55 100%); box-shadow: 0 0 0 1px rgba(74, 163, 255, 0.28) inset;
+}
+.tv-row:hover { filter: brightness(1.12); }
+.tv-row:focus-visible, .tv-foot a:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+.tv-pair { display: flex; flex: none; gap: 2px; }
+.tv-match { font: 700 16px/1.2 var(--body); }
+.tv-chain { font: 700 13px/1.3 var(--body); color: #ffe27a; }
+.tv-go { margin-left: auto; font: 700 24px/1 var(--body); color: #ffe27a; }
+.tv-foot { margin: 0; font: 500 14px/1.35 var(--body); color: #b4c1ee; }
+.tv-foot a { display: inline-block; padding: 13px 0; color: var(--ink); text-underline-offset: 3px; }
+@media (min-width: 600px) {
+  .tv-lead { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .tv-btn { grid-column: auto; width: auto; padding-inline: 22px; }
+}

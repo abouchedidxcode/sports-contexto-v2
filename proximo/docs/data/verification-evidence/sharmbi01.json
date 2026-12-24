@@ -1,0 +1,38 @@
+{
+ "name": "Bill Sharman",
+ "pos": "Shooting Guard        ▪",
+ "college": "USC",
+ "birthplace": "in Abilene, Texas",
+ "relatives": null,
+ "bling": [
+  "Hall of Fame",
+  "8x All Star",
+  "4x NBA Champ",
+  "7x All-NBA",
+  "1954-55 AS MVP",
+  "NBA 75th Anniv. Team"
+ ],
+ "seasons": [
+  "1950-51 WSC NBA ",
+  "1951-52 BOS NBA ",
+  "1952-53 BOS NBA AS,NBA2",
+  "1953-54 BOS NBA AS",
+  "1954-55 BOS NBA AS,NBA2",
+  "1955-56 BOS NBA MVP-5,AS,NBA1",
+  "1956-57 BOS NBA AS,NBA1",
+  "1957-58 BOS NBA MVP-7,AS,NBA1",
+  "1958-59 BOS NBA AS,NBA1",
+  "1959-60 BOS NBA AS,NBA2",
+  "1960-61 BOS NBA "
+ ],
+ "flags": [
+  "us"
+ ],
+ "all_star_by_lg": {
+  "NBA": 8
+ },
+ "id": "sharmbi01",
+ "http": "200",
+ "url": "https://www.basketball-reference.com/players/s/sharmbi01.html",
+ "accessed": "2026-10-17"
+}

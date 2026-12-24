@@ -1,0 +1,98 @@
+/* v3.0 phones: a different experience, not a shrunk desktop. Edge-to-edge panels, the scorebug on two tight rows, and the
+   round fitted so the field, the clock and the latest guess share the first screen. Desktop keeps the cabinet framing. */
+@media (max-width: 600px) {
+  :root { --r-lg: 12px; --v3-stack: 10px; --v3-pad: 12px; }
+  html:not([data-kbd="custom"]) .app { padding: 8px 8px 28px; }
+  html:not([data-kbd="custom"]) .masthead.compact .banner-home { height: 44px; }
+  html:not([data-kbd="custom"]) .masthead.compact .menu-wrap { top: 50%; right: 6px; }
+  html:not([data-kbd="custom"]) .masthead.compact .menu-btn { width: 44px; height: 44px; }
+
+  /* Scorebug: score and closest flank the level title; the seven jerseys run full width underneath */
+  html:not([data-kbd="custom"]) .hud { gap: 8px; padding: 8px 8px 10px; }
+  html:not([data-kbd="custom"]) .hud-cell { min-width: 0; padding: 4px 10px 3px; flex-direction: row; align-items: baseline; gap: 8px; }
+  html:not([data-kbd="custom"]) .hud-cell .num { font-size: 28px; }
+  html:not([data-kbd="custom"]) .hud .board { grid-column: 1 / -1; grid-row: 2; }
+  html:not([data-kbd="custom"]) .hud-title { grid-column: 2; grid-row: 1; text-align: center; }
+  html:not([data-kbd="custom"]) .bnode-btn { height: 40px; min-width: 34px; max-width: 42px; }
+  html:not([data-kbd="custom"]) .board:has(.bnode-pts) .board-wrap { padding-bottom: 14px; }
+  html:not([data-kbd="custom"]) .bnode-pts { font-size: 13px; }
+
+  /* Player card */
+  html:not([data-kbd="custom"]) .play-regular .player-card { gap: 10px; padding: 0 12px 12px; }
+  html:not([data-kbd="custom"]) .play-regular .player-card .carry { padding: 9px 12px 9px 16px; }
+  html:not([data-kbd="custom"]) .play-regular .player-card .carry-clue { font-size: 16px; }
+
+  /* Console */
+  html:not([data-kbd="custom"]) .play-regular .answer-area { gap: 10px; padding: 10px; }
+  html:not([data-kbd="custom"]) .shot-clock { gap: 10px; }
+  html:not([data-kbd="custom"]) .shot-clock .sc-housing { padding: 4px 8px 6px; }
+  html:not([data-kbd="custom"]) .shot-clock .seven-seg { height: 40px; }
+  html:not([data-kbd="custom"]) .shot-clock .sc-bar { height: 18px; gap: 2px; padding: 2px; }
+  html:not([data-kbd="custom"]) .play-regular .answer-area .sc-line { font-size: 12px; letter-spacing: 0.1em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  html:not([data-kbd="custom"]) .play-regular .answer-area .dock input { min-height: 52px; font-size: 17px; }
+  html:not([data-kbd="custom"]) .play-regular .answer-actions { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 8px; }
+  html:not([data-kbd="custom"]) .play-regular .reveal-named, html:not([data-kbd="custom"]) .play-regular .pass-btn { min-height: 48px; padding: 6px 8px; font-size: 12px; letter-spacing: 0.06em; }
+  html:not([data-kbd="custom"]) .play-regular .reveal-named { flex-wrap: wrap; gap: 4px; }
+
+  /* Latest guess and history */
+  html:not([data-kbd="custom"]) .row { grid-template-columns: 66px minmax(0, 1fr) auto; gap: 10px; min-height: 46px; padding: 4px 10px; }
+  html:not([data-kbd="custom"]) .row .rk { font-size: 24px; }
+  html:not([data-kbd="custom"]) .row .rk.long { font-size: 18px; }
+  html:not([data-kbd="custom"]) .row .nm { font-size: 16px; }
+  html:not([data-kbd="custom"]) .row .zl { max-width: 84px; }
+
+  /* Screens */
+  html:not([data-kbd="custom"]) .title-card { padding: 18px 14px; gap: 14px; }
+  html:not([data-kbd="custom"]) .tagline, html:not([data-kbd="custom"]) .clear .tag, html:not([data-kbd="custom"]) .final .final-head .tag { font-size: 20px; }
+  html:not([data-kbd="custom"]) .clear, html:not([data-kbd="custom"]) .final { gap: 12px; }
+  html:not([data-kbd="custom"]) .reveal-name { font-size: 22px; }
+  html:not([data-kbd="custom"]) .clear .tally .num { font-size: 44px; }
+  html:not([data-kbd="custom"]) .final .big-score { font-size: 88px; }
+  html:not([data-kbd="custom"]) .final .net li { gap: 10px; padding: 8px 10px 8px 8px; }
+  html:not([data-kbd="custom"]) .net-pts { font-size: 28px; }
+}
+@media (max-width: 370px) {
+  html:not([data-kbd="custom"]) .play-regular .answer-area .sc-line { font-size: 12px; letter-spacing: 0.04em; }
+  html:not([data-kbd="custom"]) .row .zl { display: none; }
+  html:not([data-kbd="custom"]) .row { grid-template-columns: 60px minmax(0, 1fr) auto; }
+  html:not([data-kbd="custom"]) .row .row-tag { max-width: 80px; }
+  html:not([data-kbd="custom"]) .row .rk.long { font-size: 16px; }
+}
+/* Landscape phones and short laptop windows: the marquee gives way first */
+@media (max-height: 520px) and (orientation: landscape) {
+  html:not([data-kbd="custom"]) .masthead.compact .banner-home { height: 44px; }
+}
+/* Narrow phones: the question switches from the pixel face to heavy broadcast caps so it stays on one line */
+@media (max-width: 420px) {
+  html:not([data-kbd="custom"]) .band-ladder li { padding: 4px 10px; }
+}
+@media (max-width: 600px) {
+  /* Sized so the longer sentence just fills the card, down to 320px. */
+  html:not([data-kbd="custom"]) .tagline { font-size: min(7.1vw, 34px); line-height: 1.15; }
+  html:not([data-kbd="custom"]) .clear .tag { font-size: 28px; }
+  html:not([data-kbd="custom"]) .final .final-head .tag { font-size: 26px; }
+  html:not([data-kbd="custom"]) .shot-clock .sc-label { display: none; }
+  html:not([data-kbd="custom"]) .play-regular .player-card .carry-clue { font-size: 17px; }
+  html:not([data-kbd="custom"]) .carry-fact { font-size: 16px; }
+  html:not([data-kbd="custom"]) .points-ladder .num { font-size: 22px; }
+  html:not([data-kbd="custom"]) .points-ladder span { letter-spacing: 0.02em; }
+  html:not([data-kbd="custom"]) .carry-note { font-size: 14px; }
+  html:not([data-kbd="custom"]) .play-regular .player-card .carry-clue.carry-era { font-size: 16px; }
+  html:not([data-kbd="custom"]) .play-regular .player-card { gap: 10px; }
+  /* Reveal: the label on one line, the cost as a chip under it */
+  html:not([data-kbd="custom"]) .play-regular .reveal-named { flex-direction: column; flex-wrap: nowrap; gap: 3px; padding: 5px 6px; white-space: nowrap; }
+  html:not([data-kbd="custom"]) .play-regular .reveal-named .cost { font-size: 12px; padding: 1px 8px; }
+}
+/* Very narrow phones: score and closest stack their labels so four-digit totals and long ranks never push the bug wide */
+@media (max-width: 370px) {
+  html:not([data-kbd="custom"]) .hud-cell { flex-direction: column; align-items: center; gap: 0; padding: 4px 8px 3px; }
+  html:not([data-kbd="custom"]) .hud-cell .num { font-size: 26px; }
+  html:not([data-kbd="custom"]) .play-regular .reveal-named, html:not([data-kbd="custom"]) .play-regular .pass-btn { letter-spacing: 0.02em; }
+}
+/* Final chain rows on phones: the points sit on the name line so the link text gets the width */
+@media (max-width: 600px) {
+  html:not([data-kbd="custom"]) .final .net li { grid-template-columns: 28px minmax(0, 1fr) auto; align-items: start; }
+  html:not([data-kbd="custom"]) .final .net .net-n { width: 28px; height: 28px; font-size: 13px; }
+  html:not([data-kbd="custom"]) .net-pts { font-size: 24px; line-height: 1; }
+  html:not([data-kbd="custom"]) .net-meta { letter-spacing: 0.08em; }
+}

@@ -1,0 +1,37 @@
+[
+  {
+    "name": "Now",
+    "items": [
+      { "title": "Hint career-path fix", "note": "Use tricodes for players with 7+ teams; add the current team and returns to former teams.", "tag": "hints" },
+      { "title": "Mobile keyboard typing mode", "note": "Make typing a guess comfortable on phones.", "tag": "ux" }
+    ]
+  },
+  {
+    "name": "Next",
+    "items": [
+      { "title": "Onboarding and profile, phases 0-3", "note": "Gentle first-run guidance and the optional profile.", "tag": "product" },
+      { "title": "Admin dashboard phase 3", "note": "Retention and UTM sources, building on the optional src tag.", "tag": "admin" }
+    ]
+  },
+  {
+    "name": "Later",
+    "items": [
+      { "title": "Starting Five", "note": "A five-round mode. Branch: origin/claude/starting-five.", "tag": "mode" },
+      { "title": "Social content engine", "note": "", "tag": "growth" },
+      { "title": "Friends-only comparison", "note": "", "tag": "social" },
+      { "title": "PWA install", "note": "", "tag": "platform" }
+    ]
+  },
+  {
+    "name": "Parking lot",
+    "items": [
+      { "title": "Dedicated 1200x630 OG image", "note": "", "tag": "seo" },
+      { "title": "Max streak and save code", "note": "", "tag": "product" },
+      { "title": "Stats history", "note": "", "tag": "product" },
+      { "title": "Search Console setup", "note": "", "tag": "seo" },
+      { "title": "Delete merged branches", "note": "", "tag": "chore" },
+      { "title": "Remove unused secrets", "note": "", "tag": "chore" },
+      { "title": "Roster rechecks", "note": "About 340 active players.", "tag": "data" }
+    ]
+  }
+]

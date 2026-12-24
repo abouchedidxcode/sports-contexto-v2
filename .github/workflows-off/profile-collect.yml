@@ -1,0 +1,181 @@
+name: Profile collect
+
+# Manual run only. Collects player profile facts (height, weight, birth date, draft, career per-game averages) from
+# Basketball-Reference player pages for the answer-pool players only (owner-approved source, nothing else), into the
+# append-only sidecar proximo/pipeline/editorial/bbref-profiles.tsv. Only that sidecar and bbref-ids.tsv can change, so
+# `npm run data:fingerprint` must be identical before and after. It does not run data:build. It opens a DRAFT PR against
+# main and never merges or deploys. Policy: proximo/docs/DATA_FRESHNESS.md (profile collection).
+
+on:
+  workflow_dispatch:
+    inputs:
+      max_pages:
+        description: "Maximum Basketball-Reference pages this run (hard cap 400)"
+        type: string
+        default: "150"
+
+concurrency:
+  group: profile-collect
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  profiles:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: proximo
+    env:
+      GH_TOKEN: ${{ github.token }}
+      MAX_PAGES: ${{ inputs.max_pages || '150' }}
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install
+        run: npm ci
+
+      - name: Tests before
+        run: npm test
+
+      - name: Record the fingerprint before
+        run: npm run --silent data:fingerprint > "$RUNNER_TEMP/fingerprint-before.txt"
+
+      - name: Collect profiles from Basketball-Reference
+        id: collect
+        run: |
+          set +e
+          case "$MAX_PAGES" in
+            ''|*[!0-9]*) echo "max_pages must be a whole number" >> "$GITHUB_STEP_SUMMARY"; exit 2 ;;
+          esac
+          today="$(TZ=America/New_York date +%F)"
+          echo "today=$today" >> "$GITHUB_OUTPUT"
+          npm run --silent freshness:profiles -- --max-pages="$MAX_PAGES" --today="$today" > "$RUNNER_TEMP/summary.md"
+          code=$?
+          cat "$RUNNER_TEMP/summary.md" >> "$GITHUB_STEP_SUMMARY"
+          rows=false
+          if [ -n "$(git status --porcelain -- pipeline/editorial)" ]; then rows=true; fi
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "rows=$rows" >> "$GITHUB_OUTPUT"
+          if [ "$code" = "2" ]; then exit 2; fi
+          exit 0
+
+      - name: Nothing collected
+        if: steps.collect.outputs.rows != 'true' && steps.collect.outputs.code == '0'
+        run: echo "No rows were written, every answer-pool player already has a profile row." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the collected rows even if a later step fails
+        if: always() && steps.collect.outputs.rows == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: profile-rows-${{ github.run_id }}
+          path: |
+            proximo/pipeline/editorial/bbref-profiles.tsv
+            proximo/pipeline/editorial/bbref-ids.tsv
+          if-no-files-found: ignore
+          retention-days: 30
+
+      - name: Compare fingerprints and changed files
+        id: verify
+        if: steps.collect.outputs.rows == 'true'
+        run: |
+          npm run --silent data:fingerprint > "$RUNNER_TEMP/fingerprint-after.txt"
+          unexpected="$(git ls-files -m -o --exclude-standard | grep -v -e '^pipeline/editorial/bbref-profiles.tsv$' -e '^pipeline/editorial/bbref-ids.tsv$' | tr '\n' ' ' || true)"
+          if ! diff -q "$RUNNER_TEMP/fingerprint-before.txt" "$RUNNER_TEMP/fingerprint-after.txt" > /dev/null; then
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            echo "reason=The chain fingerprint changed (before: $(cat "$RUNNER_TEMP/fingerprint-before.txt"); after: $(cat "$RUNNER_TEMP/fingerprint-after.txt")). The change was discarded." >> "$GITHUB_OUTPUT"
+          elif [ -n "$unexpected" ]; then
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            echo "reason=The run touched files other than the two sidecars: $unexpected. The change was discarded." >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Discard the change and open an issue
+        if: steps.verify.outputs.ok == 'false'
+        env:
+          REASON: ${{ steps.verify.outputs.reason }}
+        run: |
+          title="Profile collection needs review"
+          git checkout -- .
+          git clean -fdq pipeline/editorial
+          printf '%s\n\n%s\n\nRun: %s/%s/actions/runs/%s\n' "$REASON" "$(cat "$RUNNER_TEMP/summary.md")" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" > "$RUNNER_TEMP/issue.md"
+          number="$(gh issue list --state open --search "\"$title\" in:title" --json number,title --jq "[.[] | select(.title == \"$title\")][0].number // empty")"
+          if [ -n "$number" ]; then gh issue edit "$number" --body-file "$RUNNER_TEMP/issue.md"; else gh issue create --title "$title" --body-file "$RUNNER_TEMP/issue.md"; fi
+          echo "The collection was discarded: $REASON" >> "$GITHUB_STEP_SUMMARY"
+          exit 1
+
+      - name: Tests after
+        if: steps.verify.outputs.ok == 'true'
+        run: npm test
+
+      - name: Commit on a new branch
+        id: branch
+        if: steps.verify.outputs.ok == 'true'
+        env:
+          TODAY: ${{ steps.collect.outputs.today }}
+        run: |
+          branch="data/profiles-$TODAY"
+          if git ls-remote --exit-code --heads origin "$branch" > /dev/null 2>&1; then branch="$branch-run$GITHUB_RUN_NUMBER"; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add pipeline/editorial/bbref-profiles.tsv pipeline/editorial/bbref-ids.tsv
+          git commit -s -m "data(profiles): player profile facts $TODAY" -m "Basketball-Reference player pages only, answer-pool players. Append-only sidecar; chains and rankings unchanged."
+          echo "name=$branch" >> "$GITHUB_OUTPUT"
+
+      - name: Push the branch and open a draft PR
+        if: steps.verify.outputs.ok == 'true'
+        env:
+          BRANCH: ${{ steps.branch.outputs.name }}
+          TODAY: ${{ steps.collect.outputs.today }}
+        run: |
+          git push origin "HEAD:refs/heads/$BRANCH"
+          {
+            echo "Automated Basketball-Reference profile collection for $TODAY. Draft: review, do not merge automatically."
+            echo
+            cat "$RUNNER_TEMP/summary.md"
+            echo
+            echo "### Chain fingerprint (npm run data:fingerprint)"
+            echo
+            echo "- Before: \`$(cat "$RUNNER_TEMP/fingerprint-before.txt")\`"
+            echo "- After: \`$(cat "$RUNNER_TEMP/fingerprint-after.txt")\`"
+            echo
+            echo "Checks run on this branch: npm test before and after. data:build was not run."
+          } > "$RUNNER_TEMP/pr-body.md"
+          if ! gh pr create --draft --base main --head "$BRANCH" --title "data(profiles): player profile facts $TODAY" --body-file "$RUNNER_TEMP/pr-body.md"; then
+            title="Profile collection ready (open a PR by hand)"
+            {
+              echo "The branch \`$BRANCH\` is pushed but the Action could not create a pull request. To let it, enable Settings, Actions, General, Workflow permissions, \"Allow GitHub Actions to create and approve pull requests\"."
+              echo
+              echo "Compare link: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$BRANCH?expand=1"
+              echo
+              cat "$RUNNER_TEMP/pr-body.md"
+            } > "$RUNNER_TEMP/issue.md"
+            gh issue create --title "$title" --body-file "$RUNNER_TEMP/issue.md"
+          fi
+
+      - name: Open or update the blocked issue
+        if: always() && steps.collect.outputs.code == '3'
+        run: |
+          title="Profile collection blocked"
+          printf 'Basketball-Reference stopped the profile collection (or robots.txt no longer allows it). Do not retry aggressively. See "If the Action is blocked" in proximo/docs/DATA_FRESHNESS.md.\n\n%s\n\nRun: %s/%s/actions/runs/%s\n' "$(cat "$RUNNER_TEMP/summary.md")" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" > "$RUNNER_TEMP/issue.md"
+          number="$(gh issue list --state open --search "\"$title\" in:title" --json number,title --jq "[.[] | select(.title == \"$title\")][0].number // empty")"
+          if [ -n "$number" ]; then gh issue edit "$number" --body-file "$RUNNER_TEMP/issue.md"; else gh issue create --title "$title" --body-file "$RUNNER_TEMP/issue.md"; fi
+
+      - name: Fail the job when blocked
+        if: always() && steps.collect.outputs.code == '3'
+        run: exit 1

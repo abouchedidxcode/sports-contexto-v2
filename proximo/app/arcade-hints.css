@@ -1,0 +1,11 @@
+/* Hints and page density: collapsed hint ladder, price sentence, scoreboard status line, single input outline */
+.hint-price { margin: 0; font-size: 14px; color: var(--ink); }
+.hint-ladder .hint-more { margin: 0; padding: 2px 4px 2px 8px; font-size: 14px; color: var(--dim); list-style: none; }
+.mystery.strip .status-line { margin: 0; font: 700 15px/1.3 var(--body); color: var(--ink); text-align: center; }
+.hud-title:empty { display: none; }
+.hud-top:has(.hud-title:empty) { grid-template-columns: 1fr auto; }
+
+/* One strong focus outline on the guess input: drop the global ring and the inner border highlight, draw a single ring */
+.dock input { border: 2px solid var(--edge); outline: none; box-shadow: none; }
+.dock input:focus, .dock input:focus-visible { outline: 4px solid var(--cyan); outline-offset: 0; border-color: var(--cyan); box-shadow: none; }
+.dock .search:focus-within { outline: none; box-shadow: none; }

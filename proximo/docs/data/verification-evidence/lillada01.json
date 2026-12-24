@@ -1,0 +1,46 @@
+{
+ "name": "Damian Lillard",
+ "pos": "Point Guard        ▪",
+ "college": "Weber State",
+ "birthplace": "in Oakland, California",
+ "relatives": "Cousin Keljin Blevins",
+ "bling": [
+  "9x All Star",
+  "7x All-NBA",
+  "2012-13 All-Rookie",
+  "2012-13 ROY",
+  "NBA 75th Anniv. Team",
+  "2023-24 AS MVP"
+ ],
+ "seasons": [
+  "2012-13 POR NBA ROY-1",
+  "2013-14 POR NBA AS,NBA3",
+  "2014-15 POR NBA AS",
+  "2015-16 POR NBA MVP-8,NBA2",
+  "2016-17 POR NBA ",
+  "2017-18 POR NBA MVP-4,AS,NBA1",
+  "2018-19 POR NBA MVP-6,AS,NBA2",
+  "2019-20 POR NBA MVP-8,AS,NBA2",
+  "2020-21 POR NBA MVP-7,AS,NBA2",
+  "2021-22 POR NBA ",
+  "2022-23 POR NBA CPOY-10,AS,NBA3",
+  "2023-24 MIL NBA CPOY-11,AS",
+  "2024-25 MIL NBA AS",
+  "2025-26 Did not play - injured (Achilles) ? "
+ ],
+ "flags": [
+  "us"
+ ],
+ "team_header": {
+  "abbr": "POR",
+  "season_end": "2027",
+  "name": "Portland Trail Blazers"
+ },
+ "all_star_by_lg": {
+  "NBA": 9
+ },
+ "id": "lillada01",
+ "http": "200",
+ "url": "https://www.basketball-reference.com/players/l/lillada01.html",
+ "accessed": "2026-10-17"
+}

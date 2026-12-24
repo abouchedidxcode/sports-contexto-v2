@@ -1,0 +1,53 @@
+{
+ "name": "Vince Carter",
+ "pos": "Shooting Guard, Small Forward, and Power Forward        ▪",
+ "college": "UNC",
+ "birthplace": "in Daytona Beach, Florida",
+ "relatives": "Cousin Tracy McGrady",
+ "bling": [
+  "Hall of Fame",
+  "8x All Star",
+  "2x All-NBA",
+  "1998-99 All-Rookie",
+  "1998-99 ROY",
+  "2019-20 Sportsmanship"
+ ],
+ "seasons": [
+  "1998-99 TOR NBA MVP-16,ROY-1",
+  "1999-00 TOR NBA MVP-10,AS,NBA3",
+  "2000-01 TOR NBA MVP-11,AS,NBA2",
+  "2001-02 TOR NBA AS",
+  "2002-03 TOR NBA AS",
+  "2003-04 TOR NBA AS",
+  "2004-05 2TM NBA MVP-13,AS",
+  "2004-05 TOR NBA ",
+  "2004-05 NJN NBA ",
+  "2005-06 NJN NBA AS",
+  "2006-07 NJN NBA AS",
+  "2007-08 NJN NBA ",
+  "2008-09 NJN NBA ",
+  "2009-10 ORL NBA ",
+  "2010-11 2TM NBA ",
+  "2010-11 ORL NBA ",
+  "2010-11 PHO NBA ",
+  "2011-12 DAL NBA ",
+  "2012-13 DAL NBA 6MOY-14",
+  "2013-14 DAL NBA 6MOY-6",
+  "2014-15 MEM NBA ",
+  "2015-16 MEM NBA ",
+  "2016-17 MEM NBA 6MOY-11",
+  "2017-18 SAC NBA ",
+  "2018-19 ATL NBA ",
+  "2019-20 ATL NBA "
+ ],
+ "flags": [
+  "us"
+ ],
+ "all_star_by_lg": {
+  "NBA": 7
+ },
+ "id": "cartevi01",
+ "http": "200",
+ "url": "https://www.basketball-reference.com/players/c/cartevi01.html",
+ "accessed": "2026-10-17"
+}

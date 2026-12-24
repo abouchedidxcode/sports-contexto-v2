@@ -1,0 +1,62 @@
+{
+ "name": "LeBron James",
+ "pos": "Small Forward, Power Forward, Point Guard, Center, and Shooting Guard        ▪",
+ "college": null,
+ "birthplace": "in Akron, Ohio",
+ "relatives": "Son Bronny James",
+ "bling": [
+  "22x All Star",
+  "2007-08 Scoring Champ",
+  "2019-20 AST Champ",
+  "4x NBA Champ",
+  "21x All-NBA",
+  "2003-04 All-Rookie",
+  "2003-04 ROY",
+  "3x AS MVP",
+  "6x All-Defensive",
+  "4x MVP",
+  "4x Finals MVP",
+  "NBA 75th Anniv. Team",
+  "2023-24 IST MVP"
+ ],
+ "seasons": [
+  "2003-04 CLE NBA MVP-9,ROY-1",
+  "2004-05 CLE NBA MVP-6,AS,NBA2",
+  "2005-06 CLE NBA MVP-2,AS,NBA1",
+  "2006-07 CLE NBA MVP-5,AS,NBA2",
+  "2007-08 CLE NBA MVP-4,AS,NBA1",
+  "2008-09 CLE NBA MVP-1,DPOY-2,AS,NBA1,DEF1",
+  "2009-10 CLE NBA MVP-1,DPOY-4,AS,NBA1,DEF1",
+  "2010-11 MIA NBA MVP-3,DPOY-9,AS,NBA1,DEF1",
+  "2011-12 MIA NBA MVP-1,DPOY-4,AS,NBA1,DEF1",
+  "2012-13 MIA NBA MVP-1,DPOY-2,AS,NBA1,DEF1",
+  "2013-14 MIA NBA MVP-2,DPOY-6,AS,NBA1,DEF2",
+  "2014-15 CLE NBA MVP-3,DPOY-13,AS,NBA1",
+  "2015-16 CLE NBA MVP-3,DPOY-11,AS,NBA1",
+  "2016-17 CLE NBA MVP-4,DPOY-5,AS,NBA1",
+  "2017-18 CLE NBA MVP-2,AS,NBA1",
+  "2018-19 LAL NBA MVP-11,AS,NBA3",
+  "2019-20 LAL NBA MVP-2,AS,NBA1",
+  "2020-21 LAL NBA MVP-13,AS,NBA2",
+  "2021-22 LAL NBA MVP-10,AS,NBA3",
+  "2022-23 LAL NBA AS,NBA3",
+  "2023-24 LAL NBA CPOY-10,AS,NBA3",
+  "2024-25 LAL NBA MVP-6,CPOY-7,AS,NBA2",
+  "2025-26 LAL NBA AS"
+ ],
+ "flags": [
+  "us"
+ ],
+ "team_header": {
+  "abbr": "PHI",
+  "season_end": "2027",
+  "name": "Philadelphia 76ers"
+ },
+ "all_star_by_lg": {
+  "NBA": 22
+ },
+ "id": "jamesle01",
+ "http": "200",
+ "url": "https://www.basketball-reference.com/players/j/jamesle01.html",
+ "accessed": "2026-10-17"
+}

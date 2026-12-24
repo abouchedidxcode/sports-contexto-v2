@@ -1,0 +1,220 @@
+# name|debut|last|country|college|pos|C|MVP|FMVP|DPOY|AS|HOF|tier|tags|stints
+# Phase 2 expansion layer (editorial, from general basketball knowledge, no network source; same provenance caveats as README.md).
+# Not in any other players-*.tsv. AS = All-Star selections through 2024-25. Blank `last` = ledger knows it.
+#
+# --- Pre-1990 debuts (1950s-1989) ---
+Gus Williams|1975||USA|USC|PG|1|0|0|0|2|0|2||
+Fred Brown|1971||USA|Iowa|SG|1|0|0|0|1|0|3|shooter,cultfav|
+Kermit Washington|1973||USA|American|PF|0|0|0|0|1|0|3|cultfav|
+Phil Chenier|1971||USA|California|SG|1|0|0|0|3|0|2||
+Alvan Adams|1975||USA|Oklahoma|C|0|0|0|0|3|0|2||
+Rickey Green|1977||USA|Michigan|PG|0|0|0|0|2|0|2||
+Cedric Maxwell|1977||USA|UNC Charlotte|SF|2|0|1|0|0|0|3|rolep|
+Otis Birdsong|1977||USA|Houston|SG|0|0|0|0|4|0|2||
+Reggie Theus|1978||USA|UNLV|SG|0|0|0|0|2|0|2||
+Micheal Ray Richardson/Michael Ray Richardson|1978||USA|Montana|PG|0|0|0|0|4|0|2|cultfav|
+Norm Nixon|1977||USA|Duquesne|PG|2|0|0|0|2|0|2||
+Gerald Henderson|1979||USA|Virginia Commonwealth|PG|2|0|0|0|0|0|3|clutch,rolep|
+Vinnie Johnson|1979||USA|Baylor|SG|2|0|0|0|0|0|3|rolep,cultfav|
+Jim Paxson|1979||USA|Dayton|SG|0|0|0|0|2|0|2||
+Joe Bryant|1975||USA|La Salle|PF|0|0|0|0|0|0|3||
+Darrell Griffith|1980||USA|Louisville|SG|0|0|0|0|1|0|2|dunker|
+Kiki Vandeweghe|1980||USA|UCLA|SF|0|0|0|0|2|0|2|shooter|
+Rick Mahorn|1980||USA|Hampton|PF|1|0|0|0|0|0|3|defender,rolep|
+Joe Barry Carroll|1980||USA|Purdue|C|0|0|0|0|1|0|3||
+Andrew Toney|1980||USA|Louisiana-Lafayette|SG|1|0|0|0|2|0|2|shooter,clutch|
+Kelly Tripucka|1981||USA|Notre Dame|SF|0|0|0|0|2|0|2|shooter|
+Dan Schayes/Danny Schayes|1981||USA|Syracuse|C|0|0|0|0|0|0|3|rolep|
+Sleepy Floyd/Eric Floyd|1982||USA|Georgetown|PG|0|0|0|0|1|0|3|clutch|
+Craig Hodges|1982||USA|Long Beach State|SG|2|0|0|0|0|0|3|shooter,rolep|
+Kevin Willis|1984||USA|Michigan State|PF|0|0|0|0|1|0|2||
+Sam Bowie|1984||USA|Kentucky|C|0|0|0|0|0|0|3||
+Jerome Kersey|1984||USA|Longwood|SF|1|0|0|0|0|0|3|dunker,rolep|
+Lafayette Lever/Fat Lever|1982||USA|Arizona State|PG|0|0|0|0|2|0|2||
+Michael Adams|1985||USA|Boston College|PG|0|0|0|0|1|0|3|shooter|
+Gerald Wilkins|1985||USA|Chattanooga|SG|0|0|0|0|0|0|3||
+Bill Wennington|1985||Canada|St. John's|C|3|0|0|0|0|0|3|rolep,international|
+Xavier McDaniel|1985||USA|Wichita State|SF|0|0|0|0|1|0|3||
+Nate McMillan|1986||USA|NC State|PG|0|0|0|0|0|0|3|defender|
+Kevin Duckworth|1986||USA|Eastern Illinois|C|0|0|0|0|2|0|2||
+John Salley|1986||USA|Georgia Tech|PF|4|0|0|0|0|0|3|rolep,cultfav|
+Danny Manning|1988||USA|Kansas|PF|0|0|0|0|2|0|2||
+Harvey Grant|1988||USA|Clemson|SF|0|0|0|0|0|0|3|rolep|
+Rex Chapman|1988||USA|Kentucky|SG|0|0|0|0|0|0|3|shooter,dunker|
+Hersey Hawkins|1988||USA|Bradley|SG|0|0|0|0|1|0|3|shooter|
+Vernon Maxwell|1988||USA|Florida|SG|2|0|0|0|0|0|3|cultfav|
+Brian Shaw|1988||USA|UC Santa Barbara|SG|3|0|0|0|0|0|3|rolep|
+B.J. Armstrong|1989||USA|Iowa|PG|3|0|0|0|1|0|3|shooter|
+Stacey King|1989||USA|Oklahoma|PF|3|0|0|0|0|0|3|rolep|
+Nick Anderson|1989||USA|Illinois|SG|0|0|0|0|0|0|3||
+#
+# --- 1990s debuts ---
+Danny Ferry|1990||USA|Duke|PF|1|0|0|0|0|0|3|rolep|
+Dennis Scott|1990||USA|Georgia Tech|SF|0|0|0|0|0|0|3|shooter|
+Cedric Ceballos|1990||USA|Cal State Fullerton|SF|0|0|0|0|1|0|2|dunker|
+Elden Campbell|1990||USA|Clemson|C|1|0|0|0|1|0|2||
+Mario Elie|1990||USA|American International|SF|3|0|0|0|0|0|3|clutch,cultfav|
+Tyrone Hill|1990||USA|Xavier|PF|0|0|0|0|1|0|2||
+Steven Smith/Steve Smith|1991||USA|Michigan State|SG|1|0|0|0|1|0|2|shooter|
+Kenny Anderson|1991||USA|Georgia Tech|PG|0|0|0|0|1|0|2||
+Stacey Augmon|1991||USA|UNLV|SF|0|0|0|0|0|0|3|defender,dunker|
+Jamal Mashburn|1993||USA|Kentucky|SF|0|0|0|0|1|0|2||
+Bobby Hurley|1993||USA|Duke|PG|0|0|0|0|0|0|3||
+Doug Christie|1992||USA|Pepperdine|SG|0|0|0|0|0|0|3|defender|
+Bryon Russell|1993||USA|Long Beach State|SF|0|0|0|0|0|0|3|defender,cultfav|
+Dino Radja|1993||Croatia||PF|0|0|0|0|0|0|3|international|
+Glenn Robinson|1994||USA|Purdue|SF|1|0|0|0|2|0|2||
+Charlie Ward|1994||USA|Florida State|PG|0|0|0|0|0|0|3|cultfav|
+Kurt Thomas|1995||USA|TCU|PF|0|0|0|0|1|0|2||
+Corliss Williamson|1995||USA|Arkansas|SF|1|0|0|0|0|0|3|6moy|
+Malik Rose|1996||USA|Drexel|PF|2|0|0|0|0|0|3|rolep|
+Bobby Jackson|1997||USA|Minnesota|PG|0|0|0|0|0|0|3|6moy|
+Larry Hughes|1998||USA|Saint Louis|SG|0|0|0|0|1|0|2||
+Cuttino Mobley|1998||USA|Rhode Island|SG|0|0|0|0|1|0|2|shooter|
+Brad Miller|1998||USA|Purdue|C|0|0|0|0|2|0|2||
+Earl Boykins|1998||USA|Eastern Michigan|PG|0|0|0|0|0|0|3|cultfav|
+Wally Szczerbiak|1999||USA|Miami (OH)|SF|0|0|0|0|1|0|2|shooter|
+#
+# --- 2000s debuts ---
+Kenyon Martin|2000||USA|Cincinnati|PF|0|0|0|0|1|0|2|defender|
+James Posey|1999||USA|Xavier|SF|2|0|0|0|0|0|3|defender,clutch|
+Mark Madsen|2000||USA|Stanford|PF|2|0|0|0|0|0|3|cultfav|
+Raja Bell|2000||USA|Florida International|SG|0|0|0|0|0|0|3|defender|
+Richard Jefferson|2001||USA|Arizona|SF|1|0|0|0|0|0|3||
+Chris Andersen|2001||USA||PF|1|0|0|0|0|0|3|defender,cultfav|
+Mehmet Okur|2002||Turkey||C|1|0|0|0|1|0|2|international,shooter|
+Brian Scalabrine|2001||USA|USC|PF|1|0|0|0|0|0|3|cultfav|
+Drew Gooden|2002||USA|Kansas|PF|0|0|0|0|0|0|3|cultfav|
+Luke Walton|2003||USA|Arizona|SF|2|0|0|0|0|0|3|rolep|
+Kirk Hinrich|2003||USA|Kansas|PG|0|0|0|0|1|0|2|defender|
+Josh Howard|2003||USA|Wake Forest|SF|0|0|0|0|1|0|2||
+Mo Williams|2003||USA|Alabama|PG|1|0|0|0|1|0|2||
+Devin Harris|2004||USA|Wisconsin|PG|0|0|0|0|1|0|2||
+Jameer Nelson|2004||USA|Saint Joseph's|PG|0|0|0|0|1|0|2||
+Ben Gordon|2004||USA|UConn|SG|0|0|0|0|0|0|3|6moy,shooter|
+Anderson Varejao|2004||Brazil||C|0|0|0|0|0|0|3|international,rolep|
+Trevor Ariza|2004||USA|UCLA|SF|1|0|0|0|0|0|3|defender|
+Sasha Vujacic|2004||Slovenia||SG|2|0|0|0|0|0|3|international,shooter|
+Andrew Bynum|2005||USA||C|2|0|0|0|1|0|2||
+Danny Granger|2005||USA|New Mexico|SF|0|0|0|0|1|0|2|shooter|
+Channing Frye|2005||USA|Arizona|C|1|0|0|0|0|0|3|shooter|
+Jose Calderon|2005||Spain||PG|0|0|0|0|0|0|3|international|
+Nate Robinson|2005||USA|Washington|PG|0|0|0|0|0|0|3|dunker,cultfav|
+Ronny Turiaf|2005||France|Gonzaga|PF|2|0|0|0|0|0|3|international,cultfav|
+Matt Bonner|2004||USA|Florida|PF|2|0|0|0|0|0|3|shooter,cultfav|
+JJ Redick/J.J. Redick|2006||USA|Duke|SG|0|0|0|0|0|0|2|shooter|
+Jeff Green|2007||USA|Georgetown|PF|1|0|0|0|0|0|3||
+Luis Scola|2007||Argentina||PF|0|0|0|0|0|0|3|international|
+Marco Belinelli|2007||Italy||SG|1|0|0|0|0|0|3|international,shooter|
+Roy Hibbert|2008||USA|Georgetown|C|0|0|0|0|2|0|2|defender|
+Robin Lopez|2008||USA|Stanford|C|0|0|0|0|0|0|3|cultfav|
+Mario Chalmers|2008||USA|Kansas|PG|2|0|0|0|0|0|3|clutch|
+Marreese Speights|2008||USA|Florida|C|1|0|0|0|0|0|3|cultfav|
+Danilo Gallinari|2008||Italy||SF|0|0|0|0|0|0|3|international,shooter|
+Nicolas Batum|2008||France||SF|0|0|0|0|0|0|3|international,defender|
+Wesley Matthews|2009||USA|Marquette|SG|1|0|0|0|0|0|3|defender,shooter|
+Jeff Teague|2009||USA|Wake Forest|PG|0|0|0|0|1|0|2||
+Tyreke Evans|2009||USA|Memphis|SG|0|0|0|0|0|0|3||
+#
+# --- 2010s debuts ---
+Avery Bradley|2010||USA|Texas|SG|1|0|0|0|0|0|3|defender|
+Lance Stephenson|2010||USA|Cincinnati|SG|0|0|0|0|0|0|3|cultfav|
+Hassan Whiteside|2010||USA|Marshall|C|0|0|0|0|0|0|3|defender|
+Timofey Mozgov|2010||Russia||C|1|0|0|0|0|0|3|international|
+Iman Shumpert|2011||USA|Georgia Tech|SG|1|0|0|0|0|0|3|defender|
+Tobias Harris|2011||USA|Tennessee|PF|0|0|0|0|0|0|3||
+Harrison Barnes|2012||USA|North Carolina|SF|1|0|0|0|0|0|3||
+Jae Crowder|2012||USA|Marquette|SF|0|0|0|0|0|0|3|defender|
+Ricky Rubio|2011||Spain||PG|0|0|0|0|0|0|3|international|
+Kentavious Caldwell-Pope|2013||USA|Georgia|SG|2|0|0|0|0|0|3|defender|
+CJ McCollum/C.J. McCollum|2013||USA|Lehigh|SG|0|0|0|0|0|0|2|shooter|
+Kelly Olynyk|2013||Canada|Gonzaga|C|0|0|0|0|0|0|3|international|
+Otto Porter Jr.|2013||USA|Georgetown|SF|1|0|0|0|0|0|3||
+Aron Baynes|2012||Australia|Washington State|C|1|0|0|0|0|0|3|international|
+Jusuf Nurkic|2014||Bosnia and Herzegovina||C|0|0|0|0|0|0|3|international|
+Jabari Parker|2014||USA|Duke|PF|0|0|0|0|0|0|3||
+Clint Capela|2014||Switzerland||C|0|0|0|0|0|0|3|international,defender|
+Bojan Bogdanovic|2014||Croatia||SF|0|0|0|0|0|0|3|international,shooter|
+Jerami Grant|2014||USA|Syracuse|SF|0|0|0|0|0|0|3|defender|
+Terry Rozier|2015||USA|Louisville|SG|0|0|0|0|0|0|3||
+Kelly Oubre Jr.|2015||USA|Kansas|SF|0|0|0|0|0|0|3||
+Bobby Portis|2015||USA|Arkansas|PF|1|0|0|0|0|0|3||
+Pat Connaughton|2015||USA|Notre Dame|SG|1|0|0|0|0|0|3||
+Buddy Hield|2016||Bahamas|Oklahoma|SG|0|0|0|0|0|0|3|shooter,international|
+Ivica Zubac|2016||Croatia||C|0|0|0|0|0|0|3|international|
+Jakob Poeltl|2016||Austria|Utah|C|0|0|0|0|0|0|3|international|
+Dillon Brooks|2017||Canada|Oregon|SF|0|0|0|0|0|0|3|defender,cultfav|
+Markelle Fultz|2017||USA|Washington|PG|0|0|0|0|0|0|3||
+Jonathan Isaac|2017||USA|Florida State|PF|0|0|0|0|0|0|3|defender|
+Luke Kornet|2017||USA|Vanderbilt|C|1|0|0|0|0|0|3|rolep|
+Mitchell Robinson|2018||USA|Western Kentucky|C|0|0|0|0|0|0|3|defender|
+Bruce Brown|2018||USA|Miami (FL)|SG|1|0|0|0|0|0|3|rolep|
+Duncan Robinson|2018||USA|Michigan|SF|0|0|0|0|0|0|3|shooter|
+Moritz Wagner|2018||Germany|Michigan|C|0|0|0|0|0|0|3|international|
+Jordan Poole|2019||USA|Michigan|SG|1|0|0|0|0|0|3||
+Nic Claxton|2019||USA|Georgia|C|0|0|0|0|0|0|3|defender|
+Luguentz Dort|2019||Canada|Arizona State|SG|0|0|0|0|0|0|3|defender|
+#
+# --- 2020s debuts ---
+Deni Avdija|2020||Israel||SF|0|0|0|0|0|0|3|international|
+Immanuel Quickley|2020||USA|Kentucky|PG|0|0|0|0|0|0|3||
+Jalen Suggs|2021||USA|Gonzaga|PG|0|0|0|0|0|0|3|defender|
+Trey Murphy III|2021||USA|Virginia|SF|0|0|0|0|0|0|3|shooter|
+Herbert Jones/Herb Jones|2021||USA|Alabama|SF|0|0|0|0|0|0|3|defender|
+Sam Hauser|2021||USA|Virginia|SF|1|0|0|0|0|0|3|shooter|
+Christian Braun|2022||USA|Kansas|SG|1|0|0|0|0|0|3||
+Jabari Smith Jr.|2022||USA|Auburn|PF|0|0|0|0|0|0|3||
+Walker Kessler|2022||USA|Auburn|C|0|0|0|0|0|0|3|defender|
+Brandon Miller|2023||USA|Alabama|SF|0|0|0|0|0|0|3||
+Scoot Henderson|2023||USA||PG|0|0|0|0|0|0|3||
+Ausar Thompson|2023||USA||SF|0|0|0|0|0|0|3|defender|
+Bilal Coulibaly|2023||France||SF|0|0|0|0|0|0|3|international,defender|
+Dereck Lively II|2023||USA|Duke|C|0|0|0|0|0|0|3|defender|
+Zaccharie Risacher|2024||France||SF|0|0|0|0|0|0|3|international|
+#
+# --- Additions (round 2) ---
+Henry Bibby|1972||USA|UCLA|PG|1|0|0|0|0|0|3||
+John Lucas|1976||USA|Maryland|PG|0|0|0|0|0|0|3||
+Dan Roundfield|1976||USA|Central Michigan|PF|0|0|0|0|3|0|2|defender|
+Orlando Woolridge|1981||USA|Notre Dame|SF|0|0|0|0|1|0|3|dunker|
+Chris Dudley|1987||USA|Yale|C|0|0|0|0|0|0|3|cultfav,defender|
+Jason Richardson|2001||USA|Michigan State|SG|0|0|0|0|0|0|2|dunker,shooter|
+Mike Dunleavy|2002||USA|Duke|SF|0|0|0|0|0|0|3|shooter|
+Michael Beasley|2008||USA|Kansas State|PF|0|0|0|0|0|0|3|cultfav|
+Nick Young|2007||USA|USC|SG|1|0|0|0|0|0|3|shooter,cultfav|
+Corey Brewer|2007||USA|Florida|SF|1|0|0|0|0|0|3|defender|
+Jared Dudley|2007||USA|Boston College|SF|1|0|0|0|0|0|3|rolep,shooter|
+Markieff Morris|2011||USA|Kansas|PF|1|0|0|0|0|0|3||
+Austin Rivers|2012||USA|Duke|SG|0|0|0|0|0|0|3||
+Boban Marjanovic|2015||Serbia||C|0|0|0|0|0|0|3|international,cultfav|
+Dario Saric|2016||Croatia||PF|0|0|0|0|0|0|3|international|
+Collin Sexton|2018||USA|Alabama|PG|0|0|0|0|0|0|3||
+Robert Williams III|2018||USA|Texas A&M|C|0|0|0|0|0|0|3|defender|
+Grayson Allen|2018||USA|Duke|SG|1|0|0|0|0|0|3|shooter|
+RJ Barrett|2019||Canada|Duke|SG|0|0|0|0|0|0|3||
+Matisse Thybulle|2019||USA|Washington|SG|0|0|0|0|0|0|3|defender|
+Donovan Clingan|2024||USA|UConn|C|0|0|0|0|0|0|3|defender|
+Cooper Flagg|2025||USA|Duke|SF|0|0|0|0|0|0|2||
+Dylan Harper|2025||USA|Rutgers|PG|0|0|0|0|0|0|3||
+Kon Knueppel|2025||USA|Duke|SG|0|0|0|0|0|0|3|shooter|
+VJ Edgecombe/V.J. Edgecombe|2025||Bahamas|Baylor|SG|0|0|0|0|0|0|3|international,dunker|
+Darryl Dawkins|1975||USA||C|0|0|0|0|0|0|2|dunker,cultfav|
+Sidney Wicks|1971||USA|UCLA|PF|0|0|0|0|4|0|2||
+Marcin Gortat|2007||Poland||C|0|0|0|0|0|0|3|international|
+Rasho Nesterovic|1998||Slovenia||C|1|0|0|0|0|0|3|international|
+Nene/Nenê|2002||Brazil||C|0|0|0|0|0|0|3|international|
+Bismack Biyombo|2011||Congo||C|0|0|0|0|0|0|3|international,defender|
+Joe Ingles|2014||Australia||SF|0|0|0|0|0|0|3|international,shooter|
+Tyus Jones|2015||USA|Duke|PG|0|0|0|0|0|0|3||
+George Hill|2008||USA|IUPUI|PG|1|0|0|0|0|0|3||
+Damon Stoudamire|1995||USA|Arizona|PG|0|0|0|0|0|0|3||
+Scott Skiles|1986||USA|Michigan State|PG|0|0|0|0|0|0|3||
+Tyronn Lue|1998||USA|Nebraska|PG|2|0|0|0|0|0|3|rolep|
+Fred Hoiberg|1995||USA|Iowa State|SG|0|0|0|0|0|0|3|shooter|
+Rodney Rogers|1993||USA|Wake Forest|PF|0|0|0|0|0|0|3|6moy|
+Eduardo Najera|2000||Mexico|Oklahoma|PF|0|0|0|0|0|0|3|international,cultfav|
+#
+# NOT IN PACK (pre-1970 careers; the pack ledger starts at 1970 and no editorial row covers them):
+#   Jack Twyman (1955-1965, Cincinnati, 6 AS, HOF) - dropped from the file.
+# Considered and left out for uncertain facts or pack mismatch: P.J. Tucker (real debut 2006, pack 2012),
+#   Victor Oladipo, Alvin Robertson, Randy Smith, Jim Jackson, Norman Powell, Emeka Okafor (All-Star counts unsure).

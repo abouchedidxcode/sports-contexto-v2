@@ -1,0 +1,48 @@
+{
+ "name": "Kyrie Irving",
+ "pos": "Point Guard and Shooting Guard        ▪",
+ "college": "Duke",
+ "birthplace": "in Melbourne, Australia",
+ "relatives": "Cousin Isaiah Briscoe",
+ "bling": [
+  "9x All Star",
+  "2016 NBA Champ",
+  "3x All-NBA",
+  "2011-12 All-Rookie",
+  "2011-12 ROY",
+  "2013-14 AS MVP"
+ ],
+ "seasons": [
+  "2011-12 CLE NBA ROY-1",
+  "2012-13 CLE NBA AS",
+  "2013-14 CLE NBA AS",
+  "2014-15 CLE NBA AS,NBA3",
+  "2015-16 CLE NBA ",
+  "2016-17 CLE NBA AS",
+  "2017-18 BOS NBA AS",
+  "2018-19 BOS NBA AS,NBA2",
+  "2019-20 BRK NBA ",
+  "2020-21 BRK NBA AS,NBA3",
+  "2021-22 BRK NBA ",
+  "2022-23 2TM NBA CPOY-12,AS",
+  "2022-23 BRK NBA ",
+  "2022-23 DAL NBA ",
+  "2023-24 DAL NBA CPOY-7",
+  "2024-25 DAL NBA CPOY-10,AS"
+ ],
+ "flags": [
+  "au"
+ ],
+ "team_header": {
+  "abbr": "DAL",
+  "season_end": "2027",
+  "name": "Dallas Mavericks"
+ },
+ "all_star_by_lg": {
+  "NBA": 8
+ },
+ "id": "irvinky01",
+ "http": "200",
+ "url": "https://www.basketball-reference.com/players/i/irvinky01.html",
+ "accessed": "2026-10-17"
+}

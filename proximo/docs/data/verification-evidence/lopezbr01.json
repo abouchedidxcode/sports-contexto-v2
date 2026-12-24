@@ -1,0 +1,48 @@
+{
+ "name": "Brook Lopez",
+ "pos": "Center        ▪",
+ "college": "Stanford",
+ "birthplace": "in North Hollywood, California",
+ "relatives": "Brother Robin Lopez",
+ "bling": [
+  "1x All Star",
+  "2021 NBA Champ",
+  "2008-09 All-Rookie",
+  "2x All-Defensive"
+ ],
+ "seasons": [
+  "2008-09 NJN NBA ROY-3",
+  "2009-10 NJN NBA ",
+  "2010-11 NJN NBA ",
+  "2011-12 NJN NBA ",
+  "2012-13 BRK NBA AS",
+  "2013-14 BRK NBA ",
+  "2014-15 BRK NBA ",
+  "2015-16 BRK NBA ",
+  "2016-17 BRK NBA ",
+  "2017-18 LAL NBA ",
+  "2018-19 MIL NBA ",
+  "2019-20 MIL NBA DPOY-10,DEF2",
+  "2020-21 MIL NBA ",
+  "2021-22 MIL NBA ",
+  "2022-23 MIL NBA DPOY-2,DEF1",
+  "2023-24 MIL NBA ",
+  "2024-25 MIL NBA ",
+  "2025-26 LAC NBA "
+ ],
+ "flags": [
+  "us"
+ ],
+ "team_header": {
+  "abbr": "LAC",
+  "season_end": "2027",
+  "name": "Los Angeles Clippers"
+ },
+ "all_star_by_lg": {
+  "NBA": 1
+ },
+ "id": "lopezbr01",
+ "http": "200",
+ "url": "https://www.basketball-reference.com/players/l/lopezbr01.html",
+ "accessed": "2026-10-17"
+}

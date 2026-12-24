@@ -1,0 +1,43 @@
+{
+ "name": "Bradley Beal",
+ "pos": "Shooting Guard        ▪",
+ "college": "Florida",
+ "birthplace": "in St. Louis, Missouri",
+ "relatives": null,
+ "bling": [
+  "3x All Star",
+  "2020-21 All-NBA",
+  "2012-13 All-Rookie"
+ ],
+ "seasons": [
+  "2012-13 WAS NBA ROY-3",
+  "2013-14 WAS NBA ",
+  "2014-15 WAS NBA ",
+  "2015-16 WAS NBA ",
+  "2016-17 WAS NBA ",
+  "2017-18 WAS NBA AS",
+  "2018-19 WAS NBA AS",
+  "2019-20 WAS NBA ",
+  "2020-21 WAS NBA AS,NBA3",
+  "2021-22 WAS NBA ",
+  "2022-23 WAS NBA ",
+  "2023-24 PHO NBA ",
+  "2024-25 PHO NBA ",
+  "2025-26 LAC NBA "
+ ],
+ "flags": [
+  "us"
+ ],
+ "team_header": {
+  "abbr": "LAC",
+  "season_end": "2027",
+  "name": "Los Angeles Clippers"
+ },
+ "all_star_by_lg": {
+  "NBA": 3
+ },
+ "id": "bealbr01",
+ "http": "200",
+ "url": "https://www.basketball-reference.com/players/b/bealbr01.html",
+ "accessed": "2026-10-17"
+}

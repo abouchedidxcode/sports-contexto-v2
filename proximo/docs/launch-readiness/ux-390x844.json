@@ -1,0 +1,67 @@
+[
+ {
+  "screen": "title",
+  "kind": "tap-target<44",
+  "detail": "How to play 69x24"
+ },
+ {
+  "screen": "title",
+  "kind": "tap-target<44",
+  "detail": "Legal 34x24"
+ },
+ {
+  "screen": "menu",
+  "kind": "tap-target<44",
+  "detail": "How to play 69x24"
+ },
+ {
+  "screen": "menu",
+  "kind": "tap-target<44",
+  "detail": "Legal 34x24"
+ },
+ {
+  "screen": "round1-clear",
+  "kind": "tap-target<44",
+  "detail": "Player 1: Karl-Anthony Towns, +150 point 42x40"
+ },
+ {
+  "screen": "round2-connection",
+  "kind": "tap-target<44",
+  "detail": "Player 1: Karl-Anthony Towns, +150 point 42x40"
+ },
+ {
+  "screen": "final",
+  "kind": "text<12px",
+  "detail": "Towns 10.2px"
+ },
+ {
+  "screen": "final",
+  "kind": "text<12px",
+  "detail": "Murray 10.2px"
+ },
+ {
+  "screen": "final",
+  "kind": "text<12px",
+  "detail": "Millsap 10.2px"
+ },
+ {
+  "screen": "final",
+  "kind": "text<12px",
+  "detail": "Schröder 10.2px"
+ },
+ {
+  "screen": "final",
+  "kind": "text<12px",
+  "detail": "Korver 10.2px"
+ },
+ {
+  "screen": "final",
+  "kind": "text<12px",
+  "detail": "Hill 10.2px"
+ },
+ {
+  "screen": "final",
+  "kind": "text<12px",
+  "detail": "Antetoko. 10.2px"
+ }
+]

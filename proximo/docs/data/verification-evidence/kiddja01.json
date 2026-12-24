@@ -1,0 +1,54 @@
+{
+ "name": "Jason Kidd",
+ "pos": "Point Guard and Shooting Guard        ▪",
+ "college": "California",
+ "birthplace": "in San Francisco, California",
+ "relatives": null,
+ "bling": [
+  "Hall of Fame",
+  "10x All Star",
+  "5x AST Champ",
+  "2011 NBA Champ",
+  "6x All-NBA",
+  "1994-95 All-Rookie",
+  "1994-95 ROY",
+  "9x All-Defensive",
+  "2x Sportsmanship",
+  "NBA 75th Anniv. Team"
+ ],
+ "seasons": [
+  "1994-95 DAL NBA MVP-13,ROY-1",
+  "1995-96 DAL NBA AS",
+  "1996-97 2TM NBA ",
+  "1996-97 DAL NBA ",
+  "1996-97 PHO NBA ",
+  "1997-98 PHO NBA MVP-13,AS",
+  "1998-99 PHO NBA MVP-5,NBA1,DEF1",
+  "1999-00 PHO NBA MVP-11,DPOY-8,AS,NBA1,DEF2",
+  "2000-01 PHO NBA MVP-8,DPOY-11,AS,NBA1,DEF1",
+  "2001-02 NJN NBA MVP-2,AS,NBA1,DEF1",
+  "2002-03 NJN NBA MVP-9,AS,NBA2,DEF2",
+  "2003-04 NJN NBA MVP-8,AS,NBA1,DEF2",
+  "2004-05 NJN NBA DEF2",
+  "2005-06 NJN NBA DEF1",
+  "2006-07 NJN NBA AS,DEF2",
+  "2007-08 2TM NBA AS",
+  "2007-08 NJN NBA ",
+  "2007-08 DAL NBA ",
+  "2008-09 DAL NBA ",
+  "2009-10 DAL NBA AS",
+  "2010-11 DAL NBA ",
+  "2011-12 DAL NBA ",
+  "2012-13 NYK NBA "
+ ],
+ "flags": [
+  "us"
+ ],
+ "all_star_by_lg": {
+  "NBA": 9
+ },
+ "id": "kiddja01",
+ "http": "200",
+ "url": "https://www.basketball-reference.com/players/k/kiddja01.html",
+ "accessed": "2026-10-17"
+}

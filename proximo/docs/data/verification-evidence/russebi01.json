@@ -1,0 +1,45 @@
+{
+ "name": "Bill Russell",
+ "pos": "Center        ▪",
+ "college": "San Francisco",
+ "birthplace": "in Monroe, Louisiana",
+ "relatives": "Cousin Bob Hopkins",
+ "bling": [
+  "Hall of Fame",
+  "12x All Star",
+  "4x TRB Champ",
+  "11x NBA Champ",
+  "11x All-NBA",
+  "5x MVP",
+  "1962-63 AS MVP",
+  "1968-69 All-Defensive",
+  "NBA 75th Anniv. Team",
+  "4x USBWA MVP",
+  "2x MBWA NBA MVP"
+ ],
+ "seasons": [
+  "1956-57 BOS NBA MVP-7",
+  "1957-58 BOS NBA MVP-1,AS,NBA2",
+  "1958-59 BOS NBA MVP-2,AS,NBA1",
+  "1959-60 BOS NBA MVP-2,AS,NBA2",
+  "1960-61 BOS NBA MVP-1,AS,NBA2",
+  "1961-62 BOS NBA MVP-1,AS,NBA2",
+  "1962-63 BOS NBA MVP-1,AS,NBA1",
+  "1963-64 BOS NBA MVP-3,AS,NBA2",
+  "1964-65 BOS NBA MVP-1,AS,NBA1",
+  "1965-66 BOS NBA MVP-4,AS,NBA2",
+  "1966-67 BOS NBA MVP-3,AS,NBA2",
+  "1967-68 BOS NBA AS,NBA2",
+  "1968-69 BOS NBA MVP-4,AS,DEF1"
+ ],
+ "flags": [
+  "us"
+ ],
+ "all_star_by_lg": {
+  "NBA": 12
+ },
+ "id": "russebi01",
+ "http": "200",
+ "url": "https://www.basketball-reference.com/players/r/russebi01.html",
+ "accessed": "2026-10-17"
+}

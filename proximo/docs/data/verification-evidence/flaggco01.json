@@ -1,0 +1,27 @@
+{
+ "name": "Cooper Flagg",
+ "pos": "Small Forward        ▪",
+ "college": "Duke",
+ "birthplace": "in Newport, Maine",
+ "relatives": null,
+ "bling": [
+  "2025-26 ROY",
+  "2025-26 All-Rookie"
+ ],
+ "seasons": [
+  "2025-26 DAL NBA ROY-1"
+ ],
+ "flags": [
+  "us"
+ ],
+ "team_header": {
+  "abbr": "DAL",
+  "season_end": "2027",
+  "name": "Dallas Mavericks"
+ },
+ "all_star_by_lg": {},
+ "id": "flaggco01",
+ "http": "200",
+ "url": "https://www.basketball-reference.com/players/f/flaggco01.html",
+ "accessed": "2026-10-17"
+}

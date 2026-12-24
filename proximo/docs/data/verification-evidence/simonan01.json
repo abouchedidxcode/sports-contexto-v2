@@ -1,0 +1,33 @@
+{
+ "name": "Anfernee Simons",
+ "pos": "Shooting Guard        ▪",
+ "college": null,
+ "birthplace": "in Longwood, Florida",
+ "relatives": null,
+ "bling": [],
+ "seasons": [
+  "2018-19 POR NBA ",
+  "2019-20 POR NBA ",
+  "2020-21 POR NBA ",
+  "2021-22 POR NBA ",
+  "2022-23 POR NBA ",
+  "2023-24 POR NBA ",
+  "2024-25 POR NBA ",
+  "2025-26 2TM NBA ",
+  "2025-26 BOS NBA ",
+  "2025-26 CHI NBA "
+ ],
+ "flags": [
+  "us"
+ ],
+ "team_header": {
+  "abbr": "PHI",
+  "season_end": "2027",
+  "name": "Philadelphia 76ers"
+ },
+ "all_star_by_lg": {},
+ "id": "simonan01",
+ "http": "200",
+ "url": "https://www.basketball-reference.com/players/s/simonan01.html",
+ "accessed": "2026-10-17"
+}

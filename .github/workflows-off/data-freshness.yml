@@ -1,0 +1,216 @@
+name: Data freshness
+
+# Keeps the display-only current teams (Player.ct) fresh from Basketball-Reference player pages (owner-approved source, nothing else).
+# Runs every Monday and decides from the Eastern date whether it is a run week (proximo/pipeline/freshness/cadence.ts).
+# Never changes chains or rankings: it only adds a verified-current-teams.batchN.tsv, rebuilds the pack, and requires
+# `npm run data:fingerprint` to be unchanged. It opens a DRAFT PR against main and never merges or deploys.
+# Policy: proximo/docs/DATA_FRESHNESS.md. Applying a refresh to release/proximo-launch: proximo/docs/LAUNCH_RUNBOOK.md section 7.
+
+on:
+  schedule:
+    - cron: "20 10 * * 1" # Mondays 10:20 UTC
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Run even when this is not a run week (bypass the cadence)"
+        type: boolean
+        default: false
+      max_pages:
+        description: "Maximum Basketball-Reference pages this run (hard cap 400)"
+        type: string
+        default: "150"
+
+concurrency:
+  group: data-freshness
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  freshness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: proximo
+    env:
+      GH_TOKEN: ${{ github.token }}
+      FORCE: ${{ inputs.force }}
+      MAX_PAGES: ${{ inputs.max_pages || '150' }}
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install
+        run: npm ci
+
+      - name: Cadence
+        id: cadence
+        run: |
+          today="$(TZ=America/New_York date +%F)"
+          decision="$(npm run --silent freshness:cadence -- --today="$today")"
+          run="$(node -e 'process.stdout.write(String(JSON.parse(process.argv[1]).run))' "$decision")"
+          mode="$(node -e 'process.stdout.write(JSON.parse(process.argv[1]).mode)' "$decision")"
+          reason="$(node -e 'process.stdout.write(JSON.parse(process.argv[1]).reason)' "$decision")"
+          if [ "$run" != "true" ] && [ "$FORCE" = "true" ]; then
+            run=true
+            mode=weekly
+            reason="Forced by the owner (cadence bypassed)"
+          fi
+          echo "today=$today" >> "$GITHUB_OUTPUT"
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          if [ "$run" = "true" ]; then
+            echo "Data freshness: running ($mode). $reason" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Data freshness: not a run week for $today. $reason" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Record the fingerprint before
+        if: steps.cadence.outputs.run == 'true'
+        run: npm run --silent data:fingerprint > "$RUNNER_TEMP/fingerprint-before.txt"
+
+      - name: Check Basketball-Reference
+        id: check
+        if: steps.cadence.outputs.run == 'true'
+        env:
+          TODAY: ${{ steps.cadence.outputs.today }}
+          MODE: ${{ steps.cadence.outputs.mode }}
+        run: |
+          set +e
+          case "$MAX_PAGES" in
+            ''|*[!0-9]*) echo "max_pages must be a whole number" >> "$GITHUB_STEP_SUMMARY"; exit 2 ;;
+          esac
+          flags="--max-pages=$MAX_PAGES --today=$TODAY --record-unchanged"
+          if [ "$MODE" = "full-audit" ]; then flags="$flags --full-audit"; fi
+          npm run --silent freshness:check -- $flags > "$RUNNER_TEMP/summary.md"
+          code=$?
+          cat "$RUNNER_TEMP/summary.md" >> "$GITHUB_STEP_SUMMARY"
+          rows=false
+          if [ -n "$(git ls-files --others --exclude-standard pipeline/editorial | grep 'verified-current-teams' || true)" ]; then rows=true; fi
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "rows=$rows" >> "$GITHUB_OUTPUT"
+          if [ "$code" = "2" ]; then exit 2; fi
+          exit 0
+
+      - name: Nothing moved
+        if: steps.cadence.outputs.run == 'true' && steps.check.outputs.rows != 'true' && steps.check.outputs.code == '0'
+        run: |
+          echo "No rows were written: nothing was checked this run." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Commit the batch on a new branch
+        id: branch
+        if: steps.check.outputs.rows == 'true'
+        env:
+          TODAY: ${{ steps.cadence.outputs.today }}
+        run: |
+          branch="data/freshness-$TODAY"
+          if git ls-remote --exit-code --heads origin "$branch" > /dev/null 2>&1; then branch="$branch-run$GITHUB_RUN_NUMBER"; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add pipeline/editorial
+          git commit -s -m "data(freshness): verified current teams $TODAY" -m "Basketball-Reference player pages only. Display-only current teams; chains and rankings unchanged."
+          echo "name=$branch" >> "$GITHUB_OUTPUT"
+
+      - name: Rebuild the pack and compare fingerprints
+        id: verify
+        if: steps.check.outputs.rows == 'true'
+        run: |
+          npm run data:build
+          npm run --silent data:fingerprint > "$RUNNER_TEMP/fingerprint-after.txt"
+          unexpected="$(git status --porcelain | awk '{print $2}' | grep -v -e '^proximo/data/pack/' -e '^proximo/public/data/search-index.json$' -e '^proximo/pipeline/editorial/' || true)"
+          if ! diff -q "$RUNNER_TEMP/fingerprint-before.txt" "$RUNNER_TEMP/fingerprint-after.txt" > /dev/null; then
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            echo "reason=The chain fingerprint changed (before: $(cat "$RUNNER_TEMP/fingerprint-before.txt"); after: $(cat "$RUNNER_TEMP/fingerprint-after.txt")). The change was discarded." >> "$GITHUB_OUTPUT"
+          elif [ -n "$unexpected" ]; then
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            echo "reason=The build touched files outside data/pack, public/data/search-index.json and pipeline/editorial: $unexpected. The change was discarded." >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+            git add data/pack public/data/search-index.json
+            git commit -s -m "data(freshness): rebuild pack for verified current teams" --allow-empty
+          fi
+
+      - name: Discard the change and open an issue
+        if: steps.verify.outputs.ok == 'false'
+        env:
+          REASON: ${{ steps.verify.outputs.reason }}
+        run: |
+          title="Data freshness refresh needs review"
+          git switch --detach origin/main
+          git clean -fdq pipeline/editorial data/pack
+          git checkout -q -- public/data/search-index.json
+          printf '%s\n\n%s\n\nRun: %s/%s/actions/runs/%s\n' "$REASON" "$(cat "$RUNNER_TEMP/summary.md")" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" > "$RUNNER_TEMP/issue.md"
+          number="$(gh issue list --state open --search "\"$title\" in:title" --json number,title --jq "[.[] | select(.title == \"$title\")][0].number // empty")"
+          if [ -n "$number" ]; then gh issue edit "$number" --body-file "$RUNNER_TEMP/issue.md"; else gh issue create --title "$title" --body-file "$RUNNER_TEMP/issue.md"; fi
+          echo "The refresh was discarded: $REASON" >> "$GITHUB_STEP_SUMMARY"
+          exit 1
+
+      - name: Tests
+        if: steps.verify.outputs.ok == 'true'
+        run: npm test
+
+      - name: Validate the data
+        if: steps.verify.outputs.ok == 'true'
+        run: npm run data:validate
+
+      - name: Engine evaluation
+        if: steps.verify.outputs.ok == 'true'
+        run: npm run engine:eval
+
+      - name: Push the branch and open a draft PR
+        if: steps.verify.outputs.ok == 'true'
+        env:
+          BRANCH: ${{ steps.branch.outputs.name }}
+          TODAY: ${{ steps.cadence.outputs.today }}
+        run: |
+          git push origin "HEAD:refs/heads/$BRANCH"
+          {
+            echo "Automated Basketball-Reference current-team refresh for $TODAY. Draft: review, do not merge automatically."
+            echo
+            cat "$RUNNER_TEMP/summary.md"
+            echo
+            echo "### Chain fingerprint (npm run data:fingerprint)"
+            echo
+            echo "- Before: \`$(cat "$RUNNER_TEMP/fingerprint-before.txt")\`"
+            echo "- After: \`$(cat "$RUNNER_TEMP/fingerprint-after.txt")\`"
+            echo
+            echo "Checks run on this branch: npm test, npm run data:validate, npm run engine:eval. puzzles:build was not run."
+            echo
+            echo "Apply this to release/proximo-launch only through the safe-fix steps in proximo/docs/LAUNCH_RUNBOOK.md section 7."
+          } > "$RUNNER_TEMP/pr-body.md"
+          if ! gh pr create --draft --base main --head "$BRANCH" --title "data(freshness): verified current teams $TODAY" --body-file "$RUNNER_TEMP/pr-body.md"; then
+            title="Data freshness refresh ready (open a PR by hand)"
+            {
+              echo "The branch \`$BRANCH\` is pushed but the Action could not create a pull request. To let it, enable Settings, Actions, General, Workflow permissions, \"Allow GitHub Actions to create and approve pull requests\"."
+              echo
+              echo "Compare link: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$BRANCH?expand=1"
+              echo
+              cat "$RUNNER_TEMP/pr-body.md"
+            } > "$RUNNER_TEMP/issue.md"
+            gh issue create --title "$title" --body-file "$RUNNER_TEMP/issue.md"
+          fi
+
+      - name: Open or update the blocked issue
+        if: always() && steps.check.outputs.code == '3'
+        run: |
+          title="Data freshness check blocked"
+          printf 'Basketball-Reference stopped the check (or robots.txt no longer allows it). Do not retry aggressively. See "If the Action is blocked" in proximo/docs/DATA_FRESHNESS.md.\n\n%s\n\nRun: %s/%s/actions/runs/%s\n' "$(cat "$RUNNER_TEMP/summary.md")" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" > "$RUNNER_TEMP/issue.md"
+          number="$(gh issue list --state open --search "\"$title\" in:title" --json number,title --jq "[.[] | select(.title == \"$title\")][0].number // empty")"
+          if [ -n "$number" ]; then gh issue edit "$number" --body-file "$RUNNER_TEMP/issue.md"; else gh issue create --title "$title" --body-file "$RUNNER_TEMP/issue.md"; fi
+
+      - name: Fail the job when blocked
+        if: always() && steps.check.outputs.code == '3'
+        run: exit 1

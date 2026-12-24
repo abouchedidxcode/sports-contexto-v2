@@ -1,0 +1,19 @@
+[r1-start] overflow=no (sw 390 cw 390) docH=985 small=none
+[r1-start] order: header.masthead@12+85 > section.hud@109+120 > section.mystery@241+130 > section.carry@383+99 > div.dock@494+84 > p.sr-only@241+1 > section.latest@590+97 > section.hints@699+199 > div.passbar@909+44
+[r1-start] input rect {"top":508,"bottom":564,"ih":844,"sy":0}
+r1 chrome above input px: 508 of 844
+suggest list rect: [object Object]
+[r1-suggest] overflow=no (sw 390 cw 390) docH=985 small=none
+[r1-guess1] overflow=no (sw 390 cw 390) docH=1198 small=none
+[r1-guess1] order: header.masthead@12+85 > section.hud@109+120 > section.mystery@241+130 > section.carry@383+99 > div.dock@494+84 > p.sr-only@241+1 > section.latest@590+159 > section.hints@761+199 > div.passbar@972+44 > section.feed@1028+138
+[r1-guess1] input rect {"top":508,"bottom":564,"ih":844,"sy":0}
+[r1-guess2] input rect {"top":508,"bottom":564,"ih":844,"sy":0}
+latest in feed count: [object Object]
+hint buttons: Hint 2: Career path -12%:234x44
+[r1-hint] overflow=no (sw 390 cw 390) docH=1282 small=none
+hints text: ERA AND ROLE (FREE) | A guard who debuted in the 1990s, with final seasons in the 2010s. | CAREER PATH | One-franchise career: Lakers. | HINT 3: SIGNATURE | -12% | Identifier | Free hint in 3 guesses.
+[r1-after-hint] input rect {"top":485,"bottom":541,"ih":844,"sy":23}
+[r1-pass-confirm] overflow=no (sw 390 cw 390) docH=1304 small=none
+pass confirm text: Pass this player for 0 points? KEEP PLAYING YES, REVEAL dialogs: 0
+pass confirm buttons: Keep playing:137x44|Yes, reveal:126x44
+after Esc: dialog 0 passbar Pass this player for 0 points? KEEP PLAYING YES, REVEAL

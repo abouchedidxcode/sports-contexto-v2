@@ -1,0 +1,47 @@
+{
+ "name": "John Havlicek",
+ "pos": "Small Forward and Shooting Guard        ▪",
+ "college": "Ohio State",
+ "birthplace": "in Martins Ferry, Ohio",
+ "relatives": null,
+ "bling": [
+  "Hall of Fame",
+  "13x All Star",
+  "8x NBA Champ",
+  "11x All-NBA",
+  "1962-63 All-Rookie",
+  "8x All-Defensive",
+  "1973-74 Finals MVP",
+  "NBA 75th Anniv. Team",
+  "1972-73 MBWA NBA MVP",
+  "1962-63 MBWA NBA ROY"
+ ],
+ "seasons": [
+  "1962-63 BOS NBA MVP-10",
+  "1963-64 BOS NBA NBA2",
+  "1964-65 BOS NBA ",
+  "1965-66 BOS NBA AS,NBA2",
+  "1966-67 BOS NBA AS",
+  "1967-68 BOS NBA AS,NBA2",
+  "1968-69 BOS NBA AS,NBA2,DEF2",
+  "1969-70 BOS NBA MVP-10,AS,NBA2,DEF2",
+  "1970-71 BOS NBA MVP-6,AS,NBA1,DEF2",
+  "1971-72 BOS NBA MVP-4,AS,NBA1,DEF1",
+  "1972-73 BOS NBA MVP-5,AS,NBA1,DEF1",
+  "1973-74 BOS NBA MVP-9,AS,NBA1,DEF1",
+  "1974-75 BOS NBA MVP-7,AS,NBA2,DEF1",
+  "1975-76 BOS NBA MVP-24,AS,NBA2,DEF1",
+  "1976-77 BOS NBA AS",
+  "1977-78 BOS NBA AS"
+ ],
+ "flags": [
+  "us"
+ ],
+ "all_star_by_lg": {
+  "NBA": 13
+ },
+ "id": "havlijo01",
+ "http": "200",
+ "url": "https://www.basketball-reference.com/players/h/havlijo01.html",
+ "accessed": "2026-10-17"
+}

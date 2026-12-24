@@ -1,0 +1,19 @@
+[title+howto-auto] overflow=no (sw 844 cw 844) docH=834 small=none
+[howto-step1] dialog {"dlg":[142,27,560,336],"sheetScroll":[328,328],"dScroll":[336,336],"vp":[844,390]}
+[howto-step1] overflow=no (sw 844 cw 844) docH=834 small=none
+[howto-step2] dialog {"dlg":[142,23,560,343],"sheetScroll":[517,335],"dScroll":[343,343],"vp":[844,390]}
+[howto-step2] overflow=no (sw 844 cw 844) docH=834 small=none
+[howto-step3] dialog {"dlg":[142,23,560,343],"sheetScroll":[585,335],"dScroll":[343,343],"vp":[844,390]}
+[howto-step3] overflow=no (sw 844 cw 844) docH=834 small=none
+[howto-step4] dialog {"dlg":[142,23,560,343],"sheetScroll":[483,335],"dScroll":[343,343],"vp":[844,390]}
+[howto-step4] overflow=no (sw 844 cw 844) docH=834 small=none
+[howto-step5] dialog {"dlg":[142,23,560,343],"sheetScroll":[422,335],"dScroll":[343,343],"vp":[844,390]}
+[howto-step5] overflow=no (sw 844 cw 844) docH=834 small=none
+howto step5 buttons: Close|Skip|Back|Start playing
+after Escape dialog open? 0
+[title] overflow=no (sw 844 cw 844) docH=834 small=none
+[howto-from-title] dialog {"dlg":[142,27,560,336],"sheetScroll":[328,328],"dScroll":[336,336],"vp":[844,390]}
+after Skip dialog open? 0
+menu items: :48x48|?How to:192x48|Stats:192x48|Sound: off:192x48
+[menu-open-title] overflow=no (sw 844 cw 844) docH=834 small=none
+menu after Esc: 0

@@ -1,0 +1,60 @@
+name: IndexNow
+
+# Tells Bing and the other IndexNow engines when a public page changes. Runs after a push to the live release branch that touches
+# page copy, or by hand for chosen pages. Script: proximo/scripts/indexnow.mjs
+
+on:
+  push:
+    branches: [release/proximo-launch] # Vercel's production branch; main is not live
+    paths:
+      - "proximo/app/page.tsx"
+      - "proximo/app/layout.tsx"
+      - "proximo/app/how-to-play/**"
+      - "proximo/app/legal/**"
+      - "proximo/app/games-like-poeltl/**"
+      - "proximo/app/hoops/players/**"
+      - "proximo/components/players/**"
+      - "proximo/data/pack/player-pages.json"
+      - "proximo/components/arcade/TitleScreen.tsx"
+      - "proximo/components/seo/PageShell.tsx"
+      - "proximo/lib/seo/faq.ts"
+      - "proximo/lib/seo/playerPages.ts"
+      - "proximo/lib/seo/site.ts"
+  workflow_dispatch:
+    inputs:
+      paths:
+        description: "Changed pages, comma separated"
+        required: true
+        default: "/"
+
+permissions:
+  contents: read
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Give Vercel time to put the change live
+        if: github.event_name == 'push'
+        run: sleep 300
+
+      - name: Submit changed pages
+        env:
+          BEFORE: ${{ github.event.before }}
+          PATHS: ${{ inputs.paths }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            files="$(git diff --name-only "$BEFORE" "$GITHUB_SHA")"
+            node proximo/scripts/indexnow.mjs --files="$files"
+          else
+            node proximo/scripts/indexnow.mjs --paths="$PATHS"
+          fi

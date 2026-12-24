@@ -1,0 +1,40 @@
+{
+ "name": "Trae Young",
+ "pos": "Point Guard        ▪",
+ "college": "Oklahoma",
+ "birthplace": "in Lubbock, Texas",
+ "relatives": null,
+ "bling": [
+  "4x All Star",
+  "2024-25 AST Champ",
+  "2021-22 All-NBA",
+  "2018-19 All-Rookie"
+ ],
+ "seasons": [
+  "2018-19 ATL NBA ROY-2",
+  "2019-20 ATL NBA AS",
+  "2020-21 ATL NBA ",
+  "2021-22 ATL NBA AS,NBA3",
+  "2022-23 ATL NBA ",
+  "2023-24 ATL NBA AS",
+  "2024-25 ATL NBA CPOY-4,AS",
+  "2025-26 2TM NBA ",
+  "2025-26 ATL NBA ",
+  "2025-26 WAS NBA "
+ ],
+ "flags": [
+  "us"
+ ],
+ "team_header": {
+  "abbr": "WAS",
+  "season_end": "2027",
+  "name": "Washington Wizards"
+ },
+ "all_star_by_lg": {
+  "NBA": 4
+ },
+ "id": "youngtr01",
+ "http": "200",
+ "url": "https://www.basketball-reference.com/players/y/youngtr01.html",
+ "accessed": "2026-10-17"
+}

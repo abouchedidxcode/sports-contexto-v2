@@ -1,0 +1,52 @@
+{
+ "name": "Chris Paul",
+ "pos": "Point Guard        ▪",
+ "college": "Wake Forest",
+ "birthplace": "in Winston-Salem, North Carolina",
+ "relatives": null,
+ "bling": [
+  "12x All Star",
+  "5x AST Champ",
+  "6x STL Champ",
+  "11x All-NBA",
+  "2005-06 All-Rookie",
+  "2005-06 ROY",
+  "9x All-Defensive",
+  "2012-13 AS MVP",
+  "NBA 75th Anniv. Team"
+ ],
+ "seasons": [
+  "2005-06 NOK NBA ROY-1",
+  "2006-07 NOK NBA ",
+  "2007-08 NOH NBA MVP-2,DPOY-7,AS,NBA1,DEF2",
+  "2008-09 NOH NBA MVP-5,DPOY-6,AS,NBA2,DEF1",
+  "2009-10 NOH NBA AS",
+  "2010-11 NOH NBA MVP-13,DPOY-12,AS,NBA3,DEF2",
+  "2011-12 LAC NBA MVP-3,DPOY-12,AS,NBA1,DEF1",
+  "2012-13 LAC NBA MVP-4,DPOY-11,AS,NBA1,DEF1",
+  "2013-14 LAC NBA MVP-7,DPOY-13,AS,NBA1,DEF1",
+  "2014-15 LAC NBA MVP-6,DPOY-15,AS,NBA2,DEF1",
+  "2015-16 LAC NBA MVP-6,DPOY-13,AS,NBA2,DEF1",
+  "2016-17 LAC NBA DEF1",
+  "2017-18 HOU NBA ",
+  "2018-19 HOU NBA ",
+  "2019-20 OKC NBA MVP-7,AS,NBA2",
+  "2020-21 PHO NBA MVP-5,AS,NBA2",
+  "2021-22 PHO NBA MVP-9,AS,NBA3",
+  "2022-23 PHO NBA ",
+  "2023-24 GSW NBA ",
+  "2024-25 SAS NBA ",
+  "2025-26 LAC NBA "
+ ],
+ "flags": [
+  "us"
+ ],
+ "team_header": null,
+ "all_star_by_lg": {
+  "NBA": 12
+ },
+ "id": "paulch01",
+ "http": "200",
+ "url": "https://www.basketball-reference.com/players/p/paulch01.html",
+ "accessed": "2026-10-17"
+}

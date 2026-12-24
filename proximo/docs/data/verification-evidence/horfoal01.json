@@ -1,0 +1,50 @@
+{
+ "name": "Al Horford",
+ "pos": "Center        ▪",
+ "college": "Florida",
+ "birthplace": "in Puerto Plata, Dominican Republic",
+ "relatives": "Brother Jon Horford; Father Tito Horford",
+ "bling": [
+  "5x All Star",
+  "2024 NBA Champ",
+  "2010-11 All-NBA",
+  "2007-08 All-Rookie",
+  "2017-18 All-Defensive"
+ ],
+ "seasons": [
+  "2007-08 ATL NBA ROY-2",
+  "2008-09 ATL NBA ",
+  "2009-10 ATL NBA AS",
+  "2010-11 ATL NBA AS,NBA3",
+  "2011-12 ATL NBA ",
+  "2012-13 ATL NBA ",
+  "2013-14 ATL NBA ",
+  "2014-15 ATL NBA AS",
+  "2015-16 ATL NBA DPOY-13,AS",
+  "2016-17 BOS NBA ",
+  "2017-18 BOS NBA DPOY-5,AS,DEF2",
+  "2018-19 BOS NBA ",
+  "2019-20 PHI NBA ",
+  "2020-21 OKC NBA ",
+  "2021-22 BOS NBA DPOY-9",
+  "2022-23 BOS NBA ",
+  "2023-24 BOS NBA ",
+  "2024-25 BOS NBA ",
+  "2025-26 GSW NBA "
+ ],
+ "flags": [
+  "do"
+ ],
+ "team_header": {
+  "abbr": "GSW",
+  "season_end": "2027",
+  "name": "Golden State Warriors"
+ },
+ "all_star_by_lg": {
+  "NBA": 5
+ },
+ "id": "horfoal01",
+ "http": "200",
+ "url": "https://www.basketball-reference.com/players/h/horfoal01.html",
+ "accessed": "2026-10-17"
+}

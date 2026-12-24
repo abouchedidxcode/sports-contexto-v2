@@ -1,0 +1,51 @@
+{
+ "name": "Jimmy Butler",
+ "pos": "Small Forward, Shooting Guard, and Power Forward        ▪",
+ "college": "Tyler Junior College, Marquette",
+ "birthplace": "in Houston, Texas",
+ "relatives": null,
+ "bling": [
+  "6x All Star",
+  "2020-21 STL Champ",
+  "5x All-NBA",
+  "5x All-Defensive",
+  "2014-15 Most Improved",
+  "2022-23 ECF MVP"
+ ],
+ "seasons": [
+  "2011-12 CHI NBA ",
+  "2012-13 CHI NBA DPOY-17",
+  "2013-14 CHI NBA DEF2",
+  "2014-15 CHI NBA DPOY-10,MIP-1,AS,DEF2",
+  "2015-16 CHI NBA DPOY-11,AS,DEF2",
+  "2016-17 CHI NBA AS,NBA3",
+  "2017-18 MIN NBA MVP-10,DPOY-12,AS,NBA3,DEF2",
+  "2018-19 2TM NBA ",
+  "2018-19 MIN NBA ",
+  "2018-19 PHI NBA ",
+  "2019-20 MIA NBA MVP-11,AS,NBA3",
+  "2020-21 MIA NBA DPOY-10,NBA3,DEF2",
+  "2021-22 MIA NBA AS",
+  "2022-23 MIA NBA MVP-10,DPOY-12,CPOY-2,NBA2",
+  "2023-24 MIA NBA ",
+  "2024-25 2TM NBA ",
+  "2024-25 MIA NBA ",
+  "2024-25 GSW NBA ",
+  "2025-26 GSW NBA "
+ ],
+ "flags": [
+  "us"
+ ],
+ "team_header": {
+  "abbr": "GSW",
+  "season_end": "2027",
+  "name": "Golden State Warriors"
+ },
+ "all_star_by_lg": {
+  "NBA": 6
+ },
+ "id": "butleji01",
+ "http": "200",
+ "url": "https://www.basketball-reference.com/players/b/butleji01.html",
+ "accessed": "2026-10-17"
+}

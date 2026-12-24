@@ -1,0 +1,113 @@
+name: Schedule health
+
+on:
+  schedule:
+    - cron: "40 4 * * *" # nightly 04:40 UTC
+  workflow_dispatch:
+    inputs:
+      accept_drift:
+        description: "Accept a deliberate schedule change: skip the comparison with the last good run and save this run as the new baseline"
+        type: boolean
+        default: false
+
+concurrency:
+  group: schedule-health
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: proximo
+    env:
+      PROXIMO_SECRET: ${{ secrets.PROXIMO_SECRET }}
+      PROXIMO_EPOCH: ${{ vars.PROXIMO_EPOCH || '2026-10-19' }}
+    steps:
+      - name: Check the secret is configured
+        id: gate
+        working-directory: .
+        run: |
+          if [ -z "$PROXIMO_SECRET" ]; then
+            echo "## Schedule health skipped" >> "$GITHUB_STEP_SUMMARY"
+            echo "The repository secret PROXIMO_SECRET is not set, so nothing was checked. Add it under Settings, Secrets and variables, Actions (same value as production). See proximo/docs/LAUNCH_RUNBOOK.md section 7a." >> "$GITHUB_STEP_SUMMARY"
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout
+        if: steps.gate.outputs.configured == 'true'
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        if: steps.gate.outputs.configured == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install
+        if: steps.gate.outputs.configured == 'true'
+        run: npm ci
+
+      - name: Restore previous result
+        if: steps.gate.outputs.configured == 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: proximo/previous-health.json
+          key: schedule-health-${{ github.run_id }}
+          restore-keys: schedule-health-
+
+      - name: Check the next 60 days
+        if: steps.gate.outputs.configured == 'true'
+        id: health
+        env:
+          ACCEPT_DRIFT: ${{ inputs.accept_drift }}
+        run: |
+          set +e
+          if [ -f previous-health.json ] && [ "$ACCEPT_DRIFT" != "true" ]; then
+            npm run --silent schedule:health -- --markdown --out health.json --compare previous-health.json > summary.md
+          else
+            npm run --silent schedule:health -- --markdown --out health.json > summary.md
+          fi
+          code=$?
+          cat summary.md >> "$GITHUB_STEP_SUMMARY"
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+          exit 0
+
+      # The baseline only moves forward on a clean run (or an accepted change), so a drift alarm stays red until someone looks.
+      - name: Save result for the next run
+        if: steps.gate.outputs.configured == 'true' && steps.health.outputs.exit_code == '0'
+        run: test -f health.json && cp health.json previous-health.json || true
+
+      - name: Cache result
+        if: steps.gate.outputs.configured == 'true' && steps.health.outputs.exit_code == '0'
+        uses: actions/cache/save@v4
+        with:
+          path: proximo/previous-health.json
+          key: schedule-health-${{ github.run_id }}
+
+      - name: Open or update the failure issue
+        if: steps.gate.outputs.configured == 'true' && steps.health.outputs.exit_code != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="Schedule health check failed"
+          body="$(cat summary.md)
+
+          Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          number="$(gh issue list --state open --search "\"$title\" in:title" --json number,title --jq "[.[] | select(.title == \"$title\")][0].number // empty")"
+          if [ -n "$number" ]; then
+            gh issue edit "$number" --body "$body"
+          else
+            gh issue create --title "$title" --body "$body"
+          fi
+
+      - name: Fail the job
+        if: steps.gate.outputs.configured == 'true' && steps.health.outputs.exit_code != '0'
+        run: exit 1

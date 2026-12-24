@@ -1,0 +1,41 @@
+{
+ "name": "Jaren Jackson Jr.",
+ "pos": "Center and Power Forward        ▪",
+ "college": "Michigan State",
+ "birthplace": "in Plainfield, New Jersey",
+ "relatives": "Father Jaren Jackson",
+ "bling": [
+  "2x All Star",
+  "2x BLK Champ",
+  "2018-19 All-Rookie",
+  "3x All-Defensive",
+  "2022-23 Def. POY"
+ ],
+ "seasons": [
+  "2018-19 MEM NBA ROY-4",
+  "2019-20 MEM NBA ",
+  "2020-21 MEM NBA ",
+  "2021-22 MEM NBA DPOY-5,DEF1",
+  "2022-23 MEM NBA DPOY-1,AS,DEF1",
+  "2023-24 MEM NBA ",
+  "2024-25 MEM NBA DPOY-7,AS,DEF2",
+  "2025-26 2TM NBA ",
+  "2025-26 MEM NBA ",
+  "2025-26 UTA NBA "
+ ],
+ "flags": [
+  "us"
+ ],
+ "team_header": {
+  "abbr": "UTA",
+  "season_end": "2027",
+  "name": "Utah Jazz"
+ },
+ "all_star_by_lg": {
+  "NBA": 2
+ },
+ "id": "jacksja02",
+ "http": "200",
+ "url": "https://www.basketball-reference.com/players/j/jacksja02.html",
+ "accessed": "2026-10-17"
+}

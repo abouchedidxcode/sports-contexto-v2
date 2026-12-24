@@ -1,0 +1,44 @@
+# nameA[@debut]|nameB[@debut]|relation   relation: father_son | brothers | cousins | other
+# Editorial, from general knowledge; verified against nothing. Rows naming players absent from the pack are skipped and reported.
+Dell Curry|Stephen Curry|father_son
+Dell Curry|Seth Curry|father_son
+Stephen Curry|Seth Curry|brothers
+Mychal Thompson|Klay Thompson|father_son
+Larry Nance@1981|Larry Nance Jr.@2015|father_son
+Tim Hardaway@1989|Tim Hardaway Jr.@2013|father_son
+Gary Payton@1990|Gary Payton II@2016|father_son
+Marc Gasol|Pau Gasol|brothers
+Giannis Antetokounmpo|Thanasis Antetokounmpo|brothers
+Kostas Antetokounmpo|Giannis Antetokounmpo|brothers
+Lonzo Ball|LaMelo Ball|brothers
+LeBron James|Bronny James|father_son
+Jrue Holiday|Justin Holiday|brothers
+Jrue Holiday|Aaron Holiday|brothers
+Justin Holiday|Aaron Holiday|brothers
+Brook Lopez|Robin Lopez|brothers
+Marcus Morris|Markieff Morris|brothers
+Bill Walton|Luke Walton|father_son
+Rick Barry|Brent Barry|father_son
+Rick Barry|Jon Barry|father_son
+Brent Barry|Jon Barry|brothers
+Vince Carter|Tracy McGrady|cousins
+Dominique Wilkins|Gerald Wilkins|brothers
+Kobe Bryant|Joe Bryant|father_son
+Greg Anthony|Cole Anthony|father_son
+Michael Porter Jr.|Jontay Porter|brothers
+Jerami Grant|Jerian Grant|brothers
+Patrick Ewing@1985|Patrick Ewing Jr.@2010|father_son
+Stan Love|Kevin Love|father_son
+Franz Wagner|Moritz Wagner|brothers
+Arvydas Sabonis|Domantas Sabonis|father_son
+Horace Grant|Harvey Grant|brothers
+Doc Rivers|Austin Rivers|father_son
+Mike Dunleavy@1976|Mike Dunleavy@2002|father_son
+Dolph Schayes|Danny Schayes|father_son
+Henry Bibby|Mike Bibby|father_son
+Rick Brunson|Jalen Brunson|father_son
+Jaren Jackson Sr.|Jaren Jackson Jr.|father_son
+Cody Zeller|Tyler Zeller|brothers
+Willy Hernangomez|Juancho Hernangomez|brothers
+Gary Trent Sr.|Gary Trent Jr.|father_son
+Glenn Robinson|Glenn Robinson III|father_son

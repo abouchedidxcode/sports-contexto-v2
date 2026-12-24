@@ -1,0 +1,48 @@
+{
+ "name": "Carmelo Anthony",
+ "pos": "Small Forward and Power Forward        ▪",
+ "college": "Syracuse",
+ "birthplace": "in Brooklyn, New York",
+ "relatives": null,
+ "bling": [
+  "Hall of Fame",
+  "10x All Star",
+  "2012-13 Scoring Champ",
+  "6x All-NBA",
+  "2003-04 All-Rookie",
+  "NBA 75th Anniv. Team"
+ ],
+ "seasons": [
+  "2003-04 DEN NBA MVP-14,ROY-2",
+  "2004-05 DEN NBA ",
+  "2005-06 DEN NBA NBA3",
+  "2006-07 DEN NBA MVP-15,AS,NBA3",
+  "2007-08 DEN NBA MVP-13,AS",
+  "2008-09 DEN NBA NBA3",
+  "2009-10 DEN NBA MVP-6,AS,NBA2",
+  "2010-11 2TM NBA AS",
+  "2010-11 DEN NBA ",
+  "2010-11 NYK NBA ",
+  "2011-12 NYK NBA AS,NBA3",
+  "2012-13 NYK NBA MVP-3,AS,NBA2",
+  "2013-14 NYK NBA MVP-15,AS",
+  "2014-15 NYK NBA AS",
+  "2015-16 NYK NBA AS",
+  "2016-17 NYK NBA AS",
+  "2017-18 OKC NBA ",
+  "2018-19 HOU NBA ",
+  "2019-20 POR NBA ",
+  "2020-21 POR NBA 6MOY-7",
+  "2021-22 LAL NBA "
+ ],
+ "flags": [
+  "us"
+ ],
+ "all_star_by_lg": {
+  "NBA": 9
+ },
+ "id": "anthoca01",
+ "http": "200",
+ "url": "https://www.basketball-reference.com/players/a/anthoca01.html",
+ "accessed": "2026-10-17"
+}

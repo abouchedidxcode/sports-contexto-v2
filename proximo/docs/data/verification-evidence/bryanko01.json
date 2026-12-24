@@ -1,0 +1,53 @@
+{
+ "name": "Kobe Bryant",
+ "pos": "Shooting Guard and Small Forward        ▪",
+ "college": null,
+ "birthplace": "in Philadelphia, Pennsylvania",
+ "relatives": "Father Joe Bryant; Uncle Chubby Cox",
+ "bling": [
+  "Hall of Fame",
+  "18x All Star",
+  "2x Scoring Champ",
+  "5x NBA Champ",
+  "15x All-NBA",
+  "1996-97 All-Rookie",
+  "12x All-Defensive",
+  "4x AS MVP",
+  "2007-08 MVP",
+  "2x Finals MVP",
+  "NBA 75th Anniv. Team",
+  "2018 Oscar"
+ ],
+ "seasons": [
+  "1996-97 LAL NBA ",
+  "1997-98 LAL NBA 6MOY-2,AS",
+  "1998-99 LAL NBA NBA3",
+  "1999-00 LAL NBA MVP-12,DPOY-5,AS,NBA2,DEF1",
+  "2000-01 LAL NBA MVP-9,DPOY-11,AS,NBA2,DEF2",
+  "2001-02 LAL NBA MVP-5,DPOY-3,AS,NBA1,DEF2",
+  "2002-03 LAL NBA MVP-3,DPOY-8,AS,NBA1,DEF1",
+  "2003-04 LAL NBA MVP-5,DPOY-10,AS,NBA1,DEF1",
+  "2004-05 LAL NBA AS,NBA3",
+  "2005-06 LAL NBA MVP-4,AS,NBA1,DEF1",
+  "2006-07 LAL NBA MVP-3,DPOY-24,AS,NBA1,DEF1",
+  "2007-08 LAL NBA MVP-1,DPOY-5,AS,NBA1,DEF1",
+  "2008-09 LAL NBA MVP-2,DPOY-7,AS,NBA1,DEF1",
+  "2009-10 LAL NBA MVP-3,DPOY-12,AS,NBA1,DEF1",
+  "2010-11 LAL NBA MVP-4,DPOY-11,AS,NBA1,DEF1",
+  "2011-12 LAL NBA MVP-4,AS,NBA1,DEF2",
+  "2012-13 LAL NBA MVP-5,AS,NBA1",
+  "2013-14 LAL NBA AS",
+  "2014-15 LAL NBA AS",
+  "2015-16 LAL NBA AS"
+ ],
+ "flags": [
+  "us"
+ ],
+ "all_star_by_lg": {
+  "NBA": 18
+ },
+ "id": "bryanko01",
+ "http": "200",
+ "url": "https://www.basketball-reference.com/players/b/bryanko01.html",
+ "accessed": "2026-10-17"
+}

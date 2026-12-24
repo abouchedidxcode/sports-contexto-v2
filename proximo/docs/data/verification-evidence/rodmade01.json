@@ -1,0 +1,43 @@
+{
+ "name": "Dennis Rodman",
+ "pos": "Power Forward and Small Forward        ▪",
+ "college": "North Central Texas College, Southeastern Oklahoma State University",
+ "birthplace": "in Trenton, New Jersey",
+ "relatives": "Son DJ Rodman",
+ "bling": [
+  "Hall of Fame",
+  "2x All Star",
+  "7x TRB Champ",
+  "5x NBA Champ",
+  "2x All-NBA",
+  "8x All-Defensive",
+  "2x Def. POY",
+  "NBA 75th Anniv. Team"
+ ],
+ "seasons": [
+  "1986-87 DET NBA ",
+  "1987-88 DET NBA DPOY-8",
+  "1988-89 DET NBA DPOY-3,6MOY-3,DEF1",
+  "1989-90 DET NBA DPOY-1,AS,DEF1",
+  "1990-91 DET NBA DPOY-1,DEF1",
+  "1991-92 DET NBA MVP-10,DPOY-2,AS,NBA3,DEF1",
+  "1992-93 DET NBA DPOY-4,DEF1",
+  "1993-94 SAS NBA MVP-11,DPOY-6,6MOY-6,DEF2",
+  "1994-95 SAS NBA MVP-12,DPOY-5,NBA3,DEF1",
+  "1995-96 CHI NBA MVP-15,DPOY-7,DEF1",
+  "1996-97 CHI NBA ",
+  "1997-98 CHI NBA DPOY-5",
+  "1998-99 LAL NBA ",
+  "1999-00 DAL NBA "
+ ],
+ "flags": [
+  "us"
+ ],
+ "all_star_by_lg": {
+  "NBA": 2
+ },
+ "id": "rodmade01",
+ "http": "200",
+ "url": "https://www.basketball-reference.com/players/r/rodmade01.html",
+ "accessed": "2026-10-17"
+}

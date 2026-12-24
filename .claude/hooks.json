@@ -1,0 +1,80 @@
+{
+  "PreToolUse": [
+    {
+      "name": "tmux-reminder",
+      "matcher": "tool == \"Bash\" && tool_input.command matches \"(npm run dev|npm start)\"",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "if [ -z \"$TMUX\" ]; then echo '[Hook] 💡 Consider running in tmux for session persistence: tmux new -s nba-dev' >&2; fi"
+        }
+      ]
+    },
+    {
+      "name": "test-before-build",
+      "matcher": "tool == \"Bash\" && tool_input.command matches \"npm run build\"",
+      "hooks": [
+        {
+          "type": "reminder",
+          "message": "Did you run tests first? (npm test)"
+        }
+      ]
+    },
+    {
+      "name": "data-freshness-check",
+      "matcher": "tool_input.path matches \"proximo/(data|pipeline/editorial)\"",
+      "hooks": [
+        {
+          "type": "reminder",
+          "message": "Data or editorial inputs changed: run npm run data:build and data:validate in proximo/, and see proximo/docs/DATA_FRESHNESS.md"
+        }
+      ]
+    }
+  ],
+  "PostToolUse": [
+    {
+      "name": "typescript-check",
+      "matcher": "tool == \"Edit\" && tool_input.path matches \"\\\\.(ts|tsx)$\"",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "cd proximo && npx tsc --noEmit"
+        }
+      ]
+    },
+    {
+      "name": "console-log-warning",
+      "matcher": "tool == \"Edit\"",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "if grep -q 'console\\.log' \"{{tool_input.path}}\"; then echo '[Hook] ⚠️  console.log detected in file' >&2; fi"
+        }
+      ]
+    }
+  ],
+  "Stop": [
+    {
+      "name": "session-cleanup-check",
+      "matcher": "*",
+      "hooks": [
+        {
+          "type": "reminder",
+          "message": "Session ending. Quick checklist:\n- Remove console.log statements?\n- Update documentation?\n- Run tests?\n- Commit changes?"
+        }
+      ]
+    }
+  ],
+  "UserPromptSubmit": [
+    {
+      "name": "spec-reminder",
+      "matcher": "message contains \"gameplay\" || message contains \"semantic\" || message contains \"ranking\"",
+      "hooks": [
+        {
+          "type": "reminder",
+          "message": "Check docs/recall_spec.md for gameplay and semantic engine principles"
+        }
+      ]
+    }
+  ]
+}

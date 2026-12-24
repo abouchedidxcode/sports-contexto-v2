@@ -1,0 +1,5 @@
+.latest.plate { border-left-width: 8px; }
+.latest .rank { line-height: 1; }
+.latest .zone-note { margin: 6px 0 0; font: 700 16px/1.25 var(--body); color: var(--c); }
+.latest .reasons li { border: 0; border-left: 3px solid var(--edge); }
+.latest .reasons li.contrast { border-left-style: dashed; }

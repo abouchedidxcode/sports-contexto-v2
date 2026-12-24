@@ -1,0 +1,16 @@
+{
+  "generatedFrom": "legacy sports-contexto repo",
+  "inputs": {
+    "concepts/all-concepts.json": "67a7a1ed6db40478",
+    "mappings/player-season-team.json": "b37a47f2847e761e",
+    "mappings/teammate-relationships.json": "22bc32996ba778f7"
+  },
+  "counts": {
+    "athletes": 2960,
+    "ledgerRows": 21420,
+    "teammatePairs": 100576,
+    "familyEdges": 80,
+    "unmappedOracleTeams": 12
+  },
+  "idToNbaCount": 2955
+}

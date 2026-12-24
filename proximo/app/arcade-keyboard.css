@@ -1,0 +1,74 @@
+/* Opt-in on-screen keyboard (?kb=custom). Scoped to html[data-kbd="custom"] except the key styles, which only render in that mode. */
+html[data-kbd="custom"] { --t-display: 20px; --t-body: 15px; --t-label: 12px; --soft: #d3dcfa; --z-far: #aab8ec; --z-deep: #b4c3f3; }
+html[data-kbd="custom"] .screen { animation: none; }
+html[data-kbd="custom"] :focus-visible { outline: 2px solid var(--cyan); outline-offset: 0; }
+
+/* Dock: a slim "your guess" bar by default; the keyboard opens on tap and folds away after a guess */
+html[data-kbd="custom"] .dock {
+  position: fixed; left: 0; right: 0; bottom: 0; max-width: 720px; margin-inline: auto; z-index: 20; touch-action: manipulation;
+  padding: calc(var(--gap) * 0.6 + 2px) var(--gutter) calc(var(--gap) * 0.6 + 2px + env(safe-area-inset-bottom)); background: var(--night); background-image: none; border: 0; box-shadow: none;
+}
+html[data-kbd="custom"] .guess-group { background: var(--night); border: 2px solid var(--edge); }
+html[data-kbd="custom"] .guess-group:focus-within { border-color: var(--cyan); }
+html[data-kbd="custom"] .guess-group.first { border-color: var(--cyan); box-shadow: 0 0 0 2px var(--cyan); }
+html[data-kbd="custom"] .guess-head { display: flex; justify-content: space-between; align-items: center; min-height: 26px; padding: 0 12px; border-bottom: 1px solid var(--edge); }
+.guess-note { font: 500 var(--t-label)/1.2 var(--body); color: var(--soft); }
+
+/* One framed input group: label row, field and action */
+html[data-kbd="custom"] .dock .search { display: flex; align-items: stretch; min-height: 44px; border: 0; }
+html[data-kbd="custom"] .dock input { flex: 1 1 auto; width: auto; min-width: 0; min-height: 40px; padding: 4px 12px; border: 0; background: transparent; outline: none; box-shadow: none; font: 500 16px/1.2 var(--body); caret-color: var(--yellow); }
+html[data-kbd="custom"] .dock input:focus, html[data-kbd="custom"] .dock input:focus-visible { outline: none; border: 0; }
+.guess-go {
+  flex: none; min-width: 78px; padding: 0 14px; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  background: transparent; color: var(--dim); border: 0; border-left: 1px solid var(--edge); font: 700 var(--t-body)/1 var(--body); text-transform: uppercase;
+}
+.guess-go.is-ready { background: var(--yellow); color: var(--btn-text); }
+.guess-go[aria-label^="Done"] { background: var(--raised); color: var(--ink); }
+.osk-toggle {
+  min-height: 40px; margin-block: -7px; padding: 0 4px; background: transparent; border: 0; color: var(--cyan); font: 700 var(--t-body)/1 var(--body);
+  text-decoration: underline; text-underline-offset: 3px; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+html[data-kbd="custom"] .suggest { max-height: none; overflow: visible; margin-bottom: 6px; border: 2px solid var(--edge); box-shadow: none; }
+html[data-kbd="custom"] .suggest li { min-height: 44px; align-items: center; touch-action: manipulation; padding: 4px 10px; border-bottom: 1px solid var(--raised); }
+html[data-kbd="custom"] .suggest .nm { font-size: var(--t-body); }
+html[data-kbd="custom"] .suggest .sub, html[data-kbd="custom"] .suggest .badge, html[data-kbd="custom"] .suggest .none { font-size: var(--t-label); }
+html[data-kbd="custom"] .dock .pending, html[data-kbd="custom"] .dock .error {
+  position: absolute; left: 0; right: 0; bottom: 100%; padding: 4px 10px; background: var(--night); color: var(--ink); font-size: var(--t-label);
+}
+
+/* Keys: iOS proportions (key width = (row - 9 gaps) / 10, 6px gaps, 11px between rows), light letter keys over darker function keys */
+.osk-wrap { position: relative; margin-top: 4px; touch-action: manipulation; }
+@media (prefers-reduced-motion: no-preference) { .osk-wrap { animation: osk-up 140ms ease-out; } }
+@keyframes osk-up { from { transform: translateY(14px); opacity: 0.3; } to { transform: none; opacity: 1; } }
+.osk {
+  --kw: calc((100cqw - 54px) / 10); --key-h: 44px; --row-gap: 11px; --letter: #2d4cae; --fn: #17307f; --down: #1a2f78; --fn-down: #0e2160;
+  container-type: inline-size; display: flex; flex-direction: column; gap: var(--row-gap); touch-action: manipulation;
+}
+@media (max-height: 640px) { .osk { --key-h: 40px; } }
+@media (max-height: 600px) { .osk { --row-gap: 8px; } }
+.osk-row { display: flex; gap: 6px; justify-content: center; }
+.osk-row.is-inset-1 { padding-inline: calc(var(--kw) / 2 + 3px); }
+.osk-row.is-inset-2 { justify-content: flex-start; padding-left: calc(var(--kw) * 1.5 + 12px); }
+.osk-key {
+  position: relative; flex: none; width: var(--kw); height: var(--key-h); padding: 0; display: grid; place-items: center; border: 0; border-bottom: 1px solid rgb(0 0 0 / 0.55); border-radius: 5px;
+  background: var(--letter); color: var(--ink); font: 500 20px/1 var(--body); text-transform: none; box-shadow: none; touch-action: manipulation; user-select: none; -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent; transition: none;
+}
+.osk-key::before { content: ""; position: absolute; inset: -5.5px -3px; }
+.osk-fn { background: var(--fn); }
+.osk-key.is-down { background: var(--down); }
+.osk-fn.is-down { background: var(--fn-down); }
+.osk-wide { width: calc(var(--kw) * 1.5); }
+.osk-space { flex: 1 1 0; width: auto; font-size: var(--t-body); }
+.osk-go { width: 96px; color: var(--dim); font-size: var(--t-body); }
+.osk-go.is-ready { background: var(--yellow); color: var(--btn-text); }
+.osk-go.is-ready.is-down { background: var(--orange); }
+/* The key callout shown while a letter is pressed. It floats over the dock (absolute, no layout) and is the only place a fourth type size is used: 28px, transient. */
+.osk-pop { position: absolute; z-index: 30; height: 58px; display: grid; place-items: center; background: #eef2ff; color: var(--night); border-radius: 10px; border-bottom: 2px solid #aab6e6; font: 500 28px/1 var(--body); pointer-events: none; }
+
+/* Shared section label */
+.sec-label { display: flex; justify-content: flex-start; align-items: baseline; gap: 8px; margin: 0; font: 700 var(--t-label, 12px)/1.2 var(--body); letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim); }
+.sec-count { color: var(--ink); letter-spacing: 0.04em; }
+.clamp { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.clamp.open { display: block; overflow: visible; }
+.clamp-more { align-self: flex-start; min-height: 40px; margin-block: -12px; padding: 0 4px; background: none; border: 0; color: var(--dim); font: 500 var(--t-label, 12px)/1 var(--body); text-decoration: underline; touch-action: manipulation; }

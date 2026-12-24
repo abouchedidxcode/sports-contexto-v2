@@ -1,0 +1,52 @@
+[
+ {
+  "screen": "title",
+  "kind": "tap-target<44",
+  "detail": "How to play 69x24"
+ },
+ {
+  "screen": "title",
+  "kind": "tap-target<44",
+  "detail": "Legal 34x24"
+ },
+ {
+  "screen": "menu",
+  "kind": "tap-target<44",
+  "detail": "How to play 69x24"
+ },
+ {
+  "screen": "menu",
+  "kind": "tap-target<44",
+  "detail": "Legal 34x24"
+ },
+ {
+  "screen": "round1-empty",
+  "kind": "text<12px",
+  "detail": "SHOT CLOCK 9.0px"
+ },
+ {
+  "screen": "round1-guesses",
+  "kind": "text<12px",
+  "detail": "SHOT CLOCK 9.0px"
+ },
+ {
+  "screen": "round1-suggestions",
+  "kind": "text<12px",
+  "detail": "SHOT CLOCK 9.0px"
+ },
+ {
+  "screen": "round2-connection",
+  "kind": "text<12px",
+  "detail": "SHOT CLOCK 9.0px"
+ },
+ {
+  "screen": "review",
+  "kind": "text<12px",
+  "detail": "SHOT CLOCK 9.0px"
+ },
+ {
+  "screen": "random-round1",
+  "kind": "text<12px",
+  "detail": "SHOT CLOCK 9.0px"
+ }
+]

@@ -1,0 +1,56 @@
+{
+ "name": "Kareem Abdul-Jabbar",
+ "pos": "Center        ▪",
+ "college": "UCLA",
+ "birthplace": "in New York, New York",
+ "relatives": null,
+ "bling": [
+  "Hall of Fame",
+  "19x All Star",
+  "2x Scoring Champ",
+  "1975-76 TRB Champ",
+  "4x BLK Champ",
+  "6x NBA Champ",
+  "15x All-NBA",
+  "11x All-Defensive",
+  "1969-70 All-Rookie",
+  "1969-70 ROY",
+  "2x Finals MVP",
+  "6x MVP",
+  "NBA 75th Anniv. Team",
+  "2x MBWA NBA MVP",
+  "1969-70 MBWA NBA ROY"
+ ],
+ "seasons": [
+  "1969-70 MIL NBA MVP-3,ROY-1,AS,NBA2,DEF2",
+  "1970-71 MIL NBA MVP-1,AS,NBA1,DEF2",
+  "1971-72 MIL NBA MVP-1,AS,NBA1",
+  "1972-73 MIL NBA MVP-2,AS,NBA1",
+  "1973-74 MIL NBA MVP-1,AS,NBA1,DEF1",
+  "1974-75 MIL NBA MVP-5,AS,DEF1",
+  "1975-76 LAL NBA MVP-1,AS,NBA1,DEF2",
+  "1976-77 LAL NBA MVP-1,AS,NBA1,DEF2",
+  "1977-78 LAL NBA MVP-4,NBA2,DEF2",
+  "1978-79 LAL NBA MVP-4,AS,NBA2,DEF1",
+  "1979-80 LAL NBA MVP-1,AS,NBA1,DEF1",
+  "1980-81 LAL NBA MVP-3,AS,NBA1,DEF1",
+  "1981-82 LAL NBA MVP-10,AS",
+  "1982-83 LAL NBA MVP-10,AS,NBA2",
+  "1983-84 LAL NBA MVP-4,AS,NBA1,DEF2",
+  "1984-85 LAL NBA MVP-4,AS,NBA2",
+  "1985-86 LAL NBA MVP-5,AS,NBA1",
+  "1986-87 LAL NBA AS",
+  "1987-88 LAL NBA AS",
+  "1988-89 LAL NBA AS"
+ ],
+ "flags": [
+  "us"
+ ],
+ "all_star_by_lg": {
+  "NBA": 19
+ },
+ "id": "abdulka01",
+ "http": "200",
+ "url": "https://www.basketball-reference.com/players/a/abdulka01.html",
+ "accessed": "2026-10-17"
+}

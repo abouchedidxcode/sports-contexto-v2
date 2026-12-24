@@ -1,0 +1,49 @@
+{
+ "name": "Magic Johnson",
+ "pos": "Point Guard, Shooting Guard, and Power Forward        ▪",
+ "college": "Michigan State",
+ "birthplace": "in Lansing, Michigan",
+ "relatives": null,
+ "bling": [
+  "Hall of Fame",
+  "12x All Star",
+  "4x AST Champ",
+  "2x STL Champ",
+  "5x NBA Champ",
+  "10x All-NBA",
+  "1979-80 All-Rookie",
+  "3x Finals MVP",
+  "3x MVP",
+  "2x AS MVP",
+  "NBA 75th Anniv. Team"
+ ],
+ "seasons": [
+  "1979-80 LAL NBA ROY-2,AS",
+  "1980-81 LAL NBA MVP-11",
+  "1981-82 LAL NBA MVP-8,AS,NBA2",
+  "1982-83 LAL NBA MVP-3,AS,NBA1",
+  "1983-84 LAL NBA MVP-3,DPOY-12,AS,NBA1",
+  "1984-85 LAL NBA MVP-2,AS,NBA1",
+  "1985-86 LAL NBA MVP-3,AS,NBA1",
+  "1986-87 LAL NBA MVP-1,AS,NBA1",
+  "1987-88 LAL NBA MVP-3,AS,NBA1",
+  "1988-89 LAL NBA MVP-1,AS,NBA1",
+  "1989-90 LAL NBA MVP-1,AS,NBA1",
+  "1990-91 LAL NBA MVP-2,AS,NBA1",
+  "1991-92 Did not play - illness (HIV) ? ",
+  "1992-93 Did not play - illness (HIV) ? ",
+  "1993-94 Did not play - illness (HIV) ? ",
+  "1994-95 Did not play - illness (HIV) ? ",
+  "1995-96 LAL NBA MVP-12,6MOY-5"
+ ],
+ "flags": [
+  "us"
+ ],
+ "all_star_by_lg": {
+  "NBA": 11
+ },
+ "id": "johnsma02",
+ "http": "200",
+ "url": "https://www.basketball-reference.com/players/j/johnsma02.html",
+ "accessed": "2026-10-17"
+}

@@ -1,0 +1,43 @@
+{
+ "name": "Billy Cunningham",
+ "pos": "Small Forward and Power Forward        ▪",
+ "college": "UNC",
+ "birthplace": "in Brooklyn, New York",
+ "relatives": null,
+ "bling": [
+  "Hall of Fame",
+  "5x All Star",
+  "1967 NBA Champ",
+  "4x All-NBA",
+  "1965-66 All-Rookie",
+  "1972-73 All-ABA",
+  "1972-73 MVP",
+  "ABA All-Time Team",
+  "NBA 75th Anniv. Team",
+  "1972-73 MBWA ABA POY"
+ ],
+ "seasons": [
+  "1965-66 PHI NBA ROY-2",
+  "1966-67 PHI NBA ",
+  "1967-68 PHI NBA ",
+  "1968-69 PHI NBA MVP-3,AS,NBA1",
+  "1969-70 PHI NBA MVP-5,AS,NBA1",
+  "1970-71 PHI NBA MVP-9,AS,NBA1",
+  "1971-72 PHI NBA MVP-21,AS,NBA2",
+  "1972-73 CAR ABA MVP-1,AS",
+  "1973-74 CAR ABA ",
+  "1974-75 PHI NBA ",
+  "1975-76 PHI NBA "
+ ],
+ "flags": [
+  "us"
+ ],
+ "all_star_by_lg": {
+  "NBA": 4,
+  "ABA": 1
+ },
+ "id": "cunnibi01",
+ "http": "200",
+ "url": "https://www.basketball-reference.com/players/c/cunnibi01.html",
+ "accessed": "2026-10-17"
+}

@@ -1,0 +1,51 @@
+{
+ "name": "Giannis Antetokounmpo",
+ "pos": "Power Forward, Small Forward, Point Guard, and Shooting Guard        ▪",
+ "college": null,
+ "birthplace": "in Athens, Greece",
+ "relatives": "Brothers Thanasis Antetokounmpo, Kostas Antetokounmpo, Alex Antetokounmpo",
+ "bling": [
+  "10x All Star",
+  "2021 NBA Champ",
+  "9x All-NBA",
+  "2013-14 All-Rookie",
+  "5x All-Defensive",
+  "2016-17 Most Improved",
+  "2x MVP",
+  "2019-20 Def. POY",
+  "2020-21 AS MVP",
+  "2020-21 Finals MVP",
+  "NBA 75th Anniv. Team",
+  "2024-25 IST MVP"
+ ],
+ "seasons": [
+  "2013-14 MIL NBA ROY-7",
+  "2014-15 MIL NBA ",
+  "2015-16 MIL NBA ",
+  "2016-17 MIL NBA MVP-7,MIP-1,AS,NBA2,DEF2",
+  "2017-18 MIL NBA MVP-6,AS,NBA2",
+  "2018-19 MIL NBA MVP-1,DPOY-2,AS,NBA1,DEF1",
+  "2019-20 MIL NBA MVP-1,DPOY-1,AS,NBA1,DEF1",
+  "2020-21 MIL NBA MVP-4,DPOY-5,AS,NBA1,DEF1",
+  "2021-22 MIL NBA MVP-3,DPOY-6,AS,NBA1,DEF1",
+  "2022-23 MIL NBA MVP-3,DPOY-6,AS,NBA1",
+  "2023-24 MIL NBA MVP-4,DPOY-9,CPOY-12,AS,NBA1",
+  "2024-25 MIL NBA MVP-3,DPOY-8,AS,NBA1",
+  "2025-26 MIL NBA AS"
+ ],
+ "flags": [
+  "gr"
+ ],
+ "team_header": {
+  "abbr": "MIA",
+  "season_end": "2027",
+  "name": "Miami Heat"
+ },
+ "all_star_by_lg": {
+  "NBA": 10
+ },
+ "id": "antetgi01",
+ "http": "200",
+ "url": "https://www.basketball-reference.com/players/a/antetgi01.html",
+ "accessed": "2026-10-17"
+}

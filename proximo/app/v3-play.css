@@ -1,0 +1,181 @@
+/* v3.0 in-play: the marquee strip and the scorebug read as one cabinet top; the player card is the "screen", the answer area is
+   the control console, and guesses are broadcast lower-thirds. Default shell only; the 720px column keeps the ad rails free. */
+
+/* Cabinet top: marquee strip welded to the scorebug */
+html:not([data-kbd="custom"]) .masthead { margin-bottom: 12px; }
+html:not([data-kbd="custom"]) .banner { border: 1px solid var(--rim); border-radius: var(--r-lg); overflow: hidden; box-shadow: var(--lift), 0 0 40px -10px rgba(74, 163, 255, 0.45); }
+html:not([data-kbd="custom"]) .banner::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: var(--glass); border-radius: inherit; }
+html:not([data-kbd="custom"]) .masthead.compact { margin-bottom: 0; }
+html:not([data-kbd="custom"]) .masthead.compact .banner { border-radius: var(--r-lg) var(--r-lg) 0 0; border-bottom: 0; box-shadow: 0 0 0 1px #040a26, 0 0 40px -12px rgba(74, 163, 255, 0.5); }
+html:not([data-kbd="custom"]) .masthead.compact .banner-home { height: 64px; }
+html:not([data-kbd="custom"]) .masthead.compact .banner::before {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; z-index: 2; pointer-events: none;
+  background: linear-gradient(90deg, transparent, #ffd62e 18%, #fff3a0 50%, #ffd62e 82%, transparent); box-shadow: 0 0 12px rgba(255, 214, 46, 0.7);
+}
+html:not([data-kbd="custom"]) .masthead.compact .menu-wrap { top: 8px; right: 8px; }
+
+/* Scorebug: score | chain | closest on one line (two lines on phones) */
+html:not([data-kbd="custom"]) .hud {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 6px 12px; padding: 10px 12px 12px;
+  border-radius: 0 0 var(--r-lg) var(--r-lg); border-top: 0; background: linear-gradient(180deg, #0a1646 0%, #0d1c58 100%);
+}
+html:not([data-kbd="custom"]) .hud::after { display: none; }
+html:not([data-kbd="custom"]) .hud-top { display: contents; }
+html:not([data-kbd="custom"]) .hud-cell { grid-row: 1; align-items: center; min-width: 76px; padding: 6px 10px 4px; border-radius: var(--r); background: var(--well-fill); box-shadow: var(--well); }
+html:not([data-kbd="custom"]) .hud-cell:first-child { grid-column: 1; }
+html:not([data-kbd="custom"]) .hud-cell.right { display: none; }
+html:not([data-kbd="custom"]) .hud-cell .hud-k { font-size: 12px; letter-spacing: var(--track); }
+html:not([data-kbd="custom"]) .hud-cell .num { font-size: 34px; line-height: 0.95; }
+html:not([data-kbd="custom"]) .hud .best-n { color: #ffb347; text-shadow: 0 0 8px rgba(255, 150, 50, 0.5); }
+html:not([data-kbd="custom"]) .hud-title { grid-column: 1 / -1; grid-row: 3; font: 700 13px/1.2 var(--body); letter-spacing: var(--track); }
+html:not([data-kbd="custom"]) .hud-title:empty { display: none; }
+html:not([data-kbd="custom"]) .hud .board { grid-column: 2; grid-row: 1; min-width: 0; }
+html:not([data-kbd="custom"]) .hud .trail { grid-column: 1 / -1; font-size: 13px; color: #b4c1ee; }
+html:not([data-kbd="custom"]) .hud + .screen { margin-top: var(--v3-stack); }
+
+/* Chain tokens: moulded jersey tiles in lit wells; the live one glows */
+html:not([data-kbd="custom"]) .bline { height: 3px; border-radius: var(--r-pill); background: rgba(74, 163, 255, 0.25); }
+html:not([data-kbd="custom"]) .bline.lit { background: linear-gradient(90deg, #ffb02e, #ffd62e); box-shadow: 0 0 8px rgba(255, 214, 46, 0.6); }
+html:not([data-kbd="custom"]) .bnode-btn {
+  height: 46px; max-width: 46px; border: 0; border-radius: var(--r-sm);
+  background: radial-gradient(120% 90% at 50% 0%, #1f3a96 0%, #0a1646 70%); box-shadow: 0 0 0 1px rgba(74, 163, 255, 0.45) inset, 0 1px 0 rgba(255, 255, 255, 0.12) inset, 0 4px 10px -4px rgba(0, 0, 0, 0.8);
+}
+html:not([data-kbd="custom"]) .bnode-btn::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--glass); pointer-events: none; }
+html:not([data-kbd="custom"]) .bnode.current .bnode-btn { box-shadow: 0 0 0 2px #ffd62e inset, 0 0 16px rgba(255, 214, 46, 0.55), 0 4px 10px -4px rgba(0, 0, 0, 0.8); }
+/* Locked tiles are opaque (the chain line must not show through) with a fill that matches the old 55% ghost, and only their contents fade */
+html:not([data-kbd="custom"]) .bnode.locked .bnode-btn {
+  border-style: none; background: radial-gradient(120% 90% at 50% 0%, #1a3289 0%, #0f1d5a 70%);
+  box-shadow: 0 0 0 1px rgba(74, 163, 255, 0.25) inset, 0 1px 0 rgba(255, 255, 255, 0.07) inset, 0 4px 10px -4px rgba(0, 0, 0, 0.45);
+}
+html:not([data-kbd="custom"]) .bnode.locked .bnode-btn > * { opacity: 0.6; }
+html:not([data-kbd="custom"]) .bnode.solved .bnode-btn { box-shadow: 0 0 0 1px rgba(255, 214, 46, 0.6) inset, 0 4px 10px -4px rgba(0, 0, 0, 0.8); }
+html:not([data-kbd="custom"]) .bnode.passed .bnode-btn { border: 0; outline: 1px dashed var(--dim); outline-offset: -3px; }
+html:not([data-kbd="custom"]) .bnode-pts { font-size: 14px; text-shadow: 0 0 6px rgba(255, 196, 60, 0.6); }
+
+/* The player card: a lit screen with a broadcast tab */
+html:not([data-kbd="custom"]) .play-regular { gap: var(--v3-stack); }
+html:not([data-kbd="custom"]) .play-regular .player-card { gap: 12px; padding: 0 16px 16px; overflow: hidden; }
+/* The question is a quiet kicker; the clue under it is the hero (largest, brightest text on the card) */
+/* Kept for screen readers (and the compact shell), dropped from the default view where the status tab already says it */
+html:not([data-kbd="custom"]) .row .zl { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+html:not([data-kbd="custom"]) .play-regular .player-card .carry {
+  position: relative; padding: 9px 14px 9px 18px; border: 0; border-radius: 0; background: none; box-shadow: none;
+}
+html:not([data-kbd="custom"]) .play-regular .player-card .carry::after { display: none; }
+html:not([data-kbd="custom"]) .play-regular .player-card .carry-clue b { font-size: 12px; letter-spacing: 0.16em; color: #ffe27a; }
+html:not([data-kbd="custom"]) .carry-links .carry-who { letter-spacing: var(--track); font-size: 12px; }
+html:not([data-kbd="custom"]) .carry .carry-k { font: 700 12px/1.2 var(--body); letter-spacing: var(--track); color: #ffe27a; }
+
+/* Control console: clock, input and actions on one moulded deck */
+html:not([data-kbd="custom"]) .play-regular .answer-area {
+  gap: 12px; padding: 12px; border-radius: var(--r-lg); border: 1px solid rgba(110, 180, 255, 0.35);
+  background: linear-gradient(180deg, #1a2f78 0%, #0f1f5e 60%, #0b1850 100%); box-shadow: var(--lift);
+}
+html:not([data-kbd="custom"]) .play-regular .answer-area .dock input {
+  min-height: 58px; padding: 8px 16px; border: 0; border-radius: var(--r); font: 700 19px/1.2 var(--body); letter-spacing: 0.04em;
+  background: var(--well-fill); box-shadow: var(--well), 0 0 0 2px rgba(255, 214, 46, 0.75); caret-color: #ffd62e;
+}
+html:not([data-kbd="custom"]) .play-regular .answer-area .dock input::placeholder { color: #a8b4e0; letter-spacing: 0.14em; font-size: 15px; }
+html:not([data-kbd="custom"]) .play-regular .answer-area .dock input:focus, html:not([data-kbd="custom"]) .play-regular .answer-area .dock input:focus-visible {
+  box-shadow: var(--well), 0 0 0 2px #ffd62e, 0 0 22px rgba(255, 214, 46, 0.45);
+}
+html:not([data-kbd="custom"]) .suggest { border: 1px solid var(--rim); border-radius: var(--r); overflow: hidden auto; background: var(--panel-fill); box-shadow: var(--lift), 0 20px 40px -12px rgba(0, 0, 0, 0.9); }
+html:not([data-kbd="custom"]) .suggest li { border-bottom: 1px solid rgba(74, 163, 255, 0.15); }
+html:not([data-kbd="custom"]) .suggest li[aria-selected="true"] { outline: 0; background: linear-gradient(90deg, rgba(255, 214, 46, 0.22), rgba(255, 214, 46, 0.04)); box-shadow: inset 4px 0 0 #ffd62e; }
+html:not([data-kbd="custom"]) .play-regular .answer-actions { gap: 10px; }
+html:not([data-kbd="custom"]) .play-regular .reveal-named, html:not([data-kbd="custom"]) .play-regular .pass-btn {
+  min-height: 50px; padding: 8px 14px; border: 0; font: 700 14px/1.2 var(--body); letter-spacing: 0.1em;
+}
+html:not([data-kbd="custom"]) .play-regular .reveal-named {
+  color: var(--ink); text-shadow: none; background: rgba(6, 13, 51, 0.55);
+  box-shadow: 0 0 0 1px var(--rim) inset, var(--lip-flat);
+}
+html:not([data-kbd="custom"]) .play-regular .reveal-named .cost { padding: 2px 8px; border-radius: var(--r-pill); background: rgba(255, 214, 46, 0.14); box-shadow: inset 0 0 0 1px rgba(255, 214, 46, 0.45); color: #ffe27a; font-size: 12px; text-shadow: none; }
+html:not([data-kbd="custom"]) .play-regular .pass-btn { color: var(--dim); background: none; box-shadow: none; text-shadow: none; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(74, 163, 255, 0.6); }
+html:not([data-kbd="custom"]) .play-regular .pass-btn:active:not(:disabled) { transform: none; box-shadow: none; }
+
+html:not([data-kbd="custom"]) .fits-badge { border: 0; border-radius: var(--r-pill); padding: 3px 10px; color: #0a1646; background: linear-gradient(180deg, #fff3a0, #ffd62e); font-size: 12px; letter-spacing: 0.1em; }
+
+/* Guess history: a retro leaderboard. Flat text tabs, flat rows, bare pixel ranks in the proximity colour. */
+html:not([data-kbd="custom"]) .feed-bar { margin: 2px 0 6px; }
+html:not([data-kbd="custom"]) .feed-h { font: 700 13px/1.2 var(--body); letter-spacing: var(--track); color: #ffe27a; }
+html:not([data-kbd="custom"]) .seg { padding: 0; gap: var(--s-4); background: none; box-shadow: none; }
+html:not([data-kbd="custom"]) .seg .btn, html:not([data-kbd="custom"]) .seg .btn:active:not(:disabled) {
+  min-height: 44px; padding: 0 2px; border: 0; border-radius: 0; color: var(--dim); background: none; box-shadow: none; transform: none; filter: none;
+  font-size: 13px; letter-spacing: 0.12em; text-shadow: none;
+}
+html:not([data-kbd="custom"]) .seg .btn[aria-pressed="true"] { color: #ffe27a; box-shadow: inset 0 -2px 0 #ffd62e; }
+html:not([data-kbd="custom"]) .feed ol { gap: var(--s-1); }
+html:not([data-kbd="custom"]) .row {
+  position: relative; grid-template-columns: 76px minmax(0, 1fr) auto; gap: 12px; min-height: 48px; padding: 4px 12px; overflow: hidden;
+  border: 0; border-radius: var(--r-xs); background: linear-gradient(90deg, #13287a 0%, #0f2066 55%, #0c1a55 100%); box-shadow: 0 0 0 1px rgba(74, 163, 255, 0.12) inset;
+}
+html:not([data-kbd="custom"]) .row .rk {
+  justify-self: start; padding: 0; font-size: 28px; line-height: 1; white-space: nowrap; color: var(--c); background: none; box-shadow: none; text-shadow: 0 0 8px var(--c);
+}
+/* Four-digit ranks ("#1,552") step the digits down instead of widening the column, so every name lines up */
+html:not([data-kbd="custom"]) .row .rk.long { font-size: 22px; }
+html:not([data-kbd="custom"]) .row .nm { font-size: 17px; }
+html:not([data-kbd="custom"]) .row .why { font-size: 13px; color: #b4c1ee; }
+html:not([data-kbd="custom"]) .row .zl { font-size: 12px; letter-spacing: 0.12em; max-width: 110px; }
+/* The newest guess: a thin yellow accent, on the pinned row and on its twin in the list */
+html:not([data-kbd="custom"]) .row.is-latest { box-shadow: 3px 0 0 #ffd62e inset, 0 0 0 1px rgba(74, 163, 255, 0.12) inset; }
+html:not([data-kbd="custom"]) .play-regular .row .who { margin: 0; font: inherit; text-align: left; color: var(--ink); background: none; filter: none; }
+html:not([data-kbd="custom"]) .row .why { padding: 0; background: none; box-shadow: none; border: 0; }
+/* One label width for every hint row, so the dividers line up down the well */
+
+/* Clue hero: 20px reading text, the label as a chip */
+html:not([data-kbd="custom"]) .play-regular .player-card .carry-clue { font: 500 20px/1.4 var(--body); color: #fff; }
+html:not([data-kbd="custom"]) .play-regular .player-card .carry-clue b {
+  display: inline-block; margin-right: 8px; padding: 3px 9px; border-radius: var(--r-pill); vertical-align: 2px; font: 700 12px/1.2 var(--body); letter-spacing: var(--track);
+  color: #ffe27a; background: rgba(255, 214, 46, 0.14); box-shadow: inset 0 0 0 1px rgba(255, 214, 46, 0.5);
+}
+html:not([data-kbd="custom"]) .play-regular .player-card .carry-text { font-size: 19px; line-height: 1.3; }
+
+/* Marquee strip: a soft scrim and vignette so the logo pops and the crowd recedes */
+html:not([data-kbd="custom"]) .masthead.compact .banner-home::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, rgba(6, 13, 51, 0.7) 0%, rgba(6, 13, 51, 0.15) 30%, rgba(6, 13, 51, 0) 60%, rgba(6, 13, 51, 0.55) 100%), linear-gradient(180deg, rgba(6, 13, 51, 0.35), rgba(6, 13, 51, 0) 50%);
+}
+html:not([data-kbd="custom"]) .masthead.compact .banner-logo { z-index: 1; }
+
+/* Final screen: the box score below carries the chain, so the scorebug keeps only the score and the level */
+html:not([data-kbd="custom"]) .app:has(.final) .hud .board, html:not([data-kbd="custom"]) .app:has(.final) .hud .trail, html:not([data-kbd="custom"]) .app:has(.final) .hud-cell.right { display: none; }
+html:not([data-kbd="custom"]) .app:has(.final) .hud-title { grid-column: 2 / -1; grid-row: 1; text-align: right; padding-right: 6px; }
+html:not([data-kbd="custom"]) .gloss-icon { flex: none; filter: drop-shadow(0 0 6px rgba(255, 200, 50, 0.45)); }
+
+/* Connection card: the player is bold in their jersey colour, the fact is bright, connector words and the team note sit back */
+html:not([data-kbd="custom"]) .carry-links { gap: var(--s-3); }
+html:not([data-kbd="custom"]) .carry-links li { align-items: flex-start; gap: var(--s-3); }
+html:not([data-kbd="custom"]) .carry-links li.chord { padding-top: var(--s-3); border-top: 1px dashed rgba(74, 163, 255, 0.35); }
+html:not([data-kbd="custom"]) .carry-links .carry-text { gap: 2px; font-weight: 500; }
+html:not([data-kbd="custom"]) .carry-fact { font-size: 18px; line-height: 1.3; color: #fff; }
+html:not([data-kbd="custom"]) .carry-fact .term-strong { font-weight: 700; }
+html:not([data-kbd="custom"]) .carry-fact .term-weak, html:not([data-kbd="custom"]) .carry-note .term-weak { color: #b4c1ee; font-weight: 500; }
+html:not([data-kbd="custom"]) .carry-fact .clue-name { font-weight: 800; }
+html:not([data-kbd="custom"]) .carry-note { font-size: 15px; line-height: 1.3; color: #b4c1ee; }
+html:not([data-kbd="custom"]) .carry-note .term-strong { color: #dbe3ff; font-weight: 700; }
+html:not([data-kbd="custom"]) .play-regular .player-card .carry-clue.carry-era { margin-top: var(--s-3); padding-top: var(--s-3); border-top: 1px solid rgba(74, 163, 255, 0.2); font-size: 17px; line-height: 1.4; color: #dbe3ff; }
+
+/* Found and next-up sentences: players in bold, the connecting words one step quieter */
+html:not([data-kbd="custom"]) .clear .why li, html:not([data-kbd="custom"]) .nextup li { color: #cfd8f7; }
+html:not([data-kbd="custom"]) .player-name { color: #fff; font-weight: 800; }
+
+html:not([data-kbd="custom"]) .suggest .fuzzy-note { padding: 6px 12px; font: 700 12px/1.2 var(--body); letter-spacing: 0.16em; text-transform: uppercase; color: #ffe27a; cursor: default; }
+
+/* Cabinet top, revised: the marquee strip and the scorebug are two finished panels with a small gap, not one half-welded unit */
+html:not([data-kbd="custom"]) .masthead.compact { margin-bottom: var(--v3-stack); }
+html:not([data-kbd="custom"]) .masthead.compact .banner { border-radius: var(--r-lg); border-bottom: 1px solid var(--rim); box-shadow: var(--lift), 0 0 30px -12px rgba(74, 163, 255, 0.45); }
+html:not([data-kbd="custom"]) .masthead.compact .banner::before { left: 14px; right: 14px; bottom: 0; height: 2px; }
+html:not([data-kbd="custom"]) .masthead.compact .banner-home { height: 48px; }
+html:not([data-kbd="custom"]) .masthead.compact .menu-wrap { top: 50%; right: 8px; transform: translateY(-50%); }
+html:not([data-kbd="custom"]) .masthead.compact .banner-logo { height: 78%; margin-left: 12px; }
+html:not([data-kbd="custom"]) .hud { border-top: 1px solid var(--rim); border-radius: var(--r-lg); }
+html:not([data-kbd="custom"]) .jersey-r svg { image-rendering: auto; overflow: visible; }
+html:not([data-kbd="custom"]) .masthead.compact .banner-strip { object-position: center 62%; }
+
+/* The newest guess pinned above the history: the same small row, plus the group it sits in ("Top 40") instead of a zone name */
+/* Right-hand row column: one short tag (Matches clue, Foresight) instead of a pill on the name line */
+html:not([data-kbd="custom"]) .row .row-tag { justify-self: end; max-width: 104px; text-align: right; font: 700 12px/1.25 var(--body); letter-spacing: 0.12em; text-transform: uppercase; color: #ffd62e; }
+.row-tag.is-foresight { display: inline-flex; align-items: baseline; gap: 6px; font: 700 12px/1.25 var(--body); letter-spacing: 0.12em; text-transform: uppercase; color: #7fe3ff; }
+.row-tag.is-foresight .num { font-size: 16px; letter-spacing: 0; }

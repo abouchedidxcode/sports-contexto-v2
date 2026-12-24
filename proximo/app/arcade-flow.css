@@ -1,0 +1,7 @@
+.carry-clue { margin: 0 0 6px; }
+
+/* Result as text, right under the score */
+.sharebox { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; max-width: 420px; margin: 4px auto 8px; }
+.sharebox .share-text { text-align: center; }
+.sharebox .actions { justify-content: center; }
+.sharebox-status { min-height: 1.2em; margin: 0; }

@@ -1,0 +1,33 @@
+{
+ "name": "Rick Brunson",
+ "pos": "Point Guard        ▪",
+ "college": "Temple",
+ "birthplace": "in Syracuse, New York",
+ "relatives": "Son Jalen Brunson",
+ "bling": [],
+ "seasons": [
+  "1997-98 POR NBA ",
+  "1998-99 NYK NBA ",
+  "1999-00 NYK NBA ",
+  "2000-01 2TM NBA ",
+  "2000-01 BOS NBA ",
+  "2000-01 NYK NBA ",
+  "2001-02 POR NBA ",
+  "2002-03 CHI NBA ",
+  "2003-04 2TM NBA ",
+  "2003-04 TOR NBA ",
+  "2003-04 CHI NBA ",
+  "2004-05 LAC NBA ",
+  "2005-06 2TM NBA ",
+  "2005-06 SEA NBA ",
+  "2005-06 HOU NBA "
+ ],
+ "flags": [
+  "us"
+ ],
+ "all_star_by_lg": {},
+ "id": "brunsri01",
+ "http": "200",
+ "url": "https://www.basketball-reference.com/players/b/brunsri01.html",
+ "accessed": "2026-10-17"
+}

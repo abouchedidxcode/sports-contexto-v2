@@ -1,0 +1,57 @@
+{
+ "name": "Kevin Durant",
+ "pos": "Small Forward, Power Forward, and Shooting Guard        ▪",
+ "college": "Texas",
+ "birthplace": "in Washington, District of Columbia",
+ "relatives": null,
+ "bling": [
+  "16x All Star",
+  "4x Scoring Champ",
+  "2x NBA Champ",
+  "12x All-NBA",
+  "2007-08 All-Rookie",
+  "2007-08 ROY",
+  "2x AS MVP",
+  "2013-14 MVP",
+  "2x Finals MVP",
+  "NBA 75th Anniv. Team"
+ ],
+ "seasons": [
+  "2007-08 SEA NBA ROY-1",
+  "2008-09 OKC NBA ",
+  "2009-10 OKC NBA MVP-2,AS,NBA1",
+  "2010-11 OKC NBA MVP-5,AS,NBA1",
+  "2011-12 OKC NBA MVP-2,AS,NBA1",
+  "2012-13 OKC NBA MVP-2,AS,NBA1",
+  "2013-14 OKC NBA MVP-1,AS,NBA1",
+  "2014-15 OKC NBA AS",
+  "2015-16 OKC NBA MVP-5,AS,NBA2",
+  "2016-17 GSW NBA MVP-9,AS,NBA2",
+  "2017-18 GSW NBA MVP-7,DPOY-9,AS,NBA1",
+  "2018-19 GSW NBA MVP-8,AS,NBA2",
+  "2019-20 Did not play - injured (Achilles) ? ",
+  "2020-21 BRK NBA AS",
+  "2021-22 BRK NBA MVP-10,AS,NBA2",
+  "2022-23 2TM NBA AS",
+  "2022-23 BRK NBA ",
+  "2022-23 PHO NBA ",
+  "2023-24 PHO NBA MVP-9,AS,NBA2",
+  "2024-25 PHO NBA AS",
+  "2025-26 HOU NBA CPOY-9,AS,NBA2"
+ ],
+ "flags": [
+  "us"
+ ],
+ "all_star_by_lg": {
+  "NBA": 15
+ },
+ "id": "duranke01",
+ "http": "200",
+ "url": "https://www.basketball-reference.com/players/d/duranke01.html",
+ "accessed": "2026-10-17",
+ "team_header": {
+  "abbr": "HOU",
+  "season_end": "2027",
+  "name": "Houston Rockets"
+ }
+}

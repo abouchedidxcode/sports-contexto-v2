@@ -1,0 +1,38 @@
+# Dependencies
+node_modules/
+
+# Testing
+coverage/
+
+# Next.js
+.next/
+out/
+build/
+dist/
+next-env.d.ts
+*.tsbuildinfo
+
+# Environment variables (Proximo reads PROXIMO_SECRET and PROXIMO_EPOCH from the host)
+.env*
+
+# Vercel
+.vercel
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Backups, logs and temporary files
+*.backup
+*.bak
+*.log
+*.tmp
+*.temp
+*.pem

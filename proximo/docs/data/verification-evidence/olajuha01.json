@@ -1,0 +1,51 @@
+{
+ "name": "Hakeem Olajuwon",
+ "pos": "Center        ▪",
+ "college": "Houston",
+ "birthplace": "in Lagos, Nigeria",
+ "relatives": null,
+ "bling": [
+  "Hall of Fame",
+  "12x All Star",
+  "2x TRB Champ",
+  "3x BLK Champ",
+  "2x NBA Champ",
+  "12x All-NBA",
+  "9x All-Defensive",
+  "1984-85 All-Rookie",
+  "2x Def. POY",
+  "2x Finals MVP",
+  "1993-94 MVP",
+  "NBA 75th Anniv. Team"
+ ],
+ "seasons": [
+  "1984-85 HOU NBA MVP-12,ROY-2,AS,DEF2",
+  "1985-86 HOU NBA MVP-4,AS,NBA2",
+  "1986-87 HOU NBA MVP-7,AS,NBA1,DEF1",
+  "1987-88 HOU NBA MVP-7,DPOY-3,AS,NBA1,DEF1",
+  "1988-89 HOU NBA MVP-5,DPOY-2,AS,NBA1",
+  "1989-90 HOU NBA MVP-7,DPOY-2,AS,NBA2,DEF1",
+  "1990-91 HOU NBA MVP-18,DPOY-5,NBA3,DEF2",
+  "1991-92 HOU NBA DPOY-6,AS",
+  "1992-93 HOU NBA MVP-2,DPOY-1,AS,NBA1,DEF1",
+  "1993-94 HOU NBA MVP-1,DPOY-1,AS,NBA1,DEF1",
+  "1994-95 HOU NBA MVP-5,DPOY-3,AS,NBA3",
+  "1995-96 HOU NBA MVP-4,DPOY-5,AS,NBA2,DEF2",
+  "1996-97 HOU NBA MVP-7,AS,NBA1,DEF2",
+  "1997-98 HOU NBA ",
+  "1998-99 HOU NBA MVP-13,DPOY-7,NBA3",
+  "1999-00 HOU NBA ",
+  "2000-01 HOU NBA ",
+  "2001-02 TOR NBA "
+ ],
+ "flags": [
+  "ng"
+ ],
+ "all_star_by_lg": {
+  "NBA": 12
+ },
+ "id": "olajuha01",
+ "http": "200",
+ "url": "https://www.basketball-reference.com/players/o/olajuha01.html",
+ "accessed": "2026-10-17"
+}

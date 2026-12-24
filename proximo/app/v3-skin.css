@@ -1,0 +1,123 @@
+/* Proximo v3.0 "arcade broadcast" skin. Same palette, rendered instead of pixel-drawn: lit gradients, bevels, soft depth,
+   glass highlights, chrome display type. Late-90s cabinet framing, not a 16-bit console. Scoped to the default shell; the opt-in
+   custom-keyboard shell keeps its own measured layout. Pixel type (Press Start 2P) is used at 20px and up only (ART_DIRECTION). */
+:root {
+  --r-lg: 14px; --r: 10px; --r-sm: 7px; --r-xs: 4px; --r-pill: 999px;
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --v3-stack: 12px; --v3-pad: 16px;
+  --rail-w: 4px; --rail-inset: 6px; --rail-fill: linear-gradient(180deg, #fff3a0, #ffd62e 50%, #ff9a2e);
+  --lip-flat: 0 4px 0 #050c34; --lip-flat-down: 0 1px 0 #050c34; --track: 0.16em; --kicker-ink: #ffe27a;
+  --chrome: linear-gradient(180deg, #ffffff 0%, #fff4c4 42%, #ffd62e 54%, #ffb02e 78%, #ff8a1e 100%);
+  --steel: linear-gradient(180deg, #dfe8ff 0%, #9fb2e8 48%, #5e74b8 52%, #8ea3dc 100%);
+  --glass: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.04) 46%, rgba(255, 255, 255, 0) 47%);
+  --panel-fill: linear-gradient(180deg, #17318a 0%, #11246b 38%, #0d1c58 100%);
+  --well-fill: linear-gradient(180deg, #060d33 0%, #0a1646 100%);
+  --rim: rgba(110, 180, 255, 0.55);
+  --lift: 0 1px 0 rgba(255, 255, 255, 0.16) inset, 0 -2px 0 rgba(0, 0, 0, 0.32) inset, 0 14px 30px -12px rgba(0, 0, 0, 0.8);
+  --well: 0 2px 6px rgba(0, 0, 0, 0.55) inset, 0 0 0 1px rgba(0, 0, 0, 0.6) inset, 0 1px 0 rgba(255, 255, 255, 0.08);
+  --label: 700 12px/1.2 var(--body);
+  --glow-y: 0 0 18px rgba(255, 214, 46, 0.35);
+}
+
+/* Arena: a lit court under a dark crowd, a soft spotlight from the rafters, and a faint CRT scanline. Nothing moves. */
+body {
+  background-color: #070f38;
+  background-image:
+    radial-gradient(120% 60% at 50% -12%, rgba(74, 163, 255, 0.34) 0%, rgba(74, 163, 255, 0) 60%),
+    radial-gradient(90% 40% at 50% 112%, rgba(255, 154, 46, 0.2) 0%, rgba(255, 154, 46, 0) 70%),
+    linear-gradient(180deg, #0b1850 0%, #070f38 55%, #050b2c 100%);
+  background-size: auto; background-position: 0 0; background-repeat: no-repeat; background-attachment: fixed;
+}
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.16) 0 1px, transparent 1px 3px);
+  mix-blend-mode: multiply; opacity: 0.55;
+}
+body > * { position: relative; z-index: 1; }
+html:not([data-kbd="custom"]) .app { padding: 12px 14px 40px; }
+
+/* Panels: lit cabinet plastic with a glass top edge and real depth */
+html:not([data-kbd="custom"]) .plate, html:not([data-kbd="custom"]) .plate.thin {
+  position: relative; background: var(--panel-fill); border: 1px solid var(--rim); border-radius: var(--r-lg); box-shadow: var(--lift);
+}
+html:not([data-kbd="custom"]) .plate::after {
+  content: ""; position: absolute; inset: 1px 1px auto; height: 42px; border-radius: calc(var(--r-lg) - 1px) calc(var(--r-lg) - 1px) 0 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0)); pointer-events: none;
+}
+
+/* Buttons: moulded arcade buttons. A lit face, a specular top, a dark lip that compresses when pressed. */
+html:not([data-kbd="custom"]) .btn {
+  position: relative; border: 0; border-radius: var(--r); color: var(--ink); letter-spacing: 0.06em;
+  background: linear-gradient(180deg, #3b6cf0 0%, #2550c9 48%, #1c3fa6 52%, #2449b8 100%);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.45) inset, 0 -2px 0 rgba(0, 0, 0, 0.3) inset, 0 0 0 1px #0a1a5a, 0 4px 0 #0a1a5a, 0 10px 18px -8px rgba(0, 0, 0, 0.8);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.45);
+}
+html:not([data-kbd="custom"]) .btn:hover:not(:disabled) { filter: brightness(1.08); }
+html:not([data-kbd="custom"]) .btn:active:not(:disabled), html:not([data-kbd="custom"]) .btn.pressed {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.35) inset, 0 -1px 0 rgba(0, 0, 0, 0.3) inset, 0 0 0 1px #0a1a5a, 0 1px 0 #0a1a5a, 0 4px 8px -4px rgba(0, 0, 0, 0.8);
+}
+html:not([data-kbd="custom"]) .btn.go {
+  color: #0a1646; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5);
+  background: linear-gradient(180deg, #fff6a8 0%, #ffe14a 30%, #ffd21e 50%, #f2b70a 52%, #ffcc22 100%);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 -2px 0 rgba(140, 80, 0, 0.35) inset, 0 0 0 1px #7a4a00, 0 4px 0 #7a4a00, 0 10px 22px -8px rgba(255, 180, 30, 0.55);
+}
+html:not([data-kbd="custom"]) .btn.go:active:not(:disabled) { box-shadow: 0 1px 0 rgba(255, 255, 255, 0.7) inset, 0 0 0 1px #7a4a00, 0 1px 0 #7a4a00, 0 4px 10px -4px rgba(255, 180, 30, 0.5); }
+html:not([data-kbd="custom"]) .btn.hot { color: #1a0d00; background: linear-gradient(180deg, #ffd08a 0%, #ffa64a 48%, #f58a1c 52%, #ff9a2e 100%); }
+html:not([data-kbd="custom"]) .btn.quiet {
+  background: rgba(6, 13, 51, 0.55); color: var(--ink); text-shadow: none;
+  box-shadow: 0 0 0 1px var(--rim) inset, 0 1px 0 rgba(255, 255, 255, 0.06), var(--lip-flat);
+}
+html:not([data-kbd="custom"]) .btn.quiet:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 0 0 1px var(--rim) inset, var(--lip-flat-down); }
+html:not([data-kbd="custom"]) .btn.small { min-height: 44px; border: 0; font-size: 15px; }
+html:not([data-kbd="custom"]) .btn:disabled { filter: saturate(0.4) brightness(0.8); opacity: 0.75; }
+html:not([data-kbd="custom"]) .btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
+
+/* Display type: chrome-and-gold arcade lettering with a hard drop and a warm glow */
+html:not([data-kbd="custom"]) .chrome, html:not([data-kbd="custom"]) .big-title {
+  background: var(--chrome); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none;
+  filter: drop-shadow(0 2px 0 #8a2a0e) drop-shadow(0 0 10px rgba(255, 170, 40, 0.28));
+}
+/* Small labels: broadcast caps, never the pixel face */
+html:not([data-kbd="custom"]) .hud-k, html:not([data-kbd="custom"]) .mini, html:not([data-kbd="custom"]) .sec-label, html:not([data-kbd="custom"]) .reasons-k {
+  font: var(--label); letter-spacing: var(--track); text-transform: uppercase; color: var(--dim);
+}
+/* LED numerals: amber-gold with phosphor bloom */
+html:not([data-kbd="custom"]) .num.score, html:not([data-kbd="custom"]) .big-score { color: #ffe27a; text-shadow: 0 0 8px rgba(255, 196, 60, 0.55), 0 0 1px #fff3c0; }
+
+/* Dialogs and menus share the panel */
+html:not([data-kbd="custom"]) .sheet { border: 1px solid var(--rim); border-radius: var(--r-lg); background: var(--panel-fill); box-shadow: var(--lift), 0 30px 80px -20px rgba(0, 0, 0, 0.9); }
+html:not([data-kbd="custom"]) dialog::backdrop { background: radial-gradient(circle at 50% 30%, rgba(10, 22, 70, 0.7), rgba(2, 5, 20, 0.88)); }
+html:not([data-kbd="custom"]) .menu-pop { border: 1px solid var(--rim); border-radius: var(--r); overflow: hidden; background: var(--panel-fill); box-shadow: var(--lift), 0 20px 40px -10px rgba(0, 0, 0, 0.9); }
+html:not([data-kbd="custom"]) .menu-item { border-bottom: 1px solid rgba(74, 163, 255, 0.18); font-size: 16px; letter-spacing: 0.04em; }
+html:not([data-kbd="custom"]) .menu-btn { border: 0; border-radius: var(--r-sm); background: rgba(6, 13, 51, 0.72); box-shadow: 0 0 0 1px var(--rim) inset, 0 1px 0 rgba(255, 255, 255, 0.12) inset, 0 6px 14px -6px rgba(0, 0, 0, 0.8); backdrop-filter: blur(4px); }
+html:not([data-kbd="custom"]) .menu-bars i { border-radius: var(--r-pill); background: linear-gradient(180deg, #ffffff, #b8c4f0); }
+html:not([data-kbd="custom"]) .stat-grid > div { border: 0; border-radius: var(--r); background: var(--well-fill); box-shadow: var(--well); }
+html:not([data-kbd="custom"]) .notice, html:not([data-kbd="custom"]) .error { border-radius: var(--r-sm); border-width: 1px; }
+html:not([data-kbd="custom"]) .toast { border: 0; border-radius: var(--r); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 12px 30px -8px rgba(0, 0, 0, 0.8); background: linear-gradient(180deg, #fff3a0, #ffd62e 55%, #f2b70a); }
+html:not([data-kbd="custom"]) .legal { color: #b4c1ee; }
+html:not([data-kbd="custom"]) .screen { animation: v3-in 260ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+@keyframes v3-in { from { transform: translateY(10px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* Display type, pass 2: heavy italic broadcast caps instead of the pixel face. The pixel face now lives only in the logo art. */
+html:not([data-kbd="custom"]) .display { font-family: var(--body); font-style: italic; font-weight: 700; letter-spacing: 0.01em; line-height: 1.05; }
+html:not([data-kbd="custom"]) .sheet h2 { font: italic 700 26px/1.1 var(--body); letter-spacing: 0.01em; }
+/* Forced colours drop background images, so gradient-clipped lettering falls back to plain system text */
+@media (forced-colors: active) {
+  html:not([data-kbd="custom"]) .chrome, html:not([data-kbd="custom"]) .tagline, html:not([data-kbd="custom"]) .clear .tag, html:not([data-kbd="custom"]) .final .final-head .tag,
+  html:not([data-kbd="custom"]) .reveal-name, html:not([data-kbd="custom"]) .info-title, html:not([data-kbd="custom"]) .big-title {
+    color: CanvasText; background: none; -webkit-background-clip: border-box; background-clip: border-box; filter: none;
+  }
+}
+
+/* A jersey always renders at its own computed size, whatever older sprite-height rules say. */
+.sprite.jersey-r > svg { width: var(--jw) !important; height: var(--jh) !important; }
+.gloss-icon { display: inline-block; vertical-align: -0.15em; }
+html:not([data-kbd="custom"]) .ht-trophy .gloss-icon { filter: drop-shadow(0 0 10px rgba(255, 200, 50, 0.5)); }
+
+/* One accent rail for every card that carries a state colour: a pill inset from the rounded edge, never flush against the corner.
+   The colour comes from --rail, so no competing box-shadow or border rule can take it away. */
+html:not([data-kbd="custom"]) .has-rail { padding-left: calc(var(--rail-inset) + var(--rail-w) + var(--s-2)); }
+html:not([data-kbd="custom"]) .has-rail::before {
+  content: ""; position: absolute; left: var(--rail-inset); top: var(--s-2); bottom: var(--s-2); width: var(--rail-w);
+  border-radius: var(--r-pill); background: var(--rail, var(--rail-fill)); pointer-events: none;
+}

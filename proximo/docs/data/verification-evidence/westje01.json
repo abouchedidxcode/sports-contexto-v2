@@ -1,0 +1,46 @@
+{
+ "name": "Jerry West",
+ "pos": "Point Guard and Shooting Guard        ▪",
+ "college": "West Virginia",
+ "birthplace": "in Chelyan, West Virginia",
+ "relatives": null,
+ "bling": [
+  "Hall of Fame",
+  "14x All Star",
+  "1969-70 Scoring Champ",
+  "1971-72 AST Champ",
+  "1972 NBA Champ",
+  "12x All-NBA",
+  "5x All-Defensive",
+  "1968-69 Finals MVP",
+  "1971-72 AS MVP",
+  "NBA 75th Anniv. Team",
+  "1971-72 MBWA NBA MVP"
+ ],
+ "seasons": [
+  "1960-61 LAL NBA MVP-12,AS",
+  "1961-62 LAL NBA MVP-5,AS,NBA1",
+  "1962-63 LAL NBA MVP-5,AS,NBA1",
+  "1963-64 LAL NBA MVP-5,AS,NBA1",
+  "1964-65 LAL NBA MVP-3,AS,NBA1",
+  "1965-66 LAL NBA MVP-2,AS,NBA1",
+  "1966-67 LAL NBA AS,NBA1",
+  "1967-68 LAL NBA AS,NBA2",
+  "1968-69 LAL NBA AS,NBA2,DEF2",
+  "1969-70 LAL NBA MVP-2,AS,NBA1,DEF1",
+  "1970-71 LAL NBA MVP-2,AS,NBA1,DEF1",
+  "1971-72 LAL NBA MVP-2,AS,NBA1,DEF1",
+  "1972-73 LAL NBA MVP-6,AS,NBA1,DEF1",
+  "1973-74 LAL NBA AS"
+ ],
+ "flags": [
+  "us"
+ ],
+ "all_star_by_lg": {
+  "NBA": 14
+ },
+ "id": "westje01",
+ "http": "200",
+ "url": "https://www.basketball-reference.com/players/w/westje01.html",
+ "accessed": "2026-10-17"
+}

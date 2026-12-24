@@ -1,0 +1,43 @@
+{
+ "name": "Isiah Thomas",
+ "pos": "Point Guard        ▪",
+ "college": "Indiana",
+ "birthplace": "in Chicago, Illinois",
+ "relatives": null,
+ "bling": [
+  "Hall of Fame",
+  "12x All Star",
+  "1984-85 AST Champ",
+  "2x NBA Champ",
+  "5x All-NBA",
+  "1981-82 All-Rookie",
+  "2x AS MVP",
+  "1989-90 Finals MVP",
+  "NBA 75th Anniv. Team"
+ ],
+ "seasons": [
+  "1981-82 DET NBA MVP-17,AS",
+  "1982-83 DET NBA MVP-16,AS,NBA2",
+  "1983-84 DET NBA MVP-5,AS,NBA1",
+  "1984-85 DET NBA MVP-9,AS,NBA1",
+  "1985-86 DET NBA MVP-9,AS,NBA1",
+  "1986-87 DET NBA MVP-8,AS,NBA2",
+  "1987-88 DET NBA MVP-12,AS",
+  "1988-89 DET NBA MVP-17,AS",
+  "1989-90 DET NBA MVP-13,AS",
+  "1990-91 DET NBA MVP-13,AS",
+  "1991-92 DET NBA AS",
+  "1992-93 DET NBA AS",
+  "1993-94 DET NBA "
+ ],
+ "flags": [
+  "us"
+ ],
+ "all_star_by_lg": {
+  "NBA": 12
+ },
+ "id": "thomais01",
+ "http": "200",
+ "url": "https://www.basketball-reference.com/players/t/thomais01.html",
+ "accessed": "2026-10-17"
+}

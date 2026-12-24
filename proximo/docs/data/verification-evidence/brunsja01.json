@@ -1,0 +1,35 @@
+{
+ "name": "Jalen Brunson",
+ "pos": "Point Guard and Shooting Guard        ▪",
+ "college": "Villanova",
+ "birthplace": "in New Brunswick, New Jersey",
+ "relatives": "Father Rick Brunson",
+ "bling": [
+  "3x All Star",
+  "2026 NBA Champ",
+  "3x All-NBA",
+  "2025-26 IST MVP",
+  "2025-26 ECF MVP",
+  "2025-26 Finals MVP"
+ ],
+ "seasons": [
+  "2018-19 DAL NBA ",
+  "2019-20 DAL NBA ",
+  "2020-21 DAL NBA 6MOY-4",
+  "2021-22 DAL NBA ",
+  "2022-23 NYK NBA MVP-12,CPOY-4",
+  "2023-24 NYK NBA MVP-5,CPOY-5,AS,NBA2",
+  "2024-25 NYK NBA MVP-10,CPOY-1,AS,NBA2",
+  "2025-26 NYK NBA CPOY-5,AS,NBA2"
+ ],
+ "flags": [
+  "us"
+ ],
+ "all_star_by_lg": {
+  "NBA": 3
+ },
+ "id": "brunsja01",
+ "http": "200",
+ "url": "https://www.basketball-reference.com/players/b/brunsja01.html",
+ "accessed": "2026-10-17"
+}

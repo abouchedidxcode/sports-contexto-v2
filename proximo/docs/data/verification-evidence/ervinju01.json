@@ -1,0 +1,51 @@
+{
+ "name": "Julius Erving",
+ "pos": "Small Forward and Shooting Guard        ▪",
+ "college": "UMass",
+ "birthplace": "in East Meadow, New York",
+ "relatives": "Cousin Jeff Halliburton",
+ "bling": [
+  "Hall of Fame",
+  "16x All Star",
+  "1983 NBA Champ",
+  "2x ABA Champ",
+  "7x All-NBA",
+  "5x All-ABA",
+  "1971-72 All-Rookie",
+  "4x MVP",
+  "1975-76 All-Defensive",
+  "2x AS MVP",
+  "ABA All-Time Team",
+  "NBA 75th Anniv. Team",
+  "2x MBWA ABA POY"
+ ],
+ "seasons": [
+  "1971-72 VIR ABA ROY-2,AS",
+  "1972-73 VIR ABA MVP-2,AS",
+  "1973-74 NYA ABA MVP-1,AS",
+  "1974-75 NYA ABA MVP-1,AS",
+  "1975-76 NYA ABA MVP-1,AS,DEF1",
+  "1976-77 PHI NBA MVP-5,AS,NBA2",
+  "1977-78 PHI NBA MVP-10,AS,NBA1",
+  "1978-79 PHI NBA AS",
+  "1979-80 PHI NBA MVP-2,AS,NBA1",
+  "1980-81 PHI NBA MVP-1,AS,NBA1",
+  "1981-82 PHI NBA MVP-3,AS,NBA1",
+  "1982-83 PHI NBA MVP-5,AS,NBA1",
+  "1983-84 PHI NBA MVP-6,AS,NBA2",
+  "1984-85 PHI NBA MVP-22,AS",
+  "1985-86 PHI NBA AS",
+  "1986-87 PHI NBA AS"
+ ],
+ "flags": [
+  "us"
+ ],
+ "all_star_by_lg": {
+  "ABA": 5,
+  "NBA": 11
+ },
+ "id": "ervinju01",
+ "http": "200",
+ "url": "https://www.basketball-reference.com/players/e/ervinju01.html",
+ "accessed": "2026-10-17"
+}

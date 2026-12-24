@@ -1,0 +1,48 @@
+{
+  "name": "proximo-hoops",
+  "version": "2.0.0-alpha.0",
+  "private": true,
+  "description": "Proximo Hoops v2 - NBA mystery player game with an explainable similarity engine",
+  "scripts": {
+    "dev": "next dev",
+    "build": "npm run data:build && next build",
+    "start": "next start",
+    "lint": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "data:build": "tsx pipeline/build.ts && npm run data:player-pages",
+    "data:player-pages": "tsx pipeline/player-pages.ts",
+    "data:validate": "tsx pipeline/validate.ts",
+    "data:fingerprint": "tsx pipeline/freshness/fingerprint.ts",
+    "freshness:check": "tsx pipeline/freshness/bbref-check.ts",
+    "freshness:profiles": "tsx pipeline/freshness/profile-check.ts",
+    "freshness:cadence": "tsx pipeline/freshness/cadence-cli.ts",
+    "schedule:health": "tsx pipeline/freshness/schedule-health-cli.ts",
+    "engine:eval": "tsx engine/eval/run.ts",
+    "puzzles:build": "tsx pipeline/puzzles.ts",
+    "engine:sim": "tsx engine/eval/sim.ts",
+    "engine:human": "tsx engine/eval/human-sim.ts",
+    "engine:ceiling": "tsx engine/eval/ceiling.ts"
+  },
+  "dependencies": {
+    "@fontsource/chakra-petch": "^5.3.0",
+    "@fontsource/press-start-2p": "^5.3.0",
+    "@fontsource/vt323": "^5.3.0",
+    "@vercel/analytics": "^1.6.1",
+    "next": "^16.4.6",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.0",
+    "@playwright/test": "^1.49.0",
+    "@types/node": "^22.20.5",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "tsx": "^4.21.0",
+    "typescript": "^5",
+    "vitest": "^5.0.5"
+  }
+}

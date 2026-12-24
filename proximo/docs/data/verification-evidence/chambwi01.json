@@ -1,0 +1,54 @@
+{
+ "name": "Wilt Chamberlain",
+ "pos": "Center        ▪",
+ "college": "Kansas",
+ "birthplace": "in Philadelphia, Pennsylvania",
+ "relatives": null,
+ "bling": [
+  "Hall of Fame",
+  "13x All Star",
+  "7x Scoring Champ",
+  "11x TRB Champ",
+  "1967-68 AST Champ",
+  "2x NBA Champ",
+  "10x All-NBA",
+  "1959-60 AS MVP",
+  "4x MVP",
+  "1959-60 ROY",
+  "2x All-Defensive",
+  "1971-72 Finals MVP",
+  "NBA 75th Anniv. Team",
+  "3x USBWA MVP",
+  "5x MBWA NBA MVP",
+  "1959-60 MBWA NBA ROY"
+ ],
+ "seasons": [
+  "1959-60 PHW NBA MVP-1,ROY-1,AS,NBA1",
+  "1960-61 PHW NBA MVP-4,AS,NBA1",
+  "1961-62 PHW NBA MVP-2,AS,NBA1",
+  "1962-63 SFW NBA MVP-7,AS,NBA2",
+  "1963-64 SFW NBA MVP-2,AS,NBA1",
+  "1964-65 2TM NBA MVP-5,AS,NBA2",
+  "1964-65 SFW NBA ",
+  "1964-65 PHI NBA ",
+  "1965-66 PHI NBA MVP-1,AS,NBA1",
+  "1966-67 PHI NBA MVP-1,AS,NBA1",
+  "1967-68 PHI NBA MVP-1,AS,NBA1",
+  "1968-69 LAL NBA AS",
+  "1969-70 LAL NBA ",
+  "1970-71 LAL NBA AS",
+  "1971-72 LAL NBA MVP-3,AS,NBA2,DEF1",
+  "1972-73 LAL NBA MVP-4,AS,DEF1",
+  "1973-74 Did not play - sat out option year ? "
+ ],
+ "flags": [
+  "us"
+ ],
+ "all_star_by_lg": {
+  "NBA": 12
+ },
+ "id": "chambwi01",
+ "http": "200",
+ "url": "https://www.basketball-reference.com/players/c/chambwi01.html",
+ "accessed": "2026-10-17"
+}

@@ -1,0 +1,756 @@
+{
+ "summary": {
+  "days": 60,
+  "links": 417,
+  "teammateLinks": 290,
+  "exact": 183,
+  "including": 107,
+  "distinctPlayers": 278,
+  "minRepeatGapDays": 7,
+  "softNotes": [
+   "Charles Barkley/Hakeem Olajuwon: LEDGER-HOLE Rockets 1999",
+   "David Robinson/Steve Kerr: LEDGER-HOLE Spurs 1999",
+   "Terrell Brandon/Rasho Nesterović: LEDGER-HOLE Timberwolves 2001",
+   "Ron Harper/Bill Wennington: LEDGER-HOLE Bulls 1996",
+   "Sean Elliott/Avery Johnson: LEDGER-HOLE Spurs 1997",
+   "Tyronn Lue/Rick Fox: LEDGER-HOLE Lakers 1999",
+   "Wilt Chamberlain/Jerry West: PRE-LEDGER Lakers 1968; PRE-LEDGER Lakers 1969",
+   "Antawn Jamison/Mookie Blaylock: LEDGER-HOLE Warriors 1999",
+   "Malik Rose/Sean Elliott: LEDGER-HOLE Spurs 1997",
+   "Zach Randolph/Damon Stoudamire: LEDGER-HOLE Trail Blazers 2004",
+   "Bill Russell/John Havlicek: PRE-LEDGER Celtics 1962; PRE-LEDGER Celtics 1963; PRE-LEDGER Celtics 1964; PRE-LEDGER Celtics 1965; PRE-LEDGER Celtics 1966; PRE-LEDGER Celtics 1967; PRE-LEDGER Celtics 1968",
+   "Ray Allen/Glenn Robinson: LEDGER-HOLE Bucks 1997",
+   "Cedric Ceballos/A.C. Green: LEDGER-HOLE Mavericks 1998",
+   "Grant Hill/Jameer Nelson: LEDGER-HOLE Magic 2004"
+  ],
+  "repeatsWithinWindow": 0,
+  "problems": [
+   "day 11 r2: TEAM LINK not ledger-true: Shared a roster with James Harden (Thunder 2009–12 and Rockets 2019–20) :: OKC 2009: Harden G,20; Westbrook G,21 / OKC 2010: Harden G,21; Westbrook G,22 / OKC 2011: Harden G,22; Westbrook G,23 / HOU 2019: Harden G,30; Westbrook G,31 / EXACT CLAIM MISMATCH printed=4 packShared=5 ledgerTotal=5 table=5 (omitted teams or undercount without hedge) [ledger shared total 5, table seasons 5]",
+   "day 49 r4: TEAM LINK not ledger-true: Shared a roster with Brad Miller (Kings 2005–08 and Pacers 2001–03) :: SAC 2005: Miller C,30; Peace F,26 / SAC 2006: Miller C,31; Peace F-G,27 / SAC 2007: Miller C,32; Peace F,28 / IND 2001: Miller C,26; Peace F,22 / IND 2002: Miller C,27; Peace F,23 / EXACT CLAIM MISMATCH printed=5 packShared=6 ledgerTotal=6 table=6 (omitted teams or undercount without hedge) [ledger shared total 6, table seasons 6]",
+   "day 53 r6: TEAM LINK not ledger-true: Shared a roster with Cedric Ceballos (Mavericks 1997–99 and Suns 1993–94) :: DAL 1997: Ceballos F,28; Green F,34 / LEDGER HOLE DAL 1998 (pack fills; one or both ledger rows absent) / PHX 1993: Ceballos F,24; Green F,30 / EXACT CLAIM MISMATCH printed=3 packShared=4 ledgerTotal=3 table=4 (omitted teams or undercount without hedge) [ledger shared total 3, table seasons 4]",
+   "day 54 r7: TEAM LINK not ledger-true: Shared a roster with Gerald Henderson (1979) (Celtics 1981–84) :: NO LEDGER OR PACK SUPPORT 1979) (Celtics 1981 / NO LEDGER OR PACK SUPPORT 1979) (Celtics 1982 / NO LEDGER OR PACK SUPPORT 1979) (Celtics 1983 [ledger shared total 3, table seasons 3]"
+  ]
+ },
+ "days": [
+  {
+   "day": 1,
+   "players": [
+    "Charles Barkley",
+    "Hakeem Olajuwon",
+    "Robert Horry",
+    "Derek Fisher",
+    "Kendrick Perkins",
+    "Nick Collison",
+    "Drew Gooden"
+   ]
+  },
+  {
+   "day": 2,
+   "players": [
+    "Joel Embiid",
+    "Andrew Wiggins",
+    "Christian Braun",
+    "Markieff Morris",
+    "Mario Chalmers",
+    "Chris Andersen",
+    "Udonis Haslem"
+   ]
+  },
+  {
+   "day": 3,
+   "players": [
+    "Jason Kidd",
+    "Jamal Mashburn",
+    "Elden Campbell",
+    "A.C. Green",
+    "Michael Finley",
+    "Brent Barry",
+    "Rashard Lewis"
+   ]
+  },
+  {
+   "day": 4,
+   "players": [
+    "Tim Duncan",
+    "David Robinson",
+    "Steve Kerr",
+    "Larry Nance",
+    "Terrell Brandon",
+    "Rasho Nesterović",
+    "José Calderón"
+   ]
+  },
+  {
+   "day": 5,
+   "players": [
+    "Kobe Bryant",
+    "Shaquille O'Neal",
+    "Alonzo Mourning",
+    "Larry Johnson",
+    "Chris Dudley",
+    "Clifford Robinson",
+    "Rex Chapman"
+   ]
+  },
+  {
+   "day": 6,
+   "players": [
+    "Jalen Brunson",
+    "Kyle Lowry",
+    "Marc Gasol",
+    "Zach Randolph",
+    "Steven Smith",
+    "John Salley",
+    "Rick Mahorn"
+   ]
+  },
+  {
+   "day": 7,
+   "players": [
+    "Jimmy Butler",
+    "Kevin Love",
+    "Baron Davis",
+    "Eric Gordon",
+    "Austin Rivers",
+    "Mike Dunleavy (2002)",
+    "Danny Ferry"
+   ]
+  },
+  {
+   "day": 8,
+   "players": [
+    "Dwyane Wade",
+    "Juwan Howard",
+    "Jalen Rose",
+    "Tyson Chandler",
+    "David West",
+    "George Hill",
+    "Thanasis Antetokounmpo"
+   ]
+  },
+  {
+   "day": 9,
+   "players": [
+    "Steve Nash",
+    "Jason Richardson",
+    "Gilbert Arenas",
+    "Larry Hughes",
+    "Zydrunas Ilgauskas",
+    "Drew Gooden",
+    "Nenê"
+   ]
+  },
+  {
+   "day": 10,
+   "players": [
+    "Dwight Howard",
+    "JJ Redick",
+    "RJ Barrett",
+    "Grayson Allen",
+    "Luol Deng",
+    "Elton Brand",
+    "Carlos Boozer"
+   ]
+  },
+  {
+   "day": 11,
+   "players": [
+    "James Harden",
+    "Russell Westbrook",
+    "Dennis Schröder",
+    "Kyle Korver",
+    "Channing Frye",
+    "Damon Stoudamire",
+    "Mike Miller"
+   ]
+  },
+  {
+   "day": 12,
+   "players": [
+    "Dennis Rodman",
+    "Michael Jordan",
+    "Bob McAdoo",
+    "Walter Davis",
+    "Kenny Smith",
+    "Jerry Stackhouse",
+    "Antawn Jamison"
+   ]
+  },
+  {
+   "day": 13,
+   "players": [
+    "Magic Johnson",
+    "James Worthy",
+    "Rasheed Wallace",
+    "Brad Daugherty",
+    "Ron Harper",
+    "Bill Wennington",
+    "Sam Perkins"
+   ]
+  },
+  {
+   "day": 14,
+   "players": [
+    "Anthony Edwards",
+    "D'Angelo Russell",
+    "Rui Hachimura",
+    "Kelly Olynyk",
+    "Udonis Haslem",
+    "Matt Bonner",
+    "Danny Green"
+   ]
+  },
+  {
+   "day": 15,
+   "players": [
+    "Vince Carter",
+    "Dirk Nowitzki",
+    "Harrison Barnes",
+    "David Lee",
+    "Malik Rose",
+    "Terry Porter",
+    "Rod Strickland"
+   ]
+  },
+  {
+   "day": 16,
+   "players": [
+    "Stephen Curry",
+    "Kevin Durant",
+    "Andre Iguodala",
+    "Lauri Markkanen",
+    "Luke Walton",
+    "Sean Elliott",
+    "Avery Johnson"
+   ]
+  },
+  {
+   "day": 17,
+   "players": [
+    "Gary Payton",
+    "Antoine Walker",
+    "Tayshaun Prince",
+    "Tony Allen",
+    "Kendrick Perkins",
+    "Nick Collison",
+    "Drew Gooden"
+   ]
+  },
+  {
+   "day": 18,
+   "players": [
+    "Chris Bosh",
+    "LeBron James",
+    "Tristan Thompson",
+    "Kyle Korver",
+    "Carlos Boozer",
+    "Jabari Parker",
+    "Mike Dunleavy (2002)"
+   ]
+  },
+  {
+   "day": 19,
+   "players": [
+    "Scottie Pippen",
+    "Dennis Rodman",
+    "Bill Laimbeer",
+    "Mark Aguirre",
+    "Rolando Blackman",
+    "Dale Ellis",
+    "Nate McMillan"
+   ]
+  },
+  {
+   "day": 20,
+   "players": [
+    "Kareem Abdul-Jabbar",
+    "Bob McAdoo",
+    "Bobby Jones",
+    "Walter Davis",
+    "Alvan Adams",
+    "Larry Nance",
+    "Terrell Brandon"
+   ]
+  },
+  {
+   "day": 21,
+   "players": [
+    "Dikembe Mutombo",
+    "Yao Ming",
+    "Tracy McGrady",
+    "Juwan Howard",
+    "Tyronn Lue",
+    "Rick Fox",
+    "Mark Madsen"
+   ]
+  },
+  {
+   "day": 22,
+   "players": [
+    "Karl-Anthony Towns",
+    "Rajon Rondo",
+    "Jamal Murray",
+    "Christian Braun",
+    "Mario Chalmers",
+    "Mike Miller",
+    "Damon Stoudamire"
+   ]
+  },
+  {
+   "day": 23,
+   "players": [
+    "Wilt Chamberlain",
+    "Jerry West",
+    "Gail Goodrich",
+    "Kiki Vandeweghe",
+    "Terry Porter",
+    "Clifford Robinson",
+    "Richard Jefferson"
+   ]
+  },
+  {
+   "day": 24,
+   "players": [
+    "Giannis Antetokounmpo",
+    "Brook Lopez",
+    "Devin Harris",
+    "Jason Terry",
+    "Corey Brewer",
+    "Trevor Ariza",
+    "Hedo Türkoğlu"
+   ]
+  },
+  {
+   "day": 25,
+   "players": [
+    "Allen Iverson",
+    "J.R. Smith",
+    "Tyson Chandler",
+    "Peja Stojakovic",
+    "Vlade Divac",
+    "A.C. Green",
+    "Mychal Thompson"
+   ]
+  },
+  {
+   "day": 26,
+   "players": [
+    "Damian Lillard",
+    "LaMarcus Aldridge",
+    "Pau Gasol",
+    "Shane Battier",
+    "Austin Rivers",
+    "Elton Brand",
+    "Danny Ferry"
+   ]
+  },
+  {
+   "day": 27,
+   "players": [
+    "Patrick Ewing",
+    "Alonzo Mourning",
+    "Jason Williams",
+    "Joakim Noah",
+    "Luol Deng",
+    "Mike Dunleavy (2002)",
+    "Jabari Parker"
+   ]
+  },
+  {
+   "day": 28,
+   "players": [
+    "Luka Dončić",
+    "Kristaps Porziņģis",
+    "Al Horford",
+    "Paul Millsap",
+    "Kyle Korver",
+    "George Hill",
+    "Wesley Matthews"
+   ]
+  },
+  {
+   "day": 29,
+   "players": [
+    "Jaylen Brown",
+    "Jayson Tatum",
+    "Seth Curry",
+    "JJ Redick",
+    "Rashard Lewis",
+    "Brent Barry",
+    "Rodney Rogers"
+   ]
+  },
+  {
+   "day": 30,
+   "players": [
+    "Derrick Rose",
+    "Julius Randle",
+    "Bam Adebayo",
+    "DeMarcus Cousins",
+    "Tayshaun Prince",
+    "Antonio McDyess",
+    "James Posey"
+   ]
+  },
+  {
+   "day": 31,
+   "players": [
+    "Draymond Green",
+    "Andrew Wiggins",
+    "Zach LaVine",
+    "Lauri Markkanen",
+    "Deandre Ayton",
+    "Channing Frye",
+    "Mike Bibby"
+   ]
+  },
+  {
+   "day": 32,
+   "players": [
+    "Devin Booker",
+    "John Wall",
+    "Bradley Beal",
+    "Markieff Morris",
+    "Mario Chalmers",
+    "Chris Andersen",
+    "Nenê"
+   ]
+  },
+  {
+   "day": 33,
+   "players": [
+    "Clyde Drexler",
+    "Hakeem Olajuwon",
+    "Robert Horry",
+    "Eddie Jones",
+    "Udonis Haslem",
+    "Matt Bonner",
+    "Aron Baynes"
+   ]
+  },
+  {
+   "day": 34,
+   "players": [
+    "Kawhi Leonard",
+    "Tony Parker",
+    "LaMarcus Aldridge",
+    "Patty Mills",
+    "Andre Miller",
+    "Marcus Camby",
+    "Eduardo Nájera"
+   ]
+  },
+  {
+   "day": 35,
+   "players": [
+    "Carmelo Anthony",
+    "Chauncey Billups",
+    "Richard Hamilton",
+    "Caron Butler",
+    "Antawn Jamison",
+    "Mookie Blaylock",
+    "Sam Bowie"
+   ]
+  },
+  {
+   "day": 36,
+   "players": [
+    "Anthony Davis",
+    "Austin Reaves",
+    "Buddy Hield",
+    "Harrison Barnes",
+    "Danny Green",
+    "Boris Diaw",
+    "Leandro Barbosa"
+   ]
+  },
+  {
+   "day": 37,
+   "players": [
+    "Shai Gilgeous-Alexander",
+    "Chet Holmgren",
+    "Domantas Sabonis",
+    "Rui Hachimura",
+    "Kelly Olynyk",
+    "Goran Dragić",
+    "Hassan Whiteside"
+   ]
+  },
+  {
+   "day": 38,
+   "players": [
+    "Chris Paul",
+    "Josh Howard",
+    "Jason Terry",
+    "Shawn Marion",
+    "Stephon Marbury",
+    "Malik Rose",
+    "Sean Elliott"
+   ]
+  },
+  {
+   "day": 39,
+   "players": [
+    "Kyrie Irving",
+    "Kevin Love",
+    "Darko Miličić",
+    "Tayshaun Prince",
+    "Zach Randolph",
+    "Damon Stoudamire",
+    "Mike Miller"
+   ]
+  },
+  {
+   "day": 40,
+   "players": [
+    "Larry Bird",
+    "Dennis Johnson",
+    "Jack Sikma",
+    "Tom Chambers",
+    "Kurt Rambis",
+    "A.C. Green",
+    "Shawn Bradley"
+   ]
+  },
+  {
+   "day": 41,
+   "players": [
+    "Julius Erving",
+    "Moses Malone",
+    "Bobby Jones",
+    "Brad Daugherty",
+    "Mark Price",
+    "Gerald Wilkins",
+    "Nick Anderson"
+   ]
+  },
+  {
+   "day": 42,
+   "players": [
+    "Paul George",
+    "Russell Westbrook",
+    "Jrue Holiday",
+    "Kevon Looney",
+    "Shaun Livingston",
+    "Elton Brand",
+    "Carlos Boozer"
+   ]
+  },
+  {
+   "day": 43,
+   "players": [
+    "Nikola Jokić",
+    "DeAndre Jordan",
+    "Aaron Gordon",
+    "Gilbert Arenas",
+    "Steve Kerr",
+    "Ron Harper",
+    "Chris Dudley"
+   ]
+  },
+  {
+   "day": 44,
+   "players": [
+    "Blake Griffin",
+    "Trae Young",
+    "Austin Reaves",
+    "Rui Hachimura",
+    "Kelly Olynyk",
+    "Udonis Haslem",
+    "Michael Beasley"
+   ]
+  },
+  {
+   "day": 45,
+   "players": [
+    "Bill Russell",
+    "John Havlicek",
+    "Paul Westphal",
+    "Walter Davis",
+    "Kenny Smith",
+    "Jerry Stackhouse",
+    "Derrick Coleman"
+   ]
+  },
+  {
+   "day": 46,
+   "players": [
+    "Paul Pierce",
+    "Kevin Garnett",
+    "Tony Allen",
+    "Zach Randolph",
+    "Steven Smith",
+    "Brian Shaw",
+    "Dennis Scott"
+   ]
+  },
+  {
+   "day": 47,
+   "players": [
+    "Isiah Thomas",
+    "Kelly Tripucka",
+    "Dell Curry",
+    "Larry Johnson",
+    "Latrell Sprewell",
+    "Marcus Camby",
+    "Earl Boykins"
+   ]
+  },
+  {
+   "day": 48,
+   "players": [
+    "Klay Thompson",
+    "Kevin Durant",
+    "Steven Adams",
+    "Dillon Brooks",
+    "Grayson Allen",
+    "Austin Rivers",
+    "Jabari Parker"
+   ]
+  },
+  {
+   "day": 49,
+   "players": [
+    "Ray Allen",
+    "Glenn Robinson",
+    "Brad Miller",
+    "Metta World Peace",
+    "Luke Walton",
+    "Channing Frye",
+    "Richard Jefferson"
+   ]
+  },
+  {
+   "day": 50,
+   "players": [
+    "Charles Barkley",
+    "Hakeem Olajuwon",
+    "Robert Horry",
+    "Bruce Bowen",
+    "Brent Barry",
+    "Rashard Lewis",
+    "Marcin Gortat"
+   ]
+  },
+  {
+   "day": 51,
+   "players": [
+    "Rudy Gobert",
+    "Anthony Edwards",
+    "D'Angelo Russell",
+    "Rui Hachimura",
+    "Kelly Olynyk",
+    "Goran Dragić",
+    "Jared Dudley"
+   ]
+  },
+  {
+   "day": 52,
+   "players": [
+    "Joel Embiid",
+    "Kyle Lowry",
+    "OG Anunoby",
+    "Eric Gordon",
+    "Clint Capela",
+    "Trevor Ariza",
+    "Hedo Türkoğlu"
+   ]
+  },
+  {
+   "day": 53,
+   "players": [
+    "Jason Kidd",
+    "Jamal Mashburn",
+    "Elden Campbell",
+    "Cedric Ceballos",
+    "Dan Majerle",
+    "A.C. Green",
+    "Sam Perkins"
+   ]
+  },
+  {
+   "day": 54,
+   "players": [
+    "David Robinson",
+    "Tim Duncan",
+    "Muggsy Bogues",
+    "Glen Rice",
+    "John Salley",
+    "Gerald Henderson (1979)",
+    "Danny Ainge"
+   ]
+  },
+  {
+   "day": 55,
+   "players": [
+    "Kobe Bryant",
+    "Derek Fisher",
+    "Kendrick Perkins",
+    "Tony Allen",
+    "Tayshaun Prince",
+    "Antonio McDyess",
+    "James Posey"
+   ]
+  },
+  {
+   "day": 56,
+   "players": [
+    "Shaquille O'Neal",
+    "Anfernee Hardaway",
+    "Joe Johnson",
+    "Stephon Marbury",
+    "Kenny Anderson",
+    "Rick Mahorn",
+    "Derrick Coleman"
+   ]
+  },
+  {
+   "day": 57,
+   "players": [
+    "Jalen Brunson",
+    "Kristaps Porziņģis",
+    "Al Horford",
+    "David Lee",
+    "Corey Brewer",
+    "Matt Bonner",
+    "Tiago Splitter"
+   ]
+  },
+  {
+   "day": 58,
+   "players": [
+    "Jimmy Butler",
+    "Dwyane Wade",
+    "Juwan Howard",
+    "Shane Battier",
+    "Luol Deng",
+    "Mike Dunleavy (2002)",
+    "Danny Ferry"
+   ]
+  },
+  {
+   "day": 59,
+   "players": [
+    "Steve Nash",
+    "Amar'e Stoudemire",
+    "Grant Hill",
+    "Jameer Nelson",
+    "Rashard Lewis",
+    "Nick Collison",
+    "Jeff Green"
+   ]
+  },
+  {
+   "day": 60,
+   "players": [
+    "Dwight Howard",
+    "James Harden",
+    "Patrick Beverley",
+    "Bobby Portis",
+    "Pat Connaughton",
+    "Wesley Matthews",
+    "Robin Lopez"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,49 @@
+{
+ "name": "Dirk Nowitzki",
+ "pos": "Power Forward and Center        ▪",
+ "college": null,
+ "birthplace": "in Wurzburg, Germany",
+ "relatives": null,
+ "bling": [
+  "Hall of Fame",
+  "14x All Star",
+  "2011 NBA Champ",
+  "12x All-NBA",
+  "2006-07 MVP",
+  "2010-11 Finals MVP",
+  "NBA 75th Anniv. Team"
+ ],
+ "seasons": [
+  "1998-99 DAL NBA ",
+  "1999-00 DAL NBA ",
+  "2000-01 DAL NBA NBA3",
+  "2001-02 DAL NBA MVP-8,AS,NBA2",
+  "2002-03 DAL NBA MVP-7,AS,NBA2",
+  "2003-04 DAL NBA MVP-10,AS,NBA3",
+  "2004-05 DAL NBA MVP-3,AS,NBA1",
+  "2005-06 DAL NBA MVP-3,AS,NBA1",
+  "2006-07 DAL NBA MVP-1,AS,NBA1",
+  "2007-08 DAL NBA MVP-11,AS,NBA2",
+  "2008-09 DAL NBA MVP-10,AS,NBA1",
+  "2009-10 DAL NBA MVP-7,AS,NBA2",
+  "2010-11 DAL NBA MVP-6,AS,NBA2",
+  "2011-12 DAL NBA MVP-12,AS,NBA3",
+  "2012-13 DAL NBA ",
+  "2013-14 DAL NBA MVP-14,AS",
+  "2014-15 DAL NBA AS",
+  "2015-16 DAL NBA ",
+  "2016-17 DAL NBA ",
+  "2017-18 DAL NBA ",
+  "2018-19 DAL NBA AS"
+ ],
+ "flags": [
+  "de"
+ ],
+ "all_star_by_lg": {
+  "NBA": 14
+ },
+ "id": "nowitdi01",
+ "http": "200",
+ "url": "https://www.basketball-reference.com/players/n/nowitdi01.html",
+ "accessed": "2026-10-17"
+}

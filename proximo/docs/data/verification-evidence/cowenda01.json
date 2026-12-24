@@ -1,0 +1,46 @@
+{
+ "name": "Dave Cowens",
+ "pos": "Center and Power Forward        ▪",
+ "college": "Florida State",
+ "birthplace": "in Newport, Kentucky",
+ "relatives": null,
+ "bling": [
+  "Hall of Fame",
+  "8x All Star",
+  "2x NBA Champ",
+  "3x All-NBA",
+  "1970-71 All-Rookie",
+  "1970-71 ROY",
+  "1972-73 AS MVP",
+  "1972-73 MVP",
+  "3x All-Defensive",
+  "NBA 75th Anniv. Team",
+  "1974-75 MBWA NBA MVP",
+  "1970-71 MBWA NBA ROY"
+ ],
+ "seasons": [
+  "1970-71 BOS NBA ROY-1",
+  "1971-72 BOS NBA MVP-7,AS",
+  "1972-73 BOS NBA MVP-1,AS,NBA2",
+  "1973-74 BOS NBA MVP-4,AS",
+  "1974-75 BOS NBA MVP-2,AS,NBA2,DEF2",
+  "1975-76 BOS NBA MVP-3,AS,NBA2,DEF1",
+  "1976-77 BOS NBA AS",
+  "1977-78 BOS NBA AS",
+  "1978-79 BOS NBA ",
+  "1979-80 BOS NBA AS,DEF2",
+  "1980-81 Did not play - retired ? ",
+  "1981-82 Did not play - retired ? ",
+  "1982-83 MIL NBA "
+ ],
+ "flags": [
+  "us"
+ ],
+ "all_star_by_lg": {
+  "NBA": 8
+ },
+ "id": "cowenda01",
+ "http": "200",
+ "url": "https://www.basketball-reference.com/players/c/cowenda01.html",
+ "accessed": "2026-10-17"
+}

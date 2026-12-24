@@ -1,0 +1,45 @@
+{
+ "name": "Patrick Ewing",
+ "pos": "Center and Power Forward        ▪",
+ "college": "Georgetown",
+ "birthplace": "in Kingston, Jamaica",
+ "relatives": "Son Patrick Ewing",
+ "bling": [
+  "Hall of Fame",
+  "11x All Star",
+  "7x All-NBA",
+  "1985-86 All-Rookie",
+  "1985-86 ROY",
+  "3x All-Defensive",
+  "NBA 75th Anniv. Team"
+ ],
+ "seasons": [
+  "1985-86 NYK NBA ROY-1,AS",
+  "1986-87 NYK NBA ",
+  "1987-88 NYK NBA DPOY-5,AS,NBA2,DEF2",
+  "1988-89 NYK NBA MVP-4,DPOY-6,AS,NBA2,DEF2",
+  "1989-90 NYK NBA MVP-5,DPOY-5,AS,NBA1",
+  "1990-91 NYK NBA MVP-11,DPOY-7,AS,NBA2",
+  "1991-92 NYK NBA MVP-5,AS,NBA2,DEF2",
+  "1992-93 NYK NBA MVP-4,DPOY-5,AS,NBA2",
+  "1993-94 NYK NBA MVP-5,AS",
+  "1994-95 NYK NBA MVP-4,AS",
+  "1995-96 NYK NBA AS",
+  "1996-97 NYK NBA MVP-8,AS,NBA2",
+  "1997-98 NYK NBA ",
+  "1998-99 NYK NBA ",
+  "1999-00 NYK NBA ",
+  "2000-01 SEA NBA ",
+  "2001-02 ORL NBA "
+ ],
+ "flags": [
+  "jm"
+ ],
+ "all_star_by_lg": {
+  "NBA": 11
+ },
+ "id": "ewingpa01",
+ "http": "200",
+ "url": "https://www.basketball-reference.com/players/e/ewingpa01.html",
+ "accessed": "2026-10-17"
+}

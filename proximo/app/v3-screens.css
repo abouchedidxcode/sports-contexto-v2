@@ -1,0 +1,195 @@
+/* v3.0 screens: title (attract mode), found (replay), final (box score). Dead space is spent on content: two columns inside the
+   720px column on desktop, one tight column on phones. The rails outside the column stay free for ads. */
+
+/* Title: the marquee, then a control panel */
+html:not([data-kbd="custom"]) .title { gap: var(--v3-stack); }
+html:not([data-kbd="custom"]) .title-card { gap: 18px; padding: 22px 20px; }
+html:not([data-kbd="custom"]) .title-intro, html:not([data-kbd="custom"]) .title-actions { display: flex; flex-direction: column; align-items: center; gap: 14px; width: 100%; }
+html:not([data-kbd="custom"]) .tagline {
+  font-size: 22px; background: var(--chrome); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 2px 0 #8a2a0e) drop-shadow(0 0 12px rgba(255, 170, 40, 0.3));
+}
+html:not([data-kbd="custom"]) .lineup {
+  border: 0; border-radius: var(--r); padding: 14px 10px 12px;
+  background: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.07) 0 2px, transparent 2px 38px), linear-gradient(180deg, #f0b25e 0%, #e8a24a 45%, #c9812b 100%);
+  box-shadow: 0 0 0 1px #6b3a0c, 0 2px 0 rgba(255, 255, 255, 0.35) inset, 0 -10px 18px -10px rgba(0, 0, 0, 0.45) inset, 0 10px 20px -10px rgba(0, 0, 0, 0.8);
+}
+html:not([data-kbd="custom"]) .lede { color: #dbe3ff; font-size: 16px; line-height: 1.45; }
+html:not([data-kbd="custom"]) .title .menu { gap: 10px; }
+html:not([data-kbd="custom"]) .title .caption { margin: -2px 0 2px; color: #b4c1ee; }
+html:not([data-kbd="custom"]) .streak { color: #ffb347; text-shadow: 0 0 10px rgba(255, 150, 50, 0.5); }
+@media (min-width: 700px) {
+  html:not([data-kbd="custom"]) .title-card { display: grid; grid-template-columns: 1.08fr 1fr; align-items: center; gap: 22px; max-width: none; padding: 24px; text-align: left; }
+  html:not([data-kbd="custom"]) .title-intro { align-items: flex-start; }
+  html:not([data-kbd="custom"]) .title-intro .lede { max-width: none; }
+  html:not([data-kbd="custom"]) .title-actions { padding-left: 22px; border-left: 1px solid rgba(74, 163, 255, 0.22); }
+}
+
+/* Found: the replay card */
+html:not([data-kbd="custom"]) .clear { gap: var(--v3-stack); padding: var(--v3-pad); text-align: left; align-items: stretch; max-width: none; }
+html:not([data-kbd="custom"]) .clear-head { display: flex; align-items: center; justify-content: center; gap: 14px; }
+html:not([data-kbd="custom"]) .clear .tag, html:not([data-kbd="custom"]) .final .final-head .tag {
+  font-size: 22px; background: var(--chrome); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 2px 0 #8a2a0e) drop-shadow(0 0 12px rgba(255, 170, 40, 0.3));
+}
+html:not([data-kbd="custom"]) .clear .stars { gap: 4px; filter: drop-shadow(0 0 8px rgba(255, 214, 46, 0.55)); }
+html:not([data-kbd="custom"]) .clear-grid { display: grid; gap: 14px; }
+html:not([data-kbd="custom"]) .clear-main, html:not([data-kbd="custom"]) .clear-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+html:not([data-kbd="custom"]) .clear .reveal { flex-direction: row; align-items: center; gap: 14px; text-align: left; }
+html:not([data-kbd="custom"]) .chip.seat { padding: 8px; border: 0; border-radius: var(--r); background: radial-gradient(110% 90% at 50% 0%, #2a4cb0 0%, #0a1646 75%); box-shadow: var(--well), 0 0 0 1px rgba(74, 163, 255, 0.4); }
+/* The reveal: the jersey hangs under a rafter spotlight with the hardwood behind its hem. */
+html:not([data-kbd="custom"]) .chip.seat.spotlit {
+  padding: 12px 14px 10px;
+  background: radial-gradient(70% 62% at 50% 0%, rgba(190, 220, 255, 0.5) 0%, rgba(74, 163, 255, 0.16) 55%, transparent 100%),
+    linear-gradient(180deg, transparent 77%, #6b3a0c 77%, #e8a24a 79%, #b9742f 100%), linear-gradient(180deg, #1d3a9a 0%, #0a1646 76%);
+}
+html:not([data-kbd="custom"]) .chip.seat.spotlit svg { filter: drop-shadow(0 6px 5px rgba(4, 10, 38, 0.6)); }
+html:not([data-kbd="custom"]) .mvp-crown { flex: none; filter: drop-shadow(0 0 12px rgba(255, 200, 50, 0.55)); }
+html:not([data-kbd="custom"]) .reveal-name {
+  font: 800 26px/1.1 var(--body); letter-spacing: 0.02em; text-transform: uppercase; overflow-wrap: break-word;
+  background: linear-gradient(180deg, #ffffff 0%, #e6ecff 50%, #b8c4f0 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 2px 0 #040a26);
+}
+html:not([data-kbd="custom"]) .reveal-name:focus { outline: none; }
+html:not([data-kbd="custom"]) .reveal-meta { margin-top: 4px; color: #b4c1ee; font-size: 14px; }
+html:not([data-kbd="custom"]) .clear .tally { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+html:not([data-kbd="custom"]) .clear .tally > div, html:not([data-kbd="custom"]) .final-scorebox {
+  align-items: center; padding: 8px 10px 6px; border-radius: var(--r); background: var(--well-fill); box-shadow: var(--well);
+}
+html:not([data-kbd="custom"]) .clear .tally .num { font-size: 52px; }
+html:not([data-kbd="custom"]) .clear .why, html:not([data-kbd="custom"]) .nextup { padding-top: var(--s-3); padding-right: var(--s-3); padding-left: var(--s-3); padding-bottom: var(--s-3); }
+html:not([data-kbd="custom"]) .clear .why .carry-k, html:not([data-kbd="custom"]) .nextup .carry-k { margin-bottom: 6px; font: 700 12px/1.2 var(--body); letter-spacing: var(--track); color: #ffe27a; }
+html:not([data-kbd="custom"]) .clear .why li, html:not([data-kbd="custom"]) .nextup li { font-size: 15px; line-height: 1.4; }
+html:not([data-kbd="custom"]) .continue-bar { padding: 10px 0 2px; background: linear-gradient(rgba(13, 28, 88, 0), #0d1c58 40%); }
+@media (min-width: 640px) {
+  html:not([data-kbd="custom"]) .clear-grid.has-side { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: start; }
+  html:not([data-kbd="custom"]) .clear-grid.has-side .reveal { flex-direction: column; text-align: center; }
+}
+
+/* Final: box score */
+html:not([data-kbd="custom"]) .final { gap: var(--v3-pad); padding: var(--v3-pad); align-items: stretch; text-align: left; max-width: none; }
+html:not([data-kbd="custom"]) .final-hero { display: grid; gap: 14px; }
+html:not([data-kbd="custom"]) .final-scorebox { display: flex; flex-direction: column; gap: 4px; justify-content: center; padding: 14px 12px; text-align: center; }
+html:not([data-kbd="custom"]) .final-head { justify-content: center; gap: 10px; }
+html:not([data-kbd="custom"]) .final .big-score { font-size: 104px; line-height: 0.9; letter-spacing: 0.02em; }
+html:not([data-kbd="custom"]) .final .grade { justify-content: center; font: 800 20px/1.2 var(--body); letter-spacing: 0.14em; color: #ffb347; text-transform: uppercase; text-shadow: 0 0 12px rgba(255, 150, 50, 0.45); }
+html:not([data-kbd="custom"]) .final-streak { font-size: 14px; color: #b4c1ee; }
+html:not([data-kbd="custom"]) .band-ladder { margin: 0; padding: 12px; border-radius: var(--r); background: var(--well-fill); box-shadow: var(--well); }
+html:not([data-kbd="custom"]) .band-ladder .sec-label { color: #ffe27a; }
+html:not([data-kbd="custom"]) .band-ladder ol { display: flex; flex-direction: column; gap: 3px; margin-top: 8px; overflow: hidden; border-radius: var(--r-sm); }
+html:not([data-kbd="custom"]) .band-ladder li { grid-template-columns: 12ch 1fr auto; padding: 6px 10px; border-left: 0; border-radius: var(--r-sm); font-size: 14px; letter-spacing: 0.06em; }
+html:not([data-kbd="custom"]) .band-ladder li .num { font-size: 18px; color: #a8b4e0; }
+html:not([data-kbd="custom"]) .band-ladder li.is-mine { background: linear-gradient(90deg, rgba(255, 214, 46, 0.3), rgba(255, 214, 46, 0.06)); box-shadow: inset 4px 0 0 #ffd62e, 0 0 16px -6px rgba(255, 214, 46, 0.6); }
+html:not([data-kbd="custom"]) .band-ladder li.is-mine .num { color: #ffe27a; }
+html:not([data-kbd="custom"]) .band-ladder .band-you { padding: 1px 8px; border-radius: var(--r-pill); background: #ffd62e; color: #0a1646; font-size: 12px; letter-spacing: 0.12em; }
+@media (min-width: 600px) { html:not([data-kbd="custom"]) .final-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; } }
+
+html:not([data-kbd="custom"]) .final .sharebox { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: none; margin: 0; align-items: stretch; }
+html:not([data-kbd="custom"]) .share-text { margin: 0; padding: 12px 14px; border: 0; border-radius: var(--r); background: var(--well-fill); box-shadow: var(--well); color: #c9d3f5; text-align: center; font-size: 14px; }
+html:not([data-kbd="custom"]) .final .sharebox .actions { flex-direction: row; flex-wrap: wrap; }
+html:not([data-kbd="custom"]) .final .sharebox .actions .btn { flex: 1 1 180px; width: auto; }
+html:not([data-kbd="custom"]) .sharebox-status { min-height: 0; margin: 0; text-align: center; font-size: 14px; }
+html:not([data-kbd="custom"]) .sharebox-status:empty { display: none; }
+
+html:not([data-kbd="custom"]) .final-chain { display: flex; flex-direction: column; gap: 10px; padding-top: 14px; border-top: 1px solid rgba(74, 163, 255, 0.2); }
+html:not([data-kbd="custom"]) .final-chain-h { margin: 0; font: 700 13px/1.2 var(--body); letter-spacing: var(--track); text-transform: uppercase; color: #ffe27a; text-align: center; }
+html:not([data-kbd="custom"]) .network svg { max-height: 150px; }
+html:not([data-kbd="custom"]) .network figcaption { color: #b4c1ee; }
+html:not([data-kbd="custom"]) .final .net { gap: 6px; }
+html:not([data-kbd="custom"]) .final .net li {
+  display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 8px 12px 8px 8px; border: 0; border-radius: var(--r);
+  background: linear-gradient(90deg, #13287a 0%, #0f2066 60%, #0c1a55 100%); box-shadow: 0 0 0 1px rgba(74, 163, 255, 0.28) inset, 0 6px 14px -8px rgba(0, 0, 0, 0.8);
+}
+html:not([data-kbd="custom"]) .final .net .net-n {
+  display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; font: 800 15px/1 var(--body); color: #0a1646;
+  background: radial-gradient(circle at 35% 30%, #fff6b8, #ffd62e 55%, #d99a00); box-shadow: 0 0 10px rgba(255, 214, 46, 0.4);
+}
+html:not([data-kbd="custom"]) .final .net li.is-passed .net-n { background: radial-gradient(circle at 35% 30%, #e6ecff, #8a96c8 60%, #56609a); box-shadow: none; }
+html:not([data-kbd="custom"]) .net-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+html:not([data-kbd="custom"]) .net-name-line { font-size: 17px; }
+html:not([data-kbd="custom"]) .net-meta { font: 700 12px/1.3 var(--body); letter-spacing: 0.12em; text-transform: uppercase; color: #ffe27a; }
+html:not([data-kbd="custom"]) li.is-passed .net-meta { color: var(--dim); }
+html:not([data-kbd="custom"]) .final .net .net-link { margin: 0; font-size: 14px; color: #b4c1ee; }
+html:not([data-kbd="custom"]) .net-pts { font-size: 34px; color: #ffe27a; text-shadow: 0 0 8px rgba(255, 196, 60, 0.5); }
+html:not([data-kbd="custom"]) li.is-passed .net-pts { color: var(--dim); text-shadow: none; }
+html:not([data-kbd="custom"]) .final > .actions { display: grid; grid-template-columns: 1fr; gap: 10px; }
+@media (min-width: 600px) { html:not([data-kbd="custom"]) .final > .actions { grid-template-columns: 2fr 1fr; } }
+html:not([data-kbd="custom"]) .final-foot { margin: -4px 0 0; text-align: center; font-size: 14px; color: #b4c1ee; }
+
+/* Static pages share the panels */
+html:not([data-kbd="custom"]) .info-title { background: var(--chrome); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 2px 0 #8a2a0e); }
+
+/* Chrome lettering repeats its gradient on every wrapped line, so a two-line title never turns orange on line two */
+html:not([data-kbd="custom"]) .tagline, html:not([data-kbd="custom"]) .clear .tag, html:not([data-kbd="custom"]) .final .final-head .tag,
+html:not([data-kbd="custom"]) .info-title, html:not([data-kbd="custom"]) .reveal-name { -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+html:not([data-kbd="custom"]) .final .final-head .tag { white-space: nowrap; font-size: 20px; }
+html:not([data-kbd="custom"]) .final-head .sprite svg { height: 48px; width: auto; }
+/* The title screen sits in the middle of the window instead of leaving the lower half empty */
+html:not([data-kbd="custom"]) .app:has(> .title) { padding-top: clamp(12px, 4vh, 40px); }
+html:not([data-kbd="custom"]) .app:has(> .title) .masthead { width: 100%; }
+/* The art file carries a navy strip under the court line; crop it so the frame ends on the hardwood */
+html:not([data-kbd="custom"]) .banner-img:not(.banner-strip):not(.banner-logo) { aspect-ratio: 2000 / 644; object-fit: cover; object-position: top; }
+
+/* Pass 2 type scale for the italic broadcast face (it runs narrower than the pixel face, so it can run larger) */
+html:not([data-kbd="custom"]) .tagline { font-size: 36px; line-height: 1; }
+html:not([data-kbd="custom"]) .clear .tag { font-size: 34px; line-height: 1; }
+html:not([data-kbd="custom"]) .final .final-head .tag { font-size: 30px; line-height: 1; }
+html:not([data-kbd="custom"]) .info-title { font: italic 700 32px/1.1 var(--body); }
+/* Title: one filled primary; How to play becomes a lit outline so the eye goes to Play first */
+html:not([data-kbd="custom"]) .title .menu .btn.big:not(.go) { background: rgba(6, 13, 51, 0.55); text-shadow: none; box-shadow: 0 0 0 2px rgba(74, 163, 255, 0.75) inset, 0 0 18px -6px rgba(74, 163, 255, 0.6), var(--lip-flat); }
+html:not([data-kbd="custom"]) .title .menu .btn.big:not(.go):active { transform: translateY(3px); box-shadow: 0 0 0 2px rgba(74, 163, 255, 0.75) inset, var(--lip-flat-down); }
+/* Found, desktop: the next step closes the right column, level with the bottom of the left */
+/* Found, desktop: a balanced box. Who it was on the left; the points and how they were earned on the right; the connection
+   and Next up side by side under it; then one full-width Continue. */
+@media (min-width: 640px) {
+  html:not([data-kbd="custom"]) .clear-grid.has-side {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "reveal tally" "reveal break" "why next" "cont cont"; align-items: stretch; row-gap: 12px;
+  }
+  html:not([data-kbd="custom"]) .clear-grid.has-side .clear-main, html:not([data-kbd="custom"]) .clear-grid.has-side .clear-side { display: contents; }
+  html:not([data-kbd="custom"]) .clear-grid.has-side .reveal { grid-area: reveal; justify-content: center; }
+  html:not([data-kbd="custom"]) .clear-grid.has-side .tally { grid-area: tally; align-self: end; }
+  html:not([data-kbd="custom"]) .clear-grid.has-side .why { grid-area: why; }
+  html:not([data-kbd="custom"]) .clear-grid.has-side .nextup { grid-area: next; }
+  html:not([data-kbd="custom"]) .clear-grid.has-side:not(:has(.why)) .nextup, html:not([data-kbd="custom"]) .clear-grid.has-side:not(:has(.nextup)) .why { grid-column: 1 / -1; }
+  html:not([data-kbd="custom"]) .clear-grid.has-side .continue-bar { grid-area: cont; position: static; padding: 2px 0 0; background: none; }
+  html:not([data-kbd="custom"]) .clear-grid.has-side:has(.foresight-stack) { grid-template-areas: "reveal tally" "reveal break" "fs fs" "why next" "cont cont"; }
+  html:not([data-kbd="custom"]) .clear-grid.has-side .foresight-stack { grid-area: fs; }
+}
+html:not([data-kbd="custom"]) .network svg { max-width: 520px; margin: 0 auto; }
+html:not([data-kbd="custom"]) .clear .stars { align-items: flex-end; }
+
+/* Title, secondary actions: Play is the one big button; How to play and the random chain step down a size (44px stays the floor) */
+html:not([data-kbd="custom"]) .title .menu .btn.title-sub {
+  min-height: 44px; padding: 6px 14px; font-size: 15px; letter-spacing: 0.1em; background: rgba(6, 13, 51, 0.55); text-shadow: none;
+  box-shadow: 0 0 0 1px rgba(74, 163, 255, 0.7) inset, var(--lip-flat);
+}
+html:not([data-kbd="custom"]) .title .menu .btn.quiet.small { min-height: 44px; font-size: 13px; letter-spacing: 0.1em; box-shadow: none; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(74, 163, 255, 0.6); }
+html:not([data-kbd="custom"]) .title > .legal { font-size: 12px; line-height: 1.45; max-width: 46ch; color: #a8b4e0; }
+@media (max-width: 600px) {
+  html:not([data-kbd="custom"]) .title .menu { gap: 8px; }
+  html:not([data-kbd="custom"]) .title .menu .btn.title-sub { width: 100%; }
+}
+html:not([data-kbd="custom"]) .title .menu .btn.quiet.small { background: transparent; }
+@media (min-width: 700px) { html:not([data-kbd="custom"]) .tagline { font-size: 26px; text-wrap: balance; } }
+
+/* Points breakdown on the between-rounds screen: the four possible outcomes, yours lit */
+html:not([data-kbd="custom"]) .points-how, html:not([data-kbd="custom"]) .points-ladder-wrap { display: flex; flex-direction: column; gap: var(--s-2); }
+html:not([data-kbd="custom"]) .points-ladder { list-style: none; margin: 0; padding: var(--s-2) 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-2); }
+html:not([data-kbd="custom"]) .points-ladder li { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: var(--s-2) var(--s-1) 6px; border-radius: var(--r-sm); background: var(--well-fill); box-shadow: var(--well); color: var(--dim); text-align: center; }
+html:not([data-kbd="custom"]) .points-ladder .num { font-size: 26px; }
+html:not([data-kbd="custom"]) .points-ladder span { font: var(--label); letter-spacing: 0.06em; text-transform: uppercase; }
+html:not([data-kbd="custom"]) .points-ladder li.is-yours { color: #ffe27a; box-shadow: var(--well), 0 0 0 2px #ffd62e inset; }
+html:not([data-kbd="custom"]) .points-ladder .you-tag { position: absolute; top: -10px; padding: 1px 8px; border-radius: var(--r-pill); background: #ffd62e; color: #0a1646; font: 700 12px/1.3 var(--body); font-style: normal; letter-spacing: var(--track); text-transform: uppercase; }
+@media (min-width: 640px) { html:not([data-kbd="custom"]) .clear-grid.has-side .points-how { grid-area: break; align-self: start; } }
+/* Foresight (D50): a quiet cyan strip on the Found screen; the points above already include it */
+.foresight-stack { display: flex; flex-direction: column; gap: 8px; }
+.foresight-strip { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: var(--r, 10px); background: linear-gradient(90deg, rgba(111, 227, 255, 0.16), rgba(111, 227, 255, 0.04)); box-shadow: 0 0 0 1px rgba(111, 227, 255, 0.45) inset; color: #e9fbff; }
+.foresight-strip .fs-text { flex: 1; min-width: 0; font: 500 14px/1.35 var(--body); }
+.foresight-strip .fs-k { display: block; font: 800 12px/1.2 var(--body); letter-spacing: 0.18em; text-transform: uppercase; color: #7fe3ff; }
+.foresight-strip .fs-pts { font-size: 30px; color: #7fe3ff; text-shadow: 0 0 10px rgba(111, 227, 255, 0.6); white-space: nowrap; }
+.foresight-line { display: flex; align-items: center; gap: 6px; margin: 4px 0 0; font: 700 var(--t-label, 12px)/1.3 var(--body); letter-spacing: 0.06em; color: #7fe3ff; }
+/* Title headline: one sentence per line, never broken mid-sentence. */
+html:not([data-kbd="custom"]) .tagline > span { display: block; white-space: nowrap; }
+html:not([data-kbd="custom"]) .title-intro .lede { text-wrap: balance; }
+/* Seven jerseys outgrow their tile on the narrowest phones. */
+@media (max-width: 350px) { html:not([data-kbd="custom"]) .lineup > li { zoom: 0.85; } }

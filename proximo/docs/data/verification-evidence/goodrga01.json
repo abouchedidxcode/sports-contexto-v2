@@ -1,0 +1,39 @@
+{
+ "name": "Gail Goodrich",
+ "pos": "Shooting Guard and Point Guard        ▪",
+ "college": "UCLA",
+ "birthplace": "in Los Angeles, California",
+ "relatives": null,
+ "bling": [
+  "Hall of Fame",
+  "5x All Star",
+  "1972 NBA Champ",
+  "1973-74 All-NBA"
+ ],
+ "seasons": [
+  "1965-66 LAL NBA ",
+  "1966-67 LAL NBA ",
+  "1967-68 LAL NBA ",
+  "1968-69 PHO NBA AS",
+  "1969-70 PHO NBA ",
+  "1970-71 LAL NBA ",
+  "1971-72 LAL NBA MVP-21,AS",
+  "1972-73 LAL NBA AS",
+  "1973-74 LAL NBA AS,NBA1",
+  "1974-75 LAL NBA AS",
+  "1975-76 LAL NBA ",
+  "1976-77 NOJ NBA ",
+  "1977-78 NOJ NBA ",
+  "1978-79 NOJ NBA "
+ ],
+ "flags": [
+  "us"
+ ],
+ "all_star_by_lg": {
+  "NBA": 5
+ },
+ "id": "goodrga01",
+ "http": "200",
+ "url": "https://www.basketball-reference.com/players/g/goodrga01.html",
+ "accessed": "2026-10-17"
+}

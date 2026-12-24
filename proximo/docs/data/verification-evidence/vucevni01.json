@@ -1,0 +1,46 @@
+{
+ "name": "Nikola Vučević",
+ "pos": "Center        ▪",
+ "college": "USC",
+ "birthplace": "in Morges, Switzerland",
+ "relatives": null,
+ "bling": [
+  "2x All Star"
+ ],
+ "seasons": [
+  "2011-12 PHI NBA ",
+  "2012-13 ORL NBA ",
+  "2013-14 ORL NBA ",
+  "2014-15 ORL NBA ",
+  "2015-16 ORL NBA ",
+  "2016-17 ORL NBA ",
+  "2017-18 ORL NBA ",
+  "2018-19 ORL NBA AS",
+  "2019-20 ORL NBA ",
+  "2020-21 2TM NBA AS",
+  "2020-21 ORL NBA ",
+  "2020-21 CHI NBA ",
+  "2021-22 CHI NBA ",
+  "2022-23 CHI NBA ",
+  "2023-24 CHI NBA ",
+  "2024-25 CHI NBA ",
+  "2025-26 2TM NBA ",
+  "2025-26 CHI NBA ",
+  "2025-26 BOS NBA "
+ ],
+ "flags": [
+  "ch"
+ ],
+ "team_header": {
+  "abbr": "ORL",
+  "season_end": "2027",
+  "name": "Orlando Magic"
+ },
+ "all_star_by_lg": {
+  "NBA": 1
+ },
+ "id": "vucevni01",
+ "http": "200",
+ "url": "https://www.basketball-reference.com/players/v/vucevni01.html",
+ "accessed": "2026-10-17"
+}

@@ -1,0 +1,32 @@
+.consent {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  background: #11246b;
+  border-top: 1px solid #4aa3ff;
+  color: #fff;
+  font-size: 15px;
+}
+.consent p { margin: 0; flex: 1 1 240px; }
+.consent a { color: #ffd62e; }
+.consent-actions { display: flex; gap: 8px; }
+.consent-btn {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 16px;
+  background: #1b3591;
+  border: 1px solid #4aa3ff;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.consent-yes { background: #ffd62e; color: #0a1646; border-color: #ffd62e; }

@@ -1,0 +1,44 @@
+{
+ "name": "Tracy McGrady",
+ "pos": "Shooting Guard and Small Forward        ▪",
+ "college": null,
+ "birthplace": "in Bartow, Florida",
+ "relatives": "Cousin Vince Carter",
+ "bling": [
+  "Hall of Fame",
+  "7x All Star",
+  "2x Scoring Champ",
+  "7x All-NBA",
+  "2000-01 Most Improved"
+ ],
+ "seasons": [
+  "1997-98 TOR NBA ",
+  "1998-99 TOR NBA ",
+  "1999-00 TOR NBA 6MOY-3",
+  "2000-01 ORL NBA MVP-6,MIP-1,AS,NBA2",
+  "2001-02 ORL NBA MVP-4,AS,NBA1",
+  "2002-03 ORL NBA MVP-4,AS,NBA1",
+  "2003-04 ORL NBA AS,NBA2",
+  "2004-05 HOU NBA MVP-7,AS,NBA3",
+  "2005-06 HOU NBA AS",
+  "2006-07 HOU NBA MVP-6,AS,NBA2",
+  "2007-08 HOU NBA MVP-8,NBA3",
+  "2008-09 HOU NBA ",
+  "2009-10 2TM NBA ",
+  "2009-10 HOU NBA ",
+  "2009-10 NYK NBA ",
+  "2010-11 DET NBA ",
+  "2011-12 ATL NBA ",
+  "2012-13 Did not play - other pro league (China) ? "
+ ],
+ "flags": [
+  "us"
+ ],
+ "all_star_by_lg": {
+  "NBA": 7
+ },
+ "id": "mcgratr01",
+ "http": "200",
+ "url": "https://www.basketball-reference.com/players/m/mcgratr01.html",
+ "accessed": "2026-10-17"
+}

@@ -1,0 +1,45 @@
+{
+ "name": "Steve Nash",
+ "pos": "Point Guard        ▪",
+ "college": "Santa Clara",
+ "birthplace": "in Johannesburg, South Africa",
+ "relatives": null,
+ "bling": [
+  "Hall of Fame",
+  "8x All Star",
+  "5x AST Champ",
+  "7x All-NBA",
+  "2x MVP",
+  "NBA 75th Anniv. Team"
+ ],
+ "seasons": [
+  "1996-97 PHO NBA ",
+  "1997-98 PHO NBA ",
+  "1998-99 DAL NBA ",
+  "1999-00 DAL NBA ",
+  "2000-01 DAL NBA ",
+  "2001-02 DAL NBA MVP-14,AS,NBA3",
+  "2002-03 DAL NBA MVP-11,AS,NBA3",
+  "2003-04 DAL NBA ",
+  "2004-05 PHO NBA MVP-1,AS,NBA1",
+  "2005-06 PHO NBA MVP-1,AS,NBA1",
+  "2006-07 PHO NBA MVP-2,AS,NBA1",
+  "2007-08 PHO NBA MVP-9,AS,NBA2",
+  "2008-09 PHO NBA ",
+  "2009-10 PHO NBA MVP-8,AS,NBA2",
+  "2010-11 PHO NBA ",
+  "2011-12 PHO NBA MVP-9,AS",
+  "2012-13 LAL NBA ",
+  "2013-14 LAL NBA "
+ ],
+ "flags": [
+  "za"
+ ],
+ "all_star_by_lg": {
+  "NBA": 8
+ },
+ "id": "nashst01",
+ "http": "200",
+ "url": "https://www.basketball-reference.com/players/n/nashst01.html",
+ "accessed": "2026-10-17"
+}

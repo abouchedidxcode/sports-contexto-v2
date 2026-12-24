@@ -1,0 +1,49 @@
+{
+ "name": "Dwyane Wade",
+ "pos": "Shooting Guard and Point Guard        ▪",
+ "college": "Marquette",
+ "birthplace": "in Chicago, Illinois",
+ "relatives": null,
+ "bling": [
+  "Hall of Fame",
+  "13x All Star",
+  "2008-09 Scoring Champ",
+  "3x NBA Champ",
+  "8x All-NBA",
+  "2003-04 All-Rookie",
+  "3x All-Defensive",
+  "2005-06 Finals MVP",
+  "2009-10 AS MVP",
+  "NBA 75th Anniv. Team"
+ ],
+ "seasons": [
+  "2003-04 MIA NBA ROY-3",
+  "2004-05 MIA NBA MVP-8,DPOY-21,AS,NBA2,DEF2",
+  "2005-06 MIA NBA MVP-6,AS,NBA2",
+  "2006-07 MIA NBA MVP-12,AS,NBA3",
+  "2007-08 MIA NBA AS",
+  "2008-09 MIA NBA MVP-3,DPOY-3,AS,NBA1,DEF2",
+  "2009-10 MIA NBA MVP-5,DPOY-10,AS,NBA1,DEF2",
+  "2010-11 MIA NBA MVP-7,DPOY-16,AS,NBA2",
+  "2011-12 MIA NBA MVP-10,DPOY-18,AS,NBA3",
+  "2012-13 MIA NBA MVP-10,DPOY-16,AS,NBA3",
+  "2013-14 MIA NBA AS",
+  "2014-15 MIA NBA AS",
+  "2015-16 MIA NBA AS",
+  "2016-17 CHI NBA ",
+  "2017-18 2TM NBA 6MOY-10",
+  "2017-18 CLE NBA ",
+  "2017-18 MIA NBA ",
+  "2018-19 MIA NBA 6MOY-7,AS"
+ ],
+ "flags": [
+  "us"
+ ],
+ "all_star_by_lg": {
+  "NBA": 13
+ },
+ "id": "wadedw01",
+ "http": "200",
+ "url": "https://www.basketball-reference.com/players/w/wadedw01.html",
+ "accessed": "2026-10-17"
+}

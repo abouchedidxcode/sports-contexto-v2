@@ -1,0 +1,28 @@
+{
+ "name": "Acie Law",
+ "pos": "Point Guard        ▪",
+ "college": "Texas A&M",
+ "birthplace": "in Dallas, Texas",
+ "relatives": null,
+ "bling": [],
+ "seasons": [
+  "2007-08 ATL NBA ",
+  "2008-09 ATL NBA ",
+  "2009-10 3TM NBA ",
+  "2009-10 GSW NBA ",
+  "2009-10 CHA NBA ",
+  "2009-10 CHI NBA ",
+  "2010-11 2TM NBA ",
+  "2010-11 MEM NBA ",
+  "2010-11 GSW NBA "
+ ],
+ "flags": [
+  "us"
+ ],
+ "team_header": null,
+ "all_star_by_lg": {},
+ "id": "lawac01",
+ "http": "200",
+ "url": "https://www.basketball-reference.com/players/l/lawac01.html",
+ "accessed": "2026-10-17"
+}

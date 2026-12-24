@@ -1,0 +1,39 @@
+{
+ "name": "Cedric Ceballos",
+ "pos": "Small Forward        ▪",
+ "college": "Cal State Fullerton",
+ "birthplace": "in Maui, Hawaii",
+ "relatives": null,
+ "bling": [
+  "1x All Star"
+ ],
+ "seasons": [
+  "1990-91 PHO NBA ",
+  "1991-92 PHO NBA ",
+  "1992-93 PHO NBA ",
+  "1993-94 PHO NBA ",
+  "1994-95 LAL NBA MVP-15,AS",
+  "1995-96 LAL NBA ",
+  "1996-97 2TM NBA ",
+  "1996-97 LAL NBA ",
+  "1996-97 PHO NBA ",
+  "1997-98 2TM NBA ",
+  "1997-98 PHO NBA ",
+  "1997-98 DAL NBA ",
+  "1998-99 DAL NBA ",
+  "1999-00 DAL NBA 6MOY-3",
+  "2000-01 2TM NBA ",
+  "2000-01 DET NBA ",
+  "2000-01 MIA NBA "
+ ],
+ "flags": [
+  "us"
+ ],
+ "all_star_by_lg": {
+  "NBA": 1
+ },
+ "id": "cebalce01",
+ "http": "200",
+ "url": "https://www.basketball-reference.com/players/c/cebalce01.html",
+ "accessed": "2026-10-17"
+}

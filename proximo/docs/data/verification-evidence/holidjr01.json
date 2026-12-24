@@ -1,0 +1,47 @@
+{
+ "name": "Jrue Holiday",
+ "pos": "Point Guard and Shooting Guard        ▪",
+ "college": "UCLA",
+ "birthplace": "in Chatsworth, California",
+ "relatives": "Brothers Justin Holiday, Aaron Holiday",
+ "bling": [
+  "2x All Star",
+  "2x NBA Champ",
+  "6x All-Defensive",
+  "2x Sportsmanship"
+ ],
+ "seasons": [
+  "2009-10 PHI NBA ",
+  "2010-11 PHI NBA ",
+  "2011-12 PHI NBA ",
+  "2012-13 PHI NBA AS",
+  "2013-14 NOP NBA ",
+  "2014-15 NOP NBA ",
+  "2015-16 NOP NBA 6MOY-16",
+  "2016-17 NOP NBA ",
+  "2017-18 NOP NBA DPOY-7,DEF1",
+  "2018-19 NOP NBA DEF2",
+  "2019-20 NOP NBA ",
+  "2020-21 MIL NBA DPOY-8,DEF1",
+  "2021-22 MIL NBA DPOY-8,DEF2",
+  "2022-23 MIL NBA DPOY-7,AS,DEF1",
+  "2023-24 BOS NBA DPOY-6,DEF2",
+  "2024-25 BOS NBA ",
+  "2025-26 POR NBA "
+ ],
+ "flags": [
+  "us"
+ ],
+ "team_header": {
+  "abbr": "POR",
+  "season_end": "2027",
+  "name": "Portland Trail Blazers"
+ },
+ "all_star_by_lg": {
+  "NBA": 2
+ },
+ "id": "holidjr01",
+ "http": "200",
+ "url": "https://www.basketball-reference.com/players/h/holidjr01.html",
+ "accessed": "2026-10-17"
+}

@@ -1,0 +1,56 @@
+{
+ "name": "Moses Malone",
+ "pos": "Center and Power Forward        ▪",
+ "college": null,
+ "birthplace": "in Petersburg, Virginia",
+ "relatives": null,
+ "bling": [
+  "Hall of Fame",
+  "13x All Star",
+  "6x TRB Champ",
+  "1983 NBA Champ",
+  "8x All-NBA",
+  "1974-75 All-Rookie",
+  "2x All-Defensive",
+  "3x MVP",
+  "1982-83 Finals MVP",
+  "ABA All-Time Team",
+  "NBA 75th Anniv. Team"
+ ],
+ "seasons": [
+  "1974-75 UTS ABA ROY-3,AS",
+  "1975-76 SSL ABA ",
+  "1976-77 2TM NBA MVP-6",
+  "1976-77 BUF NBA ",
+  "1976-77 HOU NBA ",
+  "1977-78 HOU NBA AS",
+  "1978-79 HOU NBA MVP-1,AS,NBA1,DEF2",
+  "1979-80 HOU NBA MVP-9,AS,NBA2",
+  "1980-81 HOU NBA MVP-4,AS,NBA2",
+  "1981-82 HOU NBA MVP-1,AS,NBA1",
+  "1982-83 PHI NBA MVP-1,AS,NBA1,DEF1",
+  "1983-84 PHI NBA MVP-10,DPOY-12,AS,NBA2",
+  "1984-85 PHI NBA MVP-3,AS,NBA1",
+  "1985-86 PHI NBA MVP-10,AS",
+  "1986-87 WSB NBA MVP-10,AS,NBA2",
+  "1987-88 WSB NBA AS",
+  "1988-89 ATL NBA MVP-13,AS",
+  "1989-90 ATL NBA ",
+  "1990-91 ATL NBA 6MOY-6",
+  "1991-92 MIL NBA ",
+  "1992-93 MIL NBA ",
+  "1993-94 PHI NBA ",
+  "1994-95 SAS NBA "
+ ],
+ "flags": [
+  "us"
+ ],
+ "all_star_by_lg": {
+  "ABA": 1,
+  "NBA": 12
+ },
+ "id": "malonmo01",
+ "http": "200",
+ "url": "https://www.basketball-reference.com/players/m/malonmo01.html",
+ "accessed": "2026-10-17"
+}

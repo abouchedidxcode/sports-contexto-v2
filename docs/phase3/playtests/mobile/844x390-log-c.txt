@@ -1,0 +1,71 @@
+[r1-start] overflow=no (sw 844 cw 844) docH=963 small=none
+[r1-start] order: header.masthead@12+158 > section.hud@182+120 > section.mystery@314+130 > section.carry@456+77 > div.dock@545+84 > p.sr-only@314+1 > section.latest@641+75 > section.hints@728+147 > div.passbar@887+44
+[r1-start] input rect {"top":231,"bottom":287,"ih":390,"sy":328}
+[r1-transition] overflow=no (sw 844 cw 844) docH=1085 small=none
+r1 transition text: FOUND IT | KOBE BRYANT | 1996–2016 · Lakers | 1x MVP · 5x champion · 18x All-Star (editorial, unverified) | GUESSES | 1 | POINTS | +400 | ROOKIE: 1 guess, free hint only. | NEXT UP: PLAYER 2 OF 7 | Your mystery player: shared a roster with Kobe Bryant (including Lakers 1996–98) | CONTINUE
+r1 continue btn: Continue 648x56 top 508 / vh 390
+[r2-start] overflow=no (sw 844 cw 844) docH=960 small=none
+[r2-start] order: header.masthead@12+158 > section.hud@182+145 > section.mystery@338+130 > section.carry@480+98 > div.dock@590+84 > p.sr-only@338+1 > section.latest@686+75 > section.hints@774+99 > div.passbar@884+44
+[r2-start] input rect {"top":34,"bottom":90,"ih":390,"sy":570}
+r2 carry card: THE CONNECTION | YOUR MYSTERY PLAYER | Shared a roster with Kobe Bryant (including Lakers 1996–98)
+[r2-after-filler] input rect {"top":34,"bottom":90,"ih":390,"sy":570}
+[r2-transition] overflow=no (sw 844 cw 844) docH=1208 small=none
+r2 transition text: FOUND IT | ELDEN CAMPBELL | 1990–2005 · Lakers, Hornets, Pelicans, Pistons | 1x champion · 1x All-Star (editorial, unverified) | HOW THEY CONNECT | Elden Campbell shared a roster with Kobe Bryant (including Lakers 1996–98) | GUESSES | 2 | POINTS | +480 | STARTER: 2 guesses, no hints. | NEXT UP: PLAYER 3 OF 7 | Your mystery player: shared a roster with Elden Campbell (including Lakers 1994–96) | Your mystery player: s
+r2 continue btn: Continue 648x56 top 558 / vh 390
+[r3-start] overflow=no (sw 844 cw 844) docH=1021 small=none
+[r3-start] order: header.masthead@12+158 > section.hud@182+145 > section.mystery@338+130 > section.carry@480+158 > div.dock@651+84 > p.sr-only@338+1 > section.latest@747+75 > section.hints@834+99 > div.passbar@945+44
+[r3-start] input rect {"top":34,"bottom":90,"ih":390,"sy":631}
+r3 carry card: THE CONNECTION | YOUR MYSTERY PLAYER | Shared a roster with Elden Campbell (including Lakers 1994–96) | ALSO | Shared a roster with Kobe Bryant
+[r3-transition] overflow=no (sw 844 cw 844) docH=1186 small=none
+r3 transition text: FOUND IT | CEDRIC CEBALLOS | 1990–2001 · Suns, Lakers, Mavericks, Heat | 1x All-Star (editorial, unverified) | HOW THEY CONNECT | Cedric Ceballos shared a roster with Elden Campbell (including Lakers 1994–96) | Cedric Ceballos shared a roster with Kobe Bryant | GUESSES | 1 | POINTS | +600 | ALL-STAR: 1 guess, no hints. | NEXT UP: PLAYER 4 OF 7 | Your mystery player: shared a roster with Cedric Ceballos (Mavericks 199
+r3 continue btn: Continue 648x56 top 476 / vh 390
+board nodes at transition: bnode solved:btn|bnode solved:btn|bnode solved:btn|bnode locked:btn|bnode locked:btn|bnode locked:btn|bnode locked:btn
+node1 tag/role: <li class="bnode solved"><button class="bnode-btn" aria-label="Player 1: Kobe Bryant. Review"><span class="sprite" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 13" width="
+[review-sheet] overflow=no (sw 844 cw 844) docH=960 small=none
+[review] dialog {"dlg":[142,90,560,209],"sheetScroll":[201,201],"dScroll":[209,209],"vp":[844,390]}
+review text: CLOSE | PLAYER 1 REVIEW | KOBE BRYANT | 1996–2016 · Lakers | YOUR GUESSES (1) | #1 Kobe Bryant Mystery player
+review after Esc: 0
+[r4-start] overflow=no (sw 844 cw 844) docH=960 small=none
+[r4-start] order: header.masthead@12+158 > section.hud@182+145 > section.mystery@338+130 > section.carry@480+98 > div.dock@381+84 > p.sr-only@338+1 > section.latest@686+75 > section.hints@774+99 > div.passbar@884+44
+[r4-start] input rect {"top":320,"bottom":376,"ih":390,"sy":75}
+r4 carry card: THE CONNECTION | YOUR MYSTERY PLAYER | Shared a roster with Cedric Ceballos (Mavericks 1997–00)
+[r4-transition] overflow=no (sw 844 cw 844) docH=1161 small=none
+r4 transition text: FOUND IT | MICHAEL FINLEY | 1995–2010 · Suns, Mavericks, Spurs, Celtics | 1x champion · 2x All-Star (editorial, unverified) | HOW THEY CONNECT | Michael Finley shared a roster with Cedric Ceballos (Mavericks 1997–00) | GUESSES | 1 | POINTS | +700 | ALL-NBA: 1 guess, no hints. | NEXT UP: PLAYER 5 OF 7 | Your mystery player: shared a roster with Michael Finley (Spurs 2005–09) | CONTINUE
+r4 continue btn: Continue 648x56 top 584 / vh 390
+[r5-start] overflow=no (sw 844 cw 844) docH=960 small=none
+[r5-start] order: header.masthead@12+158 > section.hud@182+145 > section.mystery@338+130 > section.carry@480+98 > div.dock@590+84 > p.sr-only@338+1 > section.latest@686+75 > section.hints@774+99 > div.passbar@884+44
+[r5-start] input rect {"top":34,"bottom":90,"ih":390,"sy":570}
+r5 carry card: THE CONNECTION | YOUR MYSTERY PLAYER | Shared a roster with Michael Finley (Spurs 2005–09)
+[r5-transition] overflow=no (sw 844 cw 844) docH=1085 small=none
+r5 transition text: NEXT TIME | MATT BONNER | 2004–2016 · Raptors, Spurs | 2x champion (editorial, unverified) | HOW THEY CONNECT | Matt Bonner shared a roster with Michael Finley (Spurs 2005–09) | GUESSES | 0 | POINTS | +0 | VETERAN: Passed: 0 points. Passing is fine. Keep going. | NEXT UP: PLAYER 6 OF 7 | Your mystery player: shared a roster with Matt Bonner (Spurs 2011–16) | CONTINUE
+r5 continue btn: Continue 648x56 top 405 / vh 390
+[r6-start] overflow=no (sw 844 cw 844) docH=960 small=none
+[r6-start] order: header.masthead@12+158 > section.hud@182+145 > section.mystery@338+130 > section.carry@480+98 > div.dock@590+84 > p.sr-only@338+1 > section.latest@686+75 > section.hints@774+99 > div.passbar@884+44
+[r6-start] input rect {"top":34,"bottom":90,"ih":390,"sy":570}
+r6 carry card: THE CONNECTION | YOUR MYSTERY PLAYER | Shared a roster with Matt Bonner (Spurs 2011–16)
+[r6-after-filler] input rect {"top":34,"bottom":90,"ih":390,"sy":570}
+[r6-transition] overflow=no (sw 844 cw 844) docH=1161 small=none
+r6 transition text: FOUND IT | BORIS DIAW | 2003–2017 · Hawks, Suns, Hornets, Spurs, Jazz | 1x champion (editorial, unverified) | HOW THEY CONNECT | Boris Diaw shared a roster with Matt Bonner (Spurs 2011–16) | GUESSES | 2 | POINTS | +860 | LEGEND: 2 guesses, no hints. | NEXT UP: PLAYER 7 OF 7 | Your mystery player: shared a roster with Boris Diaw (including Suns 2005–08) | CONTINUE
+r6 continue btn: Continue 648x56 top 511 / vh 390
+[r7-start] overflow=no (sw 844 cw 844) docH=960 small=none
+[r7-start] order: header.masthead@12+158 > section.hud@182+145 > section.mystery@338+130 > section.carry@480+98 > div.dock@590+84 > p.sr-only@338+1 > section.latest@686+75 > section.hints@774+99 > div.passbar@884+44
+[r7-start] input rect {"top":34,"bottom":90,"ih":390,"sy":570}
+r7 carry card: THE CONNECTION | YOUR MYSTERY PLAYER | Shared a roster with Boris Diaw (including Suns 2005–08)
+[r7-transition] overflow=no (sw 844 cw 844) docH=1083 small=none
+r7 transition text: FOUND IT | LEANDRO BARBOSA | 2003–2017 · Suns, Raptors, Pacers, Wizards, Warriors | 1x champion (editorial, unverified) | HOW THEY CONNECT | Leandro Barbosa shared a roster with Boris Diaw (including Suns 2005–08) | GUESSES | 1 | POINTS | +1,000 | FINAL BOSS: 1 guess, no hints. | SEE YOUR CHAIN
+r7 continue btn: See your chain 648x56 top 433 / vh 390
+[final] overflow=no (sw 844 cw 844) docH=2077 small=none
+final order: section.final@357 > div.final-head@385 > p.big-score@491 > p.grade@603 > p.dim@642 > ol.table@679 > h3.display@1258 > ol.net@1296 > div.actions@1795 > p.dim@1995
+final text: FINAL SCORE | 4,040 | LEGEND | out of 4,900 · daily streak 1 | 1. ROOKIE |  1 guess | 400 | 2. STARTER |  2 guesses | 480 | 3. ALL-STAR |  1 guess | 600 | 4. ALL-NBA |  1 guess | 700 | 5. VETERAN | Passed | 0 | 6. LEGEND |  2 guesses | 860 | 7. FINAL BOSS |  1 guess | 1,000 | YOUR CHAIN | 1. Kobe Bryant | 2. Elden Campbell | Elden Campbell shared a roster with Kobe Bryant (including Lakers 1996–98) | 3. Cedric Ceballos | Cedric Ceballos shared a roster with Elden Campbell (including Lakers 1994–96) | Cedric Ceballos shared a roster with Kobe Bryant | 4. Michael Finley | Michael Finley shared a roster with Cedric Ceballos (Mavericks 1997–00) | 5. Matt Bonner (passed) | Matt Bonner shared a roster with Michael Finley (Spurs 2005–09) | 6. Boris Diaw | Boris Diaw shared a roster with Matt Bonner (Spurs 2011–16) | 7. Leandro Barbosa | Leandro Barbosa shared a roster with Boris Diaw (including Suns 2005–08) | SHARE SCORE | UNLIMITED PLAY | BACK TO TITLE | New daily lineup at midnight Eastern.
+final buttons: Share score:648x56|Unlimited play:648x56|Back to title:648x48
+final review open: 1
+menu hit-test (is each item topmost at its centre?): ?How to:ok|Stats:ok|Sound: off:ok|Title screen:ok
+menu items: :48x48|?How to:192x48|Stats:192x48|Sound: off:192x48|Title screen:192x48
+[stats] overflow=no (sw 844 cw 844) docH=2077 small=none
+[stats] dialog {"dlg":[142,44,560,302],"sheetScroll":[294,294],"dScroll":[302,302],"vp":[844,390]}
+stats text: CLOSE | YOUR STATS | 1 | LINEUPS | 1 | DAILY STREAK | 4,040 | BEST SCORE | 4,040 | AVERAGE | LEGEND x1 | Daily lineups only. Unlimited play does not count. Stats live on this device only.
+sound after click: ? | How to | Stats | Sound: on | Title screen
+howto from menu open: 1
+menu items 2: |?How to|Stats|Sound: on|Title screen
+after title:  
+page errors: []

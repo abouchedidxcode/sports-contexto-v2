@@ -1,0 +1,57 @@
+{
+ "name": "James Harden",
+ "pos": "Point Guard and Shooting Guard        ▪",
+ "college": "Arizona State",
+ "birthplace": "in Los Angeles, California",
+ "relatives": null,
+ "bling": [
+  "11x All Star",
+  "3x Scoring Champ",
+  "2x AST Champ",
+  "8x All-NBA",
+  "2009-10 All-Rookie",
+  "2011-12 Sixth Man",
+  "2017-18 MVP",
+  "NBA 75th Anniv. Team"
+ ],
+ "seasons": [
+  "2009-10 OKC NBA ",
+  "2010-11 OKC NBA 6MOY-7",
+  "2011-12 OKC NBA 6MOY-1",
+  "2012-13 HOU NBA MVP-8,AS,NBA3",
+  "2013-14 HOU NBA MVP-5,AS,NBA1",
+  "2014-15 HOU NBA MVP-2,AS,NBA1",
+  "2015-16 HOU NBA MVP-9,AS",
+  "2016-17 HOU NBA MVP-2,AS,NBA1",
+  "2017-18 HOU NBA MVP-1,AS,NBA1",
+  "2018-19 HOU NBA MVP-2,AS,NBA1",
+  "2019-20 HOU NBA MVP-3,AS,NBA1",
+  "2020-21 2TM NBA MVP-13,AS",
+  "2020-21 HOU NBA ",
+  "2020-21 BRK NBA ",
+  "2021-22 2TM NBA AS",
+  "2021-22 BRK NBA ",
+  "2021-22 PHI NBA ",
+  "2022-23 PHI NBA ",
+  "2023-24 LAC NBA ",
+  "2024-25 LAC NBA MVP-10,AS,NBA3",
+  "2025-26 2TM NBA ",
+  "2025-26 LAC NBA ",
+  "2025-26 CLE NBA "
+ ],
+ "flags": [
+  "us"
+ ],
+ "team_header": {
+  "abbr": "CLE",
+  "season_end": "2027",
+  "name": "Cleveland Cavaliers"
+ },
+ "all_star_by_lg": {
+  "NBA": 9
+ },
+ "id": "hardeja01",
+ "http": "200",
+ "url": "https://www.basketball-reference.com/players/h/hardeja01.html",
+ "accessed": "2026-10-17"
+}

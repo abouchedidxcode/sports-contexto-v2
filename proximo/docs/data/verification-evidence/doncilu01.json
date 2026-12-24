@@ -1,0 +1,42 @@
+{
+ "name": "Luka Dončić",
+ "pos": "Point Guard and Shooting Guard        ▪",
+ "college": null,
+ "birthplace": "in Ljubljana, Slovenia",
+ "relatives": null,
+ "bling": [
+  "6x All Star",
+  "2x Scoring Champ",
+  "6x All-NBA",
+  "2018-19 All-Rookie",
+  "2018-19 ROY",
+  "2023-24 WCF MVP"
+ ],
+ "seasons": [
+  "2018-19 DAL NBA ROY-1",
+  "2019-20 DAL NBA MVP-4,AS,NBA1",
+  "2020-21 DAL NBA MVP-6,AS,NBA1",
+  "2021-22 DAL NBA MVP-5,AS,NBA1",
+  "2022-23 DAL NBA MVP-8,CPOY-8,AS,NBA1",
+  "2023-24 DAL NBA MVP-3,CPOY-6,AS,NBA1",
+  "2024-25 2TM NBA ",
+  "2024-25 DAL NBA ",
+  "2024-25 LAL NBA ",
+  "2025-26 LAL NBA MVP-4,CPOY-8,AS,NBA1"
+ ],
+ "flags": [
+  "si"
+ ],
+ "team_header": {
+  "abbr": "LAL",
+  "season_end": "2027",
+  "name": "Los Angeles Lakers"
+ },
+ "all_star_by_lg": {
+  "NBA": 6
+ },
+ "id": "doncilu01",
+ "http": "200",
+ "url": "https://www.basketball-reference.com/players/d/doncilu01.html",
+ "accessed": "2026-10-17"
+}

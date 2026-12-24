@@ -1,0 +1,50 @@
+{
+ "name": "Anthony Davis",
+ "pos": "Power Forward and Center        ▪",
+ "college": "Kentucky",
+ "birthplace": "in Chicago, Illinois",
+ "relatives": null,
+ "bling": [
+  "10x All Star",
+  "3x BLK Champ",
+  "2020 NBA Champ",
+  "5x All-NBA",
+  "2012-13 All-Rookie",
+  "5x All-Defensive",
+  "2016-17 AS MVP",
+  "NBA 75th Anniv. Team"
+ ],
+ "seasons": [
+  "2012-13 NOH NBA ROY-2",
+  "2013-14 NOP NBA DPOY-8,AS",
+  "2014-15 NOP NBA MVP-5,DPOY-4,AS,NBA1,DEF2",
+  "2015-16 NOP NBA DPOY-9,AS",
+  "2016-17 NOP NBA MVP-9,AS,NBA1,DEF2",
+  "2017-18 NOP NBA MVP-3,DPOY-3,AS,NBA1,DEF1",
+  "2018-19 NOP NBA AS",
+  "2019-20 LAL NBA MVP-6,DPOY-2,AS,NBA1,DEF1",
+  "2020-21 LAL NBA AS",
+  "2021-22 LAL NBA ",
+  "2022-23 LAL NBA ",
+  "2023-24 LAL NBA DPOY-4,AS,NBA2,DEF1",
+  "2024-25 2TM NBA AS",
+  "2024-25 LAL NBA ",
+  "2024-25 DAL NBA ",
+  "2025-26 DAL NBA "
+ ],
+ "flags": [
+  "us"
+ ],
+ "team_header": {
+  "abbr": "WAS",
+  "season_end": "2027",
+  "name": "Washington Wizards"
+ },
+ "all_star_by_lg": {
+  "NBA": 9
+ },
+ "id": "davisan02",
+ "http": "200",
+ "url": "https://www.basketball-reference.com/players/d/davisan02.html",
+ "accessed": "2026-10-17"
+}

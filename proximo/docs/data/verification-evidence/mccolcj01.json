@@ -1,0 +1,42 @@
+{
+ "name": "CJ McCollum",
+ "pos": "Shooting Guard and Point Guard        ▪",
+ "college": "Lehigh",
+ "birthplace": "in Canton, Ohio",
+ "relatives": null,
+ "bling": [
+  "2015-16 Most Improved"
+ ],
+ "seasons": [
+  "2013-14 POR NBA ",
+  "2014-15 POR NBA ",
+  "2015-16 POR NBA MIP-1",
+  "2016-17 POR NBA ",
+  "2017-18 POR NBA ",
+  "2018-19 POR NBA ",
+  "2019-20 POR NBA ",
+  "2020-21 POR NBA ",
+  "2021-22 2TM NBA ",
+  "2021-22 POR NBA ",
+  "2021-22 NOP NBA ",
+  "2022-23 NOP NBA ",
+  "2023-24 NOP NBA ",
+  "2024-25 NOP NBA ",
+  "2025-26 2TM NBA ",
+  "2025-26 WAS NBA ",
+  "2025-26 ATL NBA "
+ ],
+ "flags": [
+  "us"
+ ],
+ "team_header": {
+  "abbr": "ATL",
+  "season_end": "2027",
+  "name": "Atlanta Hawks"
+ },
+ "all_star_by_lg": {},
+ "id": "mccolcj01",
+ "http": "200",
+ "url": "https://www.basketball-reference.com/players/m/mccolcj01.html",
+ "accessed": "2026-10-17"
+}

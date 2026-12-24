@@ -1,0 +1,46 @@
+{
+ "name": "Klay Thompson",
+ "pos": "Shooting Guard and Small Forward        ▪",
+ "college": "Washington State",
+ "birthplace": "in Los Angeles, California",
+ "relatives": "Brother Mychel Thompson; Father Mychal Thompson",
+ "bling": [
+  "5x All Star",
+  "4x NBA Champ",
+  "2x All-NBA",
+  "2011-12 All-Rookie",
+  "2018-19 All-Defensive"
+ ],
+ "seasons": [
+  "2011-12 GSW NBA ROY-6",
+  "2012-13 GSW NBA ",
+  "2013-14 GSW NBA ",
+  "2014-15 GSW NBA MVP-10,AS,NBA3",
+  "2015-16 GSW NBA AS,NBA3",
+  "2016-17 GSW NBA AS",
+  "2017-18 GSW NBA DPOY-11,AS",
+  "2018-19 GSW NBA AS,DEF2",
+  "2019-20 Did not play - injured (knee) ? ",
+  "2020-21 Did not play - injured (Achilles) ? ",
+  "2021-22 GSW NBA ",
+  "2022-23 GSW NBA ",
+  "2023-24 GSW NBA ",
+  "2024-25 DAL NBA ",
+  "2025-26 DAL NBA "
+ ],
+ "flags": [
+  "us"
+ ],
+ "team_header": {
+  "abbr": "MIA",
+  "season_end": "2027",
+  "name": "Miami Heat"
+ },
+ "all_star_by_lg": {
+  "NBA": 5
+ },
+ "id": "thompkl01",
+ "http": "200",
+ "url": "https://www.basketball-reference.com/players/t/thompkl01.html",
+ "accessed": "2026-10-17"
+}

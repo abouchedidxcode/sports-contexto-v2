@@ -1,0 +1,23 @@
+/* Round value meter, difficulty ladder and extra-connection ties (calm: one short width transition only) */
+.value { width: 100%; display: flex; flex-direction: column; gap: 2px; margin-top: 2px; }
+.value-row { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 6px; font: 500 13px/1.2 var(--body); color: var(--dim); }
+.value-bar { position: relative; height: 14px; background: var(--night); border: 2px solid var(--edge); }
+.value-fill { position: absolute; inset: 0 auto 0 0; background: var(--yellow); transition: width 0.2s ease-out; }
+.value-ghost { position: absolute; top: -4px; bottom: -4px; width: 0; border-left: 2px dashed var(--ink); transition: left 0.2s ease-out; }
+.value-ghost.hint { border-left-style: dotted; }
+.value-nums, .value-tally { margin: 0; text-align: center; font: 500 14px/1.25 var(--body); color: var(--ink); }
+.value-nums b { font-weight: 700; color: var(--yellow); }
+.value-tally { color: var(--dim); }
+@media (prefers-reduced-motion: reduce) { .value-fill, .value-ghost { transition: none; } }
+.board-wrap { position: relative; max-width: 460px; width: 100%; margin: 0 auto; }
+.board-wrap .board-row { max-width: none; }
+.board-wrap .bnode, .board-wrap .bnode:first-child { flex: 1 1 0; }
+/* Linked pair: a ring on both tiles and a bracket rail under the points labels, both in the earlier player's jersey colour. Solid and still. */
+.board-wrap:has(.board-ties) { margin-bottom: calc(var(--rail-h, 8px) + 9px); }
+.board-ties { position: absolute; left: 0; right: 0; top: 100%; display: block; width: 100%; height: var(--rail-h, 8px); margin-top: 7px; overflow: visible; }
+.board-ties path { fill: none; stroke-width: 2px; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+html:not([data-kbd="custom"]) .board-row .bnode.tied .bnode-btn { outline: 2px solid var(--tie, var(--orange)); outline-offset: 2px; }
+.bnode.tied .bnode-pts { margin-top: 6px; }
+.carry-links li.chord .carry-who { color: var(--orange); }
+
+.rank-legend { margin: 0; font: 400 14px/1.3 var(--body); color: var(--dim); text-align: center; }

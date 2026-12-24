@@ -1,0 +1,37 @@
+{
+ "name": "Jaylen Brown",
+ "pos": "Small Forward and Shooting Guard        ▪",
+ "college": "California",
+ "birthplace": "in Marietta, Georgia",
+ "relatives": null,
+ "bling": [
+  "5x All Star",
+  "2024 NBA Champ",
+  "2x All-NBA",
+  "2016-17 All-Rookie",
+  "2023-24 ECF MVP",
+  "2023-24 Finals MVP"
+ ],
+ "seasons": [
+  "2016-17 BOS NBA ROY-8",
+  "2017-18 BOS NBA DPOY-10",
+  "2018-19 BOS NBA ",
+  "2019-20 BOS NBA ",
+  "2020-21 BOS NBA AS",
+  "2021-22 BOS NBA ",
+  "2022-23 BOS NBA AS,NBA2",
+  "2023-24 BOS NBA AS",
+  "2024-25 BOS NBA AS",
+  "2025-26 BOS NBA MVP-6,AS,NBA2"
+ ],
+ "flags": [
+  "us"
+ ],
+ "all_star_by_lg": {
+  "NBA": 5
+ },
+ "id": "brownja02",
+ "http": "200",
+ "url": "https://www.basketball-reference.com/players/b/brownja02.html",
+ "accessed": "2026-10-17"
+}

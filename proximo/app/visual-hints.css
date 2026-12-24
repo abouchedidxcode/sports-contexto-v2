@@ -1,0 +1,173 @@
+/* Visual hints: each revealed clue drawn from its own words. Used by the hint box and the custom keyboard layout. */
+.vh { min-width: 0; font: 700 18px/1.25 var(--body); color: #fff; container-type: inline-size; width: 100%; }
+.play .vh span { font-size: inherit; line-height: inherit; }
+.vh-fact, .vh-tiles { display: flex; align-items: center; gap: 10px; }
+.vh-tiles { flex: none; gap: 5px; }
+.play .vh .vh-tile {
+  display: grid; place-items: center; min-width: 34px; height: 36px; padding: 0 6px; border: 0; border-radius: 7px; font: italic 800 21px/1 var(--body); letter-spacing: 0; color: #fff;
+  background: linear-gradient(180deg, #3f78e0 0%, #2450b4 48%, #163585 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 0 0 1px #0a1646, 0 3px 0 #0b1f5c; text-shadow: 0 2px 0 rgba(4, 10, 38, 0.6);
+}
+.vh-era { display: grid; grid-template-columns: minmax(0, 1fr) fit-content(112px) fit-content(112px); width: 100%; }
+.vh-stat { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 0 12px; border-left: 1px solid rgba(74, 163, 255, 0.35); }
+.vh-stat:first-child { padding-left: 0; border-left: 0; }
+.vh-stat:last-child { padding-right: 0; }
+.play .vh .vh-stat small { font: 600 13px/1.1 var(--body); letter-spacing: 0; text-transform: none; white-space: nowrap; color: #b4c1ee; }
+.play .vh .vh-stat b { font: 700 17px/1.15 var(--body); letter-spacing: 0; color: #fff; }
+.vh-identity { display: grid; grid-template-columns: auto minmax(0, 1fr); max-width: 100%; }
+.vh-identity .vh-stat:only-child { padding: 0; }
+.play .vh .vh-identity .vh-fact { min-height: 36px; font: 700 17px/1.15 var(--body); }
+.vh-fact svg { flex: none; }
+.vh-path { display: flex; align-items: center; gap: clamp(4px, 2.6cqi, 16px); }
+.vh-stop { position: relative; flex: 0 1 44px; min-width: 0; line-height: 0; }
+.vh-stop .sprite, .play .vh .vh-stop .sprite.jersey-r > svg { display: block; width: 100% !important; height: auto !important; }
+.vh-stop + .vh-stop::before, .vh-more + .vh-stop::before, .vh-stop + .vh-more::before {
+  content: ""; position: absolute; top: 50%; left: calc(clamp(4px, 2.6cqi, 16px) / -2); width: 5px; height: 5px; border: solid #ffd62e; border-width: 2px 2px 0 0; transform: translate(-70%, -50%) rotate(45deg);
+}
+.vh-more { position: relative; padding: 0 4px; color: #ffe27a; }
+@media (max-width: 480px) { .vh { font-size: 16px; } }
+/* Hint box: one card titled Hints. The connection leads, then four tabs over one hint.
+   The hint area keeps one height, so the guess box stays put as hints arrive. */
+.deck { display: flex; flex-direction: column; }
+.deck-title {
+  align-self: flex-start; display: flex; align-items: center; gap: 6px; margin: 0; padding: 6px 24px 6px 12px; font: italic 800 17px/1.1 var(--body); letter-spacing: 0.06em; text-transform: uppercase; color: #0a1646;
+  background: linear-gradient(180deg, #fff3a0, #ffd62e 55%, #f2b70a); clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+}
+.deck-title > * { filter: brightness(0) !important; opacity: 0.8; }
+/* Folder tabs, moulded like cabinet buttons. Each tab is two trapezoids: ::before is the metal edge, ::after the lit face. The open
+   tab stands taller, and its face runs over the page's top edge, so tab and page read as one lit piece. */
+.deck { --gold-edge: linear-gradient(180deg, #fff6b8, #ffd62e 45%, #d98a06); }
+.deck-tabs { display: grid; grid-template-columns: repeat(4, 1fr); align-items: end; margin: 8px 12px 0; }
+.deck-tab {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; height: 50px; margin: 0 -2px; padding: 0 0 8px; border: 0; background: none;
+  font: 700 13.5px/1 var(--body); color: #e6edff; text-shadow: 0 1px 0 rgba(4, 10, 38, 0.8); cursor: pointer; isolation: isolate;
+}
+.deck-tab::before, .deck-tab::after { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: 9px 9px 0 0; transform: perspective(64px) rotateX(9deg) scaleY(1.14); transform-origin: bottom; }
+.deck-tab::before { background: linear-gradient(180deg, #a9ccff, #3f78e0 40%, #14297a); }
+.deck-tab::after { inset: 2px 2px 0; border-radius: 7px 7px 0 0; background: linear-gradient(180deg, #2c5cc4, #17357f); box-shadow: inset 0 -10px 10px -6px rgba(3, 8, 34, 0.6); }
+.deck-tab[aria-current] { z-index: 1; height: 58px; padding-bottom: 10px; color: #ffe27a; }
+.deck-tab[aria-current]::before { background: var(--gold-edge); }
+.deck-tab[aria-current]::after { inset: 3px 3px -3px; background: linear-gradient(180deg, #2350b8, #1a3b94); box-shadow: none; }
+.deck-tab.is-locked { color: #8f9bcb; cursor: default; }
+.deck-tab.is-locked::before { background: linear-gradient(180deg, #33468f, #15225c); }
+.deck-tab.is-locked::after { background: linear-gradient(180deg, #0a1442, #0e1b56); box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.55); }
+.deck-tab .gloss-icon { filter: drop-shadow(0 1px 1px rgba(4, 10, 38, 0.7)); }
+/* The page: a gold bezel with a strip of hardwood along the bottom. */
+.deck-page {
+  position: relative; margin: 0 10px; border: 3px solid transparent; border-radius: 12px; overflow: hidden; box-shadow: 0 6px 14px -6px rgba(2, 5, 24, 0.9);
+  background: linear-gradient(180deg, #1a3b94, #0d1f60 62%, #081341) padding-box, var(--gold-edge) border-box;
+}
+.deck-page::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 16px; background: linear-gradient(180deg, rgba(255, 236, 180, 0.55), transparent 3px), repeating-linear-gradient(90deg, rgba(70, 30, 0, 0.35) 0 1px, transparent 1px 34px), linear-gradient(180deg, #d58c3f, #8a4d17); }
+.deck-page > * { position: relative; z-index: 1; }
+.deck-page.from-first { border-top-left-radius: 0; }
+.deck-page.from-last { border-top-right-radius: 0; }
+.deck-tab:focus-visible { outline: 2px solid var(--cyan); outline-offset: -3px; border-radius: var(--r-sm); }
+.deck-track { display: flex; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.deck-track::-webkit-scrollbar { display: none; }
+.deck-track:focus-visible { outline: 2px solid var(--cyan); outline-offset: -3px; border-radius: var(--r); }
+.deck-card { flex: 0 0 100%; min-width: 0; height: 134px; box-sizing: border-box; padding: 0 12px 16px; display: flex; flex-direction: column; justify-content: center; scroll-snap-align: start; scroll-snap-stop: always; }
+.deck-card .vh { font-size: 20px; }
+.deck-card .vh > div { display: flex; justify-content: center; }
+.deck-card .vh-path { width: 100%; justify-content: center; }
+.deck-card .vh-stop { flex-basis: 48px; }
+
+/* The page around it: one scoreboard card (where you are, score, chain), the hint box, then the console (clock, guess box, buttons). */
+.hud-now { display: none; }
+html:not([data-kbd="custom"]) .app:has(.play-deck, .clear, .final) .hud { display: flex; flex-direction: column; align-items: stretch; gap: 8px; padding: 10px 12px; }
+html:not([data-kbd="custom"]) .app:has(.play-deck, .clear, .final) .hud .hud-top { display: none; }
+html:not([data-kbd="custom"]) .app:has(.play-deck, .clear, .final) .hud-now { display: flex; align-items: baseline; justify-content: space-between; margin: 0; padding: 0 4px; font: 700 16px/1 var(--body); color: #fff; }
+html:not([data-kbd="custom"]) .app:has(.play-deck, .clear, .final) .hud-now span + span { font-weight: 600; color: #dbe3ff; }
+html:not([data-kbd="custom"]) .app:has(.play-deck, .clear, .final) .hud-now .num { margin-left: 4px; font-size: 24px; line-height: 0.8; color: #ffe27a; }
+html:not([data-kbd="custom"]) .app:has(.play-deck, .clear) .hud .bnode-pts { display: none; }
+html:not([data-kbd="custom"]) .app:has(.play-deck, .clear) .hud .board:has(.bnode-pts) .board-wrap:not([style]) { padding-bottom: 0; }
+html:not([data-kbd="custom"]) .app:has(.play-deck, .clear) .hud .trail { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+html .play-deck.play-regular .player-card { gap: 0; padding: 0 0 10px; }
+html .play-deck.play-regular .player-card .carry { padding: 12px 16px 6px; }
+html .play-deck.play-regular .player-card .carry-k { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+html .play-deck.play-regular .player-card .carry-text { font-size: 17px; }
+@media (max-width: 374px) { .deck-tab { font-size: 12px; } }
+@media (max-width: 340px) { .vh-era { grid-template-columns: minmax(0, 1fr) fit-content(92px) fit-content(92px); } .vh-stat { gap: 4px; padding: 0 8px; } .play .vh .vh-stat b { font-size: 15px; } }
+/* The console: clock and countdown, guess box, then two real buttons. Every row runs edge to edge on the same lines. */
+html .play-deck.play-regular .answer-area { gap: 10px; padding: 12px; }
+html .play-deck.play-regular .shot-clock { gap: 12px; align-items: stretch; }
+html .play-deck.play-regular .shot-clock .sc-label { display: none; }
+html .play-deck.play-regular .shot-clock .seven-seg { height: 42px; }
+html .play-deck.play-regular .shot-clock .sc-body { display: flex; flex-direction: column; justify-content: space-between; padding: 2px 0; }
+html .play-deck.play-regular .shot-clock .sc-line { display: flex; align-items: baseline; justify-content: space-between; margin: 0; font: 700 16px/1.2 var(--body); letter-spacing: 0; text-transform: none; color: #fff; }
+.sc-line.is-labelled b { font: italic 800 21px/1 var(--body); color: #ffd62e; }
+.sc-line.is-labelled small { font: 600 13px/1.2 var(--body); color: #b4c1ee; }
+html .play-deck.play-regular .shot-clock .sc-bar { height: 22px; }
+html .play-deck.play-regular .answer-actions { grid-template-columns: 92px minmax(0, 1fr); gap: 10px; }
+html .play-deck.play-regular .answer-actions:not(:has(.hints-reveal)), html .play-deck.play-regular .answer-actions:has(.passbar > span) { grid-template-columns: 1fr; }
+html .play-deck.play-regular .answer-actions:has(.passbar > span) .hints-reveal { display: none; }
+html .play-deck.play-regular .answer-actions .btn { min-height: 50px; border: 0; border-radius: var(--r); font: 700 15px/1.1 var(--body); letter-spacing: 0; text-transform: none; text-decoration: none; }
+html .play-deck.play-regular .reveal-named {
+  display: flex; flex-flow: row nowrap; align-items: center; justify-content: flex-start; gap: 8px; padding: 0 10px 0 12px; text-align: left; color: #fff; text-shadow: 0 1px 0 rgba(4, 10, 38, 0.8);
+  background: linear-gradient(180deg, #3468d2, #1a3b94); box-shadow: inset 0 0 0 1.5px rgba(169, 204, 255, 0.7), 0 3px 0 #0a1646;
+}
+html .play-deck.play-regular .reveal-named small { margin-left: auto; padding: 5px 9px; border-radius: var(--r-pill); font: 700 14px/1 var(--body); white-space: nowrap; color: #ffe27a; background: rgba(5, 11, 45, 0.7); }
+html .play-deck.play-regular .pass-btn { padding: 0 10px; color: #dbe3ff; background: linear-gradient(180deg, #16286f, #0c1850); box-shadow: inset 0 0 0 1.5px rgba(120, 150, 230, 0.55), 0 3px 0 #0a1646; }
+html .play-deck.play-regular .passbar { width: 100%; }
+html .play-deck.play-regular .passbar > span { flex: 1; justify-content: center; gap: 8px 10px; font: 600 15px/1.3 var(--body); }
+html .play-deck.play-regular .passbar > span .btn { flex: 1 1 calc(50% - 5px); justify-content: center; text-align: center; }
+html .play-deck.play-regular .answer-actions .btn:active:not(:disabled) { transform: translateY(2px); }
+@media (max-width: 374px) {
+  html .play-deck.play-regular .answer-actions { grid-template-columns: 66px minmax(0, 1fr); gap: 8px; }
+  html .play-deck.play-regular .answer-actions .btn { font-size: 13px; }
+  html .play-deck.play-regular .reveal-named { gap: 6px; padding: 0 6px 0 8px; }
+  html .play-deck.play-regular .reveal-named small { padding: 4px 6px; font-size: 12px; }
+  .sc-line.is-labelled small { display: none; }
+}
+.deck-empty { display: none; }
+
+/* Found screen: each connection drawn as a stretch of the chain, jersey to jersey. */
+.link-art.link-art { list-style: none; margin: 0; padding: 4px 0 2px; display: flex; flex-direction: column; gap: 12px; }
+.link-art li { margin: 0 !important; }
+.link-art li + li { padding-top: 12px; border-top: 1px dashed rgba(74, 163, 255, 0.35); }
+.link-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr); align-items: start; }
+.link-end { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+.link-end b { font: 700 15px/1.15 var(--body); color: #fff; text-wrap: balance; }
+.link-end.is-next b { color: #ffd62e; }
+.link-end.is-next .sprite { filter: drop-shadow(0 0 10px rgba(255, 214, 46, 0.45)); }
+.link-join { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 4px 0; text-align: center; }
+.link-join::before { content: ""; position: absolute; top: 32px; left: -8px; right: -8px; height: 3px; border-radius: 2px; background: linear-gradient(90deg, #ffb02e, #ffd62e); }
+.link-join i { position: relative; display: grid; place-items: center; width: 42px; height: 42px; margin-bottom: 4px; border-radius: 50%; background: #0a1646; box-shadow: 0 0 0 2px #ffd62e; }
+.link-join b { font: 700 16px/1.15 var(--body); color: #fff; }
+.link-join small { font: 600 13px/1.25 var(--body); color: #cfd8f7; white-space: pre-line; text-wrap: balance; }
+
+/* Desktop: the round spreads to 960px. The chain runs large across the top; hints sit on the left, guessing on the right.
+   The Found screen keeps that width, so the scoreboard stays put between players. At 1280px that still leaves 160px clear on each
+   side for ads. The title, results and information pages keep the 720px column. */
+@media (min-width: 1000px) {
+  .vh-era { grid-template-columns: 1.35fr 1fr 1fr; }
+  html:not([data-kbd="custom"]) .app:has(.play-deck, .clear) { max-width: 992px; }
+  html:not([data-kbd="custom"]) .app:has(.play-deck, .clear) .masthead { max-width: none; }
+  html:not([data-kbd="custom"]) .app:has(.play-deck, .clear) .hud { padding: 16px 20px 18px; }
+  html:not([data-kbd="custom"]) .app:has(.play-deck, .clear) .hud-now { font-size: 20px; }
+  html:not([data-kbd="custom"]) .app:has(.play-deck, .clear) .hud-now .num { font-size: 30px; }
+  html:not([data-kbd="custom"]) .app:has(.play-deck, .clear) .hud .board-wrap { max-width: 800px; }
+  html:not([data-kbd="custom"]) .app:has(.play-deck, .clear) .hud .bnode-btn { height: 76px; max-width: 76px; }
+  html:not([data-kbd="custom"]) .app:has(.play-deck, .clear) .hud .bnode-btn .sprite.jersey-r > svg { width: calc(var(--jw) * 1.65) !important; height: calc(var(--jh) * 1.65) !important; }
+  html .play-deck.play-regular { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; align-items: start; gap: 12px 20px; }
+  html .play-deck.play-regular > * { grid-column: 2; }
+  html .play-deck.play-regular > .player-card { grid-column: 1; grid-row: 1 / -1; }
+  html .play-deck.play-regular .player-card .carry { padding: 18px 20px 10px; }
+  html .play-deck.play-regular .player-card .carry-text { font-size: 20px; }
+  .deck-tabs { margin: 12px 16px 0; }
+  .deck-page { margin: 0 14px; }
+  .deck-tab { height: 56px; font-size: 16px; }
+  .deck-tab[aria-current] { height: 66px; }
+  .deck-card { height: 214px; }
+  .deck-card .vh-stop { flex-basis: 68px; }
+  .deck-card .vh { font-size: 24px; }
+  .play .vh .vh-stat small { font-size: 15px; }
+  .play .vh .vh-stat b { font-size: 21px; }
+  html .play-deck.play-regular > .deck-empty { grid-row: 2 / -1; align-self: stretch; }
+  .deck-empty { display: grid; place-items: center; min-height: 132px; margin: 0; padding: 0 20px; border: 1px dashed rgba(74, 163, 255, 0.4); border-radius: var(--r); text-align: center; font: 600 16px/1.4 var(--body); color: #b4c1ee; }
+}
+
+/* How to slide 2 draws its example clue like the connection line in the hint box: jersey first, then the sentence. */
+.howto-slide p.ht-clue { display: flex; align-items: center; gap: 12px; padding: 10px 12px; font: 500 17px/1.35 var(--body); }
+.howto-slide p.ht-clue b, .howto-slide p.ht-clue .ht-name { color: #fff; }
+.ht-jersey { flex: none; }
+.ht-jersey .sprite svg { height: 40px; }
+.howto-slide p.ht-k { font: var(--label); letter-spacing: var(--track); color: #ffe27a; }

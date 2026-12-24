@@ -1,0 +1,12 @@
+[
+ "title tab order: button:Proximo Hoops, back to the title screen > button:Menu > button:Play Connected 7 > button:Play a random chain > button:How to play > a:How to play",
+ "round 1 tab order after the search box (until focus leaves the page): button:Reveal Career path (-70 pts). Hint 2: Ca > button:Pass player",
+ "round 1 clear: focus on h2:Karl-Anthony Towns",
+ "round 2 clear: focus on h2:Jamal Murray",
+ "round 3 clear: focus on h2:Paul Millsap",
+ "round 4 clear: focus on h2:Dennis Schröder",
+ "round 5 clear: focus on h2:Kyle Korver",
+ "round 6 clear: focus on h2:George Hill",
+ "round 7 clear: focus on h2:Thanasis Antetokounmpo",
+ "final: focus on section:Final results"
+]

@@ -1,0 +1,50 @@
+/* How to play: three slides in one fixed-size modal. Slides share one grid cell so nothing moves between them. */
+dialog.howto { width: min(calc(100vw - 24px), 400px); max-width: none; max-height: calc(100dvh - 24px); margin: auto; overflow: visible; }
+.howto-sheet { display: flex; flex-direction: column; gap: clamp(6px, 1.6dvh, 12px); background: var(--panel); border: 2px solid var(--edge); padding: clamp(12px, 4vw, 16px); max-height: calc(100dvh - 24px); overflow: hidden; }
+.howto-eyebrow { margin: 0; font: 700 var(--t-label, 12px)/1.2 var(--body); letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim); display: flex; justify-content: space-between; }
+.howto-eyebrow .num { font-size: var(--t-label, 12px); letter-spacing: 0.1em; }
+.howto-slides { display: grid; touch-action: pan-y; }
+.howto-slide { grid-area: 1 / 1; visibility: hidden; display: flex; flex-direction: column; gap: clamp(6px, 1.4dvh, 10px); min-width: 0; }
+.howto-slide.on { visibility: visible; }
+.howto-slide h2 { margin: 0; padding: 0; font: 400 clamp(15px, 4.6vw, 18px)/1.3 var(--display); text-transform: uppercase; color: var(--ink); }
+.howto-slide p { margin: 0; font: 500 var(--t-body, 15px)/1.35 var(--body); color: var(--soft, #d3dcfa); text-wrap: pretty; }
+.howto-slide p b { color: var(--ink); font-weight: 700; }
+html[data-kbd="custom"] .howto-slide h2 { font: 700 var(--t-display)/1.2 var(--body); text-transform: none; letter-spacing: 0; }
+
+.ht-demo { margin-top: 2px; padding: 10px; background: var(--night); border: 2px solid var(--edge); display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.ht-k { margin: 0; font: 700 var(--t-label, 12px)/1.2 var(--body); letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim); }
+.howto-slide p.ht-k, .howto-slide p.ht-input, .howto-slide p.ht-clue { color: var(--ink); }
+.howto-slide p.ht-k { color: var(--dim); }
+.ht-input { padding: 8px 10px; background: var(--panel); border: 2px solid var(--ink); font: 700 var(--t-body, 15px)/1.2 var(--body); }
+.ht-ranks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.ht-ranks li { display: grid; grid-template-columns: 56px 1fr auto; align-items: center; gap: 8px; margin: 0; padding: 6px 8px; background: var(--raised); font: 700 var(--t-body, 15px)/1.2 var(--body); }
+.ht-ranks .num { font-size: var(--t-display, 20px); color: var(--cyan); }
+.ht-ranks i { font: 700 var(--t-label, 12px)/1 var(--body); letter-spacing: 0.1em; text-transform: uppercase; font-style: normal; color: var(--soft, #d3dcfa); }
+.ht-ranks .is-answer { border: 2px solid var(--yellow); padding: 4px 6px; }
+.ht-ranks .is-answer .num, .ht-ranks .is-answer i { color: var(--yellow); }
+.ht-clue { background: var(--raised); padding: 8px 10px; font-weight: 500; }
+.howto-slide p.ht-clue b { color: var(--ink); }
+.ht-clue .ht-name { color: #7ea6ff; }
+.ht-jersey { display: inline-block; line-height: 0; vertical-align: -2px; }
+.ht-jersey .sprite svg { height: 18px; width: auto; }
+.ht-score { flex-direction: row; align-items: center; gap: 12px; }
+.ht-trophy { flex: none; line-height: 0; }
+.ht-score ul { list-style: none; margin: 0; padding: 0; flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.ht-score li { display: flex; justify-content: space-between; gap: 8px; margin: 0; font: 500 var(--t-body, 15px)/1.2 var(--body); }
+.ht-score .num { font-size: var(--t-display, 20px); color: var(--yellow); }
+.ht-score .ht-grade { border-top: 2px solid var(--edge); padding-top: 4px; font-weight: 700; font-size: var(--t-label, 12px); letter-spacing: 0.1em; align-items: center; }
+.ht-score .ht-grade .num { font-size: var(--t-body, 15px); }
+
+.howto-dots { display: flex; justify-content: center; }
+.howto-dots button { width: 44px; height: 44px; padding: 0; background: transparent; border: 0; display: grid; place-items: center; cursor: pointer; }
+.howto-dots button::after { content: ""; width: 12px; height: 12px; border: 2px solid var(--edge); background: transparent; }
+.howto-dots button.on::after { background: var(--yellow-fill); border-color: var(--line); }
+.howto-nav { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.howto-nav-main { display: flex; gap: 8px; }
+.howto-sheet .btn { min-height: 44px; padding: 0 14px; font: 700 var(--t-body, 15px)/1.2 var(--body); text-transform: none; box-shadow: none; border-width: 2px; }
+.howto-sheet .btn.go { min-width: 84px; }
+@media (max-height: 600px) { .ht-demo { padding: 8px; gap: 4px; } .ht-ranks li { padding: 4px 8px; } .ht-ranks .is-answer { padding: 2px 6px; } }
+@media (max-height: 460px) { .howto-sheet { overflow-y: auto; } }
+.howto-slide p.ht-note { font: 500 13px/1.4 var(--body); color: var(--dim); text-wrap: pretty; }
+.howto-slide p.ht-note b { color: var(--soft, #d3dcfa); }
+.ht-demo { position: relative; margin-top: 12px; }

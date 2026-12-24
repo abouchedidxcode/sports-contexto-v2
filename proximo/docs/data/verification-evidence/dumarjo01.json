@@ -1,0 +1,43 @@
+{
+ "name": "Joe Dumars",
+ "pos": "Shooting Guard and Point Guard        ▪",
+ "college": "McNeese State University",
+ "birthplace": "in Shreveport, Louisiana",
+ "relatives": null,
+ "bling": [
+  "Hall of Fame",
+  "6x All Star",
+  "2x NBA Champ",
+  "3x All-NBA",
+  "1985-86 All-Rookie",
+  "5x All-Defensive",
+  "1988-89 Finals MVP",
+  "1995-96 Sportsmanship"
+ ],
+ "seasons": [
+  "1985-86 DET NBA ",
+  "1986-87 DET NBA ",
+  "1987-88 DET NBA ",
+  "1988-89 DET NBA MVP-17,DEF1",
+  "1989-90 DET NBA MVP-13,DPOY-3,AS,NBA3,DEF1",
+  "1990-91 DET NBA MVP-15,DPOY-4,AS,NBA3,DEF2",
+  "1991-92 DET NBA DPOY-5,AS,DEF1",
+  "1992-93 DET NBA MVP-10,AS,NBA2,DEF1",
+  "1993-94 DET NBA ",
+  "1994-95 DET NBA AS",
+  "1995-96 DET NBA ",
+  "1996-97 DET NBA DPOY-6,AS",
+  "1997-98 DET NBA ",
+  "1998-99 DET NBA "
+ ],
+ "flags": [
+  "us"
+ ],
+ "all_star_by_lg": {
+  "NBA": 6
+ },
+ "id": "dumarjo01",
+ "http": "200",
+ "url": "https://www.basketball-reference.com/players/d/dumarjo01.html",
+ "accessed": "2026-10-17"
+}

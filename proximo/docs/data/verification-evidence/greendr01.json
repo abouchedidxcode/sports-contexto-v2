@@ -1,0 +1,46 @@
+{
+ "name": "Draymond Green",
+ "pos": "Power Forward and Small Forward        ▪",
+ "college": "Michigan State",
+ "birthplace": "in Saginaw, Michigan",
+ "relatives": null,
+ "bling": [
+  "4x All Star",
+  "2016-17 STL Champ",
+  "4x NBA Champ",
+  "2x All-NBA",
+  "9x All-Defensive",
+  "2016-17 Def. POY"
+ ],
+ "seasons": [
+  "2012-13 GSW NBA ",
+  "2013-14 GSW NBA ",
+  "2014-15 GSW NBA DPOY-2,DEF1",
+  "2015-16 GSW NBA MVP-7,DPOY-2,AS,NBA2,DEF1",
+  "2016-17 GSW NBA DPOY-1,AS,NBA3,DEF1",
+  "2017-18 GSW NBA DPOY-6,AS,DEF2",
+  "2018-19 GSW NBA DPOY-6,DEF2",
+  "2019-20 GSW NBA ",
+  "2020-21 GSW NBA DPOY-3,DEF1",
+  "2021-22 GSW NBA DPOY-10,AS,DEF2",
+  "2022-23 GSW NBA DPOY-4,DEF2",
+  "2023-24 GSW NBA ",
+  "2024-25 GSW NBA DPOY-3,DEF1",
+  "2025-26 GSW NBA DPOY-11"
+ ],
+ "flags": [
+  "us"
+ ],
+ "team_header": {
+  "abbr": "GSW",
+  "season_end": "2027",
+  "name": "Golden State Warriors"
+ },
+ "all_star_by_lg": {
+  "NBA": 4
+ },
+ "id": "greendr01",
+ "http": "200",
+ "url": "https://www.basketball-reference.com/players/g/greendr01.html",
+ "accessed": "2026-10-17"
+}

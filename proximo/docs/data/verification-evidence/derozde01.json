@@ -1,0 +1,45 @@
+{
+ "name": "DeMar DeRozan",
+ "pos": "Shooting Guard, Small Forward, and Power Forward        ▪",
+ "college": "USC",
+ "birthplace": "in Compton, California",
+ "relatives": null,
+ "bling": [
+  "6x All Star",
+  "3x All-NBA"
+ ],
+ "seasons": [
+  "2009-10 TOR NBA ",
+  "2010-11 TOR NBA ",
+  "2011-12 TOR NBA ",
+  "2012-13 TOR NBA ",
+  "2013-14 TOR NBA AS",
+  "2014-15 TOR NBA ",
+  "2015-16 TOR NBA AS",
+  "2016-17 TOR NBA MVP-11,AS,NBA3",
+  "2017-18 TOR NBA MVP-8,AS,NBA2",
+  "2018-19 SAS NBA ",
+  "2019-20 SAS NBA ",
+  "2020-21 SAS NBA ",
+  "2021-22 CHI NBA MVP-10,AS,NBA2",
+  "2022-23 CHI NBA CPOY-3,AS",
+  "2023-24 CHI NBA CPOY-2",
+  "2024-25 SAC NBA ",
+  "2025-26 SAC NBA "
+ ],
+ "flags": [
+  "us"
+ ],
+ "team_header": {
+  "abbr": "DEN",
+  "season_end": "2027",
+  "name": "Denver Nuggets"
+ },
+ "all_star_by_lg": {
+  "NBA": 6
+ },
+ "id": "derozde01",
+ "http": "200",
+ "url": "https://www.basketball-reference.com/players/d/derozde01.html",
+ "accessed": "2026-10-17"
+}

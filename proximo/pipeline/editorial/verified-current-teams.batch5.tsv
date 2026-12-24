@@ -1,0 +1,35 @@
+# name|team|status|source|accessed
+# batch5 BBR current-team audit by npm run freshness:check, accessed 2026-12-24. Owner-approved Basketball-Reference player pages only; one snapshot in time. Rows here override earlier files for the same name (files load in sorted order). Status: moved = BBR Team header differs from ledger last franchise; same = matches ledger; none = BBR lists no current team (team column "-"); mismatch-id = no candidate BBR id matched the player, team not recorded. Only rows whose status changed or that were newly checked are written. Details: docs/DATA_FRESHNESS.md
+Clint Capela|HOU|same|https://www.basketball-reference.com/players/c/capelca01.html|2026-12-24
+D'Angelo Russell|-|none|https://www.basketball-reference.com/players/r/russeda01.html|2026-12-24
+Gary Payton II|GSW|same|https://www.basketball-reference.com/players/p/paytoga02.html|2026-12-24
+Jabari Smith Jr.|HOU|same|https://www.basketball-reference.com/players/s/smithja05.html|2026-12-24
+Jeff Green|-|none|https://www.basketball-reference.com/players/g/greenje02.html|2026-12-24
+Kelly Olynyk|-|none|https://www.basketball-reference.com/players/o/olynyke01.html|2026-12-24
+Larry Nance Jr.|IND|moved|https://www.basketball-reference.com/players/n/nancela02.html|2026-12-24
+Tim Hardaway Jr.|MIA|moved|https://www.basketball-reference.com/players/h/hardati02.html|2026-12-24
+Moritz Wagner|BKN|moved|https://www.basketball-reference.com/players/w/wagnemo01.html|2026-12-24
+Al Horford|GSW|same|https://www.basketball-reference.com/players/h/horfoal01.html|2026-12-24
+Anthony Davis|WAS|same|https://www.basketball-reference.com/players/d/davisan02.html|2026-12-24
+Bradley Beal|LAC|same|https://www.basketball-reference.com/players/b/bealbr01.html|2026-12-24
+Brook Lopez|LAC|same|https://www.basketball-reference.com/players/l/lopezbr01.html|2026-12-24
+Chris Paul|-|none|https://www.basketball-reference.com/players/p/paulch01.html|2026-12-24
+Damian Lillard|POR|same|https://www.basketball-reference.com/players/l/lillada01.html|2026-12-24
+Draymond Green|GSW|same|https://www.basketball-reference.com/players/g/greendr01.html|2026-12-24
+Isaiah Hartenstein|OKC|same|https://www.basketball-reference.com/players/h/harteis01.html|2026-12-24
+James Harden|CLE|same|https://www.basketball-reference.com/players/h/hardeja01.html|2026-12-24
+Jaren Jackson Jr.|UTA|same|https://www.basketball-reference.com/players/j/jacksja02.html|2026-12-24
+Jayson Tatum|BOS|same|https://www.basketball-reference.com/players/t/tatumja01.html|2026-12-24
+Jimmy Butler|GSW|same|https://www.basketball-reference.com/players/b/butleji01.html|2026-12-24
+Jrue Holiday|POR|same|https://www.basketball-reference.com/players/h/holidjr01.html|2026-12-24
+Kevin Durant|HOU|same|https://www.basketball-reference.com/players/d/duranke01.html|2026-12-24
+Kevin Love|-|none|https://www.basketball-reference.com/players/l/loveke01.html|2026-12-24
+Kristaps Porziņģis|GSW|same|https://www.basketball-reference.com/players/p/porzikr01.html|2026-12-24
+Kyle Lowry|-|none|https://www.basketball-reference.com/players/l/lowryky01.html|2026-12-24
+Kyrie Irving|DAL|same|https://www.basketball-reference.com/players/i/irvinky01.html|2026-12-24
+Luka Dončić|LAL|same|https://www.basketball-reference.com/players/d/doncilu01.html|2026-12-24
+Russell Westbrook|-|none|https://www.basketball-reference.com/players/w/westbru01.html|2026-12-24
+Seth Curry|-|none|https://www.basketball-reference.com/players/c/curryse01.html|2026-12-24
+Stephen Curry|GSW|same|https://www.basketball-reference.com/players/c/curryst01.html|2026-12-24
+Thanasis Antetokounmpo|-|none|https://www.basketball-reference.com/players/a/antetth01.html|2026-12-24
+Trae Young|WAS|same|https://www.basketball-reference.com/players/y/youngtr01.html|2026-12-24

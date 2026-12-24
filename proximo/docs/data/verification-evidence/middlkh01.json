@@ -1,0 +1,46 @@
+{
+ "name": "Khris Middleton",
+ "pos": "Small Forward and Shooting Guard        ▪",
+ "college": "Texas A&M",
+ "birthplace": "in Charleston, South Carolina",
+ "relatives": "Cousin Josh Powell",
+ "bling": [
+  "3x All Star",
+  "2021 NBA Champ"
+ ],
+ "seasons": [
+  "2012-13 DET NBA ",
+  "2013-14 MIL NBA ",
+  "2014-15 MIL NBA ",
+  "2015-16 MIL NBA ",
+  "2016-17 MIL NBA ",
+  "2017-18 MIL NBA ",
+  "2018-19 MIL NBA AS",
+  "2019-20 MIL NBA AS",
+  "2020-21 MIL NBA ",
+  "2021-22 MIL NBA AS",
+  "2022-23 MIL NBA ",
+  "2023-24 MIL NBA ",
+  "2024-25 2TM NBA ",
+  "2024-25 MIL NBA ",
+  "2024-25 WAS NBA ",
+  "2025-26 2TM NBA ",
+  "2025-26 WAS NBA ",
+  "2025-26 DAL NBA "
+ ],
+ "flags": [
+  "us"
+ ],
+ "team_header": {
+  "abbr": "WAS",
+  "season_end": "2027",
+  "name": "Washington Wizards"
+ },
+ "all_star_by_lg": {
+  "NBA": 3
+ },
+ "id": "middlkh01",
+ "http": "200",
+ "url": "https://www.basketball-reference.com/players/m/middlkh01.html",
+ "accessed": "2026-10-17"
+}

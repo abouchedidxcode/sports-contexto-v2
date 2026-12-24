@@ -1,0 +1,43 @@
+{
+ "name": "Norman Powell",
+ "pos": "Shooting Guard and Small Forward        ▪",
+ "college": "UCLA",
+ "birthplace": "in San Diego, California",
+ "relatives": null,
+ "bling": [
+  "1x All Star",
+  "2019 NBA Champ"
+ ],
+ "seasons": [
+  "2015-16 TOR NBA ",
+  "2016-17 TOR NBA ",
+  "2017-18 TOR NBA ",
+  "2018-19 TOR NBA ",
+  "2019-20 TOR NBA ",
+  "2020-21 2TM NBA ",
+  "2020-21 TOR NBA ",
+  "2020-21 POR NBA ",
+  "2021-22 2TM NBA ",
+  "2021-22 POR NBA ",
+  "2021-22 LAC NBA ",
+  "2022-23 LAC NBA 6MOY-4",
+  "2023-24 LAC NBA 6MOY-4",
+  "2024-25 LAC NBA ",
+  "2025-26 MIA NBA AS"
+ ],
+ "flags": [
+  "us"
+ ],
+ "team_header": {
+  "abbr": "CHI",
+  "season_end": "2027",
+  "name": "Chicago Bulls"
+ },
+ "all_star_by_lg": {
+  "NBA": 1
+ },
+ "id": "powelno01",
+ "http": "200",
+ "url": "https://www.basketball-reference.com/players/p/powelno01.html",
+ "accessed": "2026-10-17"
+}

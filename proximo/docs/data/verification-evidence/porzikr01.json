@@ -1,0 +1,44 @@
+{
+ "name": "Kristaps Porziņģis",
+ "pos": "Center and Power Forward        ▪",
+ "college": null,
+ "birthplace": "in Liepaja, Latvia",
+ "relatives": null,
+ "bling": [
+  "1x All Star",
+  "2024 NBA Champ",
+  "2015-16 All-Rookie"
+ ],
+ "seasons": [
+  "2015-16 NYK NBA ROY-2",
+  "2016-17 NYK NBA ",
+  "2017-18 NYK NBA AS",
+  "2018-19 Did not play - injured (ACL) ? ",
+  "2019-20 DAL NBA ",
+  "2020-21 DAL NBA ",
+  "2021-22 2TM NBA ",
+  "2021-22 DAL NBA ",
+  "2021-22 WAS NBA ",
+  "2022-23 WAS NBA ",
+  "2023-24 BOS NBA ",
+  "2024-25 BOS NBA ",
+  "2025-26 2TM NBA ",
+  "2025-26 ATL NBA ",
+  "2025-26 GSW NBA "
+ ],
+ "flags": [
+  "lv"
+ ],
+ "team_header": {
+  "abbr": "GSW",
+  "season_end": "2027",
+  "name": "Golden State Warriors"
+ },
+ "all_star_by_lg": {
+  "NBA": 1
+ },
+ "id": "porzikr01",
+ "http": "200",
+ "url": "https://www.basketball-reference.com/players/p/porzikr01.html",
+ "accessed": "2026-10-17"
+}

@@ -1,0 +1,32 @@
+{
+ "name": "Tyrese Haliburton",
+ "pos": "Point Guard and Shooting Guard        ▪",
+ "college": "Iowa State",
+ "birthplace": "in Oshkosh, Wisconsin",
+ "relatives": "Cousin Eddie Jones",
+ "bling": [
+  "2x All Star",
+  "2023-24 AST Champ",
+  "2x All-NBA",
+  "2020-21 All-Rookie"
+ ],
+ "seasons": [
+  "2020-21 SAC NBA ROY-3",
+  "2021-22 2TM NBA ",
+  "2021-22 SAC NBA ",
+  "2021-22 IND NBA ",
+  "2022-23 IND NBA AS",
+  "2023-24 IND NBA AS,NBA3",
+  "2024-25 IND NBA NBA3"
+ ],
+ "flags": [
+  "us"
+ ],
+ "all_star_by_lg": {
+  "NBA": 2
+ },
+ "id": "halibty01",
+ "http": "200",
+ "url": "https://www.basketball-reference.com/players/h/halibty01.html",
+ "accessed": "2026-10-17"
+}

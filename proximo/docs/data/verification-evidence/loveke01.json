@@ -1,0 +1,48 @@
+{
+ "name": "Kevin Love",
+ "pos": "Power Forward and Center        ▪",
+ "college": "UCLA",
+ "birthplace": "in Santa Monica, California",
+ "relatives": "Father Stan Love",
+ "bling": [
+  "5x All Star",
+  "2010-11 TRB Champ",
+  "2016 NBA Champ",
+  "2x All-NBA",
+  "2008-09 All-Rookie",
+  "2010-11 Most Improved"
+ ],
+ "seasons": [
+  "2008-09 MIN NBA ROY-6",
+  "2009-10 MIN NBA 6MOY-11",
+  "2010-11 MIN NBA MIP-1,AS",
+  "2011-12 MIN NBA MVP-6,AS,NBA2",
+  "2012-13 MIN NBA ",
+  "2013-14 MIN NBA MVP-11,AS,NBA2",
+  "2014-15 CLE NBA ",
+  "2015-16 CLE NBA ",
+  "2016-17 CLE NBA AS",
+  "2017-18 CLE NBA AS",
+  "2018-19 CLE NBA ",
+  "2019-20 CLE NBA ",
+  "2020-21 CLE NBA ",
+  "2021-22 CLE NBA 6MOY-2",
+  "2022-23 2TM NBA ",
+  "2022-23 CLE NBA ",
+  "2022-23 MIA NBA ",
+  "2023-24 MIA NBA ",
+  "2024-25 MIA NBA ",
+  "2025-26 UTA NBA "
+ ],
+ "flags": [
+  "us"
+ ],
+ "team_header": null,
+ "all_star_by_lg": {
+  "NBA": 5
+ },
+ "id": "loveke01",
+ "http": "200",
+ "url": "https://www.basketball-reference.com/players/l/loveke01.html",
+ "accessed": "2026-10-17"
+}

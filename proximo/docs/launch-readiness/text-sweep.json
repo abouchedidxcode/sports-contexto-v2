@@ -1,0 +1,73 @@
+{
+ "scanned": 131765,
+ "guessable": 2435,
+ "chains": 5,
+ "categories": {
+  "year-long-range@card": {
+   "count": 1925,
+   "examples": [
+    "card A.C. Green :: 1985–2001 Lakers, Suns, Mavericks, Heat Oregon State USA",
+    "card A.J. Guyton :: 2000–2003 Bulls, Lakers Indiana",
+    "card Aaron Brooks :: 2007–2018 Rockets, Suns, Nuggets, Bulls, Pacers, Timberwolves Oregon",
+    "card Aaron Gray :: 2007–2014 Bulls, Hornets, Raptors, Kings",
+    "card Aaron James :: 1974–1979 Jazz",
+    "card Aaron McKie :: 1994–2007 Trail Blazers, Pistons, 76ers, Lakers Temple"
+   ]
+  },
+  "name-token-leak@edge": {
+   "count": 211,
+   "examples": [
+    "edge A.C. Green -> Erick Strickland :: Shared a roster with A.C. Green (Mavericks 1996–99)",
+    "edge Aaron Holiday -> Justin Holiday :: Shared a roster with Aaron Holiday (including Pacers 2019–21)",
+    "edge Justin Holiday -> Aaron Holiday :: Shared a roster with Justin Holiday (including Pacers 2019–21)",
+    "edge Alvin Robertson -> Fred Roberts :: Shared a roster with Alvin Robertson (including Bucks 1989–92)",
+    "edge Alvin Williams -> Jerome Williams :: Shared a roster with Alvin Williams (including Raptors 2000–03)",
+    "edge Jerome Williams -> Alvin Williams :: Shared a roster with Jerome Williams (including Raptors 2000–03)"
+   ]
+  },
+  "surname-word-leak@edge": {
+   "count": 82,
+   "examples": [
+    "edge Aaron Holiday -> Justin Holiday :: Shared a roster with Aaron Holiday (including Pacers 2019–21)",
+    "edge Justin Holiday -> Aaron Holiday :: Shared a roster with Justin Holiday (including Pacers 2019–21)",
+    "edge Alvin Williams -> Jerome Williams :: Shared a roster with Alvin Williams (including Raptors 2000–03)",
+    "edge Jerome Williams -> Alvin Williams :: Shared a roster with Jerome Williams (including Raptors 2000–03)",
+    "edge Amir Johnson -> James Johnson :: Shared a roster with Amir Johnson (Raptors 2010–12, 2014–15)",
+    "edge James Johnson -> Amir Johnson :: Shared a roster with James Johnson (Raptors 2010–12, 2014–15)"
+   ]
+  },
+  "name-token-leak@pair": {
+   "count": 10,
+   "examples": [
+    "pair Steve Francis -> Steve Blake :: Went to Maryland, like Steve Francis",
+    "pair Richard Jefferson -> Rondae Hollis-Jefferson :: Went to Arizona, like Richard Jefferson",
+    "pair Harvey Grant -> Horace Grant :: Went to Clemson, like Harvey Grant",
+    "pair Franz Wagner -> Moritz Wagner :: Went to Michigan, like Franz Wagner",
+    "pair Andrew Wiggins -> Drew Gooden :: Went to Kansas, like Andrew Wiggins",
+    "pair D'Angelo Russell -> Jae'Sean Tate :: Went to Ohio State, like D'Angelo Russell"
+   ]
+  },
+  "surname-word-leak@pair": {
+   "count": 3,
+   "examples": [
+    "pair Harvey Grant -> Horace Grant :: Went to Clemson, like Harvey Grant",
+    "pair Franz Wagner -> Moritz Wagner :: Went to Michigan, like Franz Wagner",
+    "pair Robin Lopez -> Brook Lopez :: Went to Stanford, like Robin Lopez"
+   ]
+  }
+ },
+ "hedge": {
+  "total": 11639,
+  "omitsTeamsNoHedge": 50,
+  "ex": [
+   "Shared a roster with A.C. Green (Mavericks 1997–99 and Suns 1993–94) (shared franchises 3, table seasons 4)",
+   "Shared a roster with Adrian Dantley (Mavericks 1988–90 and Lakers 1977–78) (shared franchises 3, table seasons 4)",
+   "Shared a roster with Al-Farouq Aminu (Clippers 2010–11 and Hornets 2011–12) (shared franchises 3, table seasons 3)",
+   "Shared a roster with Andre Turner (Rockets 1987–88 and Hornets 1989–90) (shared franchises 3, table seasons 3)",
+   "Shared a roster with Armond Hill (Hawks 1977–80, 1983–84 and Clippers 1981–82) (shared franchises 3, table seasons 6)",
+   "Shared a roster with Beno Udrih (Grizzlies 2013–15 and Bucks 2011–12) (shared franchises 3, table seasons 4)",
+   "Shared a roster with Beno Udrih (Bucks 2011–12 and Magic 2012–13) (shared franchises 3, table seasons 3)",
+   "Shared a roster with Bismack Biyombo (Magic 2016–18 and Raptors 2015–16) (shared franchises 3, table seasons 4)"
+  ]
+ }
+}

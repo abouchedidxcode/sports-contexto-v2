@@ -1,0 +1,50 @@
+{
+ "name": "Bob Cousy",
+ "pos": "Point Guard        ▪",
+ "college": "Holy Cross",
+ "birthplace": "in New York, New York",
+ "relatives": null,
+ "bling": [
+  "Hall of Fame",
+  "13x All Star",
+  "8x AST Champ",
+  "6x NBA Champ",
+  "12x All-NBA",
+  "2x AS MVP",
+  "1956-57 MVP",
+  "NBA 75th Anniv. Team",
+  "3x MBWA NBA MVP"
+ ],
+ "seasons": [
+  "1950-51 BOS NBA AS",
+  "1951-52 BOS NBA AS,NBA1",
+  "1952-53 BOS NBA AS,NBA1",
+  "1953-54 BOS NBA AS,NBA1",
+  "1954-55 BOS NBA AS,NBA1",
+  "1955-56 BOS NBA MVP-3,AS,NBA1",
+  "1956-57 BOS NBA MVP-1,AS,NBA1",
+  "1957-58 BOS NBA MVP-6,AS,NBA1",
+  "1958-59 BOS NBA MVP-4,AS,NBA1",
+  "1959-60 BOS NBA MVP-4,AS,NBA1",
+  "1960-61 BOS NBA MVP-6,AS,NBA1",
+  "1961-62 BOS NBA MVP-8,AS,NBA2",
+  "1962-63 BOS NBA MVP-8,AS,NBA2",
+  "1963-64 Did not play - retired ? ",
+  "1964-65 Did not play - retired ? ",
+  "1965-66 Did not play - retired ? ",
+  "1966-67 Did not play - retired ? ",
+  "1967-68 Did not play - retired ? ",
+  "1968-69 Did not play - retired ? ",
+  "1969-70 CIN NBA "
+ ],
+ "flags": [
+  "us"
+ ],
+ "all_star_by_lg": {
+  "NBA": 13
+ },
+ "id": "cousybo01",
+ "http": "200",
+ "url": "https://www.basketball-reference.com/players/c/cousybo01.html",
+ "accessed": "2026-10-17"
+}

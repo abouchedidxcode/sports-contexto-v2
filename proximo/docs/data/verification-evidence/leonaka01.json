@@ -1,0 +1,51 @@
+{
+ "name": "Kawhi Leonard",
+ "pos": "Small Forward        ▪",
+ "college": "San Diego State",
+ "birthplace": "in Los Angeles, California",
+ "relatives": null,
+ "bling": [
+  "7x All Star",
+  "2014-15 STL Champ",
+  "2x NBA Champ",
+  "7x All-NBA",
+  "2011-12 All-Rookie",
+  "7x All-Defensive",
+  "2x Finals MVP",
+  "2x Def. POY",
+  "2019-20 AS MVP",
+  "NBA 75th Anniv. Team"
+ ],
+ "seasons": [
+  "2011-12 SAS NBA ROY-4",
+  "2012-13 SAS NBA ",
+  "2013-14 SAS NBA DPOY-11,DEF2",
+  "2014-15 SAS NBA MVP-10,DPOY-1,DEF1",
+  "2015-16 SAS NBA MVP-2,DPOY-1,AS,NBA1,DEF1",
+  "2016-17 SAS NBA MVP-3,DPOY-3,AS,NBA1,DEF1",
+  "2017-18 SAS NBA ",
+  "2018-19 TOR NBA MVP-9,DPOY-6,AS,NBA2,DEF2",
+  "2019-20 LAC NBA MVP-5,DPOY-8,AS,NBA2,DEF2",
+  "2020-21 LAC NBA MVP-13,AS,NBA1,DEF2",
+  "2021-22 Did not play - injured (ACL) ? ",
+  "2022-23 LAC NBA ",
+  "2023-24 LAC NBA AS,NBA2",
+  "2024-25 LAC NBA ",
+  "2025-26 LAC NBA MVP-7,CPOY-10,AS,NBA2"
+ ],
+ "flags": [
+  "us"
+ ],
+ "team_header": {
+  "abbr": "TOR",
+  "season_end": "2027",
+  "name": "Toronto Raptors"
+ },
+ "all_star_by_lg": {
+  "NBA": 7
+ },
+ "id": "leonaka01",
+ "http": "200",
+ "url": "https://www.basketball-reference.com/players/l/leonaka01.html",
+ "accessed": "2026-10-17"
+}

@@ -1,0 +1,49 @@
+{
+ "name": "Kyle Lowry",
+ "pos": "Point Guard        ▪",
+ "college": "Villanova",
+ "birthplace": "in Philadelphia, Pennsylvania",
+ "relatives": null,
+ "bling": [
+  "6x All Star",
+  "2019 NBA Champ",
+  "2015-16 All-NBA"
+ ],
+ "seasons": [
+  "2006-07 MEM NBA ",
+  "2007-08 MEM NBA DPOY-16",
+  "2008-09 2TM NBA ",
+  "2008-09 MEM NBA ",
+  "2008-09 HOU NBA ",
+  "2009-10 HOU NBA 6MOY-11",
+  "2010-11 HOU NBA ",
+  "2011-12 HOU NBA ",
+  "2012-13 TOR NBA ",
+  "2013-14 TOR NBA ",
+  "2014-15 TOR NBA AS",
+  "2015-16 TOR NBA MVP-10,DPOY-13,AS,NBA3",
+  "2016-17 TOR NBA AS",
+  "2017-18 TOR NBA AS",
+  "2018-19 TOR NBA AS",
+  "2019-20 TOR NBA AS",
+  "2020-21 TOR NBA ",
+  "2021-22 MIA NBA ",
+  "2022-23 MIA NBA ",
+  "2023-24 2TM NBA ",
+  "2023-24 MIA NBA ",
+  "2023-24 PHI NBA ",
+  "2024-25 PHI NBA ",
+  "2025-26 PHI NBA "
+ ],
+ "flags": [
+  "us"
+ ],
+ "team_header": null,
+ "all_star_by_lg": {
+  "NBA": 6
+ },
+ "id": "lowryky01",
+ "http": "200",
+ "url": "https://www.basketball-reference.com/players/l/lowryky01.html",
+ "accessed": "2026-10-17"
+}

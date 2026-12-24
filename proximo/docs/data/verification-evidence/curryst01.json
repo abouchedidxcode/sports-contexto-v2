@@ -1,0 +1,55 @@
+{
+ "name": "Stephen Curry",
+ "pos": "Point Guard        ▪",
+ "college": "Davidson",
+ "birthplace": "in Akron, Ohio",
+ "relatives": "Brother Seth Curry; Brother-in-law Damion Lee; Father Dell Curry",
+ "bling": [
+  "12x All Star",
+  "2x Scoring Champ",
+  "2015-16 STL Champ",
+  "4x NBA Champ",
+  "11x All-NBA",
+  "2009-10 All-Rookie",
+  "2010-11 Sportsmanship",
+  "2x MVP",
+  "NBA 75th Anniv. Team",
+  "2x AS MVP",
+  "2021-22 WCF MVP",
+  "2021-22 Finals MVP"
+ ],
+ "seasons": [
+  "2009-10 GSW NBA ROY-2",
+  "2010-11 GSW NBA ",
+  "2011-12 GSW NBA ",
+  "2012-13 GSW NBA MVP-11",
+  "2013-14 GSW NBA MVP-6,AS,NBA2",
+  "2014-15 GSW NBA MVP-1,AS,NBA1",
+  "2015-16 GSW NBA MVP-1,AS,NBA1",
+  "2016-17 GSW NBA MVP-6,AS,NBA2",
+  "2017-18 GSW NBA MVP-10,AS,NBA3",
+  "2018-19 GSW NBA MVP-5,AS,NBA1",
+  "2019-20 GSW NBA ",
+  "2020-21 GSW NBA MVP-3,AS,NBA1",
+  "2021-22 GSW NBA MVP-8,AS,NBA2",
+  "2022-23 GSW NBA MVP-9,CPOY-9,AS,NBA2",
+  "2023-24 GSW NBA CPOY-1,AS,NBA3",
+  "2024-25 GSW NBA MVP-9,CPOY-5,AS,NBA2",
+  "2025-26 GSW NBA AS"
+ ],
+ "flags": [
+  "us"
+ ],
+ "team_header": {
+  "abbr": "GSW",
+  "season_end": "2027",
+  "name": "Golden State Warriors"
+ },
+ "all_star_by_lg": {
+  "NBA": 12
+ },
+ "id": "curryst01",
+ "http": "200",
+ "url": "https://www.basketball-reference.com/players/c/curryst01.html",
+ "accessed": "2026-10-17"
+}

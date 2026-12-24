@@ -1,0 +1,120 @@
+/* Compact shell, every screen: header, chips and status band stay put; ONE content region scrolls; nothing animates or smooth-scrolls. */
+html[data-kbd="custom"] .screen, html[data-kbd="custom"] .pc-scroll, html[data-kbd="custom"] .app > .title { overflow-anchor: none; scroll-behavior: auto; overscroll-behavior: contain; }
+html[data-kbd="custom"] .screen:has(> .play-compact) { overflow-y: hidden; }
+html[data-kbd="custom"] .app > .title { flex: 1 1 0; min-height: 0; overflow-y: auto; gap: var(--gap); }
+html[data-kbd="custom"] .title-card { padding: var(--pad); gap: var(--gap); }
+html[data-kbd="custom"] .title .btn.big { min-height: 44px; font-size: var(--t-body); }
+html[data-kbd="custom"] .title .caption, html[data-kbd="custom"] .title .legal, html[data-kbd="custom"] .title .lede { font-size: var(--t-label); line-height: 1.4; }
+html[data-kbd="custom"] .title .tagline { font-size: var(--t-display); }
+html[data-kbd="custom"] .title .streak { font-size: var(--t-display); }
+
+/* Status band, second line: how you are playing */
+html[data-kbd="custom"] .band-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html[data-kbd="custom"] .band-line { margin: 0; font: 500 var(--t-label)/1.3 var(--body); color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 359px) { html[data-kbd="custom"] .band-name { display: none; } }
+
+/* Between rounds and final: one compact card, the next step pinned at the bottom of the region */
+html[data-kbd="custom"] .found { display: flex; flex-direction: column; gap: var(--gap); min-height: 100%; padding: 0; background: none; border: 0; box-shadow: none; text-align: left; align-items: stretch; }
+html[data-kbd="custom"] .found-card { flex: none; padding: var(--pad) calc(var(--pad) + 2px); border: 2px solid var(--edge); background: var(--panel); display: flex; flex-direction: column; gap: calc(var(--gap) * 0.8); }
+html[data-kbd="custom"] .found-line { margin: 0; font: 500 var(--t-body)/1.3 var(--body); overflow-wrap: anywhere; }
+html[data-kbd="custom"] .found-line b { font-weight: 700; }
+html[data-kbd="custom"] .found-check { color: var(--cyan); }
+html[data-kbd="custom"] .found-sub { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+html[data-kbd="custom"] .found-link { margin: 0; min-width: 0; font: 500 var(--t-label)/1.35 var(--body); color: var(--soft); overflow-wrap: anywhere; }
+html[data-kbd="custom"] .found-more { flex: none; min-height: 40px; margin-block: -12px; padding: 0 8px; background: none; border: 0; color: var(--cyan); font: 700 var(--t-label)/1 var(--body); letter-spacing: 0.1em; text-transform: uppercase; touch-action: manipulation; }
+html[data-kbd="custom"] .found-details { display: flex; flex-direction: column; gap: 4px; }
+html[data-kbd="custom"] .found-details p { margin: 0; font: 500 var(--t-label)/1.35 var(--body); color: var(--soft); }
+html[data-kbd="custom"] .found-next { display: flex; flex-direction: column; gap: 2px; padding-top: calc(var(--gap) * 0.8); border-top: 1px solid var(--raised); }
+html[data-kbd="custom"] .found .continue-bar { position: sticky; bottom: 0; margin-top: auto; padding: var(--gap) 0 0; background: var(--night); display: flex; flex-direction: column; gap: 4px; }
+html[data-kbd="custom"] .found .btn.big { width: 100%; min-height: 44px; font: 700 var(--t-body)/1.2 var(--body); box-shadow: none; border-width: 2px; border-color: var(--line); }
+html[data-kbd="custom"] .found .btn.small { min-height: 40px; font: 500 var(--t-body)/1 var(--body); background: none; border: 0; box-shadow: none; color: var(--dim); text-decoration: underline; text-transform: none; }
+html[data-kbd="custom"] .final-grade { font: 700 var(--t-display)/1.1 var(--body); }
+html[data-kbd="custom"] .found-line .num { font-size: var(--t-display); }
+html[data-kbd="custom"] .found .sharebox { max-width: none; margin: 0; gap: 4px; align-items: stretch; }
+html[data-kbd="custom"] .found .actions { flex-direction: row; gap: 8px; }
+html[data-kbd="custom"] .found .actions .btn { flex: 1 1 0; width: auto; min-height: 44px; padding: 0 8px; font: 700 var(--t-body)/1.2 var(--body); box-shadow: none; border-width: 2px; text-transform: none; }
+html[data-kbd="custom"] .found .actions .btn.small { flex: none; min-height: 44px; text-decoration: none; border: 2px solid var(--edge); color: var(--ink); }
+html[data-kbd="custom"] .found .sharebox-status { min-height: 16px; margin: 0; font-size: var(--t-label); color: var(--soft); }
+html[data-kbd="custom"] .expanders { display: flex; justify-content: space-between; }
+html[data-kbd="custom"] .final-review { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font: 500 var(--t-label)/1.35 var(--body); }
+html[data-kbd="custom"] .final-review b { font-size: var(--t-body); }
+html[data-kbd="custom"] .final-review .net-link { display: block; color: var(--soft); }
+
+/* Pass confirmation: a modal in the top layer, centered, never in the flow */
+.pass-dialog { margin: auto; width: min(320px, calc(100vw - 32px)); max-width: none; background: var(--panel); border: 2px solid var(--edge); color: var(--ink); }
+.pass-body { padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+.pass-q { margin: 0; font: 700 15px/1.3 var(--body); }
+.pass-sub { margin: 0; font: 500 12px/1.4 var(--body); color: var(--soft, #d3dcfa); }
+.pass-actions { display: flex; gap: 8px; margin-top: 4px; }
+.pass-actions .btn { flex: 1 1 0; min-height: 44px; padding: 0 8px; font: 700 15px/1.2 var(--body); text-transform: none; box-shadow: none; border: 2px solid var(--edge); transform: none; }
+html[data-kbd="custom"] .hero-clue p { margin: 0; }
+html[data-kbd="custom"] .hero-clue .sec-label { margin-bottom: 2px; }
+html[data-kbd="custom"] .reveal-name:focus, html[data-kbd="custom"] .final-card-wrap:focus { outline: none; }
+html[data-kbd="custom"] .title-card { border: 2px solid var(--edge); box-shadow: none; }
+html[data-kbd="custom"] .title .btn { box-shadow: none; border-width: 2px; }
+html[data-kbd="custom"] .title .lineup { border-width: 2px; box-shadow: none; padding: var(--pad); }
+html[data-kbd="custom"] .row .fits-line { font: 700 var(--t-label)/1.3 var(--body); color: var(--cyan); letter-spacing: 0.1em; text-transform: uppercase; }
+
+/* Dialogs opened from the shell (How to, Stats, review) use the same frame and type sizes */
+html[data-kbd="custom"] .sheet { border: 2px solid var(--edge); box-shadow: none; padding: var(--pad); }
+html[data-kbd="custom"] .sheet h2 { font: 700 var(--t-display)/1.2 var(--body); text-transform: none; }
+html[data-kbd="custom"] .sheet h3 { font: 700 var(--t-label)/1.2 var(--body); letter-spacing: 0.1em; color: var(--dim); }
+html[data-kbd="custom"] .sheet .btn { box-shadow: none; border-width: 2px; }
+html[data-kbd="custom"] .found-line .reveal-name { font: 700 var(--t-display)/1.2 var(--body); text-transform: none; letter-spacing: 0; }
+
+/* Jersey colours, reused from the old flow: chips, found card, clue lines and the result strip */
+html[data-kbd="custom"] { --jersey-now: #ffd62e; }
+html[data-kbd="custom"] .bnode.solved .bnode-btn::after, html[data-kbd="custom"] .bnode.passed .bnode-btn::after { background: var(--jersey, var(--edge)); border-color: var(--jersey, var(--edge)); color: var(--digit, var(--night)); }
+html[data-kbd="custom"] .bnode.current .bnode-btn::before { content: ""; position: absolute; left: 50%; bottom: 4px; width: 14px; height: 3px; transform: translateX(-50%); background: var(--jersey, var(--jersey-now)); }
+html[data-kbd="custom"] .found-head { display: flex; align-items: center; gap: 10px; }
+html[data-kbd="custom"] .found-jersey { flex: none; line-height: 0; }
+html[data-kbd="custom"] .found-jersey .sprite svg { height: 32px; width: auto; }
+html[data-kbd="custom"] .linked-dot { display: inline-block; width: 10px; height: 10px; margin: 0 4px 0 0; vertical-align: -1px; }
+html[data-kbd="custom"] .linked-item { white-space: nowrap; }
+html[data-kbd="custom"] .next-chip { display: inline-grid; place-items: center; width: 16px; height: 16px; margin-right: 6px; border: 2px solid var(--ink); color: var(--ink); font: 700 var(--t-label)/1 var(--body); letter-spacing: 0; vertical-align: -3px; position: relative; }
+html[data-kbd="custom"] .found-next .sec-label { margin-bottom: 6px; }
+html[data-kbd="custom"] .next-chip::after { content: ""; position: absolute; left: 2px; right: 2px; bottom: -5px; height: 3px; background: var(--jersey-now); }
+html[data-kbd="custom"] .jersey-dot { display: inline-block; line-height: 0; margin: 0 2px; vertical-align: -2px; }
+html[data-kbd="custom"] .jersey-dot .sprite svg { height: 14px; width: auto; }
+html[data-kbd="custom"] .clue-name { font-weight: 700; }
+html[data-kbd="custom"] .carry { position: relative; }
+html[data-kbd="custom"] .carry::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--jersey-now); }
+html[data-kbd="custom"] .result-strip { margin: 0; padding: 0; list-style: none; display: flex; justify-content: space-between; gap: 4px; }
+html[data-kbd="custom"] .rchip { flex: 1 1 0; max-width: 44px; height: 32px; display: grid; place-items: center; font: 700 var(--t-label)/1 var(--body); }
+
+/* "Tap to type a player": the collapsed bar must read as the obvious control */
+html[data-kbd="custom"] .guess-group { border-color: var(--cyan); }
+html[data-kbd="custom"] .dock .search { background: var(--panel); }
+html[data-kbd="custom"] .dock input::placeholder { color: var(--ink); opacity: 1; }
+html[data-kbd="custom"] .dock .search.is-empty::before { content: ""; align-self: center; flex: none; width: 2px; height: 20px; margin-left: 12px; background: var(--ink); }
+html[data-kbd="custom"] .dock .search.is-empty input { padding-left: 8px; }
+
+/* Found card header: trophy, "Found it", the player, and the points in the pixel font; the breakdown adds up under it */
+html[data-kbd="custom"] .found-head { display: flex; align-items: flex-start; gap: 10px; }
+html[data-kbd="custom"] .found-trophy { flex: none; line-height: 0; }
+html[data-kbd="custom"] .found-trophy .sprite svg { height: 40px; width: auto; }
+html[data-kbd="custom"] .found-title { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+html[data-kbd="custom"] .found-kicker { margin: 0; }
+html[data-kbd="custom"] .found-line { display: flex; align-items: center; gap: 6px; }
+html[data-kbd="custom"] .found-jersey .sprite svg { height: 22px; width: auto; }
+html[data-kbd="custom"] .found-points { flex: none; margin: 0; font: 400 var(--t-display)/1.1 var(--num); color: var(--ink); white-space: nowrap; align-self: flex-start; }
+html[data-kbd="custom"] .found-break { margin: 0; font: 500 var(--t-label)/1.4 var(--body); color: var(--soft); }
+
+/* Key terms: the fact reads bold and bright, the connectors recede, "(Player N)" is a label */
+html[data-kbd="custom"] .term-strong { font-weight: 700; color: var(--ink); }
+html[data-kbd="custom"] .term-weak { font-weight: 500; color: var(--soft); }
+html[data-kbd="custom"] .clue-ref { font: 700 var(--t-label)/1 var(--body); letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim); white-space: nowrap; }
+html[data-kbd="custom"] .row .why .term-weak, html[data-kbd="custom"] .row .why .term-strong { font-size: inherit; }
+
+/* The hint control reads as a button: raised blue fill, lighter frame, bulb glyph, cost as a pill. Yellow stays for the primary actions. */
+html[data-kbd="custom"] .hint-btn.reveal-all { min-height: 44px; padding: 0 10px; gap: 10px; justify-content: flex-start; background: #2a5bd7; border: 2px solid #8fb2ff; color: var(--ink); font: 700 var(--t-body)/1.2 var(--body); }
+html[data-kbd="custom"] .hint-btn.reveal-all:active:not(:disabled) { background: #1d44a8; transform: none; transition: none; }
+html[data-kbd="custom"] .hint-btn.reveal-all:disabled { background: #1b3591; border-color: var(--edge); color: var(--soft); opacity: 1; }
+html[data-kbd="custom"] .reveal-glyph { flex: none; line-height: 0; }
+html[data-kbd="custom"] .reveal-glyph .sprite svg { height: 20px; width: auto; }
+html[data-kbd="custom"] .reveal-text { flex: 1 1 auto; text-align: left; min-width: 0; }
+html[data-kbd="custom"] .cost-pill { flex: none; padding: 3px 10px; background: #0a1646; color: var(--ink); border: 1px solid #8fb2ff; font: 700 var(--t-label)/1.2 var(--body); letter-spacing: 0.04em; text-transform: uppercase; border-radius: 10px; }
+html[data-kbd="custom"] .hint-btn.reveal-all.is-free .cost-pill { background: #1c6b3f; border-color: #6fe3a1; }
+html[data-kbd="custom"] .hints-texts .hint-ladder .hint.open { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border: 1px solid var(--edge); background: var(--panel); }
+html[data-kbd="custom"] .hints-texts .hint-ladder .hint.open .hint-n { display: grid; flex: none; width: 24px; height: 24px; background: #2a5bd7; border: 0; color: var(--ink); font: 700 var(--t-label)/1 var(--body); }
+html[data-kbd="custom"] .hints-texts .hint-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }

@@ -1,0 +1,31 @@
+/* Static information pages (how to play, legal): readable first, arcade accents sparingly. */
+.info-page { display: flex; flex-direction: column; gap: 16px; padding-top: 8px; }
+.info-card { padding: 20px 16px; line-height: 1.5; font-size: 18px; }
+.info-title { font: 400 22px/1.4 var(--display); text-transform: uppercase; margin: 0 0 12px; color: var(--yellow); }
+.info-intro { margin: 0 0 8px; color: var(--dim); }
+.info-card h2 { font: 700 20px/1.3 var(--body); text-transform: uppercase; color: var(--cyan); margin: 24px 0 6px; }
+.info-card h3 { font: 700 18px/1.3 var(--body); margin: 16px 0 4px; color: var(--ink); }
+.info-card p, .info-card li { max-width: 62ch; }
+.info-card p { margin: 6px 0; }
+.info-card ul, .info-card ol { padding-left: 22px; margin: 6px 0; }
+.info-page a { color: var(--yellow); text-underline-offset: 3px; }
+.info-page a:hover { color: var(--ink); }
+.info-page a:focus-visible, .legal a:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
+.info-back { margin: 0; font-weight: 700; }
+.info-nav { display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: center; font-weight: 700; }
+.legal a { color: var(--yellow); text-underline-offset: 3px; padding: 4px 2px; }
+.legal-sources { display: block; }
+.legal-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; }
+.legal-links a { white-space: nowrap; }
+@media (min-width: 900px) { .info-title { font-size: 26px; } }
+.info-dim { color: var(--dim); }
+.info-table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 17px; }
+.info-table th { text-align: left; color: var(--dim); font-weight: 700; }
+.info-table th, .info-table td { padding: 8px 10px 8px 0; border-bottom: 1px solid color-mix(in srgb, var(--dim) 35%, transparent); vertical-align: top; }
+.info-card .player-index { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 0 20px; }
+.player-index li { padding: 8px 0; }
+.info-nowrap { white-space: nowrap; }
+.play-pitch { margin: 24px 0; padding: 14px 16px 18px; border: 2px solid var(--edge); border-radius: 12px; }
+.play-pitch p { margin: 0 0 12px; }
+.info-page .play-pitch .btn, .info-page .play-pitch .btn:hover { color: #0a1646; }
+@media (max-width: 599px) { .play-pitch .btn { width: 100%; } }

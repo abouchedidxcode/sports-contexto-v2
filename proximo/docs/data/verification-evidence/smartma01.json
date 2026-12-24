@@ -1,0 +1,41 @@
+{
+ "name": "Marcus Smart",
+ "pos": "Point Guard and Shooting Guard        ▪",
+ "college": "Oklahoma State",
+ "birthplace": "in Flower Mound, Texas",
+ "relatives": null,
+ "bling": [
+  "2014-15 All-Rookie",
+  "3x All-Defensive",
+  "2021-22 Def. POY"
+ ],
+ "seasons": [
+  "2014-15 BOS NBA ROY-5",
+  "2015-16 BOS NBA ",
+  "2016-17 BOS NBA ",
+  "2017-18 BOS NBA ",
+  "2018-19 BOS NBA DPOY-8,DEF1",
+  "2019-20 BOS NBA DPOY-6,DEF1",
+  "2020-21 BOS NBA ",
+  "2021-22 BOS NBA DPOY-1,DEF1",
+  "2022-23 BOS NBA ",
+  "2023-24 MEM NBA ",
+  "2024-25 2TM NBA ",
+  "2024-25 MEM NBA ",
+  "2024-25 WAS NBA ",
+  "2025-26 LAL NBA "
+ ],
+ "flags": [
+  "us"
+ ],
+ "team_header": {
+  "abbr": "HOU",
+  "season_end": "2027",
+  "name": "Houston Rockets"
+ },
+ "all_star_by_lg": {},
+ "id": "smartma01",
+ "http": "200",
+ "url": "https://www.basketball-reference.com/players/s/smartma01.html",
+ "accessed": "2026-10-17"
+}

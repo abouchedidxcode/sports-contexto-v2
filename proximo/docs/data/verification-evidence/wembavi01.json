@@ -1,0 +1,32 @@
+{
+ "name": "Victor Wembanyama",
+ "pos": "Center and Power Forward        ▪",
+ "college": null,
+ "birthplace": "in Le Chesnay, France",
+ "relatives": null,
+ "bling": [
+  "2x All Star",
+  "3x BLK Champ",
+  "2025-26 All-NBA",
+  "2023-24 ROY",
+  "2023-24 All-Rookie",
+  "2x All-Defensive",
+  "2025-26 Def. POY",
+  "2025-26 WCF MVP"
+ ],
+ "seasons": [
+  "2023-24 SAS NBA ROY-1,DPOY-2,DEF1",
+  "2024-25 SAS NBA AS",
+  "2025-26 SAS NBA MVP-3,DPOY-1,AS,NBA1,DEF1"
+ ],
+ "flags": [
+  "fr"
+ ],
+ "all_star_by_lg": {
+  "NBA": 2
+ },
+ "id": "wembavi01",
+ "http": "200",
+ "url": "https://www.basketball-reference.com/players/w/wembavi01.html",
+ "accessed": "2026-10-17"
+}

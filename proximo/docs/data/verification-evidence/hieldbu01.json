@@ -1,0 +1,43 @@
+{
+ "name": "Buddy Hield",
+ "pos": "Shooting Guard and Small Forward        ▪",
+ "college": "Oklahoma",
+ "birthplace": "in Freeport, Bahamas",
+ "relatives": null,
+ "bling": [
+  "2016-17 All-Rookie"
+ ],
+ "seasons": [
+  "2016-17 2TM NBA ROY-4",
+  "2016-17 NOP NBA ",
+  "2016-17 SAC NBA ",
+  "2017-18 SAC NBA ",
+  "2018-19 SAC NBA ",
+  "2019-20 SAC NBA ",
+  "2020-21 SAC NBA ",
+  "2021-22 2TM NBA ",
+  "2021-22 SAC NBA ",
+  "2021-22 IND NBA ",
+  "2022-23 IND NBA ",
+  "2023-24 2TM NBA ",
+  "2023-24 IND NBA ",
+  "2023-24 PHI NBA ",
+  "2024-25 GSW NBA ",
+  "2025-26 2TM NBA ",
+  "2025-26 GSW NBA ",
+  "2025-26 ATL NBA "
+ ],
+ "flags": [
+  "bs"
+ ],
+ "team_header": {
+  "abbr": "CHI",
+  "season_end": "2027",
+  "name": "Chicago Bulls"
+ },
+ "all_star_by_lg": {},
+ "id": "hieldbu01",
+ "http": "200",
+ "url": "https://www.basketball-reference.com/players/h/hieldbu01.html",
+ "accessed": "2026-10-17"
+}
