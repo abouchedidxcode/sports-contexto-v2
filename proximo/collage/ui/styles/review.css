@@ -1,0 +1,26 @@
+/* Looking back at a player: a page from the magazine about them. */
+.cg-review-page { width: min(100%, 420px); padding: 18px 20px 24px 30px; }
+.cg-review-page .cg-kicker { font-size: 17px; }
+.cg-review-who { display: grid; grid-template-columns: 124px 1fr; align-items: center; gap: 16px; margin-top: 10px; }
+.cg-review-photo { display: grid; place-items: end center; height: 132px; margin-left: -8px; }
+.cg-review-photo .cg-head { margin-bottom: 2px; }
+.cg-review-name { display: grid; gap: 10px; min-width: 0; }
+.cg-review-result { justify-self: start; padding: 7px 13px; font: 600 16px/1.05 var(--hand); font-variation-settings: "BNCE" 24; color: var(--on-night); }
+.cg-review-career { margin-top: 14px; font-size: 17px; line-height: 1.2; font-weight: 700; font-stretch: 91%; }
+.cg-review-links { display: grid; gap: 7px; margin-top: 11px; font-size: 16px; line-height: 1.22; font-weight: 580; }
+.cg-review-links li { display: grid; grid-template-columns: 17px 1fr; gap: 8px; }
+.cg-review-links .cg-mark { margin-top: 1px; }
+.cg-review-note { margin-top: 11px; font-size: 15.5px; line-height: 1.3; font-weight: 540; }
+.cg-worths { display: grid; grid-template-columns: repeat(4, 1fr); align-items: end; gap: 5px; margin-top: 18px; text-align: center; }
+.cg-worths li { display: grid; justify-items: center; align-content: end; gap: 3px; padding: 0 2px 6px; border-bottom: 4px solid var(--on-cream); }
+.cg-worths b { font-size: 25px; line-height: .9; font-weight: 880; font-stretch: 78%; }
+.cg-worths span { font-size: 13px; line-height: 1.1; font-weight: 620; color: var(--soft); }
+.cg-worths i { font: 700 16px/1 var(--hand); font-variation-settings: "BNCE" 24; }
+.cg-worths .is-mine { padding-top: 9px; background: var(--top); color: var(--on-top); clip-path: polygon(1% 4%, 98% 0, 100% 100%, 0 100%); }
+.cg-worths .is-mine span { color: inherit; }
+.cg-review-title { margin-top: 20px; padding-bottom: 7px; border-bottom: 4px solid var(--on-cream); font-size: 21px; line-height: 1; font-weight: 860; font-stretch: 86%; letter-spacing: -.012em; }
+.cg-review-guesses li { display: grid; grid-template-columns: 3.4em 1fr auto; align-items: baseline; gap: 8px; padding: 9px 0 8px; font-size: 16.5px; line-height: 1.1; font-weight: 700; font-stretch: 91%; }
+.cg-review-guesses li + li { border-top: 1px solid rgba(23, 18, 15, .34); }
+.cg-review-guesses b { font: 620 18px/1 var(--hand); font-variation-settings: "BNCE" 24; }
+.cg-review-guesses small { font-size: 13.5px; font-weight: 600; color: var(--soft); }
+.cg-review-guesses em { font: 700 15px/1 var(--hand); font-variation-settings: "BNCE" 24; }

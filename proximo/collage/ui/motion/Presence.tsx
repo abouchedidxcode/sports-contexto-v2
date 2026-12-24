@@ -8,6 +8,9 @@ export interface PresenceProps {
   children: ReactNode;
 }
 
+/** What is leaving is no longer part of the game, so tests that look for a screen find the new one only. */
+const unmark = (leaving: HTMLDivElement | null): void => leaving?.querySelectorAll("[data-testid]").forEach((marked) => marked.removeAttribute("data-testid"));
+
 /** Keeps something on the page just long enough to leave properly. While it leaves it can not be used or read any more. */
 export function Presence({ show, ms = 220, children }: PresenceProps): React.ReactElement | null {
   const [leaving, setLeaving] = useState(false);
@@ -27,5 +30,5 @@ export function Presence({ show, ms = 220, children }: PresenceProps): React.Rea
 
   if (show) return <div className="cg-presence">{children}</div>;
   if (kept.current === null || (!leaving && !shown.current)) return null;
-  return <div className="cg-presence" data-leaving="" inert>{kept.current}</div>;
+  return <div ref={unmark} className="cg-presence" data-leaving="" inert>{kept.current}</div>;
 }

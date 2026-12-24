@@ -9,13 +9,12 @@ export interface Places { strip?: Place; dock: Place; column?: Place }
 
 const same = (first: Cover, second: Cover): boolean => first.top === second.top && first.right === second.right && first.bottom === second.bottom && first.left === second.left;
 
-/** Measures what a screen covers, from where things are laid out and not from where they are flying in this moment. */
-export function useCover({ strip, dock, column }: Places, view: View): Cover {
+/** Measures what a screen covers, from where things are laid out and not from where they are flying in this moment. `beside`: the sheet stands to the right of the stage instead of below it. */
+export function useCover({ strip, dock, column }: Places, view: View, beside = view.shape === "low" && !view.keyboard): Cover {
   const [cover, setCover] = useState<Cover>(OPEN);
   const measure = useCallback((): void => {
     const panel = dock.current;
     if (!panel) return;
-    const beside = view.shape === "low" && !view.keyboard;
     const next: Cover = {
       top: view.keyboard || !strip?.current ? 0 : strip.current.offsetTop + strip.current.offsetHeight,
       right: beside ? view.width - panel.offsetLeft : column?.current ? view.width - column.current.offsetLeft : 0,
@@ -23,7 +22,7 @@ export function useCover({ strip, dock, column }: Places, view: View): Cover {
       left: 0,
     };
     setCover((last) => (same(last, next) ? last : next));
-  }, [strip, dock, column, view]);
+  }, [strip, dock, column, view, beside]);
   useLayoutEffect(measure, [measure]);
   useEffect(() => {
     const watch = new ResizeObserver(measure);

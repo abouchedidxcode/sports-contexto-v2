@@ -27,7 +27,6 @@
 .cg-streak b { font: inherit; font-weight: 760; font-size: 20px; }
 [data-leaving] .cg-title-foot { animation: cg-sink 230ms cubic-bezier(.5, 0, .75, 0) forwards; }
 [data-leaving] .cg-masthead .cg-letter { animation: cg-peel 230ms ease-in forwards; --to-x: calc((var(--i) - 3) * 26px); --spin: calc((var(--i) - 3) * 14deg); }
-[data-leaving] .cg-corner { animation: cg-gone 120ms linear forwards; }
 
 .cg-ui[data-shape="wide"] .cg-title-name { top: 26px; }
 .cg-ui[data-shape="wide"] .cg-masthead { font-size: clamp(54px, 8.4vh, 84px); }

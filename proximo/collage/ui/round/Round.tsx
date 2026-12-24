@@ -54,16 +54,14 @@ export function Round({ view, seen, onFrame, onTyping, menuOpen, onMenu }: Round
   if (!round) return null;
   const wide = seen.shape === "wide";
   const sizes = wide ? LARGE : SMALL;
-  const switches = <Switches muted={view.muted} menuOpen={menuOpen} onMenu={onMenu} />;
   return (
     <main className="cg-round" data-testid={TEST_ID.round} data-listed={listed || undefined} data-entering={view.entering || undefined} data-guessed={round.guesses.length > 0 || undefined}>
       <div className="cg-strip-place" ref={strip}><Strip rounds={view.state.rounds} current={meta.index} where={whereLine(meta)} random={view.mode === "practice"} score={view.score} /></div>
-      <Wall hints={round.hints} sizes={sizes} onOpen={openHint} switches={wide ? undefined : switches}>
+      <Wall hints={round.hints} sizes={sizes} onOpen={openHint} switches={wide ? undefined : <Switches muted={view.muted} menuOpen={menuOpen} onMenu={onMenu} />}>
         <Clock clock={view.clock} worth={view.stakes.worthNow} />
       </Wall>
       <Dock round={round} rounds={view.state.rounds} index={meta.index} view={seen} worth={view.stakes.worthNow} after={view.stakes.afterNextHint} items={view.items} guessed={view.guessed} solved={view.solved} busy={view.busy}
         error={view.error} note={view.note} nextHint={view.nextHint} calm={view.calm} latest={pointed ?? latest} pointed={pointed !== null} onAll={openAll} onTyping={onTyping} onListed={setListed} dockRef={dock} />
-      {wide && <div className="cg-corner">{switches}</div>}
       {wide && (
         <aside className="cg-column" ref={column}>
           <Paper look={COLUMN} seed="results" className="cg-column-paper">

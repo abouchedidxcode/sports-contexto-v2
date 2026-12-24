@@ -10,7 +10,6 @@ import { Paper } from "../paper/Paper";
 import type { Look } from "../paper/looks";
 import { Press } from "../parts/Press";
 import { useTools } from "../parts/tools";
-import { Switches } from "../round/Switches";
 import { startPlan, type Start } from "../words/start";
 import { Masthead } from "./Masthead";
 
@@ -24,12 +23,10 @@ export interface TitleProps {
   view: GameView;
   seen: View;
   onFrame: (frame: StageFrame) => void;
-  menuOpen: boolean;
-  onMenu: () => void;
 }
 
 /** The cover of the magazine: its name, the seven in the middle, and one thing to press. */
-export function Title({ view, seen, onFrame, menuOpen, onMenu }: TitleProps): React.ReactElement {
+export function Title({ view, seen, onFrame }: TitleProps): React.ReactElement {
   const { actions } = useTools();
   const { title, stats } = view;
   const plan = startPlan(title, stats);
@@ -47,7 +44,6 @@ export function Title({ view, seen, onFrame, menuOpen, onMenu }: TitleProps): Re
   const waits = (does: Start): boolean => (does === "random" ? dealing : !title.dailyReady);
   return (
     <main className="cg-title" data-testid={TEST_ID.title}>
-      <div className="cg-corner"><Switches muted={view.muted} menuOpen={menuOpen} onMenu={onMenu} /></div>
       <div className="cg-title-name" ref={name}><Masthead /></div>
       <div className="cg-title-foot" ref={foot}>
         <Paper look={FOOT} seed="cover foot" className="cg-title-paper">
