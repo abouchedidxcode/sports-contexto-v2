@@ -10,6 +10,7 @@ node collage/qa/bench.mjs play "guess rim; solve"      only plays it and says wh
 node collage/qa/bench.mjs board                        approved pictures beside ours in the same state
 node collage/qa/bench.mjs safety                       does anything give the mystery player away?
 node collage/qa/bench.mjs memory                       a whole game in Safari's engine, memory drawn round by round
+node collage/qa/bench.mjs heavy "cover; wait 5s"       names the source lines that fill memory and the graphics card
 node collage/qa/bench.mjs committed                    does the last commit compile by itself? the gate before a preview refresh
 node collage/qa/bench.mjs figures --makers a,b,c       covered-head sheets under letters drawn by lot
 ```
@@ -30,6 +31,8 @@ Output goes to `PROJECT/captures/bench/<date-time>-<name>/` with `stamp.json` (c
 | `--quality low` | the stage's own quality switch |
 | `--plant` | puts faults in and expects every one to be found |
 | `--quiet` | waits until no other browser job runs, for timing |
+| `--change file.json` | `[{"from": "...", "to": "..."}]`: exchanges text in the game's scripts on their way to this one browser. Tries a suggested fix without touching anybody's file |
+| `--with file.js` | runs a script in the page before the game |
 
 ## Taking a take
 
@@ -39,7 +42,7 @@ A take is a preset or steps in quotes. Presets: `tour` every screen and moment o
 node collage/qa/bench.mjs record "guess far; guess #6; wait still; solve; wait 2s" --device desktop
 ```
 
-Steps: `cover`, `cover first`, `slides`, `play random|daily`, `resume`, `guess Tim Duncan`, `guess #38`, `guess rim|paint|midrange|three|deep|far`, `fast far, deep, #38`, `fast 8`, `miss Zzyzx`, `typing Kob`, `clear`, `wait 2s`, `wait landed`, `wait still`, `wait hint`, `wait clock 14`, `hint`, `pass`, `keep`, `solve`, `next`, `skip`, `home`, `leave 3s`, `reload`, `rotate`, `howto`, `stats`, `menu`, `review 1`, `sound off`, `share`, `close`, `still name`, `mark name`, `finish solving|passing`, `repeat 3 { ... }`. The whole language is at the top of [lib/script.ts](lib/script.ts).
+Steps: `cover`, `cover first`, `slides`, `play random|daily`, `resume`, `guess Tim Duncan`, `guess #38`, `guess rim|paint|midrange|three|deep|far`, `fast far, deep, #38`, `fast 8`, `miss Zzyzx`, `typing Kob`, `clear`, `wait 2s`, `wait landed`, `wait still`, `wait hint`, `wait clock 14`, `hint`, `pass`, `keep`, `solve`, `next`, `skip`, `home`, `leave 3s`, `reload`, `rotate`, `howto`, `stats`, `menu`, `review 1`, `sound off`, `share`, `close`, `replies late 1.5s|refused 429 2|cut 2|fine` for a server in trouble, `blackout 3s` for a graphics card that gives up, `still name`, `mark name`, `finish solving|passing`, `repeat 3 { ... }`. The whole language is at the top of [lib/script.ts](lib/script.ts).
 
 Every touch, click and key is a real one, sent to where the thing is on screen. The bench asks the local server for the answers before the page opens and keeps them in its own process.
 
@@ -63,6 +66,8 @@ A film is made in real time. The page is never slowed or stepped for the camera.
 | `safety game` | photos only of guessed, solved or passed players, no other picture files, forbidden words, security header, errors, over a whole tour | five of five |
 | `memory` | page under 450 MB, textures and buffers under 160 MB, no growth from round to round, no multisampling on phones | 24 MB lost every round |
 | `soak --minutes 20` | the same over chain after chain | |
+| `heavy` | who made it and who still holds it: objects, big arrays, 2D sheets, pictures, shapes and hidden samples on the card, by file and line. Development server only | |
+| `mutants` | sixteen mistakes put into the game's glue in memory, each must make its unit test fail | sixteen of sixteen |
 | `committed [commit]` | exports the commit without anybody's unsaved work and compiles it | |
 
 `npx vitest run tests/collage` runs the unit tests of the game's glue and of the bench itself.

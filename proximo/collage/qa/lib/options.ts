@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import type { Quality } from "../../contract";
-import { DEV_SERVER, type NetworkName, type OpenOptions } from "./browser";
+import { DEV_SERVER, type Change, type NetworkName, type OpenOptions } from "./browser";
 import { deviceNamed } from "./devices";
 import type { EngineName } from "./engines";
 import { PRESETS } from "./presets";
@@ -47,7 +47,8 @@ export class Options {
     if (engine !== "chrome" && engine !== "safari") throw new Error("--engine is chrome or safari");
     return {
       device: deviceNamed(this.text("device", engine === "safari" ? "iphone" : "phone")), base: this.base, engine, ...(this.has("calm") ? { calm: true, reducedMotion: true } : {}), ...(quality ? { quality: quality as Quality } : {}),
-      ...(network ? { network: network as NetworkName } : {}), throttle: this.number("throttle", 1),
+      ...(network ? { network: network as NetworkName } : {}), throttle: this.number("throttle", 1), ...(this.has("with") ? { before: [readFileSync(this.text("with", ""), "utf8")] } : {}),
+      ...(this.has("change") ? { changes: JSON.parse(readFileSync(this.text("change", ""), "utf8")) as Change[] } : {}),
     };
   }
 }

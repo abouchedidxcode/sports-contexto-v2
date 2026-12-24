@@ -35,7 +35,10 @@ export interface OpenOptions {
   flags?: string[];
   /** Runs in every page before anything else. */
   before?: string[];
+  /** The game's scripts with a piece of text exchanged on the way to this browser: to try a suggested change without touching anybody's file. */
+  changes?: readonly Change[];
 }
+export interface Change { from: string; to: string }
 
 export type TroubleKind = "page" | "console" | "request" | "reload" | "outside";
 export interface Trouble { kind: TroubleKind; text: string; at: number }
@@ -101,6 +104,7 @@ export class Session {
     session.listen();
     await shieldFromSaves(page);
     if (engine === "safari") await page.route((url) => url.hostname !== new URL(session.base).hostname, (route) => route.abort());
+    if (options.changes?.length) await session.changeScripts(options.changes);
     if (options.throttle && options.throttle > 1) await session.cdp.send("Emulation.setCPUThrottlingRate", { rate: options.throttle });
     if (options.network) await session.slowNetwork(options.network);
     return session;
@@ -112,6 +116,18 @@ export class Session {
     await this.cdp.send("Network.emulateNetworkConditions", line
       ? { offline: false, latency: line.rttMs, downloadThroughput: (line.downKbit * 1000) / 8, uploadThroughput: (line.upKbit * 1000) / 8 }
       : { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+  }
+
+  /** Pieces of text that were found and exchanged so far. A change nobody found changes nothing, and the run must say so. */
+  readonly changed = new Set<Change>();
+  private async changeScripts(changes: readonly Change[]): Promise<void> {
+    await this.page.route(/\/_next\/static\/.*\.js/, async (route) => {
+      const reply = await route.fetch().catch(() => null);
+      if (!reply) return route.continue();
+      let text = await reply.text();
+      for (const change of changes) if (text.includes(change.from)) { text = text.replaceAll(change.from, change.to); this.changed.add(change); }
+      return route.fulfill({ response: reply, body: text });
+    });
   }
 
   get url(): string {

@@ -24,17 +24,24 @@ export interface Graphics {
   /** Every upload over 64 KB, by the page's clock. A big one in the middle of a movement is a hitch. */
   uploads: { at: number; bytes: number }[];
 }
-declare global { interface Window { __graphics?: () => Graphics } }
+/** A 2D sheet the page still holds, and the calls that led to it. */
+export interface Sheet { width: number; height: number; stack: string }
+/** What the card holds, one by one, for `owners.ts` to put names to. */
+export interface Ledger { textures: Map<WebGLTexture, { bytes: number; width: number; height: number; stack: string }>; buffers: Map<WebGLBuffer, { bytes: number; data: WeakRef<object> | null }>; targets: Target[] }
+/** Room a target needs besides its picture: depth, and every sample of an antialiased one. Nobody ever sees it. */
+export interface Target { bytes: number; width: number; height: number; samples: number; stack: string }
+declare global { interface Window { __graphics?: () => Graphics; __sheets?: () => Sheet[]; __ledger?: () => Ledger } }
 
 function count(): void {
   if (window.__graphics || window.top !== window) return;
   type Gl = WebGL2RenderingContext;
-  interface Held { bytes: number; width: number; height: number; levels: Map<string, number>; mips: boolean }
+  interface Held { bytes: number; width: number; height: number; levels: Map<string, number>; mips: boolean; stack: string }
   const textures = new Map<WebGLTexture, Held>();
   const buffers = new Map<WebGLBuffer, number>();
-  const targets = new Map<WebGLRenderbuffer, number>();
+  const sources = new Map<WebGLBuffer, WeakRef<object>>();
+  const targets = new Map<WebGLRenderbuffer, Target>();
   const contexts: { gl: Gl; lost: boolean }[] = [];
-  const sheets: WeakRef<HTMLCanvasElement | OffscreenCanvas>[] = [];
+  const sheets: { ref: WeakRef<HTMLCanvasElement | OffscreenCanvas>; stack: string }[] = [];
   const bitmaps: { ref: WeakRef<ImageBitmap>; bytes: number; closed: boolean }[] = [];
   let uploads: { at: number; bytes: number }[] = [];
   let peak = 0;
@@ -55,6 +62,8 @@ function count(): void {
   const bindingOf = (target: number): number => (target === 0x0de1 ? 0x8069 : target === 0x806f ? 0x806a : target === 0x8c1a ? 0x8c1d : 0x8514);
   const bufferBinding: Record<number, number> = { 0x8892: 0x8894, 0x8893: 0x8895, 0x8a11: 0x8a28, 0x88eb: 0x88ed, 0x88ec: 0x88ef, 0x8c8e: 0x8c8f, 0x8f36: 0x8f36, 0x8f37: 0x8f37 };
   const sumOf = (list: Iterable<number>): number => { let sum = 0; for (const value of list) sum += value; return sum; };
+  const here = (): string => new Error().stack ?? "";
+  const hidden = (): number => sumOf([...targets.values()].map(({ bytes }) => bytes));
   const held = (texture: Held): number => sumOf(texture.levels.values()) * (texture.mips ? 4 / 3 : 1);
   const screenBytes = (): number => sumOf(contexts.filter(({ lost }) => !lost).map(({ gl }) => {
     const about = gl.getContextAttributes();
@@ -63,7 +72,7 @@ function count(): void {
     const deep = about?.depth || about?.stencil ? 4 : 0;
     return pixels * (4 * 3 + deep + (samples ? samples * (4 + deep) : 0));
   }));
-  const parts = (): { textures: number; buffers: number; renderbuffers: number; screen: number } => ({ textures: sumOf([...textures.values()].map(held)), buffers: sumOf(buffers.values()), renderbuffers: sumOf(targets.values()), screen: screenBytes() });
+  const parts = (): { textures: number; buffers: number; renderbuffers: number; screen: number } => ({ textures: sumOf([...textures.values()].map(held)), buffers: sumOf(buffers.values()), renderbuffers: hidden(), screen: screenBytes() });
   const note = (bytes: number): void => {
     if (bytes >= 65_536) uploads.push({ at: performance.now(), bytes });
     if (uploads.length > 4000) uploads = uploads.slice(-3000);
@@ -77,7 +86,7 @@ function count(): void {
   const put = (gl: Gl, target: number, level: number, width: number, height: number, depth: number, bytes: number): void => {
     const texture = gl.getParameter(bindingOf(target)) as WebGLTexture | null;
     if (!texture) return;
-    const now = textures.get(texture) ?? { bytes: 0, width: 0, height: 0, levels: new Map<string, number>(), mips: false };
+    const now = textures.get(texture) ?? { bytes: 0, width: 0, height: 0, levels: new Map<string, number>(), mips: false, stack: here() };
     now.levels.set(`${target}:${level}`, width * height * depth * bytes);
     if (level === 0) { now.width = width; now.height = height; }
     textures.set(texture, now);
@@ -108,7 +117,7 @@ function count(): void {
       for (let level = 0; level < levels; level++) for (const face of target === 0x8513 ? [0, 1, 2, 3, 4, 5].map((side) => 0x8515 + side) : [target]) {
         const texture = gl.getParameter(bindingOf(target)) as WebGLTexture | null;
         if (!texture) return;
-        const now = textures.get(texture) ?? { bytes: 0, width, height, levels: new Map<string, number>(), mips: false };
+        const now = textures.get(texture) ?? { bytes: 0, width, height, levels: new Map<string, number>(), mips: false, stack: here() };
         now.levels.set(`${face}:${level}`, Math.max(1, width >> level) * Math.max(1, height >> level) * depth * bytesOf(format));
         textures.set(texture, now);
       }
@@ -130,13 +139,14 @@ function count(): void {
       const data = args[1] as unknown as { byteLength?: number } | number | null;
       const bytes = typeof data === "number" ? data : data?.byteLength ?? 0;
       if (buffer) buffers.set(buffer, bytes);
+      if (buffer && data && typeof data === "object") sources.set(buffer, new WeakRef(data));
       note(bytes);
     });
-    wrap(proto, "deleteBuffer", (_gl, args) => { buffers.delete(args[0] as unknown as WebGLBuffer); });
+    wrap(proto, "deleteBuffer", (_gl, args) => { buffers.delete(args[0] as unknown as WebGLBuffer); sources.delete(args[0] as unknown as WebGLBuffer); });
     const keep = (gl: Gl, samples: number, format: number, width: number, height: number): void => {
       const target = gl.getParameter(0x8ca7) as WebGLRenderbuffer | null;
       samplesUsed = Math.max(samplesUsed, samples);
-      if (target) targets.set(target, width * height * bytesOf(format) * Math.max(1, samples));
+      if (target) targets.set(target, { bytes: width * height * bytesOf(format) * Math.max(1, samples), width, height, samples, stack: here() });
       note(0);
     };
     wrap(proto, "renderbufferStorage", (gl, args) => keep(gl, 0, args[1] ?? 0, args[2] ?? 0, args[3] ?? 0));
@@ -158,7 +168,7 @@ function count(): void {
           contexts.push(entry);
           this.addEventListener("webglcontextlost", () => { entry.lost = true; textures.clear(); buffers.clear(); targets.clear(); });
           this.addEventListener("webglcontextrestored", () => { entry.lost = false; });
-        } else if (args[0] === "2d") sheets.push(new WeakRef(this));
+        } else if (args[0] === "2d") sheets.push({ ref: new WeakRef(this), stack: new Error().stack ?? "" });
       }
       return context;
     };
@@ -175,11 +185,17 @@ function count(): void {
     }) as typeof createImageBitmap;
   }
 
+  const standing = (): { sheet: HTMLCanvasElement | OffscreenCanvas; stack: string }[] => sheets.flatMap(({ ref, stack }) => { const sheet = ref.deref(); return sheet && sheet.width * sheet.height > 1 ? [{ sheet, stack }] : []; });
+  Object.defineProperty(window, "__ledger", { value: (): Ledger => ({
+    textures: new Map([...textures].map(([texture, now]) => [texture, { bytes: held(now), width: now.width, height: now.height, stack: now.stack }])), targets: [...targets.values()],
+    buffers: new Map([...buffers].map(([buffer, bytes]) => [buffer, { bytes, data: sources.get(buffer) ?? null }])),
+  }) });
+  Object.defineProperty(window, "__sheets", { value: (): Sheet[] => standing().map(({ sheet, stack }) => ({ width: sheet.width, height: sheet.height, stack })) });
   Object.defineProperty(window, "__graphics", { value: (): Graphics => {
     const now = parts();
     const total = now.textures + now.buffers + now.renderbuffers + now.screen;
     peak = Math.max(peak, total);
-    const alive = sheets.map((ref) => ref.deref()).filter((sheet): sheet is HTMLCanvasElement | OffscreenCanvas => sheet !== undefined && sheet.width * sheet.height > 1);
+    const alive = standing().map(({ sheet }) => sheet);
     const open = bitmaps.filter(({ ref, closed }) => !closed && ref.deref() !== undefined);
     const taken = uploads;
     uploads = [];

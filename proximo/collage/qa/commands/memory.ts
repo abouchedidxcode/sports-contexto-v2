@@ -1,9 +1,11 @@
 import { NETWORKS, Session } from "../lib/browser";
+import { holders, type Holder } from "../lib/blame";
 import { lineChart } from "../lib/chart";
 import { NO_SAFARI, safariPath } from "../lib/engines";
 import { megabytes, processesOf, Scales, type Reading } from "../lib/footprint";
 import { GRAPHICS, graphicsOf, type Graphics } from "../lib/graphics";
 import type { Options } from "../lib/options";
+import { ownersOf, ownerLine, type Owner } from "../lib/owners";
 import { Player } from "../lib/player";
 import { reactionLine } from "../lib/reaction";
 import { readScript } from "../lib/script";
@@ -60,7 +62,9 @@ async function weighGame(options: Options, minutes: number): Promise<number> {
   if (engine === "safari" && !safariPath()) { process.stdout.write(`${NO_SAFARI}\n`); return 0; }
   const browser = { ...options.browserFor(engine === "safari" ? "safari" : "chrome"), base: options.baseOr("preview") };
   const run = new Run(`${minutes > 0 ? "soak" : "memory"}-${browser.device.name}-${engine}${options.has("plant") ? "-planted" : ""}`, browser.base);
-  const session = await Session.open({ ...browser, before: [GRAPHICS, ...(options.has("plant") ? [LEAK] : [])] });
+  if (options.has("with")) run.say(`WITH AN EXTRA SCRIPT in the page: ${options.text("with", "")}`);
+  if (options.has("change")) run.say(`WITH THE GAME'S SCRIPTS CHANGED on the way to this browser: ${options.text("change", "")}`);
+  const session = await Session.open({ ...browser, before: [GRAPHICS, ...(browser.before ?? []), ...(options.has("plant") ? [LEAK] : [])] });
   const player = new Player(session, { seed: options.text("seed", "bench-1") });
   const chain = readScript(ONE_CHAIN);
   await player.deal(chain);
@@ -71,10 +75,14 @@ async function weighGame(options: Options, minutes: number): Promise<number> {
   let stopped: string | null = null;
   let proof = 0;
   let over = 0;
+  let kept: Holder[] = [];
+  let fullest = 0;
+  let owners: Owner[] = [];
   const look = async (): Promise<void> => {
     while (playing) {
       const graphics = await graphicsOf(session.page);
       if (graphics) weighed.push({ at: Date.now(), graphics });
+      if (graphics && graphics.total > fullest * 1.03) { fullest = graphics.total; owners = await ownersOf(session.page); }
       await new Promise((resolve) => setTimeout(resolve, 1000));
     }
   };
@@ -87,6 +95,7 @@ async function weighGame(options: Options, minutes: number): Promise<number> {
     await player.play(readScript("cover; wait 2s"));
     do { await player.play(chains === 0 ? chain : readScript(`home; wait 1s; ${ONE_CHAIN}`)); chains += 1; } while (Date.now() - from < minutes * 60_000);
     over = Date.now();
+    kept = await holders(session);
     const before = scales.last?.page ?? 0;
     await session.page.evaluate((size) => { (window as unknown as Record<string, unknown>)["__proof"] = new Uint8Array(size).fill(7); }, PROOF_MB * 1_048_576);
     await session.page.waitForTimeout(1200);
@@ -95,6 +104,8 @@ async function weighGame(options: Options, minutes: number): Promise<number> {
   playing = false;
   await looking;
   const to = Date.now();
+  const missed = (browser.changes?.length ?? 0) - session.changed.size;
+  if (missed > 0) run.say(`${missed} of the changes were found nowhere in the game's scripts, so they changed nothing`);
   await player.collect();
   const sight = joined(player.sightings);
   const readings = scales?.readings ?? [];
@@ -132,15 +143,18 @@ async function weighGame(options: Options, minutes: number): Promise<number> {
       { title: "On the graphics card, by adding up the game's own calls", unit: "MB", limit: { name: "bar", value: BAR.card }, series: [{ name: "everything", points: weighed.map(({ at, graphics }) => [seconds(at), graphics.total / 1_048_576]) }, { name: "textures", points: weighed.map(({ at, graphics }) => [seconds(at), graphics.textures / 1_048_576]) }, { name: "2D sheets", points: weighed.map(({ at, graphics }) => [seconds(at), graphics.sheets.bytes / 1_048_576]) }] },
     ],
   });
-  run.json("memory.json", { peak, growth, perRound, rounds, biggest: lastWeight?.biggest ?? [], counts: lastWeight?.counts ?? null, networks: Object.keys(NETWORKS), readings: shown, weighed: weighed.map(({ at, graphics: { uploads, ...rest } }) => ({ at, ...rest, uploads: uploads.length })) });
+  run.json("memory.json", { owners, kept, peak, growth, perRound, rounds, biggest: lastWeight?.biggest ?? [], counts: lastWeight?.counts ?? null, networks: Object.keys(NETWORKS), readings: shown, weighed: weighed.map(({ at, graphics: { uploads, ...rest } }) => ({ at, ...rest, uploads: uploads.length })) });
   const table = ["| | page, quietest | page, most | graphics process | on the card | textures | buffers and targets | 2D sheets | open bitmaps |", "|---|---|---|---|---|---|---|---|---|", ...rounds.map((round) => `| ${round.name} | ${round.pageFloor} | ${round.pagePeak} | ${round.cardProcess} | ${round.card} | ${round.textures} | ${round.buffers} | ${round.sheets} | ${round.bitmaps} |`)];
   const verdicts = rows.map(([what, passed, detail]) => `${passed ? "pass" : "NOT YET"} ${what}: ${detail}`);
   for (const line of verdicts) run.say(line);
-  run.say(`biggest textures: ${(lastWeight?.biggest ?? []).slice(0, 6).map((item) => `${item.width}x${item.height} ${megabytes(item.bytes)} MB`).join(", ") || "none"}`);
+  run.say(`who held the graphics card at its fullest, ${megabytes(fullest)} MB, the canvas itself left out:`);
+  for (const owner of owners.slice(0, 10)) run.say(`  ${ownerLine(owner)}`);
+  run.say("2D sheets still held after the last round, by who made them:");
+  for (const { who, count, bytes } of kept.slice(0, 10)) run.say(`  ${megabytes(bytes)} MB in ${count}: ${who}`);
   run.say(reactionLine(sight));
   if (stopped) run.say(`STOPPED EARLY at ${stopped}`);
   for (const problem of session.problems) run.say(`TROUBLE ${problem}`);
-  run.text("report.md", [`# Memory, ${chains} ${chains === 1 ? "game" : "games"}`, "", run.caption, "", ...verdicts.map((line) => `- ${line}`), "", ...table, "", "All in MB. `page` is the process that runs the game, as macOS and iOS count it when they decide which tab to close. A Mac is not a phone: the engine is the one iPhones run, but the phone's own picture memory and its limits are not here.", "",
+  run.text("report.md", [`# Memory, ${chains} ${chains === 1 ? "game" : "games"}`, "", run.caption, "", ...verdicts.map((line) => `- ${line}`), "", ...table, "", "Who held the graphics card at its fullest, the canvas itself left out:", "", ...owners.slice(0, 24).map((owner) => `- ${ownerLine(owner)}`), "", "2D sheets still held after the last round, by who made them (names need the development server):", "", ...kept.slice(0, 20).map(({ who, count, bytes }) => `- ${megabytes(bytes)} MB in ${count}: ${who}`), "", "All in MB. `page` is the process that runs the game, as macOS and iOS count it when they decide which tab to close. A Mac is not a phone: the engine is the one iPhones run, but the phone's own picture memory and its limits are not here.", "",
     browser.base.endsWith("3310") ? "NOTE: this was the development server. Its code is several times bigger than the real build's." : "", ""].join("\n"));
   run.say(`open ${run.file("memory.png")}`);
   return !stopped && rows.every(([, passed]) => passed) && session.problems.length === 0 ? 0 : 1;
