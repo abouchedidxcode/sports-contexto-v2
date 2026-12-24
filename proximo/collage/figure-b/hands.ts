@@ -5,19 +5,19 @@ import { clamp, frame, hump, Loft, rotate, Surface, v, type Axes } from "./loft"
 
 type Gesture = readonly [spread:number,base:number,middle:number,tip:number,thumb:number,opposition:number];
 const gestures:Record<HandShape,Gesture>={
-  relaxed:[.33,.214,.615,1.18,.445,.296],
-  open:[1.00,-.09,.023,.16,.93,.24],
-  flat:[.48,0,.058,.1,.78,.18],
+  relaxed:[.257,.193,.583,1.07,.662,.282],
+  open:[.827,-.056,.035,.214,1.16,.249],
+  flat:[.346,0,.054,.156,.948,.189],
   hold:[.72,.28,.61,.89,.88,.68],
   palm:[1.12,.23,.52,.87,.97,.58],
   point:[.21,1.24,2.99,4.32,.54,.94],
   fist:[.08,1.38,2.94,4.31,.28,1.09],
   grip:[.16,.81,2.32,3.67,.55,1.32],
 };
-const lengths = [.381,.464,.504,.466];
-const widths = [.049,.055,.056,.057];
+const lengths = [.369,.456,.497,.443];
+const widths = [.044,.051,.053,.052];
 const fingerProfile = [
-  [-.10,.54],[.008,1.03],[.25,.91],[.412,.94],[.486,1.025],[.58,.91],[.713,.81],
+  [-.146,.61],[.008,1.09],[.25,.946],[.412,.934],[.486,1.073],[.58,.898],[.713,.818],
   [.769,.885],[.86,.79],[.94,.74],[.986,.53],[1.01,.16],
 ] as const;
 
@@ -79,11 +79,17 @@ export function hand(mesh:Loft,rig:Rig,side:Side,wristRadius:number):void {
   const r=wristRadius/length;
   mesh.begin(20,Surface.Skin);
   for(const [t,w,d] of [[-.055,r*.7,r*.56],[.01,r*1.14,r*.85],[.14,.197,.12],[.29,.224,.117],
-    [.42,.236,.114],[.503,.223,.085],[.542,.184,.059],[.549,.11,.023]] as const){
+    [.398,.226,.11],[.451,.219,.103],[.49,.207,.083],[.514,.159,.052],[.529,.091,.022]] as const){
     const centre=wrist.clone().addScaledVector(y,t*length);
     mesh.ring(centre,axes,w*length,d*length,t,(sx,sz,_a,p):void=>{
-      p.y+=length*(.022*sx-.055*sx*sx)*t*2;
-      p.z+=length*(.036*sx*sx+.043*hump((sx-.55)*1.8)*hump((t-.245)*3.95)*Math.max(sz,0));
+      // Four bony ridges on the back of the hand converge at the wrist.
+      const outside=Math.max(0,-sz);
+      const knuckle=Math.pow(.5-.5*Math.cos(p.x*58/length),2);
+      const swell=hump((t-.443)*8.4)*knuckle;
+      const tendon=hump((t-.31)*4.86)*knuckle;
+      const thenar=hump((sx-.564)*1.83)*hump((t-.291)*4.76);
+      p.y+=length*(.032*sx-.049*sx*sx+.022*swell)*t*2;
+      p.z+=length*(.043*sx*sx+.057*thenar*Math.max(sz,0)-outside*(.024*swell+.013*tendon));
     });
   }
   mesh.end();
@@ -91,7 +97,7 @@ export function hand(mesh:Loft,rig:Rig,side:Side,wristRadius:number):void {
   for(let i=0;i<4;i++){
     const u=i-1.5;
     const spreadAngle=(.24*u+(i===3?-.056:0))*spread;
-    const base=wrist.clone().addScaledVector(x,length*u*.109).addScaledVector(y,length*(.482+.013*u-.014*u*u))
+    const base=wrist.clone().addScaledVector(x,length*u*.105).addScaledVector(y,length*(.454+.019*u-.013*u*u))
       .addScaledVector(z,length*.014*u*u);
     const dir=y.clone().multiplyScalar(Math.cos(spreadAngle)).addScaledVector(x,Math.sin(spreadAngle));
     const offset=(shape==="relaxed"?.136:shape==="open"?.054:.017)*-u;
@@ -99,9 +105,9 @@ export function hand(mesh:Loft,rig:Rig,side:Side,wristRadius:number):void {
     digit(mesh,base,dir,z,bends,length*lengths[i]!,length*widths[i]!*scale,ball);
   }
 
-  const thumbBase=wrist.clone().addScaledVector(y,length*.21).addScaledVector(x,length*.146).addScaledVector(z,length*.055);
+  const thumbBase=wrist.clone().addScaledVector(y,length*.239).addScaledVector(x,length*.122).addScaledVector(z,length*.055);
   const dir=x.clone().multiplyScalar(Math.sin(abduct)).addScaledVector(y,Math.cos(abduct));
   const folded=shape==="point"||shape==="fist"||shape==="grip";
   const toward=folded ? z.clone().addScaledVector(x,-.72).normalize() : z;
-  digit(mesh,thumbBase,dir,toward,[oppose*.72,oppose*.97,oppose+(folded?.77:.12)],length*.443,length*.064*scale,ball);
+  digit(mesh,thumbBase,dir,toward,[oppose*.72,oppose*.97,oppose+(folded?.77:.12)],length*.457,length*.066*scale,ball);
 }

@@ -151,10 +151,29 @@ void main(){
       line=max(1.-step(.237,grip),step(-.054,t));
     }
     if(!vintage&&t>.038&&t<.094&&side>2.034&&side<2.804) colour=trim;
+    if(t>0.){
+      float tread=fract(side*9.3);
+      if(t<.04) line=max(line,.66*(1.-smoothstep(.051,.207,tread)));
+      if(t>.126){
+        // Stitched toe cap, reinforcing panel and a rolled collar.
+        float toe=t-.481+.383*side*side;
+        float counter=side-2.03-.71*smoothstep(.13,.711,t);
+        float holes=length(fract(vec2(a*7.42,t*7.31))-.5);
+        if(side<.58 && toe>.078 && t<.875) line=max(line,.62*(1.-smoothstep(.032,.236,holes)));
+        line=max(line,pen(toe,side*1.25,.037));
+        line=max(line,pen(counter,(t-.461)*2.848,.033));
+        line=max(line,pen(t-.796-.1*sin(4.*side),(side-2.56)*1.16,.028));
+        if(t>.725&&side>1.061&&side<2.011){
+          float eye=length(vec2((fract((side-.972)*5.29)-.5)*.21,t-.810));
+          if(eye<.047) colour=eye<.028?black:trim;
+        }
+        if(side>1.868&&counter<.0&&t<.519) colour=mix(colour,trim,.38);
+      }else line=max(line,.672*pen(t-.087+.028*sin(4.*a),(side-1.471)*.796,.009));
+    }
   }
   if(part==12){ area=.8; colour=t>.84?jersey:trim; line=1.-smoothstep(.024,.04,abs(t-.84)); }
   if(part==12&&vintage) colour=bone;
-  if(part==13){ area=.8; colour=vintage?black:bone; }
+  if(part==13){ area=.8; colour=vintage?black:bone; line=smoothstep(1.07,1.46,side)*.842; }
   line=max(line,garmentInk(part,a,t,tension));
   line=max(line,contour(part,a,t));
   vec3 n=normalize(N);

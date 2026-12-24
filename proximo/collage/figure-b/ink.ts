@@ -69,6 +69,8 @@ float contour(int part,float a,float t){
   if(part==10){
     line=pen(t-.462-.065*z,(side-1.701)*.765,.038);
     line=max(line,pen(t-.764-.042*z,(side-1.432)*.852,.031));
+    line=max(line,pen(t-.843-.096*x*x,(side-3.14)*1.31,.024));
+    line=max(line,pen(t-.522-.047*x,(side-2.671)*1.62,.013));
   }
   if(part==0){
     line=pen(t-.271+.182*x+.046*z,(a-.343)*1.63,.012);
@@ -76,6 +78,9 @@ float contour(int part,float a,float t){
     line=max(line,pen(side-2.81+.631*(t-.5),(t-.361)*6.74,.039));
     line=max(line,pen(a-2.207+.436*(t-.3),(t-.397)*9.23,.032));
     line=max(line,pen(t-.467+.029*x,(side-2.47)*3.11,.009));
+    line=max(line,pen(t-.424+.048*x,(a-2.892)*4.6,.009));
+    line=max(line,pen(t-.396+.064*x,(a+2.69)*4.2,.008));
+    line=max(line,pen(t-.286+.025*z-.106*x,(a+.283)*1.37,.011));
   }
   return line;
 }`;

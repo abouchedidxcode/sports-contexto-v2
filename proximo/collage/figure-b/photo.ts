@@ -1,5 +1,6 @@
-import { Camera, Color, GLSL3, LinearMipmapLinearFilter, Mesh, NoBlending, PlaneGeometry, RawShaderMaterial, Vector4,
+import { Camera, Vector2, GLSL3, LinearMipmapLinearFilter, Mesh, NoBlending, PlaneGeometry, RawShaderMaterial, Vector4,
   WebGLRenderTarget, type Texture, type WebGLRenderer } from "three";
+import type { FigurePicture } from "../contract/figure";
 import type { Point } from "../contract/paper";
 import { quadVertex } from "./shaders";
 
@@ -8,9 +9,9 @@ import { quadVertex } from "./shaders";
 // and expression come directly from the source pixels.
 const processFilm=`
 precision highp float;
-uniform sampler2D image;
-uniform vec4 throat;
-uniform vec3 skin;
+uniform sampler2D image, under, impression;
+uniform vec4 throat, axes;
+uniform vec2 root;
 uniform float news;
 in vec2 st;
 layout(location=0) out vec4 flats;
@@ -35,38 +36,53 @@ void main(){
   float black=(1.-smoothstep(.031,.179,exposure))*.847;
   vec3 pigment=positive*(1.+.878*shade)+.19*(luma-broad);
   pigment=mix(pigment,vec3(smoothstep(.133,.757,exposure)*.903+.097),news);
-  // At the lower end of the throat transition into the same swatch used
-  // under the jaw. This changes the ink density, never the face geometry.
-  vec2 across=(st-throat.xy)/throat.zw;
-  float join=(1.-smoothstep(.111,.59,across.y))*(1.-smoothstep(.39,.54,abs(across.x)));
-  shade=mix(shade,.23+.216*across.x+.093*speck,join);
-  pigment=mix(pigment,skin,join);
-  flats=vec4(clamp(pigment,0.,1.),1.);
-  ink=vec4(black*(1.-join)*photo.a,clamp(shade,0.,1.)*photo.a,0.,photo.a);
+  // At the bottom of the throat, blend into the exact spot and shade
+  // from the collar. The upper face is always the full source photograph.
+  vec2 d=st-throat.xy;
+  vec2 across=d/throat.zw;
+  vec2 below=root+vec2(dot(axes.xy,d),dot(axes.zw,d));
+  vec4 body=texture(impression,below);
+  float edge=across.y-.078*across.x*across.x;
+  float join=(1.-smoothstep(.146,.514,edge))*(1.-smoothstep(.48,.573,abs(across.x)))*body.a;
+  flats=mix(vec4(clamp(pigment,0.,1.),1.),texture(under,below),join);
+  ink=mix(vec4(black*photo.a,clamp(shade,0.,1.)*photo.a,0.,photo.a),body,join);
+  ink.b=0.;
 }`;
 
-/** The lab holds only one photo negative between proofs. A live card can
- * hold this pair for the duration of a head, independent of the pose. */
+export interface Seat {
+  x:number; y:number; angle:number;
+  pin:Point; neck:number; height:number;
+}
+
+/** A companion to the body press for the cast. One retained target pair
+ * per visible head. Expose it once for each new pose or change of ink. */
 export class PhotoPress {
   private readonly camera=new Camera();
   private readonly throat=new Vector4();
-  private readonly skin=new Color();
+  private readonly root=new Vector2();
+  private readonly axes=new Vector4();
   private readonly target=new WebGLRenderTarget(1,1,{count:2,depthBuffer:false,generateMipmaps:true,minFilter:LinearMipmapLinearFilter});
   private readonly process=new Mesh(new PlaneGeometry(2,2),new RawShaderMaterial({
     glslVersion:GLSL3,blending:NoBlending,depthWrite:false,depthTest:false,
     vertexShader:quadVertex,fragmentShader:processFilm,
-    uniforms:{image:{value:null},throat:{value:this.throat},skin:{value:this.skin},news:{value:0}},
+    uniforms:{image:{value:null},under:{value:null},impression:{value:null},
+      throat:{value:this.throat},root:{value:this.root},axes:{value:this.axes},news:{value:0}},
   }));
 
-  expose(renderer:WebGLRenderer,image:Texture,pin:Point,neck:number,height:number,skin:string|null,news:boolean):{flats:Texture;plate:Texture}{
+  expose(renderer:WebGLRenderer,image:Texture,seat:Seat,body:FigurePicture,news:boolean):{flats:Texture;plate:Texture}{
     const {width:w,height:h}=image.image as {width:number;height:number};
     const previous=renderer.getRenderTarget(),face=renderer.getActiveCubeFace(),level=renderer.getActiveMipmapLevel();
     this.target.setSize(w,h);
     this.process.frustumCulled=false;
     this.process.material.uniforms.image!.value=image;
     this.process.material.uniforms.news!.value=Number(news);
+    this.process.material.uniforms.under!.value=body.flats;
+    this.process.material.uniforms.impression!.value=body.ink;
+    const {pin,neck,height,x,y,angle}=seat;
     this.throat.set(pin[0],1-pin[1],neck*h/(height*w),neck*.5/height);
-    this.skin.set(skin??"#f4e9d0").convertLinearToSRGB();
+    const c=Math.cos(angle),s=Math.sin(angle),width=height*w/h;
+    this.root.set(body.origin[0]+x/body.width,1-body.origin[1]+y/body.height);
+    this.axes.set(c*width/body.width,-s*height/body.width,s*width/body.height,c*height/body.height);
     try{
       renderer.setRenderTarget(this.target);
       renderer.render(this.process,this.camera);

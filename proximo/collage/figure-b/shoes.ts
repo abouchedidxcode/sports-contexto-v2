@@ -69,15 +69,15 @@ export function sneaker(mesh:Loft,rig:Rig,side:Side,cut:Cut):void {
   mesh.end();
 
   for(let i=0;i<eyelets;i++){
-    const t=.074+.741*i/(eyelets-1);
-    const centre=tongueBase.clone().lerp(tip,t).addScaledVector(tongueAxes.z,length*.056);
+    const t=.09+.713*i/(eyelets-1);
+    const centre=tongueBase.clone().lerp(tip,t).addScaledVector(tongueAxes.z,length*.05);
     const laceAxes=frame(centre,centre.clone().add(right),tongueAxes.z);
     mesh.begin(6,Surface.Lace);
     for(let j=-3;j<=3;j++){
       const u=j/3;
-      const origin=centre.clone().addScaledVector(right,length*u*.147)
-        .addScaledVector(tongueAxes.z,-length*u*u*.063).addScaledVector(tongueAxes.y,length*u*(i%2?.017:-.017));
-      mesh.ring(origin,laceAxes,length*.013,length*.013,u);
+      const origin=centre.clone().addScaledVector(right,length*u*.162)
+        .addScaledVector(tongueAxes.z,-length*u*u*.072).addScaledVector(tongueAxes.y,length*u*(i%2?.028:-.028));
+      mesh.ring(origin,laceAxes,length*.014,length*.0117,u);
     }
     mesh.end();
   }

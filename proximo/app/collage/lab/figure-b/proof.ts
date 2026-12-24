@@ -3,7 +3,6 @@ import { createHeadBook, type Head } from "@/collage/cast/heads";
 import type { FigurePicture, Rig } from "@/collage/contract/figure";
 import { createPaperKit } from "@/collage/paper";
 import { PhotoPress } from "@/collage/figure-b/photo";
-import { skinFor } from "@/collage/cast/skin";
 import { TUNING } from "@/collage/cast/tuning";
 import { Contact } from "./contact";
 import { basketball } from "./ball";
@@ -75,15 +74,16 @@ export class Proof {
     const piece=this.paper.piece({...base,shape:pic.shape,height:pic.height,origin:pic.origin,
       print:{flats:pic.flats,plate:pic.ink,news:Number(news),slip:.109}});
     this.scene.add(piece.object);
-    const negative=head?.photo?this.film.expose(this.renderer,head.photo,head.pin,head.neck,head.height,
-      skinFor(head.skin,news?"news":"colour"),news):{ink:head?.ink??null};
+    const {angle}=pic.anchors.neck;
+    const seatX=rig.at.neck[0]+Math.sin(angle)*TUNING.throat;
+    const seatY=rig.at.neck[1]+Math.cos(angle)*TUNING.throat;
+    const negative=head?.photo?this.film.expose(this.renderer,head.photo,
+      {x:seatX,y:seatY,angle:head.tilt-angle,pin:head.pin,neck:head.neck,height:head.height},pic,news):{ink:head?.ink??null};
     const face=head?this.paper.piece({...base,shape:head.shape,height:head.height,origin:head.pin,
       print:{...negative,news:Number(news),slip:0}}):null;
     if(face&&head){
-      const {neck}=pic.anchors;
-      face.object.position.set(rig.at.neck[0]+Math.sin(neck.angle)*TUNING.throat,
-        rig.at.neck[1]+Math.cos(neck.angle)*TUNING.throat,.04);
-      face.object.rotation.z=head.tilt-neck.angle;
+      face.object.position.set(seatX,seatY,.04);
+      face.object.rotation.z=head.tilt-angle;
       this.scene.add(face.object);
     }
     const ball=rig.ball?this.paper.piece({...base,shape:this.ball.shape,height:.505,origin:[.5,.5],

@@ -20,7 +20,7 @@ const sizes:Record<string,readonly [number,number]>={
 };
 const moves=createMoves();
 const choices:Partial<Record<MoveName,readonly [step:number,yaw:number]>>={
-  dunk:[17,-46],hook:[10,-8],jumper:[13,-20],windmill:[14,-6],tomahawk:[14,8],block:[10,-24],slam:[10,12],
+  dunk:[17,-46],hook:[10,-8],jumper:[13,54],windmill:[14,-6],tomahawk:[14,8],block:[10,-24],slam:[10,12],
 };
 
 
