@@ -1,10 +1,9 @@
 import { Vector3 } from "three";
-import type { AnswerView, RoundView, Shot, StageEvent } from "../contract";
+import type { AnswerView, RoundView, Shot } from "../contract";
+import { takePhoto, type Finale } from "./finale";
 import { remember, type Show } from "./show";
 import { scaleShot } from "./shots";
 import { TIMING } from "./timing";
-
-type Finale = Extract<StageEvent, { type: "finale" }>;
 
 /** What the book offers beyond the contract. Everything has a plain answer, so a lab world without a book still works. */
 interface Book {
@@ -102,34 +101,10 @@ export function createPages(show: Show): Pages {
       log.mark("turned");
       next(round.index);
     },
-    async finale({ chain, total, band }) {
+    async finale(event) {
       first = false;
       leave();
-      log.mark("closing");
-      const motion = world.finale(chain, total, band);
-      operator.glide(() => shotFor("finale"), 1.4, { delay: 0.3 });
-      await show.wait(1);
-      const line = cast.lineUp(chain, book.lineUpAt ?? LINE_UP);
-      await Promise.all([show.within(motion.done, TIMING.finale + 0.5), show.within(line.done, 2.5)]);
-      await portrait(show, chain, book.lineUpAt ?? LINE_UP);
-      log.mark("finished");
+      await takePhoto(show, event, { shot: () => shotFor("finale"), at: book.lineUpAt ?? LINE_UP });
     },
   };
-}
-
-/** Everybody stands still for the team photo, and then the paper flies: a wave from left to right, one burst for every player who was solved. */
-async function portrait(show: Show, chain: readonly AnswerView[], at: Vector3): Promise<void> {
-  const { stage, world } = show;
-  show.cue("camera.click");
-  stage.rig.kick(0.25);
-  world.crowd("jump", 1);
-  show.cue("crowd.roar", { power: 1 });
-  show.cue("confetti");
-  const { spot1, spot2, cream } = stage.palette;
-  chain.forEach((player, i) => {
-    if (player.how !== "solved") return;
-    const side = chain.length > 1 ? (i / (chain.length - 1)) * 2 - 1 : 0;
-    void show.wait(i * 0.1).then(() => stage.paper.burst("confetti", new Vector3(at.x + side * 5, 0.3, at.z + 0.6), { count: 24, power: 1.1, up: 1, spread: 0.5, tints: [spot1, spot2, cream] }));
-  });
-  await show.wait(0.5);
 }

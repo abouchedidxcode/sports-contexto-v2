@@ -8,10 +8,13 @@ import { FREE_Z, HEM, SPINE_Z, WING_X } from "../layout";
 import type { Shade } from "../print/shade";
 import type { BookState, WorldBeat, WorldMoment } from "../types";
 import { createCover, PILE, type Cover } from "../cover/cover";
+import { createFinaleSet } from "../finale";
 import { Leaf } from "./leaf";
 import { COVER_THROW, fallDown, PAGE_THROW, swingUp, throwPage, type Fold } from "./poses";
 import { createSpread, type Spread } from "./spread";
 
+/** The round the photo of the seven is taken in. */
+const LAST = 7;
 /** The motion group of everything the book does. */
 export const BOOK = "book";
 
@@ -45,7 +48,8 @@ export function createBook(stage: StageContext, shade: Shade): Book {
   const back = new Leaf().upright();
   const cover: Cover = createCover(stage, shade);
   const lid = cover.page;
-  root.add(desk.mesh, cover.root, spreads[0].root, spreads[1].root);
+  const set = createFinaleSet(stage, shade);
+  root.add(desk.mesh, cover.root, spreads[0].root, spreads[1].root, set.root);
   let front = 0;
   let state: BookState | "none" = "none";
   let running: Motion | null = null;
@@ -87,6 +91,8 @@ export function createBook(stage: StageContext, shade: Shade): Book {
   const ready = (spread: Spread, round: number): void => { void spread.dress(round); spread.hurry(); };
 
   const unfold = (round: number): Motion => {
+    /* After the last page the next chain starts like any other page: this one is turned. */
+    if (state === "finale") { state = "open"; return turn(round); }
     const spread = other().round === round && here().round !== round ? ((front = 1 - front), here()) : here();
     if (state !== "cover") { ready(spread, round); other().root.visible = false; cover.put(); state = "open"; return perform(0, () => show(spread), []); }
     ready(spread, round);
@@ -127,6 +133,7 @@ export function createBook(stage: StageContext, shade: Shade): Book {
   const turn = (round: number): Motion => {
     if (state !== "open") return unfold(round);
     running?.finish();
+    set.put();
     const [old, next] = [here(), other()];
     if (next.round !== round) void next.dress(round);
     next.hurry();
@@ -170,8 +177,9 @@ export function createBook(stage: StageContext, shade: Shade): Book {
   };
 
   const lay = (chain: readonly AnswerView[]): Motion => {
-    const from = state;
+    const from = state === "finale" ? "open" : state;
     running?.finish();
+    set.put();
     state = "cover";
     cover.dress(chain);
     const spread = here();
@@ -207,9 +215,12 @@ export function createBook(stage: StageContext, shade: Shade): Book {
   };
 
   const finale = (chain: readonly AnswerView[]): Motion => {
+    running?.finish();
+    /* A finished game that is opened again: the last court is up at once, without a page being turned for it. */
+    if (state !== "open") { ready(here(), LAST); other().root.visible = false; cover.put(); show(here()); desk.book(WING_X, FREE_Z, 1); }
     state = "finale";
-    void chain;
-    return perform(TIMING.finale, () => undefined, []);
+    set.dress(chain);
+    return perform(TIMING.finale, set.pose, []);
   };
 
   const [right, up, along, origin] = [new Vector3(), new Vector3(), new Vector3(), new Vector3()];
@@ -219,7 +230,7 @@ export function createBook(stage: StageContext, shade: Shade): Book {
     get open() { return here(); },
     cover: lay, unfold, turn, finale,
     prepare(round) {
-      const spread = state === "open" ? other() : here();
+      const spread = state === "open" || state === "finale" ? other() : here();
       return spread.dress(round);
     },
     listen(heard) { ears.add(heard); return () => ears.delete(heard); },
@@ -233,9 +244,10 @@ export function createBook(stage: StageContext, shade: Shade): Book {
     update(clock) {
       for (const spread of spreads) spread.update(clock);
       cover.update(clock);
+      if (state === "finale") set.update(clock);
       if (state === "cover" && !moving) cover.rest(clock);
     },
-    restore: () => cover.restore(),
-    dispose() { for (const spread of spreads) spread.dispose(); cover.dispose(); desk.dispose(); root.removeFromParent(); },
+    restore() { cover.restore(); set.restore(); },
+    dispose() { for (const spread of spreads) spread.dispose(); cover.dispose(); set.dispose(); desk.dispose(); root.removeFromParent(); },
   };
 }
