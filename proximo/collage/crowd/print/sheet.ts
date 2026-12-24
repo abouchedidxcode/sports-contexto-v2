@@ -11,7 +11,7 @@ const WIDE = 3;
 
 export interface Sheet {
   readonly grey: Texture;
-  /** For each picture: photo box, left and bottom edge, colour tile, outline tile. */
+  /** For each picture: photo box, left and bottom edge, colour tile, outline tile, photo pixels in one unit, what it is. */
   readonly cells: DataTexture;
   readonly ready: Promise<boolean>;
   /** True from the moment there is something to print with. */
@@ -27,8 +27,8 @@ function cellTexture(): DataTexture {
   const count = TABLE.cells.length / CELL;
   const data = new Float32Array(count * WIDE * 4);
   for (let i = 0; i < count; i++) {
-    const [x = 0, y = 0, width = 0, height = 0, left = 0, bottom = 0, colourX = 0, colourY = 0, farX = 0, farY = 0] = TABLE.cells.slice(i * CELL, (i + 1) * CELL);
-    data.set([x, y, width, height, left / 1000, bottom / 1000, colourX, colourY, farX, farY, 0, 0], i * WIDE * 4);
+    const [x = 0, y = 0, width = 0, height = 0, left = 0, bottom = 0, colourX = 0, colourY = 0, farX = 0, farY = 0, density = 0, kind = 0] = TABLE.cells.slice(i * CELL, (i + 1) * CELL);
+    data.set([x, y, width, height, left / 1000, bottom / 1000, colourX, colourY, farX, farY, TABLE.densities[density] ?? 100, kind], i * WIDE * 4);
   }
   const texture = new DataTexture(data, WIDE, count, RGBAFormat, FloatType);
   texture.minFilter = NearestFilter;

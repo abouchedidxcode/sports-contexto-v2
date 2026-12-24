@@ -13,14 +13,14 @@ precision highp sampler2D;
 attribute vec2 seat;        // person, part
 uniform sampler2D uCells;   // three texels a picture
 uniform sampler2D uFolk;    // who sits there: four texels a person, written once a round
-uniform sampler2D uAct;     // what they do now: three texels a person, written once a held pose
+uniform sampler2D uAct;     // what they do now: three texels a person, written once a held pose. A picture below zero is no picture
 varying vec2 vAt;           // on the sheet, in pixels
 varying vec2 vTint;         // from a place on the sheet to the same place on the colour tile
 varying vec4 vBox;          // the picture on the sheet
 varying vec2 vDots;         // place on the row's paper, in world units
 varying vec4 vInk;          // cloth tone, cloth plate, hat plate, skin tone
 varying vec4 vMood;         // light, glow, flash, height above the seat
-varying vec2 vPart;         // part, 1 for heads
+varying vec3 vPart;         // part, 1 for heads, size of the dots
 ${FOLD}
 /* Black below the picture, so nobody ends above the card in front of them. */
 const float LEGS = 0.25;
@@ -30,10 +30,13 @@ void main() {
   vec4 feet = texelFetch(uFolk, ivec2(0, who), 0), stand = texelFetch(uFolk, ivec2(1, who), 0), more = texelFetch(uFolk, ivec2(3, who), 0);
   vec4 now = texelFetch(uAct, ivec2(0, who), 0), way = texelFetch(uAct, ivec2(1, who), 0), pin = texelFetch(uAct, ivec2(2, who), 0);
   bool head = part < 4 ? (part == 1 || part == 3) : ((part == 4) == (now.z > 0.5));
-  int cell = int((head ? now.y : now.x) + 0.5);
+  float which = head ? now.y : now.x;
+  if (which < -0.5) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
+  int cell = int(which + 0.5);
   vec4 box = texelFetch(uCells, ivec2(0, cell), 0), place = texelFetch(uCells, ivec2(1, cell), 0), far = texelFetch(uCells, ivec2(2, cell), 0);
   feet.xz += vec2(stand.y, -stand.x) * pin.z;
-  float density = head ? ${number(TABLE.density.head)} : ${number(TABLE.density.body)};
+  float density = far.z;
+  bool bench = far.w < 0.5;
   vec2 corner = position.xy;
   vec2 size = box.zw / density, low = place.xy, at;
   if (part < 4) {
@@ -51,17 +54,18 @@ void main() {
   }
   /* Whoever is off the bench still has legs down there, in the dark. */
   float hop = now.w / stand.w;
-  vMood = vec4(more.x, way.y, way.z, head ? 1.0 : at.y - 0.3);
+  vMood = vec4(more.x, way.y, way.z, !head && bench ? at.y - 0.3 : 1.0);
   float legs = max(hop, 0.0) + LEGS;
-  if (!head && corner.y < 0.5) { at.y -= legs; vMood.w -= legs; vAt.y += legs * (part < 4 ? ${number(FAR.density)} : density); }
+  if (!head && bench && corner.y < 0.5) { at.y -= legs; vMood.w -= legs; vAt.y += legs * (part < 4 ? ${number(FAR.density)} : density); }
   if (head) at = turnBy(way.w) * at + pin.xy;
   vDots = vec2(dot(feet.xz, vec2(stand.y, -stand.x)) + at.x * stand.w, feet.y + at.y * stand.w);
-  at = turnBy(way.x) * (at - vec2(0.0, 0.4)) + vec2(0.0, 0.4 + hop);
+  float waist = far.w > 1.5 ? 0.0 : 0.4;
+  at = turnBy(way.x) * (at - vec2(0.0, waist)) + vec2(0.0, waist + hop);
   at = at * stand.w + vec2(0.0, more.w);
   float angle = rowAngle(feet.w);
   vec3 p = feet.xyz + vec3(cos(stand.z), 0.0, -sin(stand.z)) * at.x + vec3(stand.x * cos(angle), sin(angle), stand.y * cos(angle)) * at.y;
   vInk = texelFetch(uFolk, ivec2(2, who), 0);
-  vPart = vec2(seat.y, head ? 1.0 : 0.0);
+  vPart = vec3(seat.y, head ? 1.0 : 0.0, more.y);
   gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(p, 1.0);
 }`;
 
@@ -83,7 +87,7 @@ varying vec4 vBox;
 varying vec2 vDots;
 varying vec4 vInk;
 varying vec4 vMood;
-varying vec2 vPart;
+varying vec3 vPart;
 const vec2 SHEET = vec2(${number(TABLE.width)}, ${number(TABLE.height)});
 
 vec3 plateOf(float which, vec3 plain) { return which < 0.5 ? plain : which < 1.5 ? uSpot1 : which < 2.5 ? uSpot2 : uCream; }
@@ -125,8 +129,8 @@ void main() {
   vec3 plain = mix(uNews * vec3(0.72, 0.73, 0.76), uCream * vec3(0.90, 0.85, 0.79), bare);
   vec3 bright = mix(plain, plateOf(hue, plain) * 0.94, cloth) * (0.80 + 0.2 * vMood.y);
   vec3 middle = mix(bright * vec3(0.44, 0.43, 0.44), bright * 0.56, cloth * step(0.5, hue));
-  vec3 print = pkScreenHeld(pkInk(bright, bright, 1.0), middle, 1.0 - smoothstep(0.44, 0.9, seen), vDots, uPitch, 0.18);
-  print = pkScreenHeld(print, pkBlack(0.3) * 0.82, 1.0 - smoothstep(0.1, 0.55, seen), vDots, uPitch, 0.12);
+  vec3 print = pkScreenHeld(pkInk(bright, bright, 1.0), middle, 1.0 - smoothstep(0.44, 0.9, seen), vDots, uPitch * vPart.z, 0.18);
+  print = pkScreenHeld(print, pkBlack(0.3) * 0.82, 1.0 - smoothstep(0.1, 0.55, seen), vDots, uPitch * vPart.z, 0.12);
   print = mix(print, vec3(1.0, 0.98, 0.92), vMood.z * smoothstep(0.75, 0.95, tone) * (1.0 - cloth));
   pkFinish(print, cover);
 }`;

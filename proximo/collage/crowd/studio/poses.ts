@@ -1,5 +1,5 @@
 import type { View } from "./heads";
-import type { Prop } from "./glsl/body";
+import type { Prop } from "./glsl/props";
 import type { Point } from "./turns";
 
 /** Which way the hand continues, which way the palm looks, 0 flat to 1 fist (2 points a finger), 0 closed to 1 spread fingers. */
@@ -18,6 +18,17 @@ export interface Pose {
   /** Hands and arms are printed over the head, otherwise the head over the body. */
   readonly over?: true;
   readonly prop?: readonly [Prop, hand?: 0 | 1, turn?: number];
+  /** Where a prop is that does not simply sit in a hand, and which way it points. `bent` bends a straw. */
+  readonly lies?: { readonly at: Point; readonly way: Point; readonly bent?: number };
+}
+
+/** Knee, ankle and turn of the foot on both sides of the picture. */
+export interface Legs {
+  readonly left: readonly [knee: Point, ankle: Point, turn: number];
+  readonly right: readonly [knee: Point, ankle: Point, turn: number];
+  readonly trousers: "long" | "short" | "striped" | "skirt";
+  /** White shoes instead of black ones. */
+  readonly white?: true;
 }
 
 const DOWN: readonly [Point, Point] = [[-0.5, -1, -0.15], [0.5, -1, -0.15]];
@@ -45,15 +56,14 @@ export const POSES = {
   crown: { chest: [0, 0, 0, 0, -0.05, 0], wrists: [[-0.185, 1.2, 0.05], [0.185, 1.2, 0.05]], elbows: OUT, holds: [[[0.72, 0.68, -0.15], [0.55, -0.6, -0.5], 0.3, 0.3], [[-0.72, 0.68, -0.15], [-0.55, -0.6, -0.5], 0.3, 0.3]], head: "down", over: true },
   cheeks: { chest: [0, -0.01, 0.02, 0, 0.08, 0], wrists: [[-0.125, 0.945, 0.2], [0.125, 0.945, 0.2]], elbows: LOW, holds: [[[0.08, 1, -0.12], [0.85, 0, -0.5], 0.12, 0.15], [[-0.08, 1, -0.12], [-0.85, 0, -0.5], 0.12, 0.15]], head: "down", over: true },
   slump: { chest: [0, -0.06, 0.04, 0.1, 0.24, 0.05], wrists: [[-0.12, 0.46, 0.3], [0.12, 0.46, 0.3]], elbows: DOWN, holds: LAP, head: "down" },
-  point: { chest: [0, 0.03, 0, 0.18, 0.02, 0.05], wrists: [REST_LEFT, [0.56, 1.02, 0.24]], elbows: [[-0.5, -1, -0.15], [0.5, -1, 0]], holds: [LAP[0], [[0.88, 0.36, 0.35], [0, -0.85, 0.5], 2, 0]], head: "shout" },
   coil: { chest: [0, -0.06, 0.04, 0, 0.2, 0], wrists: [[-0.17, 0.83, 0.23], [0.17, 0.83, 0.23]], elbows: LOW, holds: FISTS, head: "court" },
   rise: { chest: [0, 0.03, 0, 0, 0.02, 0], wrists: [[-0.34, 1.08, 0.17], [0.34, 1.1, 0.17]], elbows: OUT, holds: FISTS, head: "shout", over: true },
   roar: { chest: [0, 0.06, 0, 0, -0.08, 0], wrists: [[-0.29, 1.33, 0.03], [0.27, 1.35, 0.03]], elbows: OUT, holds: FISTS, head: "shout", over: true },
   punch: { chest: [0, 0.05, 0, -0.15, -0.03, 0.1], wrists: [[-0.2, 0.74, 0.25], [0.24, 1.36, 0.06]], elbows: [[-0.6, -1, -0.2], [1, -0.1, 0.25]], holds: [FISTS[0], FIST_UP], head: "shout", over: true },
   wide: { chest: [0, 0.05, 0, 0, -0.1, 0], wrists: [[-0.5, 1.22, 0.04], [0.49, 1.24, 0.04]], elbows: OUT, holds: OPEN, head: "shout", over: true },
   hug: { chest: [0.03, 0.05, 0, 0.12, 0, -0.09], wrists: [[-0.29, 1.32, 0.04], [0.64, 0.9, 0.1]], elbows: [[-1, -0.1, 0.25], [0.6, -0.6, -0.4]], holds: [FISTS[0], [[0.75, -0.55, 0.35], [0.1, -0.5, -0.85], 0.35, 0.3]], head: "right", over: true },
-  highApart: { chest: [0, 0.04, 0, 0, -0.04, 0], wrists: [[-0.2, 1.3, 0.13], [0.2, 1.3, 0.13]], elbows: OUT, holds: [[[0.05, 1, 0.1], [1, 0, 0], 0.05, 0.3], [[-0.05, 1, 0.1], [-1, 0, 0], 0.05, 0.3]], head: "shout", over: true },
-  highTogether: { chest: [0, 0.04, 0, 0, -0.04, 0], wrists: [[-0.045, 1.33, 0.14], [0.045, 1.34, 0.14]], elbows: OUT, holds: [[[0.05, 1, 0.1], [1, 0, 0], 0.05, 0.3], [[-0.05, 1, 0.1], [-1, 0, 0], 0.05, 0.3]], head: "shout", over: true },
+  sideApart: { chest: [0.01, 0.01, 0, 0.1, 0.02, -0.06], wrists: [[0.13, 0.93, 0.24], [0.42, 1.0, 0.17]], elbows: [[-0.7, -0.8, 0.3], [1, -0.5, 0]], holds: [[[0.42, 0.88, 0.1], [0.88, -0.42, -0.1], 0.05, 0.25], [[-0.1, 1, 0.05], [-0.95, -0.1, 0.25], 0.05, 0.25]], head: "shout" },
+  sideTogether: { chest: [0.01, 0.01, 0, 0.12, 0.02, -0.06], wrists: [[0.215, 0.955, 0.225], [0.315, 0.97, 0.2]], elbows: [[-0.7, -0.8, 0.3], [1, -0.5, 0]], holds: [[[0.2, 0.96, 0.1], [0.95, -0.2, -0.1], 0.05, 0.2], [[-0.02, 1, 0.05], [-1, 0, 0.12], 0.05, 0.2]], head: "shout" },
   cup: { chest: [0, 0, 0, 0.08, 0, 0], wrists: [REST_LEFT, [0.2, 0.665, 0.27]], elbows: DOWN, holds: [LAP[0], GRIP], head: "court", prop: ["cup", 1] },
   sip: { chest: [0, 0, 0, 0.05, -0.04, 0], wrists: [REST_LEFT, [0.12, 0.93, 0.27]], elbows: LOW, holds: [LAP[0], [[-0.55, 0.45, 0.7], [-0.75, 0.2, -0.5], 0.55, 0.1]], head: "court", over: true, prop: ["cup", 1] },
   camera: { chest: [0, 0, 0, 0, 0.06, 0], wrists: [[-0.115, 1.05, 0.22], [0.15, 1.05, 0.22]], elbows: LOW, holds: [[[0.35, 0.85, 0.3], [0.85, 0, -0.35], 0.5, 0.1], [[-0.35, 0.85, 0.3], [-0.85, 0, -0.35], 0.5, 0.1]], head: "court", over: true, prop: ["camera"] },
@@ -67,6 +77,6 @@ export const POSES = {
 export type PoseName = keyof typeof POSES;
 
 /** What everybody can do, and what only some have with them: a drink, a camera, a foam finger, a towel, a programme. */
-const EVERYBODY = ["rest", "crossed", "chin", "tellLeft", "tellRight", "lean", "tense", "apart", "together", "crown", "slump", "point", "coil", "rise", "roar", "punch", "wide", "highApart", "highTogether"] as const satisfies readonly PoseName[];
+const EVERYBODY = ["rest", "crossed", "chin", "tellLeft", "tellRight", "lean", "tense", "apart", "together", "sideApart", "sideTogether", "crown", "slump", "coil", "rise", "roar", "punch", "wide"] as const satisfies readonly PoseName[];
 const EXTRAS: readonly (readonly PoseName[])[] = [["cup", "sip", "hug"], ["cheeks", "camera"], ["finger", "cheeks"], ["banner", "hug"], ["cheeks", "read"], ["swingLeft", "swingRight"]];
 export const posesOf = (outfit: number): readonly PoseName[] => [...EVERYBODY, ...(EXTRAS[outfit % EXTRAS.length] ?? [])];

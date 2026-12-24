@@ -3,6 +3,7 @@ import type { CreateCrowd, Palette } from "../contract";
 import { shadeOf } from "../world/print/shade";
 import { createFans } from "./fans";
 import { folkFor } from "./folk";
+import { createGuests } from "./guests";
 import { createMind, type Hall } from "./mind";
 import { borrowSheet } from "./print/sheet";
 import { seatsOf } from "./seats";
@@ -29,8 +30,9 @@ export const createCrowd: CreateCrowd = (stage) => {
   const sheet = borrowSheet((error) => stage.report(error, "the crowd's sheet"));
   const shade = shadeOf(stage);
   const mind = createMind(() => stage.random());
+  const guests = createGuests(() => stage.random());
   const fans = createFans(sheet, { ...shade.uniforms, ...uniforms }, shade.glsl);
-  const hall: Hall = { now: 0, beat: 0, closing: 0, calm: stage.calm };
+  const hall: Hall = { now: 0, beat: 0, closing: 0, calm: stage.calm, flashedAt: -9 };
   let [share, fresh, level] = [1, false, 0];
   fans.mesh.visible = false;
   root.add(fans.mesh);
@@ -57,7 +59,8 @@ export const createCrowd: CreateCrowd = (stage) => {
       const seats = seatsOf(round, stage.quality === "low" ? 0.85 : 1, stage.quality !== "low");
       const folk = folkFor(round, seats);
       mind.seat(seats, folk, round);
-      fans.seat(seats, folk);
+      guests.seat(round);
+      fans.seat(seats, folk, guests);
       fresh = true;
     },
     rise(value) {
@@ -65,14 +68,22 @@ export const createCrowd: CreateCrowd = (stage) => {
       uniforms.uRise.value = Math.max(0, value);
       fans.mesh.visible = sheet.loaded && share > 0.002;
     },
-    mood: (mood, power = 0.6) => mind.mood(mood, clamp01(power), stage.clock.now),
+    mood(mood, power = 0.6) {
+      mind.mood(mood, clamp01(power), stage.clock.now);
+      guests.mood(mood, clamp01(power), stage.clock.now);
+    },
     heat(next) { level = clamp01(next); mind.heat(level); },
-    poke: (at) => mind.poke(at.x, at.y, at.z, stage.clock.now),
+    poke(at) {
+      mind.poke(at.x, at.y, at.z, stage.clock.now);
+      guests.poke(at.x, at.y, stage.clock.now);
+    },
     update(clock) {
       fans.mesh.visible = sheet.loaded && share > 0.002;
       if (!root.visible || !fans.mesh.visible || !(clock.stepped || fresh)) return;
       fresh = false;
-      mind.step(listen(clock.now), fans.show);
+      const heard = listen(clock.now);
+      mind.step(heard, fans.show);
+      guests.step(heard, level, fans.lay);
       fans.print();
     },
     restore() { sheet.restore(); shade.restore(); },

@@ -1,7 +1,7 @@
 /**
  * The studio itself: one hard lamp high on the left, hardly any fill, a camera looking slightly down.
- * A subject gives `vec2 scene(vec3)` (distance and material), `float caster(vec3)` (what throws shadows), `float drawn(vec3, float)` (albedo)
- * and `float coloured(vec3, float)` (1 where the game may print another colour).
+ * A subject gives `vec2 scene(vec3)` (distance and material), `float caster(vec3)` (what throws shadows), `float drawn(vec3, float)` (albedo),
+ * `float coloured(vec3, float)` (1 where the game may print another colour) and `float least(float)` (light a material has even in the dark).
  * Pictures are taken straight on to a standing card, so a point at height y on the card's plane lands at height y in the picture.
  */
 export const LIGHT = /* glsl */ `
@@ -56,6 +56,8 @@ void main() {
       t += hit.x * 0.62;
     }
     if (hit.x > 0.006 * uUnit || hit.y > 8.5) continue;
+    /* All the way down to the surface, or the lamp draws contour lines on it. */
+    for (int i = 0; i < 4; i++) t += scene(from + LOOK * t).x * 0.75;
     vec3 p = from + LOOK * t;
     vec3 n = normalAt(p);
     float albedo = drawn(p, hit.y);
@@ -67,6 +69,7 @@ void main() {
     float gloss = hit.y == SKIN ? pow(half_, 14.0) * 0.2 : hit.y == HAIR ? pow(half_, 12.0) * (0.035 + albedo * 0.3) : hit.y == BLACK ? pow(half_, 30.0) * 0.7 : 0.03 * pow(half_, 8.0);
     float back = pow(clamp(edge, 0.0, 1.0), 2.2) * max(dot(n, RIM), 0.0) * open;
     float lum = albedo * (key * 1.16 + open * (0.045 + 0.035 * n.y) + back * 0.16) + gloss * min(key * 1.6, 1.0) + back * 0.012;
+    lum = max(lum, albedo * least(hit.y) * (0.5 + 0.5 * open));
     light += vec4(lum, 1.0, key, 0.0);
     kinds += vec4(hit.y == SKIN, coloured(p, hit.y), hit.y == HAIR, hit.y == TRIM);
   }

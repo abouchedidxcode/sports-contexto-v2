@@ -8,11 +8,22 @@ import type { Seats } from "./seats";
 /** Everybody on the stands in one draw call. */
 export interface Fans {
   readonly mesh: Mesh<InstancedBufferGeometry, ShaderMaterial>;
-  seat(seats: Seats, folk: Folk): void;
+  seat(seats: Seats, folk: Folk, guests: GuestPlaces): void;
   /** What one person shows from now on. Nothing is sent to the graphics card before `print`. */
   show(person: number, shown: Shown): void;
+  /** The same for one picture of a guest, all twelve numbers of the act table as they are. */
+  lay(slot: number, card: Float32Array): void;
   print(): void;
   dispose(): void;
+}
+
+/** Pictures that belong to guests, printed after everybody else because guests stand in front. */
+export interface GuestPlaces {
+  readonly count: number;
+  /** As in the folk table. */
+  readonly table: Float32Array;
+  /** Pictures with the same number share one piece of paper. */
+  readonly paper: Uint8Array;
 }
 
 /** More people than any round has. */
@@ -29,13 +40,12 @@ function numbers(wide: number): { texture: DataTexture; data: Float32Array } {
 }
 
 /** Row by row from the back: paper edges of the whole row, its black paper, then its people. */
-function printingOrder(seats: Seats, into: Float32Array): number {
-  let at = 0;
-  for (let from = 0; from < seats.count;) {
+function printingOrder(count: number, sheetOf: Uint8Array, first: number, into: Float32Array, start: number): number {
+  let at = start * 2;
+  for (let from = 0; from < count;) {
     let to = from + 1;
-    while (to < seats.count && seats.row[to] === seats.row[from]) to++;
-    for (const parts of [[0, 1], [2, 3]] as const) for (let i = from; i < to; i++) for (const part of parts) { into[at++] = i; into[at++] = part; }
-    for (let i = from; i < to; i++) for (const part of [4, 5]) { into[at++] = i; into[at++] = part; }
+    while (to < count && sheetOf[to] === sheetOf[from]) to++;
+    for (const parts of [[0, 1], [2, 3], [4, 5]] as const) for (let i = from; i < to; i++) for (const part of parts) { into[at++] = first + i; into[at++] = part; }
     from = to;
   }
   return at / 2;
@@ -59,12 +69,14 @@ export function createFans(sheet: Sheet, uniforms: Record<string, IUniform>, gls
   let people: Folk | null = null;
   return {
     mesh,
-    seat(seats, folkNow) {
-      if (folkNow.count > MOST) throw new Error(`the stands hold ${MOST} people, not ${folkNow.count}`);
+    seat(seats, folkNow, guests) {
+      if (folkNow.count + guests.count > MOST) throw new Error(`the stands hold ${MOST} people, not ${folkNow.count + guests.count}`);
       people = folkNow;
       folk.data.set(folkNow.table);
+      folk.data.set(guests.table, folkNow.count * FOLK_WIDE * 4);
       folk.texture.needsUpdate = true;
-      geometry.instanceCount = printingOrder(seats, seat.array as Float32Array);
+      const order = seat.array as Float32Array;
+      geometry.instanceCount = printingOrder(guests.count, guests.paper, folkNow.count, order, printingOrder(folkNow.count, seats.row, 0, order, 0));
       seat.needsUpdate = true;
     },
     show(person, shown) {
@@ -83,6 +95,7 @@ export function createFans(sheet: Sheet, uniforms: Record<string, IUniform>, gls
       act.data[at + 9] = FITTINGS[fitting + 2] ?? 0;
       act.data[at + 10] = shown.along;
     },
+    lay(slot, card) { act.data.set(card, ((people?.count ?? 0) + slot) * ACT_WIDE * 4); },
     print() { act.texture.needsUpdate = true; },
     dispose() {
       geometry.dispose();

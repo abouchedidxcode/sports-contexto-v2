@@ -14,6 +14,8 @@ export interface Hall {
   /** 0 to 1 over the last seconds of the shot clock, when everybody claps them down. */
   closing: number;
   calm: boolean;
+  /** When somebody's camera last went off. */
+  flashedAt: number;
 }
 
 /** What everybody in the stands is doing. A reaction starts at one place and travels, everybody follows in their own time and stops when it suits them. */
@@ -46,7 +48,7 @@ const THIRST = { every: 24, away: 8 } as const;
 const column = (count: number): Float32Array => new Float32Array(count);
 
 export function createMind(random: () => number): Mind {
-  let [count, level, talkative, flashedAt, early, thirstyAt, waveAt, waves, waveWay] = [0, 0, 0.25, -9, false, Infinity, Infinity, 0, 1];
+  let [count, level, talkative, early, thirstyAt, waveAt, waves, waveWay] = [0, 0, 0.25, false, Infinity, Infinity, 0, 1];
   let kind: CrowdMood = "murmur";
   let [worth, calledAt] = [0.3, -9];
   let lie: Lie = { echo: column(0), round: column(0), length: 0 };
@@ -226,7 +228,8 @@ export function createMind(random: () => number): Mind {
         plan(i, ROAR, Math.max(0.18, 0.62 - far * 0.16), now + far / 5.5 + random() * 0.07);
       }
     },
-    step({ now, beat, closing, calm }, show) {
+    step(hall, show) {
+      const { now, beat, closing, calm } = hall;
       if (thirstyAt < 0) thirstyAt = now + 9 + random() * 6;
       if (waveAt <= now && kind === "jump") roll(now);
       if (thirstyAt <= now && trip.who < 0 && level < 0.25 && kind !== "jump" && !calm) setOff(now);
@@ -259,8 +262,8 @@ export function createMind(random: () => number): Mind {
           case OOH: ooh(shown, who, k); break;
           case SWELL: swell(shown, who, k); break;
           case SNAP: {
-            snap(shown, who, k, !calm && now - flashedAt > FLASH_GAP);
-            if (shown.flash) flashedAt = now;
+            snap(shown, who, k, !calm && now - hall.flashedAt > FLASH_GAP);
+            if (shown.flash) hall.flashedAt = now;
             break;
           }
           case WALK: {

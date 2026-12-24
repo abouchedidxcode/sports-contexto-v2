@@ -8,13 +8,14 @@ import { HAIR } from "./glsl/hair";
 import { HATS } from "./glsl/hats";
 import { HEAD } from "./glsl/head";
 import { LIGHT } from "./glsl/light";
-import { lookAtBodies, lookAtHeads } from "./look";
+import { HELD } from "./glsl/props";
+import { lookAtBodies, lookAtGuests, lookAtHeads } from "./look";
 import { printSheet } from "./sheet";
 
 /** The door to the studio for `tools/bake.mjs`. */
 const room = createDarkroom();
 room.load("head", [FIELD, FACE, HAIR, HATS, HEAD, LIGHT].join("\n"));
-room.load("body", [FIELD, FRAME, CLOTHES, BODY, LIGHT].join("\n"));
+room.load("body", [FIELD, FRAME, CLOTHES, HELD, BODY, LIGHT].join("\n"));
 
 /** Bytes as text, because that is what a hidden browser hands over. */
 function packed(bytes: Uint8Array): string {
@@ -26,6 +27,7 @@ function packed(bytes: Uint8Array): string {
 export const studio = {
   heads: (options: Parameters<typeof lookAtHeads>[1]): string => lookAtHeads(room, options),
   bodies: (options: Parameters<typeof lookAtBodies>[1]): string => lookAtBodies(room, options),
+  guests: (options: Parameters<typeof lookAtGuests>[1]): string => lookAtGuests(room, options),
   sheet: (): { table: string; grey: string; filled: number } => {
     const { table, grey, filled } = printSheet(room);
     return { table: JSON.stringify(table), grey: packed(grey), filled };

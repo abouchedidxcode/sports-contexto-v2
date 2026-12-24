@@ -41,5 +41,5 @@ float along(vec3 p, vec3 a, vec3 b) { vec3 ba = b - a; return clamp(dot(p - a, b
 mat2 spin(float a) { float c = cos(a), s = sin(a); return mat2(c, s, -s, c); }
 
 /* What a surface is made of. */
-const float SKIN = 1.0, CLOTH = 2.0, HAIR = 3.0, WHITE = 4.0, BLACK = 5.0, TRIM = 6.0, NOBODY = 9.0;
+const float SKIN = 1.0, CLOTH = 2.0, HAIR = 3.0, WHITE = 4.0, BLACK = 5.0, TRIM = 6.0, DARK = 7.0, INNER = 8.0, GLOW = 8.25, NOBODY = 9.0;
 vec2 nearer(vec2 a, vec2 b) { return a.x < b.x ? a : b; }`;

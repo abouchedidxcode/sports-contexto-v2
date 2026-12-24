@@ -8,7 +8,7 @@ export interface Folk {
   readonly count: number;
   readonly head: Uint8Array;
   readonly body: Uint8Array;
-  /** Four texels a person: feet and beat, direction and size, ink, light. */
+  /** Four texels a person: feet and beat, direction and size, ink, then light, size of the dots, nothing, height above the feet. */
   readonly table: Float32Array;
 }
 
@@ -63,7 +63,7 @@ export function folkFor(round: number, seats: Seats): Folk {
       feet[i * 4] ?? 0, feet[i * 4 + 1] ?? 0, feet[i * 4 + 2] ?? 0, feet[i * 4 + 3] ?? 0,
       stand[i * 4] ?? 0, stand[i * 4 + 1] ?? 1, stand[i * 4 + 2] ?? 0, size,
       tone, plate, HATS[Math.floor(random() * HATS.length)] ?? 0, skinLight(TABLE.heads[head]?.skin ?? 0.5) / BODY_SKIN,
-      lit, deep, random(), lift,
+      lit, 1, 0, lift,
     ], i * FOLK_WIDE * 4);
   }
   return folk;

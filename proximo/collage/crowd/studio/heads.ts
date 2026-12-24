@@ -104,7 +104,7 @@ export const whoseHead = (head: Head): Who => (head.child ? "child" : head.featu
 /** World units from chin to crown. */
 export const CHIN_TO_CROWN = 0.37;
 
-interface Sitting { yaw: number; pitch: number; roll: number; open: number; smile: number; shift: Point }
+export interface Sitting { yaw: number; pitch: number; roll: number; open: number; smile: number; shift: Point }
 
 /** Nobody holds a head exactly like anybody else, so every view has the person's own small turn on top. */
 export function sitting(index: number, view: View): Sitting {
@@ -120,9 +120,10 @@ export function sitting(index: number, view: View): Sitting {
   return { yaw: 0.1 * side + yaw, pitch: 0.05 + pitch, roll, open: own(8) > 0.25 ? 0.25 : 0, smile, shift: [0, 0, 0] };
 }
 
-export function headNumbers(index: number, view: View): Numbers {
-  const head = HEADS[index % HEADS.length] as Head;
-  const { yaw, pitch, roll, open, smile, shift } = sitting(index, view);
+export const headNumbers = (index: number, view: View): Numbers => numbersOf(HEADS[index % HEADS.length] as Head, index, sitting(index, view));
+
+/** One head in one turn, ready for the studio. */
+export function numbersOf(head: Head, index: number, { yaw, pitch, roll, open, smile, shift }: Sitting, close = false): Numbers {
   const [nose, brow, neck] = head.features ?? [1, 1, 1];
   const [kind, tilt = 0, size = 0.5, turn = 0] = head.hat ?? ["none"];
   const [style, much, low, tone] = head.hair;
@@ -137,6 +138,6 @@ export function headNumbers(index: number, view: View): Numbers {
     uHair: [HAIR_STYLES.indexOf(style), much, low, seed],
     uHat: [HAT_KINDS.indexOf(kind), tilt, size, turn],
     uTone: [skinLight(head.skin), tone, 0.8],
-    uAge: [head.lines ?? 0, head.grey ?? 0, 0, 0],
+    uAge: [head.lines ?? 0, head.grey ?? 0, close ? 1 : 0, 0],
   };
 }

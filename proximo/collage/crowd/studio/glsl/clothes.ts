@@ -1,14 +1,13 @@
 /** What people wore to a game in the 1990s. No words, no numbers, no marks. CLOTH takes any colour in the game, the rest stays black and white. */
 export const GARMENTS = ["tee", "sweat", "tank", "hoodie", "open", "shirt", "puffer", "vest", "roll", "bib", "blazer", "zip"] as const;
 export type Garment = (typeof GARMENTS)[number];
-export const PATTERNS = ["plain", "stripes", "band", "pinstripe", "plaid", "chevron", "raglan", "argyle", "shapes", "block", "piping"] as const;
+export const PATTERNS = ["plain", "stripes", "band", "pinstripe", "plaid", "chevron", "raglan", "argyle", "shapes", "block", "piping", "braid", "dots"] as const;
 export type Pattern = (typeof PATTERNS)[number];
 
 export const CLOTHES = /* glsl */ `
 uniform vec4 uGarment; // kind, sleeve length (0 none, 0.5 elbow, 1 wrist), looseness, seed
 uniform vec4 uPattern; // kind, scale, second tone, first tone
 
-const float DARK = 7.0, INNER = 8.0;
 /** Where on the cloth we are: around, along, and which part. 0 trunk, 1 and 2 sleeves. */
 vec3 gWeave;
 
@@ -66,7 +65,7 @@ vec2 dressed(vec3 p) {
   bool outer = kind == 7;
   if (outer) {
     float quilt = 0.02 * sqrt(abs(sin(c.y * 30.0)));
-    float vest = smax(body - 0.03 - quilt, -ell(q - vec3(0.24 * uBuild.x, 0.1, 0.0), vec3(0.085, 0.2, 0.4)), 0.015);
+    float vest = smax(min(cloth, body - 0.02) - 0.014 - quilt, -ell(q - vec3(0.24 * uBuild.x, 0.1, 0.0), vec3(0.085, 0.2, 0.4)), 0.015);
     best = nearer(vec2(min(arms, cloth), INNER), vec2(smax(vest, 0.012 - abs(c.x) - max(c.y, 0.0) * 0.28, 0.006), CLOTH));
     return nearer(best, vec2(ring(c - vec3(0.0, 0.215, -0.012), 0.078, 0.022), CLOTH));
   }
@@ -100,9 +99,10 @@ vec2 dressed(vec3 p) {
     best.x = max(best.x, 0.0045 - max(abs(c.x), max(best.x, 0.05 - c.z)));
   }
   if (kind == 9) {
-    float bib = max(body - 0.03 - folds(c, 0.2) * 0.5, max(max(q.x - 0.115, c.y - 0.06), 0.0 - c.z));
-    bib = min(bib, max(body - 0.032 - slack * 0.02, max(abs(q.x - 0.1) - 0.022, -0.02 - c.y)));
-    best = nearer(best, vec2(min(bib, max(body - 0.034, c.y + 0.16)), DARK));
+    float over = min(cloth, body - 0.012) - 0.012;
+    float bib = max(over, max(max(q.x - 0.115, c.y - 0.06), 0.0 - c.z));
+    bib = min(bib, max(over - 0.004, max(abs(q.x - 0.1) - 0.022, -0.02 - c.y)));
+    best = nearer(best, vec2(min(bib, max(over, c.y + 0.16)), DARK));
   }
   return best;
 }
@@ -134,5 +134,13 @@ float printed() {
   if (kind == 8) { vec2 cell = floor(at / size), f = fract(at / size) - 0.5; float r = hash(vec3(cell, uGarment.w * 9.0)); f = spin(r * 6.0) * f; return r < 0.3 ? (length(f) < 0.32 ? second : first) : r < 0.62 ? (max(abs(f.x) * 0.9 + f.y * 0.5, -f.y) < 0.2 ? first * 0.12 : first) : r < 0.8 ? (abs(f.y + 0.1 * sin(f.x * 18.0)) < 0.09 ? second : first) : first; }
   if (kind == 9) return !arm && at.y < -0.02 + at.x * 0.35 || arm && at.y < -0.2 ? second : first;
   if (kind == 10) return arm ? (abs(at.x) < 0.02 ? second : first) : (abs(abs(at.x) - 0.16) < 0.012 ? second : first);
+  if (kind == 12) { vec2 f = at / size; f.x += mod(floor(f.y), 2.0) * 0.5; return length(fract(f) - 0.5) < 0.27 ? second : first; }
+  /* A band jacket: bars of braid from button to button, a white belt over the shoulder, white cuffs. */
+  if (kind == 11) {
+    if (arm) return at.y < -0.47 ? second : first;
+    float bars = abs(fract(at.y / size) - 0.5) < 0.17 && abs(at.x) < 0.075 + at.y * 0.3 ? 1.0 : 0.0;
+    float knob = length(vec2(abs(at.x) - 0.085 - at.y * 0.3, (fract(at.y / size) - 0.5) * size)) < 0.016 ? 1.0 : 0.0;
+    return max(bars, knob) > 0.5 || abs(at.x * 0.8 + at.y * 0.6 - 0.02) < 0.026 ? second : first;
+  }
   return first;
 }`;

@@ -3,7 +3,8 @@ export const FRAME = /* glsl */ `
 uniform vec4 uAllJoints[13]; // pelvis, chest, neck, then shoulder elbow wrist twice, then fingers and palm twice
 uniform mat3 uChest;         // from the room into the chest
 uniform vec4 uBuild;         // width, depth, belly, bust
-uniform vec4 uArms;          // thickness, hand size, legs up to the lap, trousers
+uniform vec4 uArms;          // thickness, hand size, legs (1 on a bench, -1 as the four below say), trousers
+uniform vec4 uAllLegs[4];    // knee and ankle twice, for whoever is seen down to the shoes. Last numbers: 1 for white shoes, turn of a foot, trousers (0 long, 1 short, 2 striped, 3 a skirt), turn of the other foot
 
 #define PELVIS uAllJoints[0].xyz
 #define CHEST uAllJoints[1].xyz
@@ -62,10 +63,72 @@ float hand(vec3 p, int which) {
   return d * size;
 }
 
-/** Thighs of somebody on a bench, or the hips and legs of somebody on their feet. */
-float legs(vec3 p) {
-  vec3 q = vec3(abs(p.x - PELVIS.x), p.yz);
-  float sit = uArms.z;
-  vec3 hip = vec3(0.085, PELVIS.y - 0.02, PELVIS.z), knee = mix(vec3(0.1, PELVIS.y - 0.5, 0.02), vec3(0.13, PELVIS.y + 0.0, 0.42), sit);
-  return limb(q, hip, knee, 0.098 * uBuild.x, 0.075 * uBuild.x);
+/** A summer dress below the waist, wider and in deeper folds the farther down. Knees push it. */
+float skirt(vec3 p) {
+  vec3 q = p - vec3(PELVIS.x, 0.0, PELVIS.z);
+  float t = clamp((PELVIS.y + 0.02 - p.y) / 0.62, 0.0, 1.0);
+  q.xz -= mix(uAllLegs[0].xz, uAllLegs[2].xz, 0.5) * t * 0.8;
+  float around = atan(q.x, q.z);
+  float r = mix(0.168 * uBuild.x, 0.25 + abs(uAllLegs[2].x - uAllLegs[0].x) * 0.3, t * (0.6 + 0.4 * t)) + sin(around * 7.0 + sin(p.y * 6.0) * 0.7) * 0.026 * t;
+  float cloth = (length(q.xz * vec2(1.0, 1.2)) - r) * 0.66;
+  for (int i = 0; i < 2; i++) cloth = smin(cloth, limb(p, PELVIS + vec3(i == 0 ? -0.08 : 0.08, 0.0, 0.0), uAllLegs[i * 2].xyz, 0.1, 0.085), 0.12);
+  return max(cloth, max(p.y - 0.42, -0.25 - p.y + 0.012 * sin(around * 7.0)));
+}
+/** Thighs of somebody on a bench, or whole legs: long trousers, or short ones with bare calves and white socks. */
+vec2 legs(vec3 p) {
+  if (uArms.z > -0.5) {
+    vec3 q = vec3(abs(p.x - PELVIS.x), p.yz);
+    vec3 hip = vec3(0.085, PELVIS.y - 0.02, PELVIS.z), knee = mix(vec3(0.1, PELVIS.y - 0.5, 0.02), vec3(0.13, PELVIS.y + 0.0, 0.42), uArms.z);
+    return vec2(limb(q, hip, knee, 0.098 * uBuild.x, 0.075 * uBuild.x), DARK);
+  }
+  float seat = ell(p - PELVIS + vec3(0.0, 0.03, 0.0), vec3(0.178 * uBuild.x, 0.13, 0.135 * uBuild.y));
+  vec2 best = vec2(seat, DARK);
+  for (int i = 0; i < 2; i++) {
+    vec3 hip = PELVIS + vec3(i == 0 ? -0.09 : 0.09, 0.0, 0.0) * uBuild.x, knee = uAllLegs[i * 2].xyz, ankle = uAllLegs[i * 2 + 1].xyz;
+    vec3 down = normalize(ankle - knee);
+    if (uAllLegs[2].w > 2.5) {
+      vec3 calf = mix(knee, ankle, 0.32);
+      best = nearer(best, vec2(smin(limb(p, knee, ankle, 0.05, 0.031), length(p - calf + vec3(0.0, 0.0, 0.012)) - 0.05, 0.05), SKIN));
+      continue;
+    }
+    float near = smoothstep(0.17, 0.0, length(p - knee)), foot = smoothstep(0.24, 0.0, length(p - ankle));
+    float wrinkled = crest(p * vec3(9.0, 4.0, 9.0) + float(i) * 4.0) * 0.013 + crest(p * vec3(6.0, 20.0, 6.0)) * 0.012 * max(near, foot);
+    if (uAllLegs[2].w > 0.5 && uAllLegs[2].w < 1.5) {
+      vec3 over = normalize(knee - hip);
+      float leg = max(limb(p, hip, knee + over * 0.1, 0.112 * uBuild.x, 0.13 * uBuild.x) - wrinkled, dot(p - knee - over * 0.045, over));
+      best = vec2(smin(best.x, leg, 0.05), best.x < leg ? best.y : DARK);
+      vec3 calf = mix(knee, ankle, 0.3);
+      best = nearer(best, vec2(smin(limb(p, mix(knee, ankle, 0.08), ankle, 0.054, 0.036), length(p - calf + vec3(0.0, 0.0, 0.014)) - 0.056, 0.05), SKIN));
+      best = nearer(best, vec2(limb(p, mix(knee, ankle, 0.62), ankle, 0.049, 0.043) - 0.0025 * sin(dot(p - ankle, down) * 330.0), WHITE));
+      continue;
+    }
+    float leg = smin(limb(p, hip, knee, 0.112 * uBuild.x, 0.086 * uBuild.x), limb(p, knee, ankle, 0.084 * uBuild.x, 0.08), 0.05) - wrinkled;
+    leg = max(leg, dot(p - ankle, down) - 0.012);
+    best = vec2(smin(best.x, leg, 0.05), DARK);
+  }
+  if (uAllLegs[2].w > 2.5) best = nearer(best, vec2(skirt(p), DARK));
+  return best;
+}
+/** Band trousers have a light stripe down the outside. */
+float striped(vec3 p) {
+  if (uAllLegs[2].w < 1.5 || uAllLegs[2].w > 2.5) return 0.0;
+  int i = p.x < PELVIS.x ? 0 : 1;
+  vec3 hip = PELVIS + vec3(i == 0 ? -0.09 : 0.09, 0.0, 0.0), knee = uAllLegs[i * 2].xyz, ankle = uAllLegs[i * 2 + 1].xyz;
+  vec3 middle = p.y > knee.y ? mix(hip, knee, along(p, hip, knee)) : mix(knee, ankle, along(p, knee, ankle));
+  float out_ = (p.x - middle.x) * (i == 0 ? -1.0 : 1.0);
+  return smoothstep(0.034, 0.04, out_) * smoothstep(0.076, 0.07, out_);
+}
+/** Big soft basketball shoes with a white sole. */
+vec2 shoes(vec3 p) {
+  vec2 best = vec2(9.0, WHITE);
+  if (uArms.z > -0.5) return best;
+  for (int i = 0; i < 2; i++) {
+    vec3 q = p - uAllLegs[i * 2 + 1].xyz;
+    q.xz = spin(uAllLegs[i * 2 + 1].w) * q.xz;
+    float upper = smin(ell(q - vec3(0.0, -0.035, 0.055), vec3(0.06, 0.052, 0.13)), limb(q, vec3(0.0, 0.035, -0.01), vec3(0.0, -0.03, 0.0), 0.058, 0.058), 0.03);
+    upper = max(upper - 0.003 * step(0.0, sin(q.z * 95.0)) * step(0.02, q.z) * step(q.z, 0.12), -0.06 - q.y);
+    float sole = max(ell(q - vec3(0.0, -0.05, 0.052), vec3(0.066, 0.075, 0.138)), abs(q.y + 0.074) - 0.018);
+    best = nearer(best, nearer(vec2(upper, uAllLegs[0].w > 0.5 ? WHITE : BLACK), vec2(sole, WHITE)));
+  }
+  return best;
 }`;

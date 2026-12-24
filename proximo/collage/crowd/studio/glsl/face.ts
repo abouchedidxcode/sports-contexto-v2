@@ -5,6 +5,7 @@
 export const FACE = /* glsl */ `
 uniform vec4 uSkull;    // width, depth, jaw width, chin length
 uniform vec4 uFeatures; // nose, brow, mouth open, neck
+uniform vec4 uAge;      // lines in the face, grey at the temples, how close the camera is
 uniform vec4 uWear;     // beard, moustache, glasses, earrings
 uniform float uSmile;
 
@@ -69,7 +70,7 @@ float makeup(vec3 at) {
   float eye = smoothstep(1.0, 0.72, length((q.xy - vec2(0.142 * uSkull.x, -0.006)) / vec2(0.062, 0.026)));
   float mouth = lipLine(min(q.x, 0.12)) - uFeatures.z * 0.05;
   float lips = smoothstep(1.0, 0.7, length(vec2(at.x, at.y - mouth) / vec2(0.105, 0.045 + uFeatures.z * 0.07)));
-  return 1.0 - front * clamp(brow * 0.8 + eye * 0.75 + lips * 0.42, 0.0, 0.9);
+  return 1.0 - front * clamp(brow * (0.8 + 0.1 * uAge.z) + eye * (0.75 + 0.2 * uAge.z) + lips * 0.42, 0.0, 0.92);
 }
 
 vec2 wearing(vec3 p, vec2 best) {

@@ -3,7 +3,7 @@
  * Runs the crowd's photo studio in a hidden browser. Everybody in the stands is made by the code in `collage/crowd/studio`, nothing is loaded from anywhere.
  *
  *   node collage/qa/slot.mjs -- node collage/crowd/tools/bake.mjs                          prints the sheet the game loads
- *   node collage/qa/slot.mjs -- node collage/crowd/tools/bake.mjs --look heads <out.png> '{"from":0,"count":14}'   a contact sheet to look at
+ *   node collage/qa/slot.mjs -- node collage/crowd/tools/bake.mjs --look heads <out.png> '{"from":0,"count":14}'   a contact sheet to look at, also `bodies` and `guests`
  */
 import { build } from "esbuild";
 import { mkdirSync, statSync, writeFileSync } from "node:fs";
@@ -38,7 +38,7 @@ try {
     const file = join(HERE, "../print/crowd.webp");
     await sharp(Buffer.from(made.grey, "base64"), { raw: { width: table.width, height: table.height, channels: 1 } }).webp({ quality: 76, effort: 6, smartSubsample: false }).toFile(file);
     writeFileSync(join(HERE, "../print/crowd.json"), JSON.stringify(table));
-    process.stdout.write(`${table.width}x${table.height}, ${Math.round(made.filled * 100)}% used, ${table.cells.length / 10} pictures, ${Math.round(statSync(file).size / 1024)} kB, ${Math.round(made.table.length / 1024)} kB table, ${Date.now() - started} ms\n`);
+    process.stdout.write(`${table.width}x${table.height}, ${Math.round(made.filled * 100)}% used, ${table.cells.length / 12} pictures, ${Math.round(statSync(file).size / 1024)} kB, ${Math.round(made.table.length / 1024)} kB table, ${Date.now() - started} ms\n`);
   }
 } finally {
   await browser.close();

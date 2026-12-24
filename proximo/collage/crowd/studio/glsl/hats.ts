@@ -1,5 +1,5 @@
 /** Things on heads. `uHat`: kind, tilt sideways, size, turn. They are printed as TRIM, so they can take a spot colour. */
-export const HAT_KINDS = ["none", "cap", "backcap", "beanie", "pompom", "bucket", "scarf", "wrap", "band", "visor", "bandana", "flatcap", "hood", "scrunchie"] as const;
+export const HAT_KINDS = ["none", "cap", "backcap", "beanie", "pompom", "bucket", "scarf", "wrap", "band", "visor", "bandana", "flatcap", "hood", "scrunchie", "shako", "straw"] as const;
 export type HatKind = (typeof HAT_KINDS)[number];
 
 export const HATS = /* glsl */ `
@@ -21,6 +21,33 @@ float capShape(vec3 at) {
   float bend = 0.2 - p.x * p.x * 1.15 - max(p.z - 0.36, 0.0) * 0.12;
   float bill = ell(vec3(p.x, p.y - bend, p.z - 0.42), vec3(0.3, 0.024, 0.36));
   return smin(dome, max(bill, 0.24 - p.z), 0.015);
+}
+
+/** What a marching band wears: a tall drum with a short black peak, a braid, a round plate and a white plume. */
+vec2 shako(vec3 p) {
+  vec3 b = p - vec3(0.0, 0.17, -0.045);
+  float r = length(b.xz * vec2(1.0, 0.87));
+  vec2 best = vec2(max(r - 0.372 - b.y * 0.07, abs(b.y - 0.27) - 0.27) * 0.95, TRIM);
+  best = nearer(best, vec2(max(abs(r - 0.375 - b.y * 0.07) - 0.016, abs(b.y - 0.035) - 0.035), BLACK));
+  best = nearer(best, vec2(max(abs(r - 0.41) - 0.02, abs(b.y - 0.53) - 0.028), WHITE));
+  float peak = p.y - 0.185 + p.x * p.x * 0.7 + max(p.z - 0.3, 0.0) * 0.35;
+  best = nearer(best, vec2(max(max(length(vec2(p.x, (p.z - 0.33) * 1.07)) - 0.3, abs(peak) - 0.013), 0.2 - p.z) * 0.85, BLACK));
+  float sag = 0.29 - 0.15 * cos(clamp(p.x * 3.6, -1.57, 1.57));
+  best = nearer(best, vec2(max(length(vec2(r - 0.395 - b.y * 0.07, b.y - sag)) - 0.017 - 0.006 * sin(p.x * 90.0), 0.02 - p.z), WHITE));
+  best = nearer(best, vec2(max(length(p.xy - vec2(0.0, 0.52)) - 0.085 - 0.018 * cos(atan(p.x, p.y - 0.52) * 8.0), abs(p.z - 0.4) - 0.045), WHITE));
+  vec3 f = p - vec3(0.0, 1.0, 0.31);
+  f.x -= f.y * 0.1;
+  return nearer(best, vec2((ell(f, vec3(0.1, 0.34, 0.1)) - crest(vec3(f.x * 13.0 + f.y * 6.0, f.y * 8.0, f.z * 13.0)) * 0.035) * 0.8, WHITE));
+}
+/** Wide, soft and woven, with a ribbon. */
+vec2 strawHat(vec3 p) {
+  vec3 b = p - vec3(0.0, 0.19, -0.05);
+  float r = length(b.xz * vec2(1.0, 0.94)), around = atan(b.x, b.z);
+  float crown = max(ell(b, vec3(0.4, 0.4, 0.45)), -b.y);
+  float wave = 0.03 * sin(around * 2.0 + 0.8) + 0.018 * sin(around * 5.0) - (r - 0.4) * 0.16;
+  float brim = max(abs(b.y - wave) * 0.85 - 0.013, max(0.3 - r, r - 0.75 - 0.006 * sin(around * 17.0)));
+  vec2 best = vec2(smin(crown, brim, 0.03), WHITE);
+  return nearer(best, vec2(max(ell(b, vec3(0.42, 0.42, 0.47)), max(0.012 - b.y, b.y - 0.13)), TRIM));
 }
 
 vec2 hat(vec3 at) {
@@ -82,6 +109,8 @@ vec2 hat(vec3 at) {
     d = smin(d, limb(p, vec3(0.0, -0.4, -0.12), vec3(0.0, -0.9, -0.15), 0.34, 0.46), 0.14) - crest(p * vec3(5.0, 7.0, 5.0) + uHair.w * 3.0) * 0.03;
     return vec2(smax(d, -ell(p - vec3(0.0, -0.08, 0.5), vec3(0.32, 0.47, 0.5)), 0.05), TRIM);
   }
+  if (kind == 14) return shako(p);
+  if (kind == 15) return strawHat(p);
   float s = uHair.w > 0.5 ? 1.0 : -1.0;
   vec3 t = vec3(p.x * s, p.yz) - vec3(0.2, 0.42, -0.42);
   t.xy = spin(1.35) * t.xy;
