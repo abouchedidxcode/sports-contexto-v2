@@ -109,7 +109,10 @@ export function createArena(stage: StageContext, shade: Shade): Arena {
     },
     update(clock) {
       if (!pressed) progress(false);
-      wallInk.uniforms.uTime!.value = floorInk.uniforms.uTime!.value = clock.step;
+      const { width, height } = stage.rig.frame;
+      const narrow = Math.max(0,Math.min(1,(1.18-width/Math.max(1,height))/.59));
+      wallInk.uniforms.uPortrait!.value = floorInk.uniforms.uPortrait!.value = narrow;
+      wallInk.uniforms.uTime!.value = floorInk.uniforms.uTime!.value = stage.calm ? 0 : clock.step;
     },
     dispose() {
       release();

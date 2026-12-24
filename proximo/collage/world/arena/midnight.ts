@@ -71,17 +71,22 @@ export function* midnight(c: Card,p: Inks): Generator<void> {
       const x=c.roll()*28-14, y=3+c.roll()*10;
       c.box(i%3?p.b:silver,.41,x,y,.029,.021+c.roll()*.054);
     }
-    disc(c,-6.13,4.98,4.11,0xf3d975,.29,bone);
+    c.pocket=[-.76,.24,.395];
+    c.moon=true;
+    disc(c,-4.35,4.63,4.21,0xf3d975,.29,bone);
     yield;
     for(let i=0;i<20;i++) {
       const a=i*2.4, r=1.38+c.roll()*2.29;
-      const x=-6.13+r*Math.cos(a),y=4.98+r*Math.sin(a);
+      const x=-4.35+r*Math.cos(a),y=4.63+r*Math.sin(a);
       const w=.04+c.roll()*.49,h=.06+c.roll()*.28;
+      if (x>-.62) continue;
       c.oval(0x96794a,.47,x,y,w,h,9);
       c.oval(0xe4c16a,.29,x-w*.08,y-h*.19,w*.9,h*.89,9);
     }
     c.line(0x1d2451,.3,-12.4,6.84,-5.91,6.23,.23,.024);
     c.line(black,.32,-8.11,6.06,-3.35,5.67,.085,.001);
+    c.moon=false;
+    c.pocket=[0,0,1];
     skyline(c,-1,[.76,1.87,2.14,3.14,2.39,4.07,5.65,4.63,6.46],p);
     yield;
     skyline(c,1,[3.75,4.78,3.45,6.47,7.85,5.54,4.12,5.27,3.22],p);
@@ -120,6 +125,16 @@ export function* midnight(c: Card,p: Inks): Generator<void> {
     }
   }
   if(c.name==="front") for(const s of [-1,1]) {
+    if (s<0) {
+      c.hinge(-5.97,.8);
+      const heights=[1.53,1.88,2.12,1.54,1.71];
+      for(const [i,h] of heights.entries()) {
+        const x=-2.07-i*.46;
+        c.box(0x11121b,.2,x,.04,-.49,h-.04);
+        c.box(black,0,x-.31,h,.16,.13);
+        for(let j=0;j<6;j++) if(c.roll()<.75) c.box(c.roll()<.4?p.a:0x777ab0,.25,x-.17-.14*(j%2),h-.19-.14*Math.floor(j/2),.07,.083);
+      }
+    }
     c.hinge(-3.82,.04);
     c.box(0x181927,.23,2.04*s,0,10.37*s,.87);
     for(let j=0;j<4;j++) for(let i=0;i<12;i++) {
@@ -135,16 +150,18 @@ export function* midnight(c: Card,p: Inks): Generator<void> {
       const x=-2.97,y=.74;
       c.oval(silver,.34,x,y,.56,.54,18);
       c.oval(black,0,x,y,.52,.51,18);
+      c.spindle=[x,y];
       for (let i=0;i<6;i++) {
         const a=i*Math.PI/3;
         c.line(0x60658a,.26,x,y,x+.43*Math.cos(a),y+.43*Math.sin(a),.07,.21);
       }
+      c.spindle=null;
       c.oval(black,0,x,y,.14,.14);
       for(let j=-3;j<=3;j++) {
         const dh=Math.sqrt(.25-.0225*j*j);
         c.line(graphite,0,x-dh,y+.15*j,x+dh,y+.15*j,.039);
       }
-      aerial(c,-2.22,1.36,.69);
+      aerial(c,-2.3,1.52,.54);
     }
     else {
       c.hinge(-3.66,.14);

@@ -25,6 +25,13 @@ export function* benches(c: Card, round: number, inks: Inks): Generator<void> {
         c.box(silver,.44,i-.013,h-.16,.034,.039);
         c.line(smoke,.37,i+.12,h-.19,i+.73,h-.205,.015,.002);
       }
+    } else if (round===2) {
+      c.box(0x473932,.56,0,.04,width,h-.13);
+      for (let i=0;i<width-.46;i+=.62) {
+        c.line(black,0,i,.11,i+.015,h-.095,.043);
+        c.line(0xaf705d,.61,i+.08,h-.13,i+.52,h-.13,.045);
+      }
+      c.fray(0,width,()=>h-.051,.021,0xb49773);
     } else if (row.beat===0) {
       c.box(inks.b,.58,0,.06,width,h-.17);
       c.fray(0,width,()=>h-.056,.03);

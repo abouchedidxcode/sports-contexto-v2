@@ -3,7 +3,7 @@ import { dice, type Dice } from "../print/dice";
 
 export type Point = readonly [number, number];
 export type Layer = "wall" | "back" | "middle" | "front" | "sides";
-const STRIDE = 12;
+const STRIDE = 18;
 
 /** A batch of flat prints. Local x walks along the hinge, y rises from it. */
 export class Card {
@@ -16,6 +16,11 @@ export class Card {
   private z = 0.032;
   private delay = 0;
   loose = 0;
+  /** Alternate placement of a single clipping on narrow pages. */
+  pocket: readonly [number, number, number] = [0,0,1];
+  /** Rotation centre of a moving part. Negative radius lets the moon overlap the board. */
+  spindle: Point | null = null;
+  moon = false;
   readonly roll: Dice;
   constructor(readonly name: Layer, seed: number) { this.roll = dice(seed); }
 
@@ -31,7 +36,8 @@ export class Card {
   private vertex(x: number, y: number, ink: number, shade: number): void {
     this.vertices.push(this.x + x*this.dx, y, this.z + x*this.dz,
       (ink >> 16)/255, ((ink >> 8)&255)/255, (ink&255)/255, shade,
-      -this.dz, this.dx, this.delay, this.loose, this.order);
+      -this.dz, this.dx, this.delay, this.loose, this.order, ...this.pocket,
+      this.spindle?.[0] ?? 0, this.spindle?.[1] ?? 0, this.moon ? -1 : this.spindle ? 1 : 0);
   }
 
   /** Corners in reading order around the edge. Subdivide large sheets so the page can roll. */
@@ -116,6 +122,8 @@ export class Card {
     geometry.setAttribute("tint", new InterleavedBufferAttribute(data,4,3));
     geometry.setAttribute("fold", new InterleavedBufferAttribute(data,4,7));
     geometry.setAttribute("layer", new InterleavedBufferAttribute(data,1,11));
+    geometry.setAttribute("narrow", new InterleavedBufferAttribute(data,3,12));
+    geometry.setAttribute("pivot", new InterleavedBufferAttribute(data,3,15));
     geometry.setIndex(new Uint16BufferAttribute(this.indices,1));
     return geometry;
   }

@@ -28,10 +28,12 @@ function clerestory(c: Card): void {
     if (i===2) continue;
     c.line(bone,.38,x+.07,2.32,x+3.92,.18,.034,.012);
   }
+  c.loose=-.18;
   for(let i=0;i<68;i++) {
     const x=-10+c.roll()*7,y=.31+c.roll()*1.76;
     c.box(bone,.27,x,y,.012+c.roll()*.026,.015+c.roll()*.028);
   }
+  c.loose=0;
 }
 
 function ball(c: Card,x: number,y: number,r: number): void {
@@ -100,7 +102,9 @@ function rope(c: Card, x: number): void {
 
 export function* sunday(c: Card,p: Inks): Generator<void> {
   if(c.name==="wall") {
+    c.pocket=[-.56,.35,.433];
     clerestory(c);
+    c.pocket=[0,0,1];
     yield;
     truss(c,-14.5,12.72,14.4,13.26,.72);
     for(const x of [4.3,8.6,12.9]) {
@@ -145,6 +149,9 @@ export function* sunday(c: Card,p: Inks): Generator<void> {
     c.hinge(-3.82,.11);
     c.foot(-4.18,2.06,.21);
     c.foot(2.29,1.18,.22);
+    c.loose=-.082;
+    for (let i=0;i<28;i++) c.box(bone,.22,-3.99+c.roll()*1.72,1.56+c.roll()*.87,.026,.024);
+    c.hinge(-3.82,.11);
     rack(c,-4.06);
     mop(c,2.85,p);
     // A practice towel folded over the empty end of the bench.

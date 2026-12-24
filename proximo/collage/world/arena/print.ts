@@ -6,7 +6,7 @@ import type { Shade } from "../print/shade";
 
 const varyings = /* glsl */ `
 varying vec2 vSheet;
-varying vec2 vStage;
+varying vec3 vStage;
 varying vec3 vPoint;
 varying vec3 vNormal;
 varying vec4 vInk;
@@ -18,15 +18,25 @@ ${leafShader(wall ? "Wall" : "Floor")}
 attribute vec4 tint;
 attribute vec4 fold;  // normal in plan, delay, loose end
 attribute float layer;
+attribute vec3 narrow;
+attribute vec3 pivot;
+uniform float uPortrait;
 ${FOLD}
 uniform float uHeat;
 uniform float uTime;
 void main() {
   vec3 p = position;
   vSheet = vec2(dot(p.xz, vec2(fold.y,-fold.x)),p.y);
-  vStage = p.xy;
   vInk = tint;
-  p.x += fold.w * uHeat * sin(5.7*uTime + 0.53*p.x);
+  if (pivot.z > .5) {
+    float turn = -1.12*uTime;
+    p.xy = pivot.xy + mat2(cos(turn),sin(turn),-sin(turn),cos(turn))*(p.xy-pivot.xy);
+  }
+  p.xy = mix(p.xy, p.xy*narrow.z+narrow.xy, uPortrait);
+  vStage = vec3(p.xy,pivot.z);
+  float phase = 1.14*uTime+.53*p.x;
+  p.x += abs(fold.w)*(.55*sin(phase) + uHeat*sin(5.*phase));
+  if (fold.w<0.) p.y += abs(fold.w)*cos(.81*uTime+2.2*p.x+p.y);
   ${wall ? `
     vec3 n = vec3(0.,-1.,0.);
     vec3 q = onLeafWall(vec3(p.x, -p.z, p.y + (${SPINE_Z.toFixed(3)})),n);
@@ -47,7 +57,7 @@ void main() {
 export function arenaInk(shade: Shade, wall: boolean): ShaderMaterial {
   return new ShaderMaterial({
     side: DoubleSide,
-    uniforms: { ...shade.uniforms, uRise: { value: 1 }, uHeat: { value: 0 }, uTime: { value: 0 } },
+    uniforms: { ...shade.uniforms, uPortrait: { value: 0 }, uRise: { value: 1 }, uHeat: { value: 0 }, uTime: { value: 0 } },
     vertexShader: vertex(wall),
     fragmentShader: /* glsl */ `
 ${shade.glsl}
@@ -68,7 +78,10 @@ void main() {
   tone *= .91 + .15*pkGrain.x + .13*tooth;
   if (vInk.a < 0.) tone = black;
   // Leave the binding and the space behind the backboard in uninterrupted black.
-  if (abs(vStage.x)<2. && vStage.y<6.5) tone = black;
+  if (vStage.z < -.5) {
+    float dim = .63*(1.-smoothstep(.4,2.7,abs(vStage.x)));
+    tone = pkScreen(tone,black,dim,at,.071);
+  } else if (abs(vStage.x)<2. && vStage.y<6.5) tone = black;
   tone = pkShade(tone,pkLight(vPoint,normalize(vNormal)),at);
   pkFinish(tone,1.);
 }`,

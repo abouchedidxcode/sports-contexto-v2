@@ -16,6 +16,20 @@ Pictures below are in PROJECT/captures/arena. Each compare.png shows the approve
 - night2 had two triangular pieces of sky, a tank behind a lamp and unsupported legs. Replaced the sky with dry strokes, set tank on masonry and removed the distant twin.
 - night1 had a square notch in the sky, evenly spaced craters and a cropped tank. Broke up moon and sky and moved the tower forward.
 
+## Rounds two and three · street1 to street5 and rally1 to rally5
+- street5/compare.png shows the torn red disc, laundry and metal lamp. rally5/compare.png shows the drum opposite a fan of hand-painted pennants.
+- rally4 had faces between the small flags, a thin pole and a clipped third tip. Added a short folded wing, reinforced pole and moved the row in.
+- rally3 cut the tips on phones, had a dark front edge and the drum ran off screen. Reset the pennants for portrait, lifted the edge, moved the drum.
+- rally2 looked like rays, the garlands faded and little separated the flags. Added chevrons, pins and wider gaps.
+- rally1 had a square middle, repeated fans and tangled garlands. Shortened the flags, spread their tips and gentled the sag.
+- street4 had loose wire ends, a filled-in slat and a floating line. Connected the cut links and supported the wire.
+- street3 had two parallel washing lines, empty sky and tangled shirts. Separated runs and put birds on a wire.
+- street2 had a faint hole, perfect bench and bare fence. Bent the wire, broke the slat and added low washing.
+- street1 had twin tanks, a pink wall and the lamp lost on a rail. Lowered the fence, printed masonry and removed a tank.
+
+## Narrow pages · pocket1 and pocket2
+- pocket2/phones.jpg shows the moon reaching behind one edge of the black board, the sun behind a lamp and the gym window. The extra shafts in front of the audience were removed after this look. A fan turns, dust moves, washing sways and a loose score sheet shifts on the desk.
+
 ## Round four · bowl1 to bowl5
 - bowl5/compare.png has a denser upper deck, split red-orange and blue boards and a small black stair at each shoulder of the hoop. The upper crowd looks flat beside the closer rows. The sideline chairs are too far out to see whole in play.
 - bowl4 had faint upper seats, very even ink and an abrupt end to each ribbon. More flecks, worn print on the fold.
