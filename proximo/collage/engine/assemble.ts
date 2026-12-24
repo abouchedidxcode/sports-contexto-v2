@@ -18,6 +18,7 @@ import { createRandom } from "./random";
 import { report } from "./report";
 import { createRig, type DrivenRig } from "./rig";
 import { createScreen, type Screen } from "./screen";
+import { listenForTouches } from "./touch";
 import { createWarmer } from "./warmer";
 import { emptyCast, emptyChoreographer, emptyWorld } from "./still";
 import type { PaperStage } from "../paper";
@@ -51,8 +52,8 @@ export interface OpenStage extends Stage {
   advance(ms: number): Promise<void>;
 }
 
-/** What a director can tell tests, beyond the contract. */
-interface Witness { readonly beats?: StageProbe["beats"]; spots?: () => StageProbe["spots"] }
+/** What a director can tell beyond the contract: to tests, and whether the paper may be touched right now. */
+interface Witness { readonly beats?: StageProbe["beats"]; spots?: () => StageProbe["spots"]; touchable?: () => boolean }
 /** Optional extras the paper kit offers to the engine. */
 interface Tunable { tune?: (quality: Quality) => void; restore?: () => void }
 
@@ -135,6 +136,9 @@ export function assemble(options: StageOptions, sound: Sound, parts: StageParts,
   const watcher = new ResizeObserver(measure);
   watcher.observe(canvas);
   measure();
+  const letGo = listenForTouches({
+    canvas, rig, cast, world, sound, wake: (seconds) => loop.wake(seconds), open: () => witness.touchable?.() ?? true, ...(options.onGuess ? { onGuess: options.onGuess } : {}),
+  });
 
   const dress = (event: StageEvent): void => {
     if (event.type === "cover" || event.type === "finale") palette = COVER_PALETTE;
@@ -148,6 +152,7 @@ export function assemble(options: StageOptions, sound: Sound, parts: StageParts,
     live.delete(canvas);
     loop.dispose();
     watcher.disconnect();
+    letGo();
     look.dispose();
     for (const part of [choreographer, cast, world, figures, paper]) part.dispose();
     motions.dispose();

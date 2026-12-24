@@ -32,7 +32,7 @@ export function angleFor(frame: StageFrame): Angle {
 export interface CourtView {
   /** Feet of the guess that must be seen, usually the newest. */
   guess: Vector3 | null;
-  /** Feet of a guess the player is pointing at in the list. */
+  /** Feet of a guess the player is pointing at, in the list or on the court. */
   focus: Vector3 | null;
   /** Feet of everybody on the court. Nobody is ever cut off by the edge of the window. */
   company: readonly Vector3[];
@@ -72,7 +72,7 @@ export function courtShot(frame: StageFrame, view: CourtView): Shot {
   if (view.guess) person(view.guess);
   if (view.focus) person(view.focus);
   if (!frame.keyboard) for (const feet of view.company) person(feet);
-  return fitShot(chosen, { pitch: angle.pitch - view.nearness * 1.5 - view.heat * 0.7, yaw: view.focus ? -view.focus.x * 0.9 : 0, lens: angle.lens }, frame, 0.01);
+  return fitShot(chosen, { pitch: angle.pitch - view.nearness * 1.5 - view.heat * 0.7, yaw: 0, lens: angle.lens }, frame, 0.01);
 }
 
 /** The playing picture of an empty court. Everything on the court is composed for this view: use it to choose places, never the camera of the moment. */

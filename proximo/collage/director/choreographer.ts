@@ -17,10 +17,12 @@ import type { Word } from "./word";
 /** How much the shape of the window has to change to be a turned phone and not a toolbar sliding away. */
 const TURNED = 0.3;
 
-/** What tests may ask the director. */
+/** What tests may ask the director, and the engine before it lets a finger through. */
 export interface Witness {
   readonly beats: readonly StageBeat[];
   spots(): Spots;
+  /** No page is turning and nobody is being uncovered. */
+  touchable(): boolean;
 }
 
 /**
@@ -117,5 +119,6 @@ export const createChoreographer = ((stage, world, cast): Choreographer & Witnes
     },
     get beats() { return log.beats; },
     spots: () => findSpots(stage, court),
+    touchable: () => lanes.running === null,
   };
 }) satisfies CreateChoreographer;
