@@ -1,0 +1,77 @@
+import type { HandShape } from "../contract";
+import type { Shift } from "./ball";
+import type { Girth } from "./bones";
+import type { HandGoal } from "./goals";
+import { handTarget, handTurn, pullShoulder } from "./hand";
+import { bendLimb } from "./limb";
+import { copy, FRONT, lerp, mix, q4, qCopy, qMix, qRotate, reach, set, sub, UP, v3, type V3 } from "./math";
+import type { OpenRig } from "./rig";
+import type { Between } from "./track";
+
+/** Shoulders, elbows and hands, once the trunk stands. */
+
+const JOINTS = { L: ["shoulderL", "elbowL", "wristL"], R: ["shoulderR", "elbowR", "wristR"] } as const;
+const wish = v3();
+const other = v3();
+const line = v3();
+const offset = v3();
+const pole = v3();
+const poleTo = v3();
+const turnA = q4();
+const turnB = q4();
+
+export function bendArm(side: "L" | "R", goal: Between<HandGoal>, shrug: number, rig: OpenRig, girth: Girth, shift: Shift, ball: V3 | null): HandShape {
+  const { bones, at, turn } = rig;
+  const sign = side === "L" ? 1 : -1;
+  const { from, to, share } = goal;
+  const [shoulderName, elbowName, wristName] = JOINTS[side];
+  const shoulder = pullShoulder(rig, sign, 0, 0, at[shoulderName]);
+  handTarget(from, sign, rig, girth, shift, ball, shoulder, wish);
+  if (share > 0) blendAround(shoulder, wish, handTarget(to, sign, rig, girth, shift, ball, shoulder, other), share, wish);
+  pullShoulder(rig, sign, raised(rig, shoulder, wish) + shrug, forward(rig, shoulder, wish), shoulder);
+  elbowPole(from, sign, rig, shoulder, wish, pole);
+  if (share > 0) lerp(pole, elbowPole(to, sign, rig, shoulder, wish, poleTo), share, pole);
+  const wrist = copy(wish, at[wristName]);
+  bendLimb(shoulder, wrist, bones.upperArm, bones.forearm, pole, -1, at[elbowName], turn[shoulderName], turn[elbowName]);
+  const forearm = turn[elbowName];
+  qCopy(forearm, turn[wristName]);
+  handTurn(from, sign, rig, ball, wrist, forearm, turnA);
+  if (share > 0) qMix(turnA, handTurn(to, sign, rig, ball, wrist, forearm, turnB), share, turnA);
+  qCopy(turnA, turn[wristName]);
+  return share < 0.5 ? from.shape : to.shape;
+}
+
+/** From one place to another around the shoulder instead of through the chest, so hands move on arcs. */
+function blendAround(shoulder: V3, from: V3, to: V3, share: number, out: V3): void {
+  sub(from, shoulder, line);
+  sub(to, shoulder, offset);
+  const [near, far] = [Math.hypot(line[0], line[1], line[2]), Math.hypot(offset[0], offset[1], offset[2])];
+  lerp(line, offset, share, line);
+  const long = Math.hypot(line[0], line[1], line[2]);
+  const arc = mix(near, far, share);
+  reach(shoulder, line, long > arc * 0.25 ? arc / long : 1, out);
+}
+
+/** The collarbone rises with the arm, up to 30 degrees, and comes forward with a reach. */
+function raised(rig: OpenRig, shoulder: V3, hand: V3): number {
+  sub(hand, shoulder, line);
+  qRotate(rig.turn.chest, UP, offset);
+  const high = (line[0] * offset[0] + line[1] * offset[1] + line[2] * offset[2]) / (Math.hypot(line[0], line[1], line[2]) || 1);
+  const share = Math.min(1, Math.max(0, (high + 0.45) / 1.4));
+  return 30 * share * share * (3 - 2 * share);
+}
+function forward(rig: OpenRig, shoulder: V3, hand: V3): number {
+  sub(hand, shoulder, line);
+  qRotate(rig.turn.chest, FRONT, offset);
+  return 14 * ((line[0] * offset[0] + line[1] * offset[1] + line[2] * offset[2]) / (rig.bones.upperArm + rig.bones.forearm));
+}
+
+/** Without a wish the elbow hangs back when the hand is low, down and out in front of the body, and out to the side when the hand is high. */
+function elbowPole(goal: HandGoal, sign: 1 | -1, rig: OpenRig, shoulder: V3, hand: V3, out: V3): V3 {
+  if (goal.elbow) return set(out, sign * goal.elbow[0], goal.elbow[1], goal.elbow[2]);
+  const up = (hand[1] - shoulder[1]) / (rig.bones.upperArm + rig.bones.forearm);
+  const low = Math.min(1, Math.max(0, (-up - 0.1) / 0.7));
+  const high = Math.min(1, Math.max(0, (up - 0.1) / 0.6));
+  const middle = 1 - low - high;
+  return set(out, sign * (0.5 * low + 0.75 * middle + high), -0.1 * low - 0.8 * middle - 0.35 * high, -low - 0.25 * middle + 0.1 * high);
+}

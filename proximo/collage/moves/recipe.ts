@@ -43,7 +43,7 @@ export class Page extends Sheet {
     const track = this.view();
     const { rig, shift } = this.pose(step);
     const goal = look(side === "L" ? track.handL : track.handR, step, probe).from;
-    if (goal.on !== "world") return shift.y;
+    if (goal.on !== "court") return shift.y;
     const [shoulder, wrist] = side === "L" ? [rig.at.shoulderL, this.#wish(goal.at, goal.fingers, side)] : [rig.at.shoulderR, this.#wish(goal.at, goal.fingers, side)];
     const aside = Math.hypot(wrist[0] - shoulder[0] - shift.x, wrist[2] - shoulder[2] - shift.z);
     const long = this.arm * stretch;

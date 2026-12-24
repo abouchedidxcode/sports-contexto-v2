@@ -3,7 +3,7 @@ import { BALL_RADIUS, SHOULDER_DROP, type Girth } from "./bones";
 import type { HandGoal } from "./goals";
 import { add, clamp, copy, cross, dot, qAxes, qAxis, qMul, qRotate, reach, scale, set, square, unit, v3, FRONT, UP, q4, type Q4, type V3 } from "./math";
 import type { OpenRig } from "./rig";
-import type { Shift } from "./solve";
+import type { Shift } from "./ball";
 
 /** Shoulders, and what a hand touches and how it lies there. */
 
@@ -56,6 +56,22 @@ function surface(goal: HandGoal, sign: 1 | -1, rig: OpenRig, girth: Girth, shift
       unit(outward(goal.at, sign, normal), normal);
       return ball ? reach(ball, normal, BALL_RADIUS, place) : copy(at.chest, place);
     }
+    case "thigh": {
+      /* On the outside of the shorts: `front` goes round the thigh, `down` along it. */
+      const [hip, knee] = side ? (["hipL", "kneeL"] as const) : (["hipR", "kneeR"] as const);
+      unit(qRotate(turn[hip], set(normal, sign, 0, goal.at[0]), normal), normal);
+      const down = clamp(goal.at[1], 0, 1);
+      set(place, at[hip][0] + (at[knee][0] - at[hip][0]) * down, at[hip][1] + (at[knee][1] - at[hip][1]) * down, at[hip][2] + (at[knee][2] - at[hip][2]) * down);
+      return reach(place, normal, girth.thigh * (1.25 - 0.3 * down), place);
+    }
+    case "arm": {
+      const [elbow, wrist] = side ? (["elbowR", "wristR"] as const) : (["elbowL", "wristL"] as const);
+      qRotate(turn.chest, set(normal, 0, 0.25, 1), normal);
+      unit(normal, normal);
+      const along = clamp(goal.at[1], 0, 1);
+      set(place, at[elbow][0] + (at[wrist][0] - at[elbow][0]) * along, at[elbow][1] + (at[wrist][1] - at[elbow][1]) * along, at[elbow][2] + (at[wrist][2] - at[elbow][2]) * along);
+      return reach(place, normal, girth.forearm, place);
+    }
     default: {
       scale(goal.palm ? outward(goal.palm, sign, normal) : set(normal, 0, 0, -1), -1, normal);
       unit(normal, normal);
@@ -76,14 +92,17 @@ export function handTarget(goal: HandGoal, sign: 1 | -1, rig: OpenRig, girth: Gi
     return add(at.chest, qRotate(turn.chest, set(wrist, sign * goal.at[0] * wide, goal.at[1] * wide, goal.at[2] * wide), wrist), wrist);
   }
   surface(goal, sign, rig, girth, shift, ball, wrist);
-  fingersOf(goal, sign, wrist, shoulder, finger);
+  fingersOf(goal, sign, rig, wrist, shoulder, finger);
   square(finger, normal, finger, UP);
   reach(wrist, normal, girth.palm, wrist);
   return reach(wrist, finger, -0.52 * bones.hand, wrist);
 }
 
-function fingersOf(goal: HandGoal, sign: 1 | -1, place: V3, shoulder: V3, into: V3): V3 {
-  if (goal.fingers) return outward(goal.fingers, sign, into);
+/** Fingers and palm are written in the picture, or in the chest's own space when the hand rides on it. */
+const way = (goal: HandGoal, wish: Vec3, sign: 1 | -1, rig: OpenRig, into: V3): V3 => (goal.rides ? qRotate(rig.turn.chest, outward(wish, sign, into), into) : outward(wish, sign, into));
+
+function fingersOf(goal: HandGoal, sign: 1 | -1, rig: OpenRig, place: V3, shoulder: V3, into: V3): V3 {
+  if (goal.fingers) return way(goal, goal.fingers, sign, rig, into);
   return set(into, place[0] - shoulder[0], place[1] - shoulder[1], place[2] - shoulder[2]);
 }
 
@@ -92,16 +111,19 @@ export function handTurn(goal: HandGoal, sign: 1 | -1, rig: OpenRig, ball: V3 | 
   qRotate(forearm, UP, along);
   scale(along, -1, along);
   qRotate(forearm, set(palm, -sign, 0, 0), palm);
-  if (goal.palm) outward(goal.palm, sign, palm);
+  if (goal.palm) way(goal, goal.palm, sign, rig, palm);
   if (goal.on === "ball" && ball) unit(set(palm, ball[0] - wrist[0], ball[1] - wrist[1], ball[2] - wrist[2]), palm);
-  if (goal.on === "hip" || goal.on === "knee") {
-    unit(outward(goal.on === "hip" ? [1, 0.12, goal.at[2]] : goal.at, sign, palm), palm);
-    if (goal.on === "hip") qRotate(rig.turn.hips, palm, palm);
-    scale(palm, -1, palm);
+  const lies = goal.on === "hip" || goal.on === "knee" || goal.on === "thigh" || goal.on === "arm";
+  if (lies) {
+    if (goal.on === "hip") qRotate(rig.turn.hips, set(palm, sign, 0.12, goal.at[2]), palm);
+    else if (goal.on === "thigh") qRotate(rig.turn[sign === 1 ? "hipL" : "hipR"], set(palm, sign, 0, goal.at[0]), palm);
+    else if (goal.on === "arm") qRotate(rig.turn.chest, set(palm, 0, 0.25, 1), palm);
+    else outward(goal.at, sign, palm);
+    scale(unit(palm, palm), -1, palm);
   }
-  if (goal.fingers) unit(outward(goal.fingers, sign, finger), finger, along);
+  if (goal.fingers) unit(way(goal, goal.fingers, sign, rig, finger), finger, along);
   else copy(along, finger);
-  if (goal.on === "ball" || goal.on === "hip" || goal.on === "knee") square(finger, palm, finger, along);
+  if (goal.on === "ball" || lies) square(finger, palm, finger, along);
   const bend = dot(finger, along);
   if (bend < WRIST_COS) {
     /* Too far for a wrist: stop at the limit, on the way to the wish. */
@@ -115,4 +137,3 @@ export function handTurn(goal: HandGoal, sign: 1 | -1, rig: OpenRig, ball: V3 | 
   cross(x, y, z);
   return qAxes(x, y, z, out);
 }
-export { clamp };

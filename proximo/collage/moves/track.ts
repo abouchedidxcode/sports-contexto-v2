@@ -1,5 +1,5 @@
 import type { Bones, Vec3 } from "../contract";
-import type { BallGoal, FootGoal, HandGoal } from "./goals";
+import { arm, headed, plant, swing, type BallGoal, type Foot, type FootGoal, type Ground, type Hand, type HandGoal } from "./goals";
 import { clamp } from "./math";
 
 /** How the time between the key before and this one is spent. */
@@ -53,7 +53,7 @@ export function look<T>(line: Line<T>, step: number, into: Between<T>): Between<
 
 /** One moment of a move, in body units. What is left out is not touched, so it glides from its last mark to its next one. */
 export interface Key {
-  /** [side, height, front]: side and front from `root` in leg lengths, height in leg lengths above the ankles. 1 is a straight leg. */
+  /** [side, height, front]: side and front from the root in leg lengths (front is the heading), height in leg lengths above the ankles. 1 is a straight leg. */
   hips?: Vec3;
   /** Metres off the floor. */
   lift?: number;
@@ -63,18 +63,18 @@ export interface Key {
   head?: Vec3;
   /** Degrees the shoulders are pulled up [left, right]. */
   shrug?: readonly [number, number];
-  footL?: FootGoal;
-  footR?: FootGoal;
-  L?: HandGoal;
-  R?: HandGoal;
+  footL?: Foot;
+  footR?: Foot;
+  L?: Hand;
+  R?: Hand;
   ball?: BallGoal | null;
 }
 
 /** Collects keys for one body and turns body units into metres. */
-export class Sheet {
+export class Sheet implements Ground {
   readonly track: Track = { hips: [], lift: [], pelvis: [], chest: [], head: [], shrug: [], footL: [], footR: [], handL: [], handR: [], ball: [] };
-  /** The place on the court that keys are written from. Move it to walk. */
   root: readonly [number, number] = [0, 0];
+  heading = 0;
   readonly leg: number;
   readonly arm: number;
   constructor(readonly bones: Bones) {
@@ -82,32 +82,48 @@ export class Sheet {
     this.arm = bones.upperArm + bones.forearm;
   }
 
-  /** The ball of the foot on the floor, `out` and `front` from the root in leg lengths. */
-  plant(side: "L" | "R", out: number, front: number, yaw = 14, heel = 0, more: Partial<Pick<FootGoal, "roll" | "knee">> = {}): FootGoal {
-    const sign = side === "L" ? 1 : -1;
-    return { floor: true, at: [this.root[0] + sign * out * this.leg, 0, this.root[1] + front * this.leg], yaw, heel, roll: 0, knee: null, ...more };
-  }
+  /** Write the next keys from this place on the court, in metres from the starting place. */
+  from(x: number, z: number): this { this.root = [x, z]; return this; }
+  /** What `front` means from now on: 0 to the viewer, 90 to the right of the picture, -90 to the left. */
+  head(degrees: number): this { this.heading = degrees; return this; }
 
   key(at: number, key: Key, pace: Pace = "both"): this {
     const { track, bones, leg, root } = this;
     const put = <T>(line: Line<T>, value: T | undefined): void => {
       if (value === undefined) return;
-      const old = line.findIndex((mark) => mark.at >= at);
+      const next = line.findIndex((mark) => mark.at >= at);
       const mark = { at, pace, value };
-      if (old < 0) line.push(mark);
-      else line.splice(old, (line[old] as Mark<T>).at === at ? 1 : 0, mark);
+      if (next < 0) line.push(mark);
+      else line.splice(next, (line[next] as Mark<T>).at === at ? 1 : 0, mark);
     };
-    put(track.hips, key.hips && ([root[0] + key.hips[0] * leg, bones.ankle + key.hips[1] * leg, root[1] + key.hips[2] * leg] as const));
+    if (key.hips) {
+      const way = headed([key.hips[0], 0, key.hips[2]], "L", this.heading);
+      put(track.hips, [root[0] + way[0] * leg, bones.ankle + key.hips[1] * leg, root[1] + way[2] * leg] as const);
+    }
     put(track.lift, key.lift);
     put(track.pelvis, key.pelvis);
     put(track.chest, key.chest);
     put(track.head, key.head);
     put(track.shrug, key.shrug && ([key.shrug[0], key.shrug[1], 0] as const));
-    put(track.footL, key.footL);
-    put(track.footR, key.footR);
-    put(track.handL, key.L);
-    put(track.handR, key.R);
+    put(track.footL, key.footL?.("L", this));
+    put(track.footR, key.footR?.("R", this));
+    put(track.handL, key.L?.("L", this));
+    put(track.handR, key.R?.("R", this));
     put(track.ball, key.ball);
+    return this;
+  }
+
+  /** Stay as it is at `at` until `until`: the named lines get the same value again. */
+  hold(at: number, until: number, ...names: (keyof Track)[]): this {
+    for (const name of names.length ? names : (Object.keys(this.track) as (keyof Track)[])) {
+      const line = this.track[name] as Line<unknown>;
+      const mark = line.filter((one) => one.at <= at).at(-1);
+      if (!mark) continue;
+      const next = line.findIndex((one) => one.at >= until);
+      const again = { at: until, pace: "both" as const, value: mark.value };
+      if (next < 0) line.push(again);
+      else line.splice(next, (line[next] as Mark<unknown>).at === until ? 1 : 0, again);
+    }
     return this;
   }
 
@@ -117,12 +133,12 @@ export class Sheet {
     const or = <T>(line: Line<T>, value: T): Line<T> => (line.length ? line : [{ at: 0, pace: "both", value }]);
     const wide = (bones.hips * 0.62) / leg;
     const level: Vec3 = [0, 0, 0];
-    const rest: HandGoal = { on: "shoulder", at: [0.22, -0.95, 0.06], fingers: null, palm: null, elbow: null, shape: "relaxed" };
+    const rest = arm(swing(4, 14), swing(16, 6));
     return {
       hips: or(track.hips, [this.root[0], bones.ankle + 0.985 * leg, this.root[1]]), lift: or(track.lift, 0),
       pelvis: or(track.pelvis, level), chest: or(track.chest, level), head: or(track.head, level), shrug: or(track.shrug, level),
-      footL: or(track.footL, this.plant("L", wide, 0)), footR: or(track.footR, this.plant("R", wide, 0)),
-      handL: or(track.handL, rest), handR: or(track.handR, rest), ball: or(track.ball, null),
+      footL: or(track.footL, plant(wide, 0)("L", this)), footR: or(track.footR, plant(wide, 0)("R", this)),
+      handL: or(track.handL, rest("L", this)), handR: or(track.handR, rest("R", this)), ball: or(track.ball, null),
     };
   }
 
