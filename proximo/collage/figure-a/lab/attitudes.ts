@@ -17,10 +17,10 @@ export const ATTITUDES: Record<string, Recipe> = {
     hips: [-0.085, 0.962, 0], pelvis: [-20, 0, -8], chest: [16, -3, 7], head: [-4, 0, -4], ball: onSide("R", -0.05, 0.08, 0.1),
     footL: plant(0.36, 0.2, 12), footR: plant(0.1, -0.03, 34), R: onBall(0.92, -0.38, 0.3, { fingers: [-0.3, -0.55, 0.85], elbow: [0.9, 0, -0.7] }), L: dangle(12, 9, 30),
   }),
-  /* What can I do: one palm up, the other hand on the hip. */
+  /* What can I do: both palms up, one high and far, the other low and close. */
   palmUp: pose(0, {
     hips: [0.08, 0.96, 0], pelvis: [26, -2, 7], chest: [-14, -5, -8], head: [4, -2, 7], shrug: [2, 9],
-    footL: plant(0.14, -0.02, 4), footR: plant(0.36, 0.18, 14), L: onHip({ at: [1.12, 0.16, 0.12] }), R: arm([0.36, -0.92, 0.0], [0.34, 0.1, 0.93], { shape: "open", palm: [-0.1, 1, 0.2] }),
+    footL: plant(0.14, -0.02, 4), footR: plant(0.36, 0.18, 14), L: arm([0.34, -0.93, -0.12], [0.52, -0.22, 0.82], { shape: "open", palm: [-0.12, 0.95, 0.3] }), R: arm([0.36, -0.92, 0.0], [0.34, 0.1, 0.93], { shape: "open", palm: [-0.1, 1, 0.2] }),
   }),
   /* Loose on the balls of the feet, ball in one big hand. */
   dangle: pose(0, {

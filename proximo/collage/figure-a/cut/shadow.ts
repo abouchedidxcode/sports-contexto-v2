@@ -71,6 +71,9 @@ export class Sticks {
     if (ball) { const [x, y, z] = ball.at; this.add(x, y, z, BALL_RADIUS, x, y, z, BALL_RADIUS); }
   }
 
+  /** Cream enough to hide the paper ball the cast lays behind the card. It is placed without our lens, so it sits a few centimetres off. */
+  cover({ at: [x, y] }: NonNullable<Rig["ball"]>): void { this.add(x, y, 0, BALL_RADIUS * 0.94, x, y, 0, BALL_RADIUS * 0.94); }
+
   /** Left, bottom, right, top of everything. */
   bounds(into: Float64Array): void {
     into[0] = Infinity; into[1] = Infinity; into[2] = -Infinity; into[3] = -Infinity;

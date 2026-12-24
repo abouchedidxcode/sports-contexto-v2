@@ -1,7 +1,7 @@
 import { Vector3, Vector4 } from "three";
 import { describe, expect, it } from "vitest";
-import type { Look, Paint } from "../contract";
-import { createMoves } from "../moves";
+import type { Look, Paint, Rig } from "../contract";
+import { BALL_RADIUS, createMoves } from "../moves";
 import { COSTUMES } from "../set";
 import { cutFor } from "../looks";
 import { inHand } from "./ball/ball";
@@ -23,7 +23,7 @@ const lookOf = (id: string, season: number, over: Partial<Look> = {}): Look => (
 const paintOf = (costume: (typeof COSTUMES)[number]): Paint => ({ skin: "#8a5a3c", jersey: costume.jersey, trim: costume.trim, piping: costume.piping, code: costume.team });
 
 /** Everything a print works out before it asks the graphics card. */
-function reason(look: Look, name: Parameters<typeof moves.move>[0], step: number): { flesh: Flesh; rings: Rings; sticks: Sticks } {
+function reason(look: Look, name: Parameters<typeof moves.move>[0], step: number): { rig: Rig; flesh: Flesh; rings: Rings; sticks: Sticks } {
   const bones = moves.bonesFor(look); const rig = moves.move(name, { hand: look.hand, seed: 0.3 }).pose(step, bones);
   const skeleton = new Skeleton().pose(rig); const skin = new Skin(); const hoops = new Hoops(); const flesh = new Flesh(); const plan = planFor(0.5); const rings = new Rings(plan.total);
   const outfit = outfitOf(look); const hems = [hem(), hem()] as const; const sticks = new Sticks();
@@ -33,7 +33,7 @@ function reason(look: Look, name: Parameters<typeof moves.move>[0], step: number
   skin.rings(rings, plan, skeleton, rig, outfit, wornBy(look));
   hoops.jersey(rings, plan, skeleton, rig, outfit, jersey, skin); hoops.shorts(rings, plan, skeleton, rig, outfit, shorts, hems, skin);
   sticks.pose(skeleton, rig, hems, skin.hands, outfit, { tall: 0.12, wide: 0.148 }, inHand(rig));
-  return { flesh, rings, sticks };
+  return { rig, flesh, rings, sticks };
 }
 
 describe("letters on the shirt", () => {
@@ -78,6 +78,35 @@ describe("the scissors", () => {
       const x = ((sticks.data[i] as number) - left) / width; const y = 1 - ((sticks.data[i + 1] as number) - bottom) / height;
       expect(inside(outline, x, y)).toBe(true);
       for (const hole of holes) expect(inside(hole, x, y)).toBe(false);
+    }
+  });
+});
+
+describe("a ball in the hand", () => {
+  const rigOf = (name: Parameters<typeof moves.move>[0], share: number): Rig => {
+    const move = moves.move(name, { seed: 0.3 });
+    return move.pose(Math.floor(move.steps * share), moves.bonesFor(lookOf("ball", 1996)));
+  };
+  const loose = (rig: Rig): Rig => ({ ...rig, ball: rig.ball && { ...rig.ball, held: null } });
+
+  it("is left to the stage once it flies, and to the cast where the cast lays its own on top", () => {
+    const [low, side] = [rigOf("holdLow", 0.4), rigOf("ballHip", 0.4)];
+    expect([low.ball?.held, side.ball?.held]).toEqual(["both", "R"]);
+    expect([inHand(low), inHand(side), inHand(loose(side))]).toEqual([low.ball, side.ball, null]);
+    expect([inHand(low, "behind"), inHand(side, "behind"), inHand(side, "none")]).toEqual([null, side.ball, null]);
+  });
+
+  it.each(["ballHip", "palmBall", "dribble"] as const)("hides the paper ball behind the card: %s", (name) => {
+    const look = lookOf("ball", 1996); const { sticks, rig } = reason(look, name, Math.floor(moves.move(name).steps * 0.4));
+    const ball = inHand(rig, "behind");
+    if (!ball) throw new Error("this move holds its ball beside the body");
+    sticks.cover(ball);
+    const box = new Float64Array(4); sticks.bounds(box);
+    const left = (box[0] as number) - 0.07; const bottom = (box[1] as number) - 0.07; const width = (box[2] as number) + 0.07 - left; const height = (box[3] as number) + 0.07 - bottom;
+    const { outline } = new Scissors().cut(sticks, left, bottom, width, height, 0.05, () => 0.5);
+    for (let i = 0; i < 24; i++) {
+      const angle = (i / 24) * Math.PI * 2; const far = BALL_RADIUS * 1.05;
+      expect(inside(outline, (ball.at[0] + Math.cos(angle) * far - left) / width, 1 - (ball.at[1] + Math.sin(angle) * far - bottom) / height)).toBe(true);
     }
   });
 });

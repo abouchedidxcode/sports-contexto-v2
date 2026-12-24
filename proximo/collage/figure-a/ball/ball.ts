@@ -32,8 +32,20 @@ void main() {
 }
 `;
 
-/** The ball as long as somebody holds it. A loose one is a cut-out of its own and belongs to the stage: one outline cannot go around two pieces of paper. */
-export const inHand = (rig: Rig): Rig["ball"] => (rig.ball?.held ? rig.ball : null);
+/**
+ * Which held ball is printed together with the hands. `all`: every one, for a stage that shows a ball of its own only while nobody holds it.
+ * `behind`: only where the cast lays its paper ball behind the card (`#hold` in cast/cutout.ts), so that nobody ever sees two. `none`: never.
+ */
+export type Balls = "all" | "behind" | "none";
+
+/** The ball to print, if there is one. A loose ball is a cut-out of its own and belongs to the stage: one outline cannot go around two pieces of paper. */
+export function inHand({ ball, at }: Rig, which: Balls = "all"): Rig["ball"] {
+  if (!ball?.held || which === "none") return null;
+  if (which === "all") return ball;
+  if (ball.held === "both") return null;
+  const wrist = ball.held === "L" ? at.wristL : at.wristR;
+  return Math.hypot(ball.at[0], ball.at[1] - at.hips[1]) > 0.42 && ball.at[2] < wrist[2] + 0.16 ? ball : null;
+}
 
 /** The ball in somebody's hands. Printed with the figure, so fingers close around it and it throws its shadow on the shirt. */
 export class HeldBall {

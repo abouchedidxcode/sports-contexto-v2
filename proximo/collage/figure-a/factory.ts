@@ -1,4 +1,5 @@
 import type { Bones, FigureFactory, FigureTools, Look, Paint } from "../contract";
+import type { Balls } from "./ball/ball";
 import { Bench, PrintedFigure, type Detail, type Size } from "./figure";
 import { Printer } from "./print/printer";
 
@@ -11,8 +12,8 @@ export const SIZES: Record<FigureTools["quality"], Record<Detail, Size>> = {
 /** Fineness of the mesh. A figure on the court is about 130 points tall, nobody sees more there. */
 export const MESH: Record<Detail, number> = { hero: 1.3, court: 0.9, small: 0.5 };
 
-/** `ball`: print the ball somebody holds together with the hands around it. Off for a stage that lays its own paper ball on the card. */
-export interface Ways { ball?: boolean }
+/** `balls`: which held ball is printed with the hands around it. Usually only those that never meet the paper ball of the cast. */
+export interface Ways { balls?: Balls }
 interface Shop { printer: Printer; bench: Bench }
 
 export class Workshop implements FigureFactory {
@@ -38,7 +39,7 @@ export class Workshop implements FigureFactory {
 
   figure(look: Look, bones: Bones, paint: Paint, detail: Detail = "court"): PrintedFigure {
     const { printer, bench } = this.shop(detail);
-    const figure = new PrintedFigure(printer, bench, look, bones, paint, SIZES[this.tools.quality][detail], this.ways.ball ?? true, (gone) => this.figures.delete(gone));
+    const figure = new PrintedFigure(printer, bench, look, bones, paint, SIZES[this.tools.quality][detail], this.ways.balls ?? "behind", (gone) => this.figures.delete(gone));
     this.figures.add(figure);
     return figure;
   }

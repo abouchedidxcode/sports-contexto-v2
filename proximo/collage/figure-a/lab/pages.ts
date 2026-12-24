@@ -32,13 +32,16 @@ function draw(printer: Printer, bench: Bench, guest: Guest, rig: Rig, travel: Ve
   return { guest, rig, travel, picture, figure, low, high };
 }
 
+/** How far neighbours lie on each other: one number for all, or one for every gap. */
+const touches = (query: URLSearchParams, usual: number): number[] => query.get("touch")?.split(",").map(Number) ?? [usual];
+
 /** Pushes people together until their cut-outs lie on each other by `touch` metres, makes everybody as large as the page allows and shares what is left as gaps. */
-function row(page: Sheet, people: readonly Drawn[], most: number, floor: number, news: number, heads: boolean, touch = 0.13): void {
+function row(page: Sheet, people: readonly Drawn[], most: number, floor: number, news: number, heads: boolean, touch: readonly number[] = [0.13]): void {
   const places = [0];
   for (let i = 1; i < people.length; i++) {
     const a = people[i - 1] as Drawn; const b = people[i] as Drawn; let apart = -9;
     for (let bin = 0; bin < BINS; bin++) for (let near = Math.max(0, bin - 1); near <= Math.min(BINS - 1, bin + 1); near++) if ((a.high[bin] as number) > -9 && (b.low[near] as number) < 9) apart = Math.max(apart, (a.high[bin] as number) - (b.low[near] as number));
-    places.push((places[i - 1] as number) + apart - touch);
+    places.push((places[i - 1] as number) + apart - (touch[i - 1] ?? (touch[0] as number)));
   }
   const first = Math.min(...(people[0] as Drawn).low); const last = (places[places.length - 1] as number) + Math.max(...(people[people.length - 1] as Drawn).high);
   let top = 0;
@@ -65,7 +68,7 @@ export async function seven(renderer: WebGLRenderer, wide: number, tall: number,
   const printer = new Printer(renderer, MESH.hero); const bench = new Bench(printer);
   const scale = Number(query.get("scale") ?? (tall * 0.76) / 2.5);
   const people = guests.map((guest, i) => draw(printer, bench, guest, standing(query, guest, i), [0, 0, 0], (query.get("detail") ?? "hero") as Detail));
-  row(page, people, scale, tall * 0.075, query.get("news") === "1" ? 1 : 0, query.get("heads") !== "0");
+  row(page, people, scale, tall * 0.075, query.get("news") === "1" ? 1 : 0, query.get("heads") !== "0", touches(query, 0.13));
 }
 
 /** Everybody in the one drawing that stands for the way they score. */
@@ -81,7 +84,7 @@ export async function action(renderer: WebGLRenderer, wide: number, tall: number
     const high = i % 2 === 0 && travel[1] > 0.12;
     return draw(printer, bench, guest, rig, [0, high ? 1.35 + Math.min(travel[1], 0.3) : Math.min(travel[1], 0.1), 0], "hero");
   });
-  row(page, people, Number(query.get("scale") ?? (tall * 0.76) / 2.5), tall * 0.05, query.get("news") === "1" ? 1 : 0, true, Number(query.get("touch") ?? 0.02));
+  row(page, people, Number(query.get("scale") ?? (tall * 0.76) / 2.5), tall * 0.05, query.get("news") === "1" ? 1 : 0, true, touches(query, 0.02));
 }
 
 /** Shares of a move at which the body has changed by equal amounts, so no drawing looks like its neighbour. */
