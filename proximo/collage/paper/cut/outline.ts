@@ -6,41 +6,36 @@ export type Side = "top" | "right" | "bottom" | "left";
 /** A plain sheet: four straight cuts. */
 export const RECTANGLE: readonly Point[] = [[0, 0], [1, 0], [1, 1], [0, 1]];
 
-export interface RipSize {
-  /** Depth of the big, slow wandering of the rip, in world units. */
-  swing: number;
-  /** Depth of the small ragged bites, in world units. */
-  bite: number;
-  /** Distance between points along the rip, in world units. */
-  pitch: number;
+export interface RippedSheet {
+  outline: Point[];
+  /** For every point whether the side that starts there was ripped. */
+  torn: boolean[];
 }
 
-/** A sheet with some sides ripped by hand. Points stay inside the unit square, so the print never runs out of paper. */
-export function rippedSheet(width: number, height: number, torn: readonly Side[], size: RipSize, seed: number): Point[] {
+/** A sheet with some sides ripped by hand. The line only wanders here, the ragged fibre is drawn by the print. */
+export function rippedSheet(width: number, height: number, torn: readonly Side[], swing: number, seed: number): RippedSheet {
   const random = seeded(seed);
-  const points: Point[] = [];
-  const corners: readonly Point[] = RECTANGLE;
+  const outline: Point[] = [];
+  const flags: boolean[] = [];
   const sides: readonly Side[] = ["top", "right", "bottom", "left"];
   sides.forEach((side, index) => {
-    const from = corners[index] as Point;
-    const to = corners[(index + 1) % 4] as Point;
-    if (!torn.includes(side)) { points.push(from); return; }
-    const length = side === "top" || side === "bottom" ? width : height;
-    const depthUnit = side === "top" || side === "bottom" ? height : width;
-    const steps = Math.max(6, Math.round(length / size.pitch));
-    const swing = wander(random() * 1e9);
-    const bite = wander(random() * 1e9);
+    const from = RECTANGLE[index] as Point;
+    const to = RECTANGLE[(index + 1) % 4] as Point;
+    if (!torn.includes(side)) { outline.push(from); flags.push(false); return; }
+    const flat = side === "top" || side === "bottom";
+    const [length, depth] = flat ? [width, height] : [height, width];
+    const steps = Math.min(28, Math.max(4, Math.round(length / (swing * 2.4))));
+    const [slow, quick] = [wander(random() * 1e9), wander(random() * 1e9)];
     const inward: Point = side === "top" ? [0, 1] : side === "right" ? [-1, 0] : side === "bottom" ? [0, -1] : [1, 0];
     for (let i = 0; i < steps; i++) {
       const share = i / steps;
-      const along = share * length;
-      const slow = (swing(along / (size.swing * 7)) * 0.5 + 0.5) * size.swing;
-      const fast = (bite(along / (size.pitch * 1.7)) * 0.5 + 0.5) * size.bite;
-      const depth = (slow + fast) / depthUnit;
-      points.push([from[0] + (to[0] - from[0]) * share + inward[0] * depth, from[1] + (to[1] - from[1]) * share + inward[1] * depth]);
+      const along = (share * length) / swing;
+      const into = ((slow(along / 9) * 0.5 + 0.5) * 0.75 + (quick(along / 3) * 0.5 + 0.5) * 0.25) * (swing / depth);
+      outline.push([from[0] + (to[0] - from[0]) * share + inward[0] * into, from[1] + (to[1] - from[1]) * share + inward[1] * into]);
+      flags.push(true);
     }
   });
-  return points;
+  return { outline, torn: flags };
 }
 
 /** Both short ends of a strip of tape, cut by the teeth of the roll. */

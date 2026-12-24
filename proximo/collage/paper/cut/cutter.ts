@@ -23,6 +23,8 @@ export interface CutSize {
   /** Which sides of the outline are ripped, by the index of their first point, and how wide the pale fibre is. */
   torn?: (index: number) => boolean;
   fibre?: number;
+  /** How far a torn lip stands up from the sheet. */
+  lift?: number;
 }
 
 /** A finished cut, three vertices to a triangle. The arrays belong to the cutter and are overwritten by the next cut. */
@@ -58,8 +60,15 @@ function room(vertices: number): void {
   out.rim = new Float32Array(size * 2);
 }
 
+/** Where a cut side meets a ripped one, this much of it belongs to the rip: from which share of the side to which is clean. */
+function clean(ring: Ring, i: number, fibre: number): readonly [number, number] {
+  const j = (i + 1) % ring.count;
+  const zone = Math.min(0.5, (fibre * (REACH + DEPTH)) / (Math.hypot((ring.outX[j] as number) - (ring.outX[i] as number), (ring.outY[j] as number) - (ring.outY[i] as number)) || 1));
+  return [ring.torn[(i + ring.count - 1) % ring.count] ? zone : 0, ring.torn[j] ? 1 - zone : 1];
+}
+
 /** The flat face inside the slope, then the slope or the torn lip around it. */
-function face(fibre: number): void {
+function face(fibre: number, lift: number): void {
   list.clear();
   flat.length = 0;
   starts.length = 0;
@@ -68,19 +77,23 @@ function face(fibre: number): void {
     for (let i = 0; i < ring.count; i++) flat.push(ring.inX[i] as number, ring.inY[i] as number);
   }
   const corners = Earcut.triangulate(flat, starts);
-  list.room((corners.length + rings.reduce((sum, ring) => sum + ring.count * 6, 0)) * 7);
+  list.room((corners.length + rings.reduce((sum, ring) => sum + ring.count * 12, 0)) * 7);
   const inside = fibre * DEPTH;
   for (const index of corners) list.vertex(flat[index * 2] as number, flat[index * 2 + 1] as number, 0, 0, inside, FRONT, 0);
   for (const ring of rings) {
     for (let i = 0; i < ring.count; i++) {
       const j = (i + 1) % ring.count;
       const torn = ring.torn[i] === 1;
-      const [kind, reach, deep] = torn ? [LIP, -fibre * REACH, inside] : [FRONT, inside, inside];
-      const [tiltX, tiltY] = torn ? [0, 0] : [(ring.normalX[i] as number) * TILT, (ring.normalY[i] as number) * TILT];
-      const outer = (k: number): void => list.vertex(ring.outX[k] as number, ring.outY[k] as number, tiltX, tiltY, reach, kind, 0);
-      const inner = (k: number): void => list.vertex(ring.inX[k] as number, ring.inY[k] as number, 0, 0, deep, kind, 0);
-      outer(i); outer(j); inner(j);
-      outer(i); inner(j); inner(i);
+      const lean = torn ? -0.22 : TILT;
+      const [tiltX, tiltY] = [(ring.normalX[i] as number) * lean, (ring.normalY[i] as number) * lean];
+      const [start, end] = torn ? [0, 1] : clean(ring, i, fibre);
+      const outer = (share: number, kind: number, reach: number): void => list.vertex((ring.outX[i] as number) + ((ring.outX[j] as number) - (ring.outX[i] as number)) * share, (ring.outY[i] as number) + ((ring.outY[j] as number) - (ring.outY[i] as number)) * share, tiltX, tiltY, reach, kind, reach < 0 ? lift : 0);
+      const inner = (k: number, kind: number): void => list.vertex(ring.inX[k] as number, ring.inY[k] as number, 0, 0, inside, kind, 0);
+      const [kind, reach] = torn ? [LIP, -fibre * REACH] : [FRONT, inside];
+      if (start > 0) { outer(0, LIP, -fibre * REACH); outer(start, LIP, inside); inner(i, LIP); }
+      if (end < 1) { outer(end, LIP, inside); outer(1, LIP, -fibre * REACH); inner(j, LIP); }
+      outer(start, kind, reach); outer(end, kind, reach); inner(j, kind);
+      outer(start, kind, reach); inner(j, kind); inner(i, kind);
     }
   }
 }
@@ -89,6 +102,7 @@ function face(fibre: number): void {
 export function cutSheet(shape: CutShape, size: CutSize): Cut {
   const { width, height, origin, thickness, bevel } = size;
   const fibre = size.fibre ?? 0;
+  const lift = size.lift ?? 0;
   const plain: Side = { out: 0, into: bevel, torn: false };
   const ripped: Side = { out: fibre * REACH, into: fibre * DEPTH, torn: true };
   rings.length = 0;
@@ -96,7 +110,7 @@ export function cutSheet(shape: CutShape, size: CutSize): Cut {
   layRing(outline, shape.outline, width, height, origin, false, (index) => (size.torn?.(index) ? ripped : plain));
   rings.push(outline);
   (shape.holes ?? []).forEach((hole, index) => { const ring = ringAt(index + 1, hole.length); layRing(ring, hole, width, height, origin, true, () => plain); rings.push(ring); });
-  face(fibre);
+  face(fibre, lift);
 
   const rows = Math.max(0, Math.round(size.flex));
   const columns = rows ? Math.max(2, Math.round(rows * Math.min(1.5, width / height))) : 0;
@@ -121,7 +135,9 @@ export function cutSheet(shape: CutShape, size: CutSize): Cut {
   };
   const lay = (at: number, up: 1 | -1): void => {
     const [tiltX, tiltY, kind] = [data[at + 2] as number, data[at + 3] as number, data[at + 5] as number];
-    push(data[at] as number, data[at + 1] as number, half * up, tiltX, tiltY, up * Math.sqrt(1 - tiltX * tiltX - tiltY * tiltY), up > 0 ? kind : kind === LIP ? LIP_BACK : BACK, data[at + 4] as number);
+    /* Torn paper runs thin towards its lip and stands up a little. */
+    const rise = data[at + 6] as number;
+    push(data[at] as number, data[at + 1] as number, half * up * (lift > 0 ? 1 - (0.85 * rise) / lift : 1) + rise, tiltX, tiltY, up * Math.sqrt(1 - tiltX * tiltX - tiltY * tiltY), up > 0 ? kind : kind === LIP ? LIP_BACK : BACK, data[at + 4] as number);
   };
   for (let at = 0; at < list.size; at += 7) lay(at, 1);
   out.front = count;
@@ -143,10 +159,11 @@ function wall(ring: Ring, half: number, rows: number, columns: number, size: Cut
     const j = (i + 1) % ring.count;
     const [ax, ay, bx, by] = [ring.outX[i] as number, ring.outY[i] as number, ring.outX[j] as number, ring.outY[j] as number];
     const [nx, ny] = [ring.normalX[i] as number, ring.normalY[i] as number];
+    const [start, end] = clean(ring, i, size.fibre ?? 0);
     cuts.length = 0;
-    cuts.push(0, 1);
-    for (let k = 1; k < rows; k++) { const share = ((origin[1] - k / rows) * height - ay) / (by - ay); if (share > 1e-4 && share < 1 - 1e-4) cuts.push(share); }
-    for (let k = 1; k < columns; k++) { const share = ((k / columns - origin[0]) * width - ax) / (bx - ax); if (share > 1e-4 && share < 1 - 1e-4) cuts.push(share); }
+    cuts.push(start, end);
+    for (let k = 1; k < rows; k++) { const share = ((origin[1] - k / rows) * height - ay) / (by - ay); if (share > start + 1e-4 && share < end - 1e-4) cuts.push(share); }
+    for (let k = 1; k < columns; k++) { const share = ((k / columns - origin[0]) * width - ax) / (bx - ax); if (share > start + 1e-4 && share < end - 1e-4) cuts.push(share); }
     if (cuts.length > 2) cuts.sort((a, b) => a - b);
     for (let k = 0; k + 1 < cuts.length; k++) {
       const [s, e] = [cuts[k] as number, cuts[k + 1] as number];

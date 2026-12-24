@@ -69,7 +69,10 @@ vec3 pkScreen(vec3 under, vec3 ink, float cover, vec2 at, float pitch) { return 
 /* How much of the key light a surface catches. Flat cards and the floor count as fully lit, so their colours come out exact. */
 float pkFacing(vec3 n) { return smoothstep(-0.45, 0.24, dot(n, pkToLight)); }
 
-/* Shadow of everything between this point and the sun. x: cast shadow, soft and pale with distance. y: contact, dark where something stands. */
+/*
+ * Shadow of everything between this point and the sun. x: cast shadow, soft and pale with distance. y: contact, dark where something stands.
+ * slack: how much higher a thing must be before it counts. Its shadow grows in slowly from there, the soft edge right behind a sheet is drawn by the halo.
+ */
 vec2 pkCast(vec3 world, float slack) {
   if (slack > 100.0) return vec2(0.0);
   vec2 uv = (world.xz - pkSunSlope.xy * world.y - pkSunArea.xy) * pkSunArea.z + 0.5;
@@ -83,7 +86,7 @@ vec2 pkCast(vec3 world, float slack) {
   vec2 o = vec2(blur * 0.62, blur * 0.26);
   vec4 s = 0.25 * (textureLod(pkSun, uv + o.xy, level) + textureLod(pkSun, uv + vec2(-o.y, o.x), level) + textureLod(pkSun, uv - o.xy, level) + textureLod(pkSun, uv + vec2(o.y, -o.x), level));
   float above = s.g / max(s.r, 0.004) * pkSunSlope.w - world.y;
-  float thrown = smoothstep(0.06, 0.94, s.r) * smoothstep(slack, slack + 0.05, above) * mix(1.0, 0.62, clamp(gap * 0.4, 0.0, 1.0));
+  float thrown = smoothstep(0.06, 0.94, s.r) * smoothstep(slack * 1.6, slack * 5.0 + 0.05, above) * mix(1.0, 0.62, clamp(gap * 0.4, 0.0, 1.0));
   float contact = smoothstep(0.0, 0.42, wide.b) * (1.0 - smoothstep(0.02, 0.3, world.y));
   return vec2(thrown, contact) * inside;
 }
@@ -107,20 +110,25 @@ vec3 pkShade(vec3 tone, float light, vec2 at) { return pkShadeWith(tone, light, 
  * Gives the finished tone, and in alpha how much paper is left here.
  */
 vec4 pkTorn(vec3 printed, float far, vec2 at, float width) {
-  float size = 0.030 / width;
-  vec2 p = at * size * 0.41667;
-  float big = texture2D(pkStock, p * 2.6).a;
-  float mid = texture2D(pkStock, p.yx * 9.0 + 0.3).a;
-  vec2 fine = texture2D(pkStock, p * 14.0 + 0.7).ra;
-  float outer = far + width * ((big - 0.5) * 0.85 + (mid - 0.5) * 0.52 + (fine.x - 0.5) * 0.42);
-  float inner = far - width * (0.30 + big * 0.9) + width * ((mid - 0.5) * 0.75 + (fine.y - 0.5) * 0.32);
-  float soften = max(fwidth(far), width * 0.02);
+  vec2 p = at * (0.030 / width) * 0.41667;
+  float big = texture2D(pkStock, p * 1.7).a;
+  float mid = texture2D(pkStock, p.yx * 6.0 + 0.3).a;
+  vec2 fine = texture2D(pkStock, p * 11.0 + 0.7).ra;
+  float hair = texture2D(pkStock, p.yx * 19.0 + 0.4).r - 0.5;
+  /* The line wanders in long waves, with short bites in them and single fibres that stick out. */
+  float outer = far + width * ((big - 0.5) * 0.9 + (mid - 0.5) * 0.36 + (fine.y - 0.5) * 0.26 + hair * 0.24);
+  float inner = far - width * (0.62 + big * 0.95) + width * ((mid - 0.5) * 0.52 + (fine.y - 0.5) * 0.26 + hair * 0.12);
+  float soften = max(fwidth(far), width * 0.012);
   float keep = clamp(outer / soften + 0.5, 0.0, 1.0);
   float print = clamp(inner / soften + 0.5, 0.0, 1.0);
-  float tuft = texture2D(pkStock, p.yx * 9.0 + 0.3 + vec2(0.010, -0.013)).a - mid;
-  vec3 pulp = vec3(0.925, 0.920, 0.902) * (0.93 + (mid - 0.5) * 0.10 + tuft * 0.9 + (fine.x - 0.5) * 0.16);
-  pulp *= 1.0 - 0.20 * smoothstep(-0.34 * width, 0.0, inner);
-  pulp = mix(pulp, vec3(0.97, 0.965, 0.95), smoothstep(0.22 * width, 0.0, outer) * 0.6);
+  /* The core of the sheet: flat, soft, a little grey, with a few rubbed places near the print. */
+  float roll = big - texture2D(pkStock, p * 1.7 + vec2(-0.013, 0.017)).a;
+  float bump = mid - texture2D(pkStock, p.yx * 6.0 + 0.3 + vec2(0.016, -0.020)).a;
+  vec3 pulp = vec3(0.893, 0.889, 0.876) * (1.0 + clamp(roll * 0.34 + bump * 0.17, -0.10, 0.05) + (fine.x - 0.5) * 0.13 + (mid - 0.5) * 0.06);
+  float rubbed = smoothstep(0.50, 0.78, big) * smoothstep(-0.95 * width, 0.0, inner) * smoothstep(0.42, 0.75, 1.0 - fine.x);
+  pulp *= 1.0 - 0.26 * rubbed;
+  pulp *= 1.0 - 0.10 * smoothstep(-0.14 * width, 0.0, inner);
+  pulp = mix(pulp, vec3(0.955, 0.952, 0.94), smoothstep(0.22 * width, 0.0, outer) * 0.5);
   return vec4(mix(pulp, printed, print), keep);
 }
 

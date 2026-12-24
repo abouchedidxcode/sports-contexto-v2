@@ -1,4 +1,4 @@
-import { BufferAttribute, BufferGeometry, DynamicDrawUsage, Sphere, StaticDrawUsage, Vector3 } from "three";
+import { Box3, BufferAttribute, BufferGeometry, DynamicDrawUsage, Sphere, StaticDrawUsage, Vector3 } from "three";
 import type { CutShape } from "../../contract/paper";
 import { cutSheet } from "./cutter";
 import type { Cut, CutSize } from "./cutter";
@@ -27,7 +27,7 @@ export class Sheet {
         const attribute = new BufferAttribute(new Float32Array(this.#room * size), size);
         attribute.setUsage(this.#moving ? DynamicDrawUsage : StaticDrawUsage);
         this.geometry.setAttribute(name, attribute);
-        if (name === "position") this.lean.setAttribute(name, attribute);
+        if (name === "position" || name === "rim") this.lean.setAttribute(name, attribute);
       }
     }
     for (const [name, size] of ATTRIBUTES) {
@@ -56,6 +56,7 @@ export class Sheet {
     sphere.radius = Math.hypot(highX - lowX, highY - lowY) * 0.62;
     this.geometry.boundingSphere = sphere;
     this.lean.boundingSphere = sphere;
+    this.lean.boundingBox = (this.lean.boundingBox ?? new Box3()).set(sphere.center.clone().set(lowX, lowY, 0), sphere.center.clone().set(highX, highY, 0));
   }
 
   dispose(): void { this.geometry.dispose(); this.lean.dispose(); }

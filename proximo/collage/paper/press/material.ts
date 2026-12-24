@@ -48,7 +48,7 @@ export interface SheetLook {
   crease: number;
   /** Width of the pale fibre of ripped edges, 0 for clean cuts. */
   fibre: number;
-  /** 0 is solid paper. Tape lets some of what lies under it through. */
+  /** 1, or left out, is solid paper. Tape lets some of what lies under it through. */
   sheer?: number;
 }
 
@@ -62,16 +62,16 @@ export interface PrintMaterial {
 const isLight = (texture: Texture): number => (texture.colorSpace === SRGBColorSpace ? 1 : 0);
 
 export function printMaterial(shared: SharedInk, print: Print, look: SheetLook): PrintMaterial {
+  const sheer = (look.sheer ?? 1) < 1;
   const plate = (): IUniform<Texture | null> => ({ value: null });
   const tint = (): IUniform<Vector3> => ({ value: new Vector3() });
   const uniforms = {
     ...shared,
     uInk: plate(), uKey: plate(), uPhoto: plate(), uFlats: plate(), uPlate: plate(),
-    uHas: { value: new Vector4() }, uMore: { value: new Vector4(0, look.flat ? 1 : 0, look.receives ? (look.casts ? OWN_SHADOW : 0.004) : NO_SHADOW, look.sheer ?? 0) }, uMix: { value: new Vector4() },
+    uHas: { value: new Vector4() }, uMore: { value: new Vector4(0, look.flat ? 1 : 0, look.receives ? (look.casts ? OWN_SHADOW : 0.004) : NO_SHADOW, sheer ? look.sheer ?? 0 : 0) }, uMix: { value: new Vector4() },
     uPress: { value: new Vector4(look.pitch, look.crease, look.fibre, 0) }, uSize: { value: new Vector4(look.width, look.height, 0, 0) }, uSeed: { value: look.seed }, uBend: { value: new Vector4() }, uHold: { value: 0 }, uLoud: { value: 0 },
     uPaper: tint(), uBack: tint(), uInkTone: tint(), uSpot1: tint(), uSpot2: tint(), uSpot3: tint(),
   };
-  const sheer = (look.sheer ?? 0) > 0;
   const material = new ShaderMaterial({ uniforms, vertexShader: PRINT_VERTEX, fragmentShader: PRINT_FRAGMENT, side: look.flat ? DoubleSide : FrontSide, transparent: sheer, depthWrite: !sheer });
   material.alphaToCoverage = look.fibre > 0 && !sheer;
   printColour(STOCK_TINT[look.back], uniforms.uBack.value);

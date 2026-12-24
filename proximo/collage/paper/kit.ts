@@ -8,6 +8,7 @@ import type { Flock } from "./burst/flock";
 import { tapeShape } from "./cut/outline";
 import { SheetStore } from "./cut/store";
 import { createLetters, createTag, jerseyPlate, rewriteTag } from "./letter/words";
+import { Halo } from "./light/halo";
 import { createSun, registerCaster } from "./light/sun";
 import type { PressRoom } from "./piece";
 import { createPiece, layOut } from "./piece";
@@ -37,6 +38,7 @@ export function createPaperKit(stage: PaperStage): PaperKit {
   const hush = { value: 0 };
   const shared: SharedInk = { pkStock: { value: stock.texture }, pkHush: hush, ...sun.uniforms };
   const shade: PaperShade = { uniforms: shared, glsl: PK };
+  const halo = new Halo(stage.renderer, stage.scene, sun.uniforms.pkToLight);
   const sheets = new SheetStore();
   const pieces = new Set<Piece>();
   const room: PressRoom = {
@@ -44,6 +46,7 @@ export function createPaperKit(stage: PaperStage): PaperKit {
     random: () => stage.random(),
     sheets,
     sun,
+    halo,
     track: (piece) => { pieces.add(piece); },
     untrack: (piece) => { pieces.delete(piece); },
   };
@@ -81,7 +84,7 @@ export function createPaperKit(stage: PaperStage): PaperKit {
     tear: (options) => createTear(room, options),
     tape(length, options = {}) {
       const width = options.width ?? 0.2;
-      return createPiece(room, { shape: tapeShape(length, width, stage.random() * 1e9), height: width, origin: [0.5, 0.5], thickness: 0, castShadow: false, flex: 0, print: { paper: options.tint ?? "#e3d6ac" } });
+      return createPiece(room, { shape: tapeShape(length, width, stage.random() * 1e9), height: width, origin: [0.5, 0.5], thickness: 0, castShadow: false, flex: 0, sheer: 0.74, halo: 0.3, crease: 0, print: { paper: options.tint ?? "#dccfae" } });
     },
     tag: (text, options) => createTag(room, text, options),
     rewrite: rewriteTag,
@@ -102,9 +105,10 @@ export function createPaperKit(stage: PaperStage): PaperKit {
       for (const flock of flocks.values()) flock.update(clock);
       stage.scene.updateMatrixWorld();
       sun.update(stage.scene, quality);
+      halo.update();
     },
     tune(next) { quality = next; },
-    restore() { stock.restore(); sun.restore(); },
+    restore() { stock.restore(); sun.restore(); halo.restore(); },
     dispose() {
       for (const piece of [...pieces]) piece.dispose();
       for (const flock of flocks.values()) flock.dispose();
@@ -112,6 +116,7 @@ export function createPaperKit(stage: PaperStage): PaperKit {
       sheets.clear();
       flocks.clear();
       plates.clear();
+      halo.dispose();
       sun.dispose();
       stock.dispose();
     },

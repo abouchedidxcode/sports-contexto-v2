@@ -133,7 +133,18 @@ void main() {
     if (uHas.x > 0.5) tone *= 0.88 + 0.12 * texture2D(uInk, vUv, 2.0).r;
   }
 
-  float alpha = uMore.w > 0.0 ? uMore.w : 1.0;
+  float alpha = 1.0;
+  if (uMore.w > 0.0) {
+    /* Tape: fine crepe across the strip, thicker at its edges, and a wrinkle that stands up into the light. */
+    float crepe = texture2D(pkStock, vec2(at.x * 2.3, at.y * 0.31)).r - 0.5;
+    float waver = (texture2D(pkStock, vec2(vUv.y * 0.10 + uSeed.y, uSeed.x)).a - 0.5) * 0.7;
+    float fold = (vUv.x - 0.24 - 0.5 * fract(uSeed.x * 3.7)) * uSize.x / uSize.y - (vUv.y - 0.5) * (fract(uSeed.y * 5.1) - 0.5) * 1.1 - waver;
+    float lit = exp(-fold * fold * 900.0);
+    float shade = exp(-(fold - 0.055) * (fold - 0.055) * 700.0);
+    float rand = smoothstep(0.42, 0.5, abs(vUv.y - 0.5));
+    tone = tone * (1.0 + crepe * 0.16 - shade * 0.12) + lit * 0.13;
+    alpha = clamp(uMore.w + crepe * 0.16 + lit * 0.2 + rand * 0.10, 0.0, 1.0);
+  }
   if (side > 2.5) {
     vec4 torn = pkTorn(mix(tone, ink, line), vRim.y, at, uPress.z);
     tone = torn.rgb;

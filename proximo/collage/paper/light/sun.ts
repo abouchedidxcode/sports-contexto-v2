@@ -16,14 +16,18 @@ const DOTS: Record<Quality, number> = { low: 512, mid: 1024, high: 1024 };
  */
 const SHADE_VERTEX = /* glsl */ `
 #ifdef PAPER
+attribute vec2 rim;
 ${BEND}
 #endif
 uniform vec4 pkSunArea;
 uniform vec4 pkSunSlope;
 varying float vHigh;
+varying float vFar;
 void main() {
   vec3 p = position;
+  vFar = 0.0;
   #ifdef PAPER
+  vFar = rim.y;
   vec3 n = vec3(0.0, 0.0, 1.0);
   p = bendPaper(p, n);
   #endif
@@ -39,7 +43,8 @@ void main() {
 const SHADE_FRAGMENT = /* glsl */ `
 uniform vec4 pkSunSlope;
 varying float vHigh;
-void main() { gl_FragColor = vec4(1.0, clamp(vHigh / pkSunSlope.w, 0.0, 1.0), exp(-max(vHigh, 0.0) * 5.0), 1.0); }`;
+varying float vFar;
+void main() { if (vFar < -0.001) discard; gl_FragColor = vec4(1.0, clamp(vHigh / pkSunSlope.w, 0.0, 1.0), exp(-max(vHigh, 0.0) * 5.0), 1.0); }`;
 
 export interface Caster { readonly mesh: Mesh; readonly lean: BufferGeometry; readonly material: Material }
 
