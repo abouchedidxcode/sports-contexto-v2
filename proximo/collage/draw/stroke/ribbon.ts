@@ -1,10 +1,10 @@
 import { resample } from "../geometry";
 import type { Point } from "../geometry";
-import { between, clamp, mix, ramp, seedOf, seeded, wander } from "../seed";
+import { between, clamp, mix, ramp, seeded, wander } from "../seed";
 import type { Random } from "../seed";
 
-/** marker: blunt felt tip, even ink. brush: swells, runs dry and splits at the end. pen: thin, tapered. */
-export type Nib = "marker" | "brush" | "pen";
+/** marker: blunt felt tip, even ink. crayon: grease pencil, even width, the paper shines through. brush: swells, runs dry and splits at the end. pen: thin, tapered. */
+export type Nib = "marker" | "crayon" | "brush" | "pen";
 
 export interface InkFeel {
   /** Width of the line, in your units. */
@@ -14,6 +14,18 @@ export interface InkFeel {
   shake: number;
   /** 0 is a wet tip, 1 is almost empty. */
   dry: number;
+}
+
+/** Where a stroke sits in the movement it was cut from. A hand presses and shakes once per movement, not once per stroke. */
+export interface Place {
+  /** Seed of the whole movement. */
+  hand: number;
+  /** Length drawn before this stroke, and length of the whole movement. */
+  walked: number;
+  total: number;
+  /** Whether the tip goes down at the start and lifts at the end. Otherwise it turns there. */
+  lands: boolean;
+  lifts: boolean;
 }
 
 /** A streak where the tip skipped: from, to, side (-1 left to 1 right) and half width, all along the line. */
@@ -34,29 +46,33 @@ export interface Ribbon {
   /** How dry the tip is by the end of this stroke. */
   readonly thirst: number;
   readonly lean: number;
+  readonly place: Place;
 }
 
-const PRESS: Record<Nib, (share: number, length: number, width: number) => number> = {
-  marker: (share, length, width) => 0.95 + 0.1 * Math.exp((-share * length) / (width * 0.5)) + 0.06 * Math.exp((-(1 - share) * length) / (width * 0.4)),
-  brush: (share, length, width) => mix(0.42, 1, ramp(0, clamp((width * 1.6) / length, 0.05, 0.3), share)) * mix(1, 0.52, ramp(0.55, 1, share)),
-  pen: (share) => 0.3 + 0.7 * Math.min(1, Math.sin(Math.PI * clamp(share * 0.94 + 0.03, 0, 1)) * 1.5),
+/** Width at a place in the movement: `at` drawn so far, `left` still to go, both in widths of the tip. */
+const PRESS: Record<Nib, (at: number, left: number, share: number) => number> = {
+  marker: (at, left) => 0.96 + 0.1 * Math.exp(-at / 0.5) + 0.05 * Math.exp(-left / 0.4),
+  crayon: (at, left) => 1.02 - 0.16 * Math.exp(-at / 1.2) - 0.24 * Math.exp(-left / 3),
+  brush: (at, left, share) => mix(0.45, 1, ramp(0, 1.8, at)) * mix(0.5, 1, ramp(0, 6, left)) * mix(1, 0.86, share),
+  pen: (at, left) => 0.3 + 0.7 * Math.min(ramp(-1.5, 9, at), ramp(-1.5, 14, left)),
 };
+const GRIT: Record<Nib, number> = { marker: 0.03, crayon: 0.05, brush: 0.07, pen: 0.05 };
+const SWELL: Record<Nib, number> = { marker: 0.05, crayon: 0.07, brush: 0.16, pen: 0.07 };
 
-function shakeLine(line: readonly Point[], feel: InkFeel, seed: number): Point[] {
-  const [sideX, sideY, slowX, slowY] = [31, 32, 33, 34].map((salt) => wander(seed, salt)) as [ReturnType<typeof wander>, ReturnType<typeof wander>, ReturnType<typeof wander>, ReturnType<typeof wander>];
-  const pace = feel.width * 0.3;
-  const long = line.length * pace;
+function shakeLine(line: readonly Point[], pace: number, feel: InkFeel, { hand, walked, total }: Place): Point[] {
+  const [sideX, sideY, slowX, slowY] = [wander(hand, 31), wander(hand, 32), wander(hand, 33), wander(hand, 34)];
   const quick = feel.shake * feel.width * 0.05;
-  const slow = feel.shake * Math.min(feel.width * 0.55, long * 0.006);
+  const slow = feel.shake * Math.min(feel.width * 0.55, total * 0.006);
   return line.map(([x, y], i) => {
-    const at = i * pace;
-    return [x + sideX(at / (feel.width * 1.7)) * quick + slowX(at / (feel.width * 9)) * slow, y + sideY(at / (feel.width * 1.7)) * quick + slowY(at / (feel.width * 9)) * slow];
+    const near = (walked + i * pace) / (feel.width * 1.7);
+    const far = (walked + i * pace) / (feel.width * 9);
+    return [x + sideX(near) * quick + slowX(far) * slow, y + sideY(near) * quick + slowY(far) * slow];
   });
 }
 
 function streaksOf(length: number, feel: InkFeel, thirst: readonly [number, number], random: Random): Streak[] {
   const out: Streak[] = [];
-  if (feel.dry <= 0 || feel.nib === "pen") return out;
+  if (feel.dry <= 0 || feel.nib === "pen" || feel.nib === "crayon") return out;
   const lanes = Math.round(clamp(5 + feel.width * 0.3, 6, 13));
   for (let lane = 0; lane < lanes; lane++) {
     const home = -0.86 + (1.72 * (lane + 0.5)) / lanes;
@@ -74,10 +90,13 @@ function streaksOf(length: number, feel: InkFeel, thirst: readonly [number, numb
 }
 
 /** `thirst` is how dry the tip is at the start and at the end of this stroke. */
-export function ribbonOf(line: readonly Point[], feel: InkFeel, seed: number, thirst: readonly [number, number]): Ribbon {
+export function ribbonOf(line: readonly Point[], feel: InkFeel, seed: number, thirst: readonly [number, number], place: Place): Ribbon {
   const random = seeded(seed, 41);
-  const mid = shakeLine(resample(line, feel.width * 0.3), feel, seed);
-  const last = mid.length - 1;
+  const even = resample(line, feel.width * 0.3);
+  const last = even.length - 1;
+  let straight = 0;
+  for (let i = 1; i <= last; i++) straight += Math.hypot((even[i] as Point)[0] - (even[i - 1] as Point)[0], (even[i] as Point)[1] - (even[i - 1] as Point)[1]);
+  const mid = shakeLine(even, straight / Math.max(1, last), feel, place);
   const normal = mid.map((_, i): Point => {
     const from = mid[Math.max(0, i - 1)] as Point;
     const to = mid[Math.min(last, i + 1)] as Point;
@@ -87,13 +106,14 @@ export function ribbonOf(line: readonly Point[], feel: InkFeel, seed: number, th
   let length = 0;
   for (let i = 1; i <= last; i++) length += Math.hypot((mid[i] as Point)[0] - (mid[i - 1] as Point)[0], (mid[i] as Point)[1] - (mid[i - 1] as Point)[1]);
   const pace = length / Math.max(1, last);
-  const swell = wander(seed, 42);
+  const swell = wander(place.hand, 42);
   const [roughL, roughR] = [wander(seed, 43), wander(seed, 44)];
-  const grit = feel.nib === "brush" ? 0.07 : feel.nib === "marker" ? 0.036 : 0.05;
+  const grit = GRIT[feel.nib];
   const half = (i: number, rough: (at: number) => number): number => {
     const at = i * pace;
-    const press = PRESS[feel.nib](at / Math.max(1e-9, length), length, feel.width);
-    const slow = 1 + swell(at / (feel.width * 4.5)) * (feel.nib === "brush" ? 0.16 : 0.07);
+    const walked = Math.min(place.total, place.walked + at);
+    const press = PRESS[feel.nib](walked / feel.width, (place.total - walked) / feel.width, walked / (place.total || 1));
+    const slow = 1 + swell(walked / (feel.width * 4.5)) * SWELL[feel.nib];
     return (feel.width / 2) * press * slow * (1 + rough(at / (feel.width * 0.42)) * grit + rough(at / (feel.width * 0.16) + 300) * grit * 0.6);
   };
   const count = Math.round(clamp(4 + feel.width * 0.16, 5, 10));
@@ -101,9 +121,9 @@ export function ribbonOf(line: readonly Point[], feel: InkFeel, seed: number, th
   const bristles = Array.from({ length: count }, (_, i) => ({ side: -0.92 + (1.84 * i) / (count - 1), back: feel.width * frayed * random() * 1.5, gap: feel.width * frayed * between(random, 0.35, 2.4) }));
   const heading = Math.atan2(-(normal[last] as Point)[0], (normal[last] as Point)[1]);
   return {
-    mid, normal, pace, length, feel, bristles, thirst: thirst[1],
+    mid, normal, pace, length, feel, bristles, place, thirst: thirst[1],
     left: mid.map((_, i) => half(i, roughL)), right: mid.map((_, i) => half(i, roughR)),
-    streaks: streaksOf(length, feel, thirst, random), lean: Math.sin(2 * (heading - 0.6)) * 0.42,
+    streaks: streaksOf(length, feel, thirst, random), lean: feel.nib === "marker" ? Math.sin(2 * (heading - 0.6)) * 0.42 : 0,
   };
 }
 
@@ -123,17 +143,18 @@ function on(ribbon: Ribbon, at: number, side: number, ahead = 0): Point {
   return [mix(from[0], to[0], share) + nx * off - ny * ahead, mix(from[1], to[1], share) + ny * off + nx * ahead];
 }
 
-/** Half of the tip, from the left rim round to the right one. */
-function cap(ribbon: Ribbon, at: number, way: 1 | -1): Point[] {
+/** Half of the tip, from the left rim round to the right one. Where the hand only turns, the tip stays down and the joint is round. */
+function cap(ribbon: Ribbon, at: number, way: 1 | -1, free: boolean): Point[] {
   const { feel } = ribbon;
-  const reach = feel.width * (feel.nib === "marker" ? 0.36 : 0.3);
-  const square = feel.nib === "marker" ? 0.62 : 0.95;
+  const blunt = free && feel.nib === "marker";
+  const reach = feel.width * (blunt ? 0.36 : free && feel.nib !== "crayon" ? 0.34 : 0.48);
+  const square = blunt ? 0.62 : 1;
   const points: Point[] = [];
   for (let i = 1; i < 8; i++) {
     const turn = -Math.PI / 2 + (Math.PI * i) / 8;
     const side = Math.sign(Math.sin(turn)) * Math.abs(Math.sin(turn)) ** square;
     const ahead = Math.cos(turn) ** square * reach;
-    points.push(on(ribbon, at, side * way, (ahead * way + side * way * ribbon.lean * feel.width * 0.3)));
+    points.push(on(ribbon, at, side * way, (ahead * way + side * way * (free ? ribbon.lean : 0) * feel.width * 0.3)));
   }
   return points;
 }
@@ -154,9 +175,9 @@ function fray(ribbon: Ribbon, end: number, strength: number): Point[] {
 export function outlinesOf(ribbon: Ribbon, upTo = ribbon.length): Point[][] {
   const end = clamp(upTo, 0, ribbon.length);
   if (end <= ribbon.pace * 0.02) return [];
-  const { feel } = ribbon;
+  const { feel, place } = ribbon;
   const dryNow = ribbon.thirst * ramp(0.35, 1, end / ribbon.length);
-  const frayed = feel.nib !== "pen" && (feel.nib === "brush" || dryNow > 0.22);
+  const frayed = place.lifts && (feel.nib === "brush" || (feel.nib === "marker" && dryNow > 0.22));
   const strength = frayed ? Math.min(1, end / (feel.width * 5)) * ramp(0.2, 1, end / ribbon.length) : 0;
   const first = ribbon.bristles[0] as { back: number };
   const final = ribbon.bristles[ribbon.bristles.length - 1] as { back: number };
@@ -169,8 +190,8 @@ export function outlinesOf(ribbon: Ribbon, upTo = ribbon.length): Point[][] {
     if (at < leftEnd) left.push(on(ribbon, at, -1));
     if (at < rightEnd) right.push(on(ribbon, at, 1));
   }
-  const tip = frayed ? fray(ribbon, end, strength) : cap(ribbon, end, 1);
-  const body = [...left, ...(frayed ? [] : [on(ribbon, end, -1)]), ...tip, ...(frayed ? [] : [on(ribbon, end, 1)]), ...right.reverse(), ...cap(ribbon, 0, -1)];
+  const tip = frayed ? fray(ribbon, end, strength) : cap(ribbon, end, 1, place.lifts);
+  const body = [...left, ...(frayed ? [] : [on(ribbon, end, -1)]), ...tip, ...(frayed ? [] : [on(ribbon, end, 1)]), ...right.reverse(), ...cap(ribbon, 0, -1, place.lands)];
   const out = [body];
   for (const streak of ribbon.streaks) {
     if (streak.to > end - feel.width * 0.3) continue;

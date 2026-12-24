@@ -1,8 +1,8 @@
 import { fluffOf } from "../edge/fibres";
 import type { PaperOutline } from "../edge/sheet";
-import { boundsOf } from "../geometry";
+import { boundsOf, lengthOf, turnOf } from "../geometry";
 import type { Point } from "../geometry";
-import { clamp, ramp } from "../seed";
+import { clamp, mix, ramp } from "../seed";
 import type { Seed } from "../seed";
 import type { PixelStore } from "../stock/pixels";
 import { foldCorner, printFlap } from "./ear";
@@ -114,7 +114,9 @@ export function printPaper(paper: PaperOutline, look: PaperLook, scale: number, 
   const view = viewOf(box, scale, shadowRoom(lift, unit));
   const { width, height } = view;
   const fine = scale * unit;
-  const rubbed = look.rubbed ?? (tint || stock === "black" ? 0.4 : 0);
+  // Fingers are the same size for every sheet: a small star would be nothing but worn corners, so little pieces are spared.
+  const body = Math.abs(turnOf(paper.points)) / 2 / (lengthOf(paper.points, true) || 1) / unit;
+  const rubbed = (look.rubbed ?? (tint || stock === "black" ? 0.4 : 0)) * mix(0.3, 1, ramp(3, 13, body));
   const eared = ear ? foldCorner(paper, ear) : null;
   const rims: Rims = eared?.sheet ?? paper;
   const pulp = pulpOf(store, seed);
@@ -122,7 +124,7 @@ export function printPaper(paper: PaperOutline, look: PaperLook, scale: number, 
   const data = layStock(view, unit, look, store);
   const whole = coverageOf([rims.points], view);
   const { solid, print, relief, isNear } = edgesOf(rims, view, unit, pulp, whole);
-  const handled = age > 0 || rubbed > 0 ? softened(whole, width, height, 5 * fine) : null;
+  const handled = age > 0 || rubbed > 0 ? softened(whole, width, height, Math.min(5, 1 + body * 0.35) * fine) : null;
   const core = rgbOf(look.core ?? coreOf(stock, tint));
   const hair = !eared && rims.rim.some(Boolean) && fine > 1.2 ? coverageOf(hairs(paper, seed), view) : null;
   const creased = folds > 0 ? pressFolds(foldsOf(box, folds, seed, unit), view, unit, seed) : null;
@@ -132,8 +134,8 @@ export function printPaper(paper: PaperOutline, look: PaperLook, scale: number, 
   for (let y = 0, i = 0; y < height; y++) for (let x = 0; x < width; x++, i++) {
     const at = i * 4;
     const wisp = hair ? (hair[i] as number) * 0.62 : 0;
-    const body = solid[i] as number;
-    if (body <= 0 && wisp <= 0) { data[at + 3] = 0; continue; }
+    const there = solid[i] as number;
+    if (there <= 0 && wisp <= 0) { data[at + 3] = 0; continue; }
     const middle = handled ? (handled[i] as number) : 1;
     let light = 1 - (1 - middle) * age * 0.1;
     let bare = 1 - (print[i] as number);
@@ -160,11 +162,11 @@ export function printPaper(paper: PaperOutline, look: PaperLook, scale: number, 
       const above = y >= down && x >= right ? (print[i - down * width - right] as number) * 0.07 : 0;
       const felt = grain(cssX, cssY) + (closer > 0 ? grain(cssX * 2.3 + 40, cssY * 2.3 + 70) * 0.7 * closer : 0);
       const pale = (1 + felt * 0.0125 + near(cssX * 1.2 + 11, cssY * 1.2 + 53) * 0.007 + far(cssX * 0.1 + 71, cssY * 0.1 + 19) * 0.016) * (1 - above);
-      const share = wisp > body ? 1 : bare;
+      const share = wisp > there ? 1 : bare;
       for (let channel = 0; channel < 3; channel++) data[at + channel] = (data[at + channel] as number) * (1 - share) + (core[channel] as number) * pale * share;
     }
     if (Math.abs(light - 1) > 0.002) for (let channel = 0; channel < 3; channel++) data[at + channel] = (data[at + channel] as number) * light;
-    data[at + 3] = Math.max(body, wisp) * 255;
+    data[at + 3] = Math.max(there, wisp) * 255;
   }
   if (eared) {
     printFlap(data, solid, view, unit, eared, rgbOf(tint || stock === "black" ? "#e6dfcf" : "#efe6d2"), grain);

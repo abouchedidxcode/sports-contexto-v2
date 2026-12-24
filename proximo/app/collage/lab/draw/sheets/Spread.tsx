@@ -1,7 +1,7 @@
 "use client";
 import "@fontsource-variable/archivo/wdth.css";
 import "@fontsource-variable/shantell-sans/bnce.css";
-import { band, freehand, scrap, scribble, sheet, smoothPoints, starry, tick, zigzag } from "@/collage/draw";
+import { band, freehand, scrap, scribble, smoothPoints, speedLines, starry, tick, zigzag } from "@/collage/draw";
 import type { Point } from "@/collage/draw";
 import type { Palette } from "@/collage/contract/palettes";
 import { Bench } from "../Bench";
@@ -29,25 +29,18 @@ function words(context: CanvasRenderingContext2D, text: string, x: number, y: nu
 const page = ({ spot1, spot2, on1, on2, ink }: Palette): Paint => (context, store, scale) => {
   fillWith(context, store, { stock: "black", wear: 1, seed: "wall" });
   const table = tableOf(context, store, scale);
-  const lines = (points: readonly Point[], width: number): void => {
-    context.save();
-    context.strokeStyle = ink;
-    context.lineWidth = width;
-    context.beginPath();
-    points.forEach(([x, y], i) => (i ? context.lineTo(x, y) : context.moveTo(x, y)));
-    context.stroke();
-    context.restore();
-  };
   // The floor: sheets torn along curves, each one lying on the one before.
   table.paper(0, 0, 0, band(curve([[-12, 204], [90, 196], [220, 201], [402, 195]]), [[402, 560], [-12, 560]], { seed: "floor", depth: 5, lip: 2.4 }), { tint: spot1, wear: 1, folds: 1, seed: 4 });
   table.paper(0, 0, 0, band(curve([[402, 510], [300, 494], [200, 488], [92, 500], [-12, 526]]), [[-12, 226], [402, 226]], { seed: "boards", depth: 7, lip: 6 }), { stock: "maple", wear: 0.7, folds: 1, seed: 5 });
   table.paper(0, 0, 0, band(curve([[402, 352], [330, 400], [214, 428], [92, 402], [-12, 340]]), [[-12, 226], [402, 226]], { seed: "outer", depth: 8, lip: 6 }), { tint: spot2, wear: 1, folds: 2, seed: 9 });
   table.paper(0, 0, 0, band(curve([[310, 226], [306, 290], [262, 322], [196, 336], [126, 312], [84, 226]]), [[84, 226], [310, 226]], { seed: "key", depth: 8, lip: 5 }), { tint: spot1, wear: 1, folds: 2, seed: 14 });
-  lines(curve([[42, 226], [28, 290], [100, 356], [200, 380], [300, 354], [366, 286], [346, 226]]), 2.6);
+  table.ink(0, 0, 0, freehand([[[42, 226], [28, 290], [100, 356], [200, 380], [300, 354], [366, 286], [346, 226]]], { width: 2.7, dry: 0.2, shake: 0.5, seed: 2 }), { grain: 0.34 });
   table.paper(0, 0, 0, band(curve([[-12, 552], [120, 540], [236, 506], [330, 498], [402, 484]]), [[402, 700], [-12, 700]], { seed: "night", depth: 8, lip: 5 }), { stock: "black", wear: 1, seed: 21 });
-  table.ink(14, 306, 0, scribble(74, 50, { width: 2.6, seed: 4, passes: 4, nib: "pen" }), { dense: 0.9 });
-  table.ink(340, 274, 0, scribble(28, 30, { width: 2.2, seed: 9, passes: 4, nib: "pen" }), { dense: 0.9 });
-  table.ink(301, 72, 0, zigzag(58, 48, { width: 2.4, seed: 3, peaks: 3 }), { colour: spot2 });
+  table.ink(12, 306, 0, scribble(70, 54, { width: 2.6, seed: 5 }));
+  table.ink(338, 270, 0, scribble(32, 36, { width: 2.3, seed: 9 }));
+  table.ink(300, 72, 0, zigzag(58, 48, { width: 2.6, seed: 3, nib: "crayon" }), { colour: spot2, grain: 0.44 });
+  table.ink(6, 200, -3, scribble(76, 9, { width: 4, seed: 12, way: "right" }), { grain: 0.85, dense: 0.75 });
+  table.ink(344, 422, 74, speedLines(62, 13, { count: 2, seed: 8, width: 1.9 }));
   // The chain at the top.
   table.sheet(60, -8, 0, { width: 268, height: 56, seed: "chain", edges: { left: "torn", right: "torn", bottom: "torn" }, depth: 5, lip: 2.4 }, { wear: 0.5, seed: 31 });
   for (let i = 0; i < 7; i++) {
@@ -58,7 +51,7 @@ const page = ({ spot1, spot2, on1, on2, ink }: Palette): Paint => (context, stor
     if (i === 0) table.paper(x, y, -4, scrap(starry(0, 0, 15, 6.6).line, ["cut"], { seed: 3 }), { tint: spot2, wear: 0.4, lift: 0.5 });
     if (i === 1) table.paper(x - 12, y - 12, 0, scrap(Array.from({ length: 14 }, (_, k): Point => [12 + Math.cos(k * 0.449) * 12, 12 + Math.sin(k * 0.449) * 12]), ["cut"], { seed: 9 }), { tint: spot2, wear: 0.4, lift: 0.4 });
     if (i > 0) ring();
-    if (i < 2) table.ink(x - 6, y - 11, 0, tick(16, { width: 4, seed: i + 3 }));
+    if (i < 2) table.ink(x - 6, y - 11, 0, tick(16, { width: 3.9, seed: i + 3 }));
   }
   // The clock, the label and the tags.
   table.sheet(25, 63, -2, { width: 76, height: 66, seed: "clock", depth: 5, lip: 2.6 }, { tint: spot1, wear: 1, folds: 1 });

@@ -1,4 +1,4 @@
-import { boundsOf, pathOf, resample, smoothPoints } from "../geometry";
+import { boundsOf, lengthOf, pathOf, resample, smoothPoints } from "../geometry";
 import type { Box, Point } from "../geometry";
 import { clamp, mix, seedOf } from "../seed";
 import type { Seed } from "../seed";
@@ -40,6 +40,7 @@ export interface InkDrawing {
 
 const FEEL: Record<Nib, InkFeel> = {
   marker: { width: 6, nib: "marker", shake: 1, dry: 0.28 },
+  crayon: { width: 3, nib: "crayon", shake: 1, dry: 0.3 },
   brush: { width: 9, nib: "brush", shake: 1, dry: 0.62 },
   pen: { width: 1.6, nib: "pen", shake: 1, dry: 0 },
 };
@@ -78,22 +79,26 @@ interface Beat { ribbon: Ribbon; from: number; to: number; thirst: readonly [num
 export function drawInk(movements: readonly Movement[], options: InkOptions = {}): InkDrawing {
   const feel: InkFeel = { ...FEEL[options.nib ?? "marker"], ...options };
   const seed = seedOf(options.seed ?? 1);
-  const legs = movements.flatMap((movement, m) => legsOf(movement, feel.width).map((points, i) => ({ points, fresh: i === 0 && m > 0 })));
-  const lengths = legs.map(({ points }) => points.reduce((sum, point, i) => (i === 0 ? 0 : sum + Math.hypot(point[0] - (points[i - 1] as Point)[0], point[1] - (points[i - 1] as Point)[1])), 0));
-  const total = lengths.reduce((sum, length) => sum + length, 0) || 1;
+  const hands = movements.map((movement) => legsOf(movement, feel.width).map((points) => ({ points, length: lengthOf(points) })));
+  const total = hands.flat().reduce((sum, { length }) => sum + length, 0) || 1;
   // Ink runs out with the distance drawn, in lengths of the pen's own width.
   const worn = (walked: number): number => clamp(feel.dry * (0.3 + 0.9 * (walked / total) ** 1.4) * Math.min(1.25, 0.6 + total / feel.width / 60), 0, 1);
   const beats: Beat[] = [];
-  let walked = 0;
+  let drawn = 0;
   let clock = 0;
-  legs.forEach(({ points, fresh }, i) => {
-    const length = lengths[i] as number;
-    if (fresh) clock += 0.09;
-    const time = 0.05 + 0.055 * (length / feel.width) ** 0.62;
-    const thirst = [worn(walked), worn(walked + length)] as const;
-    beats.push({ ribbon: ribbonOf(points, feel, seedOf(seed, i + 1), thirst), from: clock, to: clock + time, thirst });
-    clock += time;
-    walked += length;
+  hands.forEach((legs, movement) => {
+    const long = legs.reduce((sum, { length }) => sum + length, 0);
+    let walked = 0;
+    if (movement > 0) clock += 0.09;
+    legs.forEach(({ points, length }, i) => {
+      const time = 0.05 + 0.055 * (length / feel.width) ** 0.62;
+      const thirst = [worn(drawn), worn(drawn + length)] as const;
+      const place = { hand: seedOf(seed, 500 + movement), walked, total: long, lands: i === 0, lifts: i === legs.length - 1 };
+      beats.push({ ribbon: ribbonOf(points, feel, seedOf(seed, beats.length + 1), thirst, place), from: clock, to: clock + time, thirst });
+      clock += time;
+      walked += length;
+      drawn += length;
+    });
   });
   const seconds = clock || 0.001;
   const outlinesAt = (share: number): Point[][] => {

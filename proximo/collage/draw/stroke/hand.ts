@@ -1,5 +1,6 @@
+import { boundsOf, smoothPoints } from "../geometry";
 import type { Point } from "../geometry";
-import { between, seeded } from "../seed";
+import { between, mix, seeded } from "../seed";
 import type { Random } from "../seed";
 import { drawInk } from "./ink";
 import type { InkDrawing, InkOptions, Movement } from "./ink";
@@ -47,13 +48,12 @@ export function circled(width: number, height: number, options: InkOptions & { t
   return drawInk([move(points)], options);
 }
 
-/** A tick. The long arm leaves the box a little, on purpose. */
+/** A tick in one go. The long arm leaves the box a little, on purpose, and its last bit runs dry. */
 export function tick(size: number, options: InkOptions = {}): InkDrawing {
   const random = chance(options, 63);
-  const low: Point = [size * between(random, 0.3, 0.37), size * between(random, 0.9, 0.98)];
-  const first: Point[] = [[size * 0.02, size * between(random, 0.5, 0.58)], [size * 0.17, size * 0.72], low];
-  const second: Point[] = [low, [size * 0.55, size * 0.52], [size * 0.8, size * 0.2], [size * 1.04, size * between(random, -0.1, -0.02)]];
-  return drawInk([move(first), move(second)], { nib: "brush", dry: 0.35, ...options });
+  const low: Point = [size * between(random, 0.34, 0.41), size * between(random, 0.9, 0.98)];
+  const [bend, end] = [between(random, -0.03, 0.03), between(random, -0.08, 0.02)];
+  return drawInk([move([[size * between(random, 0.02, 0.07), size * between(random, 0.5, 0.58)], low, [size * (0.68 + bend), size * (0.42 - bend)], [size * 1.02, size * end]], true)], { dry: 0.52, shake: 0.6, ...options });
 }
 
 /** Two crossing strokes. */
@@ -97,43 +97,56 @@ export function arrow(from: Point, to: Point, options: InkOptions & { bend?: num
   return drawInk([move(shaft), move([wing(1), to, wing(-1)], true)], options);
 }
 
-/** The lively up-and-down scribble of the pictures: peaks that lean and grow, a long slide down to the right and a flick back. */
+/** The lively mark of the pictures: strokes that all lean the same way, every one longer than the last, then a foot and a flick back. */
 export function zigzag(width: number, height: number, options: InkOptions & { peaks?: number } = {}): InkDrawing {
   const random = chance(options, 67);
-  const { peaks = 3 } = options;
+  const { peaks = 4 } = options;
   const jog = (much: number): number => between(random, -much, much);
-  const points: Point[] = [[0, height * (0.52 + jog(0.04))]];
+  const points: Point[] = [[0, height * (0.44 + jog(0.05))]];
   for (let i = 0; i < peaks; i++) {
     const share = peaks === 1 ? 1 : i / (peaks - 1);
     const late = i === peaks - 1;
-    points.push([width * (0.14 + 0.8 * share ** 1.35 + jog(0.02)), height * (0.12 * (1 - share) + (late ? 0.14 : 0.02) + jog(0.03))]);
-    points.push(late
-      ? [width * (0.56 + jog(0.03)), height * (0.84 + jog(0.02))]
-      : [width * (0.13 + 0.62 * share ** 1.2 + 0.16 * (1 - share) + jog(0.02)), height * (0.44 + 0.3 * share + jog(0.03))]);
+    const top: Point = [width * (0.12 + 0.84 * share ** 1.15 + jog(0.02)), height * ((i % 2 ? 0.12 : 0.03) * (1 - share) + share * 0.1 + jog(0.03))];
+    const lean = width * (0.03 + 0.36 * share + jog(0.02));
+    points.push(top, late ? [top[0] - lean * 1.15, height * (0.86 + jog(0.02))] : [top[0] - lean + width * 0.1, height * (0.32 + 0.4 * share + jog(0.03))]);
   }
-  points.push([width * (0.97 + jog(0.02)), height * (0.86 + jog(0.02))], [width * (0.74 + jog(0.04)), height * 0.97]);
+  points.push([width * (0.98 + jog(0.02)), height * (0.87 + jog(0.03))], [width * (0.78 + jog(0.04)), height]);
   return drawInk([move(points, true)], options);
 }
 
-/** Shading or worry: loops that lean, as long as the hand has time. */
-export function scribble(width: number, height: number, options: InkOptions & { passes?: number } = {}): InkDrawing {
+/** Shading or worry: long strokes to and fro that wander off, wide round turns on one side, tight ones on the other. They run `right` or `down`, whichever way the box is longer. */
+export function scribble(width: number, height: number, options: InkOptions & { passes?: number; way?: "right" | "down" } = {}): InkDrawing {
   const random = chance(options, 68);
-  const { passes = 5 } = options;
+  const { passes = 3, way = height > width * 1.1 ? "down" : "right" } = options;
+  const isRight = way === "right";
+  const step = 1 / passes;
   const points: Point[] = [];
-  for (let i = 0; i <= passes * 2; i++) {
-    const share = i / (passes * 2);
-    const up = i % 2 === 0;
-    const swell = 0.62 + 0.38 * Math.sin(Math.PI * (0.15 + share * 0.8));
-    const lean = width * 0.2;
-    points.push([
-      width * 0.1 + (width * 0.74) * share + (up ? lean : -lean * 0.55) + between(random, -0.03, 0.03) * width,
-      height * (0.5 + (up ? -0.5 : 0.5) * swell * between(random, 0.82, 1)),
-    ]);
+  // The hand turns around the elbow while it moves on: flat strokes first, steep ones later.
+  const put = (at: number, reach: number): void => {
+    const [angle, long] = isRight ? [0.36 + 0.66 * at, 0.5 - 0.1 * at] : [Math.PI - 0.06, 0.5 + 0.1 * at];
+    points.push([(isRight ? at : at * -0.08) + Math.cos(angle) * long * reach, (isRight ? at * 0.5 : at) - Math.sin(angle) * long * reach]);
+  };
+  // It starts with a short hook, open on the side of the next stroke.
+  put(step * between(random, 0.12, 0.3), between(random, -0.3, 0.05));
+  put(step * -0.06, -0.62);
+  put(step * -0.2, -0.6);
+  for (let i = 0; i < passes; i++) {
+    const at = (i + between(random, -0.08, 0.12)) * step;
+    const [far, near] = [between(random, 0.72, 1), -between(random, 0.66, 1)];
+    const open = step * between(random, 0.44, 0.72);
+    put(at, far * 0.78);
+    put(at + open * 0.42, far * 1.04);
+    put(at + open, far * 0.7);
+    put(at + step * between(random, 0.2, 0.62), near * 0.94);
+    put(at + step * between(random, 0.42, 0.7), near);
   }
-  return drawInk([move(points)], options);
+  put(1 + step * between(random, 0, 0.3), between(random, 0.1, 0.7));
+  // Whatever the hand did, it did it in this box.
+  const box = boundsOf(smoothPoints(points, 6));
+  return drawInk([move(points.map(([x, y]): Point => [((x - box.x) / box.width) * width, ((y - box.y) / box.height) * height]))], { nib: "crayon", ...options });
 }
 
-/** Lines of something fast, thickest near the thing itself. They run to the right from 0,0, turn them as you need. */
+/** Lines of something fast, longest in the middle. They run to the right from 0,0, turn them as you need. */
 export function speedLines(length: number, spread: number, options: InkOptions & { count?: number; bend?: number } = {}): InkDrawing {
   const random = chance(options, 69);
   const { count = 5, bend = 0.08 } = options;
@@ -144,11 +157,10 @@ export function speedLines(length: number, spread: number, options: InkOptions &
     const to = length * (0.42 + 0.58 * centre) * between(random, 0.82, 1);
     const y = lane * spread + between(random, -0.04, 0.04) * spread;
     const fan = (lane - 0.5) * spread * 0.24;
-    return move([[from, y], [mix3(from, to, 0.35), y + bend * length * 0.12 + fan * 0.3], [mix3(from, to, 0.7), y + bend * length * 0.42 + fan * 0.65], [to, y + bend * length + fan]]);
+    return move([[from, y], [mix(from, to, 0.35), y + bend * length * 0.12 + fan * 0.3], [mix(from, to, 0.7), y + bend * length * 0.42 + fan * 0.65], [to, y + bend * length + fan]]);
   });
-  return drawInk(movements, { nib: "pen", width: 2.4, ...options });
+  return drawInk(movements, { nib: "crayon", width: 2.2, ...options });
 }
-const mix3 = (from: number, to: number, share: number): number => from + (to - from) * share;
 
 /** Any line you like, drawn by the same hand. Several lines are drawn one after the other. */
 export const freehand = (lines: readonly (readonly Point[])[], options: InkOptions = {}): InkDrawing => drawInk(lines.map((points) => ({ points })), options);

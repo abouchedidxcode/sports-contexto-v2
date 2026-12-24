@@ -1,4 +1,4 @@
-import { boundsOf } from "../geometry";
+import { boundsOf, lengthOf } from "../geometry";
 import { clamp, mix, ramp, seedOf } from "../seed";
 import type { Seed } from "../seed";
 import type { PixelStore } from "../stock/pixels";
@@ -25,7 +25,27 @@ export interface InkLook {
 /** Printed ink. `time` says for every pixel when the tip came past, 0 to 255 for the whole drawing. */
 export interface InkPicture extends Picture { readonly time: Uint8Array<ArrayBuffer> }
 
-const GRAIN: Record<Nib, number> = { marker: 0.3, brush: 0.55, pen: 0.2 };
+/** How a nib leaves its ink on the tooth of the paper. */
+interface Touch {
+  /** How much paper shows through, unless the look says so. */
+  grain: number;
+  /** Ink that still reaches the hollows, as a share of the full tone. */
+  haze: number;
+  /** Extra ink along the rim, below 0 the rim runs dry first. */
+  rim: number;
+  /** How strongly bare streaks follow the hand. */
+  streak: number;
+  /** How far the tooth breaks the outline, in CSS pixels. */
+  ragged: number;
+  /** How gently ink fades from a high grain into a hollow. */
+  gentle: number;
+}
+const TOUCH: Record<Nib, Touch> = {
+  marker: { grain: 0.22, haze: 0.74, rim: 0.5, streak: 0.5, ragged: 0.1, gentle: 0.6 },
+  crayon: { grain: 0.6, haze: 0.54, rim: 0.7, streak: 0.12, ragged: 0.13, gentle: 1.15 },
+  brush: { grain: 0.5, haze: 0.14, rim: -0.7, streak: 1.1, ragged: 0.2, gentle: 0.45 },
+  pen: { grain: 0.2, haze: 0.6, rim: 0, streak: 0, ragged: 0.06, gentle: 0.6 },
+};
 
 /** The time that belongs to a place along a stroke: the reverse of `easeHand`. */
 const clock = ((): (() => Float32Array) => {
@@ -41,44 +61,57 @@ const clock = ((): (() => Float32Array) => {
   };
 })();
 
-/** Ink on paper, pixel by pixel. It sits on the high fibres, misses the low ones where the tip is dry, and pools along the rim. */
+/** A plane between four pixels, 0 outside. */
+function lookAt(plane: Float32Array, width: number, height: number, x: number, y: number): number {
+  const [fx, fy] = [Math.floor(x), Math.floor(y)];
+  if (fx < 0 || fy < 0 || fx >= width - 1 || fy >= height - 1) return 0;
+  const at = fy * width + fx;
+  const [sx, sy] = [x - fx, y - fy];
+  const high = (plane[at] as number) * (1 - sx) + (plane[at + 1] as number) * sx;
+  const low = (plane[at + width] as number) * (1 - sx) + (plane[at + width + 1] as number) * sx;
+  return high * (1 - sy) + low * sy;
+}
+
+/** Ink on paper, pixel by pixel. It sits on the high grains of the paper and misses the hollows where the tip is dry or light. */
 export function printInk(drawing: InkDrawing, look: InkLook, scale: number, store: PixelStore): InkPicture {
-  const { colour = "#17120f", unit = 1, seed = 1, dense = 0.95 } = look;
+  const { colour = "#17120f", unit = 1, seed = 1 } = look;
   const { width: nibWidth, nib } = drawing.feel;
-  const grain = look.grain ?? GRAIN[nib];
+  const touch = TOUCH[nib];
+  const { grain = touch.grain, dense = nib === "crayon" ? 0.9 : 0.95 } = look;
   const view = viewOf(boundsOf(...drawing.outlines), scale, 1.5 * unit);
   const { width, height } = view;
   const clear = new Float32Array(width * height).fill(1);
   const time = new Uint8Array(width * height).fill(255);
-  const { near, far } = pulpOf(store, seedOf(seed, 7));
+  const { near, far, grain: tooth } = pulpOf(store, seedOf(seed, 7));
   const wide = nibWidth / unit;
+  const lanes = 5.5 / Math.max(1, wide * 0.16);
+  const push = touch.ragged * unit * scale;
   const back = clock();
   drawing.passes.forEach((pass, index) => {
-    const part = viewOf(boundsOf(...pass.outlines), scale, unit);
+    const part = viewOf(boundsOf(...pass.outlines), scale, 1.5 * unit);
     const [left, top] = [Math.round((part.x - view.x) * scale), Math.round((part.y - view.y) * scale)];
     const cover = coverageOf(pass.outlines, part);
-    const { off, share, touched } = offsetsFrom(pass.line, part, nibWidth * 0.85, true);
-    const long = pass.line.reduce((sum, [x, y], i) => (i ? sum + Math.hypot(x - (pass.line[i - 1] as readonly [number, number])[0], y - (pass.line[i - 1] as readonly [number, number])[1]) : 0), 0) / unit;
+    const { off, share, touched } = offsetsFrom(pass.line, part, nibWidth * 0.85 + unit, true);
+    const long = lengthOf(pass.line) / unit;
     const lane = index * 37;
     for (const at of touched) {
-      const solid = cover[at] as number;
-      if (solid <= 0) continue;
       const [column, row] = [at % part.width, Math.floor(at / part.width)];
       const [x, y] = [column + left, row + top];
       if (x < 0 || y < 0 || x >= width || y >= height) continue;
       const [cssX, cssY] = [(part.x + (column + 0.5) / scale) / unit, (part.y + (row + 0.5) / scale) / unit];
+      const high = tooth(cssX, cssY);
+      // The tooth breaks the rim: every pixel looks a little to the side.
+      const solid = lookAt(cover, part.width, part.height, column + high * push, row + tooth(cssX + 31, cssY + 17) * push);
+      if (solid <= 0.01) continue;
       const along = share[at] as number;
       const side = Math.abs(off[at] as number) / (nibWidth / 2);
       const dry = mix(pass.thirst[0], pass.thirst[1], along);
       // Streaks run with the hand: the same fibres, stretched along the way of the tip.
-      const streak = near(along * long * 0.16 + lane, ((off[at] as number) / unit) * (5.5 / Math.max(1, wide * 0.16)) + lane);
-      const tooth = near(cssX * 2.1, cssY * 2.1) * 0.75 + far(cssX * 0.7, cssY * 0.7) * 0.35;
-      const thin = grain * (0.55 + dry * 1.5 + ramp(0.55, 1.05, side) * 0.8);
-      const reach = tooth * 0.8 + streak * (0.35 + dry * 0.55) * (nib === "pen" ? 0.4 : 1);
-      const lands = ramp(-0.55, 0.45, reach + 3.05 - thin * 3.1);
-      // Felt tips leave a little more ink along the rim than in the middle.
-      const pool = nib === "marker" ? 0.93 + ramp(0.55, 0.9, side) * 0.07 : 1;
-      const ink = solid * lands * dense * pool;
+      const streak = touch.streak ? near(along * long * 0.14 + lane, ((off[at] as number) / unit) * lanes + lane) * touch.streak : 0;
+      const hollow = tooth(cssX * 1.6 + 9, cssY * 1.6) * 0.9 + high * 0.3 + far(cssX * 0.4, cssY * 0.4) * 0.3 - streak * (0.45 + dry * 0.8);
+      const reach = 2.9 - grain * 3.7 - dry * grain * 2.6 + touch.rim * ramp(0.5, 0.95, side);
+      const lands = ramp(-touch.gentle, touch.gentle, reach - hollow);
+      const ink = solid * mix(touch.haze * (1 - dry * 0.5), 1, lands) * dense;
       if (ink <= 0) continue;
       const spot = y * width + x;
       clear[spot] = (clear[spot] as number) * (1 - ink);
@@ -93,7 +126,7 @@ export function printInk(drawing: InkDrawing, look: InkLook, scale: number, stor
     if (ink <= 0) continue;
     const [cssX, cssY] = [(view.x + ((i % width) + 0.5) / scale) / unit, (view.y + (Math.floor(i / width) + 0.5) / scale) / unit];
     // Dried ink is matt and never one even tone.
-    const tone = 1 + far(cssX * 0.5 + 40, cssY * 0.5 + 80) * 0.022 + near(cssX * 2.1, cssY * 2.1) * 0.03;
+    const tone = 1 + far(cssX * 0.5 + 40, cssY * 0.5 + 80) * 0.02 + tooth(cssX * 1.7, cssY * 1.7) * 0.035;
     const lift = (red + green + blue < 180 ? 5 : 0) * clamp(tone * 6 - 5.4, 0, 2);
     data[i * 4] = red * tone + lift;
     data[i * 4 + 1] = green * tone + lift;
@@ -103,7 +136,7 @@ export function printInk(drawing: InkDrawing, look: InkLook, scale: number, stor
   return { ...view, data, time };
 }
 
-/** For shaders: red is ink, green is the time the tip came past, blue is the grain inside the ink. See `INK_GLSL`. */
+/** For shaders: red is ink, green is the time the tip came past, blue is the grain inside the ink. See `dkInk` in `DRAW_GLSL`. */
 export function inkTexels(picture: InkPicture): Uint8Array<ArrayBuffer> {
   const out = new Uint8Array(picture.time.length * 4);
   const top = Math.max(1, ...[0, 1, 2].map((channel) => picture.data.reduce((most, value, i) => (i % 4 === channel && value > most ? value : most), 0)));
