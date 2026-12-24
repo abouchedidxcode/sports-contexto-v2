@@ -17,7 +17,7 @@ export function frame(a: Vector3, b: Vector3, forward = new Vector3(0, 0, 1)): A
   return { x, y, z: y.clone().cross(x) };
 }
 
-export const enum Surface { Skin, Shirt, Shorts, Trim, Pipe, Ink, Paper, Sock, Shoe, Waist, Finger, Sleeve }
+export const enum Surface { Skin, Shirt, Shorts, Trim, Pipe, Ink, Paper, Sock, Shoe, Waist, Finger, Sleeve, Tongue, Lace, Arm, Leg }
 
 const stride = 9;
 type Sculpt = (x: number, z: number, angle: number, point: Vector3) => void;
@@ -40,11 +40,13 @@ export class Loft {
   readonly data = new Float32Array(24000 * stride);
   private readonly stream = new InterleavedBuffer(this.data, stride).setUsage(DynamicDrawUsage);
   private readonly triangles = new Uint16BufferAttribute(144000, 1).setUsage(DynamicDrawUsage);
+  tension = 0;
   count = 0;
   indices = 0;
   private start = 0;
   private n = 0;
   private kind = Surface.Skin;
+  direction=1;
   private readonly p = new Vector3();
   loX = 0;
   loY = 0;
@@ -65,7 +67,8 @@ export class Loft {
     this.count = this.indices = 0;
   }
 
-  begin(sides: number, kind: Surface): void {
+  begin(sides: number, kind: Surface, orientation=1): void {
+    this.direction=orientation;
     this.n = sides;
     this.kind = kind;
     this.start = this.count;
@@ -83,7 +86,7 @@ export class Loft {
       const px = data[k] = origin.x + x.x * p.x + y.x * p.y + z.x * p.z;
       const py = data[k + 1] = origin.y + x.y * p.x + y.y * p.y + z.y * p.z;
       data[k + 2] = origin.z + x.z * p.x + y.z * p.y + z.z * p.z;
-      data[k + 6] = angle;
+      data[k + 6] = angle*this.direction;
       data[k + 7] = t;
       data[k + 8] = this.kind;
       this.loX = Math.min(this.loX, px);

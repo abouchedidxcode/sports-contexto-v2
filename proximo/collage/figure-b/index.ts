@@ -1,12 +1,13 @@
 import {
-  Camera, Color, DepthTexture, DoubleSide, GLSL3, Mesh, NoBlending, PlaneGeometry, RawShaderMaterial, Vector4, WebGLRenderTarget,
+  Camera, Color, DepthTexture, DoubleSide, GLSL3, LinearMipmapLinearFilter, Mesh, NoBlending, PlaneGeometry, RawShaderMaterial, Vector4, WebGLRenderTarget,
 } from "three";
 import type { CreateFigureFactory, Figure, FigurePicture, Paint, Rig, Vec3 } from "../contract/figure";
 import type { Point } from "../contract/paper";
 import { boxFor, Scissors, type Box } from "./cut";
 import { body } from "./body";
 import { Loft } from "./loft";
-import { vertex, lighting, quadVertex, develop } from "./shaders";
+import { lettering } from "./type";
+import { shadowVertex, shadowFragment, vertex, lighting, quadVertex, develop } from "./shaders";
 
 function anchors(rig: Rig, box: Box): FigurePicture["anchors"] {
   const { at, bones } = rig;
@@ -28,10 +29,16 @@ export const createFigureFactory: CreateFigureFactory = ({renderer}) => {
   const loft = new Loft(), scissors = new Scissors(), camera = new Camera();
   const bounds = new Vector4();
   const skin = new Color(), jersey = new Color(), trim = new Color(), piping = new Color(), saved = new Color();
+  const map=new WebGLRenderTarget(512,512,{depthTexture:new DepthTexture(512,512)});
+  const shadow=new Mesh(loft.geometry,new RawShaderMaterial({
+    glslVersion:GLSL3,side:DoubleSide,blending:NoBlending,colorWrite:false,
+    vertexShader:shadowVertex,fragmentShader:shadowFragment,uniforms:{box:{value:bounds}},
+  }));
+  shadow.frustumCulled=false;
   const model = new Mesh(loft.geometry,new RawShaderMaterial({
     glslVersion:GLSL3, side:DoubleSide, blending:NoBlending,
     vertexShader:vertex,fragmentShader:lighting,
-    uniforms:{ box:{value:bounds}, skin:{value:skin}, jersey:{value:jersey}, trim:{value:trim}, piping:{value:piping} },
+    uniforms:{ typeMask:{value:null}, shadowMap:{value:map.depthTexture}, tension:{value:0}, box:{value:bounds}, skin:{value:skin}, jersey:{value:jersey}, trim:{value:trim}, piping:{value:piping} },
   }));
   const quad = new Mesh(new PlaneGeometry(2,2),new RawShaderMaterial({
     glslVersion:GLSL3,depthTest:false,depthWrite:false,blending:NoBlending,
@@ -53,6 +60,10 @@ export const createFigureFactory: CreateFigureFactory = ({renderer}) => {
       jersey.setStyle(paint.jersey).convertLinearToSRGB();
       trim.setStyle(paint.trim).convertLinearToSRGB();
       piping.setStyle(paint.piping).convertLinearToSRGB();
+      model.material.uniforms.tension!.value=loft.tension;
+      renderer.setRenderTarget(map);
+      renderer.clear(false,true,false);
+      renderer.render(shadow,camera);
       renderer.setRenderTarget(negative);
       renderer.clear();
       renderer.render(model,camera);
@@ -75,7 +86,8 @@ export const createFigureFactory: CreateFigureFactory = ({renderer}) => {
     figure(look,bones,paint,detail="court"): Figure {
       const [width,height]=sizes[detail];
       if(!negatives.has(detail)) negatives.set(detail,new WebGLRenderTarget(width,height,{count:2,depthTexture:new DepthTexture(width,height)}));
-      const target = new WebGLRenderTarget(width,height,{count:2,depthBuffer:false});
+      const target = new WebGLRenderTarget(width,height,{count:2,depthBuffer:false,generateMipmaps:true,minFilter:LinearMipmapLinearFilter});
+      const type=lettering(paint.code);
       let last: Rig | undefined;
       const figure: Figure = {
         look,bones,
@@ -84,12 +96,13 @@ export const createFigureFactory: CreateFigureFactory = ({renderer}) => {
           const border=(bones.body+bones.head)*.026;
           const box=boxFor(loft,2*border);
           const shape=scissors.cut(loft,box,border);
+          model.material.uniforms.typeMask!.value=type;
           expose(box,paint,negatives.get(detail)!,target,border*(detail==="hero"?.10:detail==="court"?.123:.15));
           last=rig;
           return {shape,width:box.width,height:box.height,origin:[-box.left/box.width,1+box.bottom/box.height],
             anchors:anchors(rig,box),flats:target.textures[0]!,ink:target.textures[1]!};
         },
-        dispose(): void { live.delete(figure); target.dispose(); },
+        dispose(): void { live.delete(figure); target.dispose(); type.dispose(); },
       };
       live.set(figure,(): void=>{ if(last) figure.print(last); });
       return figure;
@@ -98,6 +111,8 @@ export const createFigureFactory: CreateFigureFactory = ({renderer}) => {
     dispose(): void {
       for(const figure of live.keys()) figure.dispose();
       for(const target of negatives.values()) target.dispose();
+      map.dispose();
+      shadow.material.dispose();
       loft.geometry.dispose();
       quad.geometry.dispose();
       model.material.dispose();

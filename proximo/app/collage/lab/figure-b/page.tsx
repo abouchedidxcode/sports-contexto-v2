@@ -16,7 +16,7 @@ export default function FigureLab(): ReactElement | null {
     ctx.fillStyle="#1b1917";
     ctx.fillRect(0,0,canvas.width,canvas.height);
     const pic=figure.print(rig);
-    proof.draw(ctx,pic,710,1470,885,true);
+    proof.draw(ctx,pic,800,1430,Math.min(1480/pic.width,1350/pic.height),true);
     canvas.dataset.ready="yes";
     factory.dispose();
     proof.dispose();

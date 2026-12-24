@@ -1,0 +1,77 @@
+import type { Look, Rig } from "../contract/figure";
+import type { Girth } from "../moves/bones";
+import { clamp, frame, hump, Loft, mix, rotate, Surface, v } from "./loft";
+
+/** A crease has a narrow trough with a much broader bank on the slack side. */
+export function pleat(distance:number,width:number):number {
+  const u=distance/width;
+  return .53*hump((u+.92)*.68)-hump(u);
+}
+
+/** The neck, trapezius and the jersey share rings. The neck and arm openings are dye masks
+ * on this continuous surface so the fabric can move up with one raised shoulder. */
+export function jersey(mesh:Loft,rig:Rig,look:Look,g:Girth):void {
+  const { at, bones, turn }=rig;
+  const top=v(at.neck), waist=v(at.waist), chest=v(at.chest), chin=v(at.head);
+  const span=bones.shoulders;
+  const high=rotate(turn.chest,0,0,1), low=rotate(turn.hips,0,0,1);
+
+  const neckAxes=frame(chin,top,high);
+  const shoulder=v(at.shoulderL).sub(v(at.shoulderR)).normalize();
+  const twist=low.dot(shoulder);
+  const left=clamp(.44+(at.elbowL[1]-at.shoulderL[1])/bones.upperArm);
+  const right=clamp(.44+(at.elbowR[1]-at.shoulderR[1])/bones.upperArm);
+  const pull=(left-right)*.077+twist*.1;
+  mesh.tension=pull;
+  const loose=look.cut==="baggy"?1:look.cut==="loose"?.76:look.cut==="slim"?.25:.08;
+  const mid=bones.chest/(bones.chest+bones.spine);
+  const bulge=chest.clone().sub(top.clone().lerp(waist,mid));
+  mesh.begin(48,Surface.Shirt);
+  for(const [t,w,d] of [[1.03,.01,.01],[1,.91,.93],[.62,.92,.97],[.26,1,1],[.19,1.1,1.07]] as const){
+    const start=top.clone().lerp(chin,t);
+    mesh.ring(start,neckAxes,g.neck*w,g.neck*d,-t*.32,(_x,z,a,p):void=>{
+      p.z+=g.neck*.105*hump((Math.abs(a)-.46-t*.63)*3)*z;
+    });
+  }
+  for(let i=0;i<=40;i++){
+    const t=i/40;
+    const yAxis=frame(top,waist,high.clone().lerp(low,t*t));
+    const centre=top.clone().lerp(waist,t).addScaledVector(bulge,hump((t-mid)*1.8));
+    const chestVolume=hump((t-.31)*1.91);
+    const taper=clamp((t-.35)/.49);
+    const bunch=hump((t-.87)/.15);
+    const volume=1+.048*loose;
+    let w=mix(g.chestWide,g.waistWide,taper)*volume+.011*chestVolume+(.011+.012*loose)*bunch;
+    let d=(mix(g.chestDeep,g.waistDeep,taper)*volume+.014*chestVolume+(.009+.011*loose)*bunch);
+    if(i<5){
+      w*=([.56,.81,.933,.986,1] as const)[i]!;
+      d*=([.702,.794,.862,.93,.974] as const)[i]!;
+    }
+    mesh.ring(centre,yAxis,w,d,t,(x,z,a,p):void=>{
+      const lateral=Math.abs(x);
+      const rise=x>0?left:right;
+      const upper=hump(t*2.27);
+      p.y+=span*upper*(.018*lateral-.084*rise*x*x-.044*hump((lateral-.72)*2.4));
+      p.y+=span*.019*bunch*Math.sin(3*a+5*t);
+      const collarbone=hump((t-.09+.059*lateral)*24)*hump((lateral-.37)*2.04);
+      const pectoral=hump((x>0?x-.44:x+.44)*2)*hump((t-.35+.07*lateral)*4);
+      p.z+=span*z*(.023*collarbone+.045*pectoral-.009*hump(x*13)*chestVolume)*Math.max(0,z);
+      // From armpit to waistband, change direction with shoulder pull and twist through the spine.
+      const ttl=t+x*pull;
+      const sweep=hump((x+.35)*1.19);
+      const creases=
+        .038*pleat(ttl-.73+.19*x+.14*x*x,.047)*sweep+
+        .047*pleat(ttl-.88+.19*x*x-.082*x,.046)*hump((x-.29)*1.07)+
+        .036*pleat(ttl-.91-.13*x+.05*x*x,.041)*sweep+
+        .019*pleat(ttl-.54+.17*x,.052)*hump((x+.81)*2.45)+
+        .023*pleat(x-.703-.27*(t-.51),.102)*hump((t-.52)*3.2)+
+        .016*pleat(x+.68+.314*(t-.35),.091)*hump((t-.42)*3.92);
+      const flutter=.011*Math.sin(10*a+4.56*t+twist)*bunch;
+      const radial=span*((.67+.47*loose)*creases+flutter);
+      p.z+=z*radial;
+      p.x+=x*radial;
+      p.y+=span*hump((t-.975)*16)*.02*(x+.7*z);
+    });
+  }
+  mesh.end();
+}
