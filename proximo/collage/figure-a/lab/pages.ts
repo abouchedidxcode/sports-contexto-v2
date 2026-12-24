@@ -68,18 +68,18 @@ export async function seven(renderer: WebGLRenderer, wide: number, tall: number,
   row(page, people, scale, tall * 0.075, query.get("news") === "1" ? 1 : 0, query.get("heads") !== "0");
 }
 
-/** Which drawing of the finish is the one on the poster. */
-const POSTER: Partial<Record<MoveName, "slam" | "release" | "contact">> = { dunk: "slam", slam: "slam", windmill: "slam", tomahawk: "slam", hook: "release", jumper: "release", block: "contact" };
-
+/** Everybody in the one drawing that stands for the way they score. */
 export async function action(renderer: WebGLRenderer, wide: number, tall: number, query: URLSearchParams): Promise<void> {
   const guests = await invite(listed(query));
   const page = new Sheet(renderer, wide, tall);
   const printer = new Printer(renderer, MESH.hero); const bench = new Bench(printer);
-  const back = (query.get("back") ?? "0,0,2,3,3,0,1").split(",").map(Number);
+  const later = (query.get("later") ?? "").split(",").map(Number);
   const people = guests.map((guest, i) => {
     const name = (query.get("move") as MoveName | null) ?? guest.finish;
-    const { rig, travel } = hold(guest, name, "beat", { seed: 0.3 }, POSTER[name] ?? "release", -(back[i] ?? 0));
-    return draw(printer, bench, guest, rig, [0, i % 2 ? Math.min(travel[1], 0.1) : 1.35 + Math.min(travel[1], 0.3), 0], "hero");
+    const { rig, travel } = hold(guest, name, "still", { seed: 0.3 }, later[i] ?? 0);
+    /* Two rows, so they can fly over each other. Whoever stays on the floor belongs in the lower one. */
+    const high = i % 2 === 0 && travel[1] > 0.12;
+    return draw(printer, bench, guest, rig, [0, high ? 1.35 + Math.min(travel[1], 0.3) : Math.min(travel[1], 0.1), 0], "hero");
   });
   row(page, people, Number(query.get("scale") ?? (tall * 0.76) / 2.5), tall * 0.05, query.get("news") === "1" ? 1 : 0, true, Number(query.get("touch") ?? 0.02));
 }

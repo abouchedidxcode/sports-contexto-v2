@@ -2,7 +2,7 @@ import { SRGBColorSpace, TextureLoader, type Texture } from "three";
 import type { Assets, Bones, Look, MoveName, MoveOptions, Paint, PickView, Rig, Vec3 } from "../../contract";
 import { createHeadBook, type Head } from "../../cast/heads";
 import { cutFor, loadLooks } from "../../looks";
-import { createMoves } from "../../moves";
+import { createMoves, mannerOf } from "../../moves";
 import { costumeOf } from "../../set";
 
 export interface Guest { look: Look; bones: Bones; paint: Paint; head: Head; stance: MoveName; finish: MoveName }
@@ -42,8 +42,8 @@ export async function invite(ids: readonly string[]): Promise<Guest[]> {
 }
 
 /** One held drawing of a move. */
-export function hold(guest: Guest, name: MoveName, share: number | "beat", options: MoveOptions = {}, beat?: "slam" | "release" | "contact" | "leave" | "land", shift = 0): { rig: Rig; travel: Vec3 } {
+export function hold(guest: Guest, name: MoveName, share: number | "still", options: MoveOptions = {}, shift = 0): { rig: Rig; travel: Vec3 } {
   const move = MOVES.move(name, { hand: guest.look.hand, ...options });
-  const step = share === "beat" ? (move.beats[beat ?? "release"] ?? Math.round(move.steps * 0.6)) + shift : Math.round(share * (move.steps - 1));
+  const step = share === "still" ? mannerOf(name).still + shift : Math.round(share * (move.steps - 1));
   return { rig: move.pose(step, guest.bones), travel: move.travel(step, guest.bones) };
 }
