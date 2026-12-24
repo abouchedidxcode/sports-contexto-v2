@@ -59,7 +59,7 @@ export const dunk: Recipe = {
 };
 
 export const slam: Recipe = {
-  name: "slam", steps: 32, loop: false, travels: true, beats: { leave: 7, slam: 15, land: 24 },
+  name: "slam", still: 12, steps: 32, loop: false, travels: true, beats: { leave: 7, slam: 15, land: 24 },
   write(page, { rim }) {
     const [left, right] = [onRim(rim, 0.2), onRim(rim, -0.2)];
     const wall = 0.1 + page.bones.mass * 0.05;

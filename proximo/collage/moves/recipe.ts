@@ -21,6 +21,12 @@ export interface Recipe {
   beats?: Move["beats"];
   /** True when the cut-out moves over the court. Then it is carried by its hips. Otherwise only jumps move it. */
   travels?: boolean;
+  /** The step of the drawing that stands for the whole move when only one is printed. Without it the first one. */
+  still?: number;
+  /** The plain move this one belongs to, for tables that do not know every name. */
+  like?: MoveName;
+  /** Has nothing to do with the shooting hand: the seed decides which way round it is. */
+  either?: boolean;
   write(page: Page, call: Call): void;
 }
 
@@ -92,9 +98,9 @@ export const DEFAULT_RIM: Vec3 = [0, RIM_HEIGHT, -MYSTERY_Z];
 
 /** Turns a written recipe into the contract's `Move`. Each body gets its own track, written the first time it is seen. */
 export function cook(recipe: Recipe, options: MoveOptions = {}): Move {
-  const left = options.hand === "L";
   const rim = options.rim ?? DEFAULT_RIM;
   const seed = options.seed ?? 0;
+  const left = recipe.either ? scatter(seed, 9) > 0.5 : options.hand === "L";
   const call: Call = { rim: left ? [-rim[0], rim[1], rim[2]] : rim, seed, dice: (salt) => scatter(seed, salt) };
   const travels = recipe.travels ?? false;
   const tracks = new WeakMap<Bones, Track>();

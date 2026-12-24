@@ -37,8 +37,8 @@ export function bendArm(side: "L" | "R", goal: Between<HandGoal>, shrug: number,
   bendLimb(shoulder, wrist, bones.upperArm, bones.forearm, pole, -1, at[elbowName], turn[shoulderName], turn[elbowName]);
   const forearm = turn[elbowName];
   qCopy(forearm, turn[wristName]);
-  handTurn(from, sign, rig, ball, wrist, forearm, turnA);
-  if (share > 0) qMix(turnA, handTurn(to, sign, rig, ball, wrist, forearm, turnB), share, turnA);
+  handTurn(from, sign, rig, forearm, turnA);
+  if (share > 0) qMix(turnA, handTurn(to, sign, rig, forearm, turnB), share, turnA);
   qCopy(turnA, turn[wristName]);
   return share < 0.5 ? from.shape : to.shape;
 }

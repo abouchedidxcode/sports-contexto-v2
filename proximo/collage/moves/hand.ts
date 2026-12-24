@@ -107,13 +107,12 @@ function fingersOf(goal: HandGoal, sign: 1 | -1, rig: OpenRig, place: V3, should
 }
 
 /** How the hand is turned: fingers and palm where they were asked to be, as far as a wrist can go. */
-export function handTurn(goal: HandGoal, sign: 1 | -1, rig: OpenRig, ball: V3 | null, wrist: V3, forearm: Q4, out: Q4): Q4 {
+export function handTurn(goal: HandGoal, sign: 1 | -1, rig: OpenRig, forearm: Q4, out: Q4): Q4 {
   qRotate(forearm, UP, along);
   scale(along, -1, along);
   qRotate(forearm, set(palm, -sign, 0, 0), palm);
   if (goal.palm) way(goal, goal.palm, sign, rig, palm);
-  if (goal.on === "ball" && ball) unit(set(palm, ball[0] - wrist[0], ball[1] - wrist[1], ball[2] - wrist[2]), palm);
-  const lies = goal.on === "hip" || goal.on === "knee" || goal.on === "thigh" || goal.on === "arm";
+  const lies = goal.on === "ball" || goal.on === "hip" || goal.on === "knee" || goal.on === "thigh" || goal.on === "arm";
   if (lies) {
     if (goal.on === "hip") qRotate(rig.turn.hips, set(palm, sign, 0.12, goal.at[2]), palm);
     else if (goal.on === "thigh") qRotate(rig.turn[sign === 1 ? "hipL" : "hipR"], set(palm, sign, 0, goal.at[0]), palm);
@@ -123,7 +122,7 @@ export function handTurn(goal: HandGoal, sign: 1 | -1, rig: OpenRig, ball: V3 | 
   }
   if (goal.fingers) unit(way(goal, goal.fingers, sign, rig, finger), finger, along);
   else copy(along, finger);
-  if (goal.on === "ball" || lies) square(finger, palm, finger, along);
+  if (lies) square(finger, palm, finger, along);
   const bend = dot(finger, along);
   if (bend < WRIST_COS) {
     /* Too far for a wrist: stop at the limit, on the way to the wish. */

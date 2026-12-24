@@ -81,7 +81,7 @@ export function carry(now: Between<BallGoal | null>, rig: OpenRig, shift: Shift)
   copy(nearBall, ball.at);
   ball.turn[0] = turnA[0]; ball.turn[1] = turnA[1]; ball.turn[2] = turnA[2]; ball.turn[3] = turnA[3];
   const holder = share < 1 ? from : next;
-  ball.held = !holder.held ? null : holder.on === "both" ? "both" : holder.on === "court" ? null : holder.on.endsWith("L") ? "L" : "R";
+  ball.held = !holder.held ? null : holder.on === "both" || holder.on === "court" ? "both" : holder.on.endsWith("L") ? "L" : "R";
 }
 
 /** Middle of a ball that lies in this palm. */

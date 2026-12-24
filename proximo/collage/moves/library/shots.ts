@@ -45,7 +45,7 @@ export const jumper: Recipe = {
 };
 
 export const layup: Recipe = {
-  name: "layup", steps: 26, loop: false, travels: true, beats: { leave: 8, release: 11, land: 17 },
+  name: "layup", still: 11, steps: 26, loop: false, travels: true, beats: { leave: 8, release: 11, land: 17 },
   write(page, call) {
     const { rim } = call;
     const side = -1;

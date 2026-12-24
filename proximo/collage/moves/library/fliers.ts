@@ -64,7 +64,7 @@ function swingOnce(page: Page, rim: Vec3, { under, deep }: Flight): void {
 
 /** Up with the ball in one hand, back down to the other hip while everybody else is already falling, up again and through. */
 export const doubleClutch: Recipe = {
-  name: "dunk", steps: 34, loop: false, travels: true, beats: { leave: LEAVE, slam: SLAM, land: 26 },
+  name: "doubleClutch", like: "dunk", still: 12, steps: 34, loop: false, travels: true, beats: { leave: LEAVE, slam: SLAM, land: 26 },
   write(page, { rim }) {
     const flight = takeOff(page, rim);
     flight.at(0.2);
@@ -99,7 +99,7 @@ export const doubleClutch: Recipe = {
 
 /** Out to the rim, down past the knee, up behind, over the top: the arm draws one full circle before the ball goes in. */
 export const windmill: Recipe = {
-  name: "windmill", steps: 34, loop: false, travels: true, beats: { leave: LEAVE, slam: SLAM, land: 26 },
+  name: "windmill", still: 14, steps: 34, loop: false, travels: true, beats: { leave: LEAVE, slam: SLAM, land: 26 },
   write(page, { rim }) {
     const flight = takeOff(page, rim);
     flight.at(0.16);
@@ -128,7 +128,7 @@ export const windmill: Recipe = {
 
 /** The ball goes far behind the head and stays there. Then it comes over the top like an axe. */
 export const tomahawk: Recipe = {
-  name: "tomahawk", steps: 32, loop: false, travels: true, beats: { leave: LEAVE, slam: SLAM, land: 24 },
+  name: "tomahawk", still: 15, steps: 32, loop: false, travels: true, beats: { leave: LEAVE, slam: SLAM, land: 24 },
   write(page, { rim }) {
     const flight = takeOff(page, rim);
     flight.at(0.2);

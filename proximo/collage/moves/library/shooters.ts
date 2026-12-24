@@ -2,6 +2,7 @@ import { air, arm, dangle, gripped, leg, loose, palmed, stood, swing } from "../
 import type { Page, Recipe } from "../recipe";
 import { shotAtRim } from "./flights";
 import { POCKET, SIDES, THREAT } from "./holds";
+import { easy } from "./parts";
 import { jumpShot } from "./shot";
 
 /** One hard dribble to the picture's right, away from the hoop, ending on the inside foot. The feet are set at `until`. */
@@ -36,26 +37,25 @@ function stepAcross(page: Page, x: number, z: number, face: number, until: numbe
 
 /** Three easy steps home while the ball is in the air, watching it. The arm comes down last. */
 function strollHome(page: Page, from: number, x: number, z: number): void {
-  const { leg: long } = page;
   page.from(x * 0.62, z).head(-64);
   page.key(from + 2, { hips: [0, 0.92, 0], pelvis: [-24, 4, 0], chest: [-24, 1, 4], head: [-14, -8, 2], footL: stood(x + 0.12, z + 0.04, 0, 30), footR: leg(swing(30, 4), swing(-8), 6) }, "both");
   page.from(x * 0.3, z * 0.7);
   page.key(from + 5, { hips: [0, 0.92, 0], pelvis: [-22, 3, 0], chest: [-18, 0, 3], head: [-12, -6, 2], footR: stood(x * 0.34, z * 0.7, 0), footL: leg(swing(24, 4), swing(-18), 10), L: dangle(-14, 16, 24) }, "both");
-  page.from(0.02, 0.04).head(0);
-  page.key(from + 8, { hips: [-0.07, 0.96, 0], pelvis: [-8, 1, 5], chest: [-8, -3, -3], head: [-4, -5, 3], footL: stood(0.3 * long, 0.1, 26), footR: stood(-0.2 * long, 0, 14), L: dangle(0, 18, 20) }, "both");
+  page.from(0, 0).head(0);
+  page.key(from + 6, { footR: stood(x * 0.34, z * 0.7, 0, 26), footL: easy.footL }, "both");
+  page.key(from + 8, easy, "both");
 }
 
 /** A big man who shoots over everybody: up as high as he can, legs folded behind him, the ball far above the head. */
 export const highJumper: Recipe = {
-  name: "jumper", steps: 34, loop: false, travels: true, beats: { leave: 9, release: 13, land: 18 },
+  name: "highJumper", like: "jumper", still: 12, steps: 34, loop: false, travels: true, beats: { leave: 9, release: 13, land: 18 },
   write(page, call) {
     const [x, z] = [0.35 + 0.72 * page.leg, 0.06];
     const face = -38;
     stepAcross(page, x, z, face, 5);
     jumpShot(page, { x, z, face, set: 6, dip: 7, leave: 9, release: 13, land: 18, lift: 0.34 + page.leg * 0.34, legs: "tucked", high: 0.75, tilt: 5, back: 6, deep: 0.68 });
     strollHome(page, 23, x, z);
-    page.key(28, { R: arm([0.3, 0.75, 0.5], [0.2, 0.9, 0.35], { palm: [0.1, -0.75, -0.6], fingers: [0.35, -0.3, 0.8] }) }, "both");
-    page.key(32, { R: arm(swing(30, 26), swing(112, 8), { shape: "fist", still: true }) }, "both");
+    page.key(27, { R: arm([0.3, 0.75, 0.5], [0.2, 0.9, 0.35], { palm: [0.1, -0.75, -0.6], fingers: [0.35, -0.3, 0.8] }) }, "both");
     shotAtRim(page, call, 13, 33, 11);
   },
 };

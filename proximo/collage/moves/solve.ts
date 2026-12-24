@@ -90,10 +90,10 @@ export function solve(track: Track, step: number, bones: Bones, shift: Shift, ri
 
   lerp(now.shrug.from, now.shrug.to, now.shrug.share, shrug);
   const girth = girthOf(bones);
-  /* The hand that carries the ball goes first, so the other one can find it. */
+  /* The hand that carries the ball goes first, so the other one can find it. So does an arm that the other hand holds on to. */
   const free = ballBefore(now.ball, rig, shift);
   const holder = holderOf(now.ball);
-  const [first, second] = holder === "L" ? (["L", "R"] as const) : (["R", "L"] as const);
+  const [first, second] = holder === "L" || (!holder && now.handR.from.on === "arm") ? (["L", "R"] as const) : (["R", "L"] as const);
   arm(first, rig, girth, shift, free);
   arm(second, rig, girth, shift, free ?? (holder ? palmPoint(rig, holder, palm) : null));
   carry(now.ball, rig, shift);

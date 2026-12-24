@@ -98,7 +98,8 @@ export const dangle = (front = 4, out = 14, bend = 16, more: HandMore = {}): Han
 export const air = (out: number, up: number, front: number, more: HandMore = {}): Hand => hand("shoulder", [out, up, front], more, true);
 /** The hand in front of the chest, from the chest joint in shoulder widths. Moves and turns with the chest. */
 export const near = (out: number, up: number, front: number, more: HandMore = {}): Hand => hand("chest", [out, up, front], { rides: true, ...more }, false);
-export const onHip = (more: HandMore = {}): Hand => hand("hip", [1, 0.1, 0.05], { fingers: [-0.35, -0.35, 1], shape: "flat", elbow: [1, 0, -0.35], ...more }, false);
+/** `at` is [out, up, front] in shares of the waist: half its width, the height of the pelvis, half its depth. */
+export const onHip = ({ at = [1, 0.1, 0.05], ...more }: HandMore & { at?: Vec3 } = {}): Hand => hand("hip", at, { fingers: [-0.35, -0.35, 1], shape: "flat", elbow: [1, 0, -0.35], ...more }, false);
 /** Knuckles or palm on the side of the shorts. `down` 0 is the hip, 1 the knee. */
 export const onThigh = (down: number, front: number, more: HandMore = {}): Hand => hand("thigh", [front, down, 0], { fingers: [0, -1, 0.3], shape: "flat", ...more }, false);
 export const onKnee = (more: HandMore = {}): Hand => hand("knee", [0.25, 0.8, 0.6], { fingers: [-0.5, -0.45, 0.5], shape: "flat", elbow: [1, 0.1, -0.1], ...more }, false);
@@ -131,4 +132,6 @@ export const onTip = (side: Side, roll = 0): BallGoal => ({ on: side === "L" ? "
 export const gripped = (out: number, up: number, front: number, roll = 0): BallGoal => ({ on: "both", at: [out, up, front], roll, axis: ACROSS, held: true });
 /** Clamped between forearm and hip. `out` metres of air between them, `up` and `front` from the middle of the hips. */
 export const onSide = (side: Side, out: number, up: number, front: number): BallGoal => ({ on: side === "L" ? "hipL" : "hipR", at: [out, up, front], roll: 20, axis: ACROSS, held: true });
+/** At an exact place on the court while hands lie on it, for the last centimetres to the rim. */
+export const heldAt = (at: Vec3 | V3, roll = 0): BallGoal => ({ on: "court", at: [at[0], at[1], at[2]], roll, axis: ACROSS, held: true });
 export const loose = (at: Vec3 | V3, roll = 0, axis: Vec3 = ACROSS): BallGoal => ({ on: "court", at: [at[0], at[1], at[2]], roll, axis, held: false });

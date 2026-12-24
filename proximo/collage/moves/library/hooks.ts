@@ -1,5 +1,6 @@
 import { arm, gripped, leg, palmed, plant, stood, swing, dangle, type HandMore } from "../goals";
 import type { Recipe } from "../recipe";
+import { easy } from "./parts";
 import { shotAtRim } from "./flights";
 import { SIDES, THREAT } from "./holds";
 
@@ -11,7 +12,7 @@ const shield = (more: HandMore = {}): HandMore => ({ shape: "relaxed", still: tr
  * draws a quarter of a circle, straight as a mast, and the ball rolls off the fingertips at the very top. He is on his way back before it drops.
  */
 export const hook: Recipe = {
-  name: "hook", steps: 34, loop: false, travels: true, beats: { leave: 9, release: 12, land: 16 },
+  name: "hook", still: 11, steps: 34, loop: false, travels: true, beats: { leave: 9, release: 12, land: 16 },
   write(page, call) {
     const { leg: long } = page;
     const x = -(0.22 + 0.62 * long);
@@ -63,8 +64,9 @@ export const hook: Recipe = {
     page.from(back(0.72), 0.1);
     page.key(23, { hips: [0, 0.9, 0], pelvis: [22, 4, -2], chest: [12, 2, 2], footR: stood(back(0.72) + 0.02, 0.06, -20), footL: leg(swing(26, 4), swing(-16), 10), L: dangle(-12, 16, 26), R: arm([0.5, 0.45, 0.35], [0.1, 0.7, 0.65], { still: true, shape: "relaxed" }) }, "both");
     page.from(0, 0.08).head(0);
-    page.key(26, { hips: [0.05, 0.955, 0], pelvis: [6, 1, 5], chest: [4, -2, -3], head: [6, -5, 3], footL: stood(0.26 * long, 0.1, 16), footR: leg(swing(-10, 8), swing(-36, 4), 24), R: arm([0.6, -0.5, 0.35], [0.3, 0.3, 0.85], { still: true, shape: "relaxed" }) }, "both");
-    page.key(29, { hips: [0.03, 0.965, 0], pelvis: [2, 0, 4], chest: [-4, -4, -3], head: [0, -3, 2], footR: stood(-0.28 * long, 0.02, 22), R: dangle(2, 17, 18), L: dangle(-2, 16, 18) }, "both");
+    page.key(26, { hips: [0.05, 0.955, 0], pelvis: [6, 1, 5], chest: [4, -2, -3], head: [6, -5, 3], footL: easy.footL, footR: leg(swing(-10, 8), swing(-36, 4), 24), R: arm([0.6, -0.5, 0.35], [0.3, 0.3, 0.85], { still: true, shape: "relaxed" }) }, "both");
+    page.from(0, 0);
+    page.key(30, easy, "both");
     shotAtRim(page, call, 12, 33, 11, 30);
   },
 };
