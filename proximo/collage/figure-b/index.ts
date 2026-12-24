@@ -1,0 +1,107 @@
+import {
+  Camera, Color, DepthTexture, DoubleSide, GLSL3, Mesh, NoBlending, PlaneGeometry, RawShaderMaterial, Vector4, WebGLRenderTarget,
+} from "three";
+import type { CreateFigureFactory, Figure, FigurePicture, Paint, Rig, Vec3 } from "../contract/figure";
+import type { Point } from "../contract/paper";
+import { boxFor, Scissors, type Box } from "./cut";
+import { body } from "./body";
+import { Loft } from "./loft";
+import { vertex, lighting, quadVertex, develop } from "./shaders";
+
+function anchors(rig: Rig, box: Box): FigurePicture["anchors"] {
+  const { at, bones } = rig;
+  function pin(point: Vec3, base: Vec3, size: number): { at: Point; angle: number; size: number } {
+    return { at: [(point[0]-box.left)/box.width,1-(point[1]-box.bottom)/box.height],
+      angle: Math.atan2(point[0]-base[0],point[1]-base[1]), size:size/box.height };
+  }
+  return {
+    neck: pin(at.head,at.neck,bones.shoulders*.37),
+    chest: pin(at.chest,at.waist,bones.shoulders),
+    handL: pin(at.wristL,at.elbowL,bones.hand), handR: pin(at.wristR,at.elbowR,bones.hand),
+    footL: pin(at.ankleL,at.kneeL,bones.foot), footR: pin(at.ankleR,at.kneeR,bones.foot),
+  };
+}
+
+const sizes = { hero: [896,1280], court: [320,480], small: [160,224] } as const;
+
+export const createFigureFactory: CreateFigureFactory = ({renderer}) => {
+  const loft = new Loft(), scissors = new Scissors(), camera = new Camera();
+  const bounds = new Vector4();
+  const skin = new Color(), jersey = new Color(), trim = new Color(), piping = new Color(), saved = new Color();
+  const model = new Mesh(loft.geometry,new RawShaderMaterial({
+    glslVersion:GLSL3, side:DoubleSide, blending:NoBlending,
+    vertexShader:vertex,fragmentShader:lighting,
+    uniforms:{ box:{value:bounds}, skin:{value:skin}, jersey:{value:jersey}, trim:{value:trim}, piping:{value:piping} },
+  }));
+  const quad = new Mesh(new PlaneGeometry(2,2),new RawShaderMaterial({
+    glslVersion:GLSL3,depthTest:false,depthWrite:false,blending:NoBlending,
+    vertexShader:quadVertex,fragmentShader:develop,
+    uniforms:{ dye:{value:null}, raw:{value:null}, depths:{value:null}, lineSize:{value:[0,0]} },
+  }));
+  model.frustumCulled = quad.frustumCulled = false;
+  const negatives = new Map<string,WebGLRenderTarget>();
+  const live = new Map<Figure,()=>void>();
+
+  function expose(box:Box,paint:Paint,negative:WebGLRenderTarget,output:WebGLRenderTarget,weight:number): void {
+    const oldTarget=renderer.getRenderTarget(), auto=renderer.autoClear, alpha=renderer.getClearAlpha();
+    renderer.getClearColor(saved);
+    try {
+      renderer.autoClear=false;
+      renderer.setClearColor(0,0);
+      bounds.set(box.left,box.bottom,box.width,box.height);
+      skin.setStyle(paint.skin ?? "#f4e9d0").convertLinearToSRGB();
+      jersey.setStyle(paint.jersey).convertLinearToSRGB();
+      trim.setStyle(paint.trim).convertLinearToSRGB();
+      piping.setStyle(paint.piping).convertLinearToSRGB();
+      renderer.setRenderTarget(negative);
+      renderer.clear();
+      renderer.render(model,camera);
+      const u=quad.material.uniforms;
+      u.dye!.value=negative.textures[0];
+      u.raw!.value=negative.textures[1];
+      u.depths!.value=negative.depthTexture;
+      u.lineSize!.value=[weight/box.width,weight/box.height];
+      renderer.setRenderTarget(output);
+      renderer.render(quad,camera);
+    } finally {
+      renderer.setRenderTarget(oldTarget);
+      renderer.setClearColor(saved,alpha);
+      renderer.autoClear=auto;
+    }
+  }
+
+  return {
+    ready: Promise.resolve(),
+    figure(look,bones,paint,detail="court"): Figure {
+      const [width,height]=sizes[detail];
+      if(!negatives.has(detail)) negatives.set(detail,new WebGLRenderTarget(width,height,{count:2,depthTexture:new DepthTexture(width,height)}));
+      const target = new WebGLRenderTarget(width,height,{count:2,depthBuffer:false});
+      let last: Rig | undefined;
+      const figure: Figure = {
+        look,bones,
+        print(rig): FigurePicture {
+          body(loft,rig,look);
+          const border=(bones.body+bones.head)*.026;
+          const box=boxFor(loft,2*border);
+          const shape=scissors.cut(loft,box,border);
+          expose(box,paint,negatives.get(detail)!,target,border*(detail==="hero"?.10:detail==="court"?.123:.15));
+          last=rig;
+          return {shape,width:box.width,height:box.height,origin:[-box.left/box.width,1+box.bottom/box.height],
+            anchors:anchors(rig,box),flats:target.textures[0]!,ink:target.textures[1]!};
+        },
+        dispose(): void { live.delete(figure); target.dispose(); },
+      };
+      live.set(figure,(): void=>{ if(last) figure.print(last); });
+      return figure;
+    },
+    restore(): void { for(const rebuild of live.values()) rebuild(); },
+    dispose(): void {
+      for(const figure of live.keys()) figure.dispose();
+      for(const target of negatives.values()) target.dispose();
+      loft.geometry.dispose();
+      quad.geometry.dispose();
+      model.material.dispose();
+      quad.material.dispose();
+    },
+  };
+};
