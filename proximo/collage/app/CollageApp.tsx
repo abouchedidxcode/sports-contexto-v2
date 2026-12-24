@@ -4,6 +4,7 @@ import { createSound } from "../audio";
 import type { Quality, Sound, Stage, StageFrame } from "../contract";
 import { Interface } from "../ui";
 import { createStageProxy } from "./stageProxy";
+import { withTouch } from "./touch";
 import { useGame } from "./useGame";
 import { exposeProbe } from "./probe";
 
@@ -27,7 +28,7 @@ export function CollageApp(): React.ReactElement {
     if (!surface) return undefined;
     const reduced = wantsCalm();
     setCalm(reduced);
-    const sound = createSound();
+    const sound = withTouch(createSound());
     const stage = createStageProxy(async () => (await import("../stage")).createStage({ canvas: surface, calm: reduced, quality: wantedQuality() }, sound));
     setParts({ stage, sound });
     const wake = (): void => { void sound.unlock(); };
