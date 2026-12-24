@@ -66,7 +66,7 @@ export function createCover(stage: StageContext, shade: Shade): Cover {
   loose.follow({ uniforms: { ...page.uniforms, uGates: { value: new Vector2() } } });
   pile.follow(new Leaf());
   const plate = createPlate(stage);
-  const lid = createLid(shade);
+  const lid = createLid(shade, page);
   const sheet = (ink: typeof loose, name: string, order: number): Mesh => {
     const mesh = new Mesh(undefined, ink.material);
     mesh.frustumCulled = false;
@@ -120,13 +120,13 @@ export function createCover(stage: StageContext, shade: Shade): Cover {
       page.gates.set(-Math.PI, -Math.PI);
       page.middle = plan.half;
       page.shape(corner);
-      lid.pose(page, plan.half);
+      lid.pose(plan.half);
       block.visible = true;
       loose.air.y = 1;
     },
     lift(open) {
       page.middle = plan.half;
-      lid.pose(page, plan.half);
+      lid.pose(plan.half);
       block.visible = open < 0.35;
       loose.air.y = Math.max(0.15, 1 - open * 2.4);
     },

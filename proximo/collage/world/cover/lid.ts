@@ -1,4 +1,4 @@
-import { DoubleSide, Mesh, PlaneGeometry, ShaderMaterial, type IUniform } from "three";
+import { DoubleSide, Mesh, PlaneGeometry, ShaderMaterial, Vector4, type IUniform } from "three";
 import type { Palette } from "../../contract";
 import { follow, leafShader, type Leaf } from "../book/leaf";
 import { FREE_Z, PAGE_LENGTH, SPINE_Z, WING_X } from "../layout";
@@ -18,16 +18,18 @@ export interface Lid {
   /** Show what the plate has now. */
   show(plate: Plate): void;
   /** `middle`: half the width between the flaps. As long as they are folded under the cover their print is all there is to see of its back. */
-  pose(page: Leaf, middle: number): void;
+  pose(middle: number): void;
   dispose(): void;
 }
 
 /** The cover counts this much closer to the camera than it is. */
 export const LID_FIRST = 0.7;
 
-export function createLid(shade: Shade): Lid {
+export function createLid(shade: Shade, page: Leaf): Lid {
   const back = backUniforms();
-  const uniforms: { [name: string]: IUniform } = { ...shade.uniforms, ...back, uMiddle: { value: 5.2 }, uOpen: { value: 0 }, uPlate: { value: null }, uPlateAt: { value: null } };
+  const uniforms: { [name: string]: IUniform } = { ...shade.uniforms, ...back, uMiddle: { value: 5.2 }, uOpen: { value: 0 }, uPlate: { value: null }, uPlateAt: { value: new Vector4(-1, -1, 2, 2) } };
+  /* Before anybody builds the program: what a material does not have by then is never sent to the card. */
+  follow(uniforms, page);
   const material = new ShaderMaterial({
     uniforms, side: DoubleSide, transparent: true,
     vertexShader: /* glsl */ `
@@ -100,8 +102,7 @@ void main() {
     mesh,
     dress(palette) { dressBack(back, palette); },
     show(plate) { (uniforms.uPlate as IUniform).value = plate.texture; (uniforms.uPlateAt as IUniform).value = plate.area; },
-    pose(page, middle) {
-      follow(uniforms, page);
+    pose(middle) {
       (uniforms.uMiddle as IUniform).value = middle;
       (uniforms.uOpen as IUniform).value = Math.max(page.gates.x, page.gates.y) > -Math.PI + 1e-3 ? 1 : 0;
     },
