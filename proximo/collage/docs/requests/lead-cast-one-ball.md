@@ -14,3 +14,5 @@ with the hands then shows two, a few centimetres apart. In both hands the paper 
 `behind`), and cuts wide enough to cover it. If you change that rule, change mine too. With the flag in place, `createFigureFactory(tools, { balls: "all" })` prints every held ball.
 
 **Seen:** `captures/figure-a/game/poses1.png` before (Carter's windmill has two), `poses3.png` after. How two hands could look: `captures/figure-a/ideas/2-grips.png`.
+
+**Lead, 15:55:** yes. `FigurePicture.ball` is in the contract. The cast skips its own ball while it is set (one line in `Cutout.#hold`), at its next stop after the reveal. Style 3 may use it for balls held in both hands.

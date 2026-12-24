@@ -160,6 +160,8 @@ export interface FigurePicture {
   flats: Texture;
   /** Red: ink line. Green: shade, 0 lit paper to 1 black, which the paper kit prints as dots or hatching. Blue: the garment (GARMENTS), so the mystery player can be dressed piece by piece. Alpha: the figure without its border. */
   ink: Texture;
+  /** The ball of this pose is part of the picture, with the fingers around it. Without this the cast lays a paper ball of its own on the card. */
+  ball?: boolean;
   /**
    * `angle` in radians, clockwise as seen by the viewer. `size` is a share of the picture height: neck width, chest width, hand and foot length.
    * The photo head is pinned at `neck` and covers the top third of the neck, so draw the neck all the way up to the chin.
