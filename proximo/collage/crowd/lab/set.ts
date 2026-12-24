@@ -1,5 +1,6 @@
-import { Group, Vector3 } from "three";
+import { Group } from "three";
 import { BASELINE_Z, BOARD_Z, COURT_HALF_WIDTH, HALF_COURT_Z, MYSTERY_Z, paletteFor, RIM_HEIGHT, type Crowd, type CrowdMood, type Piece, type Shot, type StageContext, type World } from "../../contract";
+import { restShot } from "../../director/shots";
 import { emptyWorld } from "../../engine/still";
 import { HIDDEN, seatsFor } from "../../world/stands";
 import { createCrowd } from "..";
@@ -26,13 +27,8 @@ const CLOSE: Record<Exclude<ViewName, "play">, Shot> = {
   top: { target: [0, 0, 0], width: 30, height: 20, pitch: 78, yaw: 0, lens: 24 },
 };
 
-/** The playing camera as the director frames it: board on top, far guesses at the bottom, flatter on wide windows. */
-export function shotOf(stage: StageContext, view: ViewName): Shot {
-  if (view !== "play") return CLOSE[view];
-  const wide = stage.rig.frame.width > stage.rig.frame.height;
-  const corners = [new Vector3(-1.5, 4.1, BOARD_Z), new Vector3(1.5, 4.1, BOARD_Z), new Vector3(-3.4, 0, 12.4), new Vector3(3.4, 0, 12.4)];
-  return stage.rig.fit(corners, { pitch: wide ? 19 : 34, yaw: 0, lens: 24 });
-}
+/** `play` is the picture people play in, exactly as the director frames it. */
+export const shotOf = (stage: StageContext, view: ViewName): Shot => (view === "play" ? restShot(stage.rig.frame) : CLOSE[view]);
 
 export interface CrowdSet extends World { readonly stands: Crowd; dressAs(round: number): void }
 

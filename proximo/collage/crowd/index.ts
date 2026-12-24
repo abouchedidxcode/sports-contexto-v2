@@ -1,7 +1,10 @@
 import { Color, ColorManagement, Group, Vector3 } from "three";
 import type { CreateCrowd, Palette } from "../contract";
+import { shadeOf } from "../world/print/shade";
 import { createFans } from "./fans";
+import { folkFor } from "./folk";
 import { createMind } from "./mind";
+import { borrowSheet } from "./print/sheet";
 import { seatsOf } from "./seats";
 
 export { rowUp } from "./fold";
@@ -19,44 +22,57 @@ const clamp01 = (value: number): number => Math.min(1, Math.max(0, value));
 export const createCrowd: CreateCrowd = (stage) => {
   const root = new Group();
   const uniforms = {
-    uRise: { value: 1 }, uSpot1: { value: new Vector3() }, uSpot2: { value: new Vector3() }, uCream: { value: new Vector3() },
-    uNews: { value: new Vector3() }, uInk: { value: new Vector3() }, uNight: { value: new Vector3() },
+    uRise: { value: 1 }, uSpot1: { value: new Vector3() }, uSpot2: { value: new Vector3() }, uCream: { value: new Vector3() }, uNews: { value: new Vector3() }, uPitch: { value: 0.052 },
   };
+  const sheet = borrowSheet((error) => stage.report(error, "the crowd's sheet"));
+  const shade = shadeOf(stage);
   const mind = createMind(() => stage.random());
-  const fans = createFans(uniforms, () => stage.random());
+  const fans = createFans(sheet, { ...shade.uniforms, ...uniforms }, shade.glsl);
+  let [share, fresh] = [1, false];
+  fans.mesh.visible = false;
   root.add(fans.mesh);
+  void sheet.ready.then((loaded) => { if (loaded) { fresh = true; void stage.warm(root); } });
 
-  const paint = (palette: Palette): void => {
-    printed(palette.spot1, uniforms.uSpot1.value);
-    printed(palette.spot2, uniforms.uSpot2.value);
-    printed(palette.cream, uniforms.uCream.value);
-    printed(palette.news, uniforms.uNews.value);
-    printed(palette.ink, uniforms.uInk.value);
-    printed(palette.night, uniforms.uNight.value);
+  /** Seconds left on the shot clock give the hall its beat, two claps a second. Without a clock it finds its own. */
+  const beatOf = (now: number): number => {
+    const { secondsLeft, paused } = stage.mood;
+    return secondsLeft === null || paused ? (now * 1.8) % 1 : 1 - ((secondsLeft * 2) % 1);
   };
 
   return {
     root,
-    dress(palette, round) {
-      paint(palette);
+    dress(palette: Palette, round: number) {
+      printed(palette.spot1, uniforms.uSpot1.value);
+      printed(palette.spot2, uniforms.uSpot2.value);
+      printed(palette.cream, uniforms.uCream.value);
+      printed(palette.news, uniforms.uNews.value);
       const seats = seatsOf(round, stage.quality === "low" ? 0.85 : 1, stage.quality !== "low");
-      mind.seat(seats);
-      fans.seat(seats);
+      const folk = folkFor(round, seats);
+      mind.seat(seats, folk);
+      fans.seat(seats, folk);
+      fresh = true;
     },
-    rise(share) {
-      uniforms.uRise.value = Math.max(0, share);
-      fans.mesh.visible = share > 0.002;
+    rise(value) {
+      share = value;
+      uniforms.uRise.value = Math.max(0, value);
+      fans.mesh.visible = sheet.loaded && share > 0.002;
     },
     mood: (mood, power = 0.6) => mind.mood(mood, clamp01(power), stage.clock.now),
     heat: (level) => mind.heat(clamp01(level)),
+    poke: (at) => mind.poke(at.x, at.y, at.z, stage.clock.now),
     update(clock) {
-      if (!clock.stepped || !root.visible || !fans.mesh.visible) return;
-      mind.step(clock.now, clock.pose, stage.calm, fans.act);
-      fans.show();
+      fans.mesh.visible = sheet.loaded && share > 0.002;
+      if (!root.visible || !fans.mesh.visible || !(clock.stepped || fresh)) return;
+      fresh = false;
+      mind.step(clock.now, beatOf(clock.now), stage.calm, fans.show);
+      fans.print();
     },
+    restore() { sheet.restore(); shade.restore(); },
     dispose() {
       root.removeFromParent();
       fans.dispose();
+      shade.dispose();
+      sheet.release();
     },
   };
 };
