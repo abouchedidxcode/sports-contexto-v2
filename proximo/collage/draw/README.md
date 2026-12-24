@@ -1,59 +1,73 @@
 # Drawing kit
 
-Paper, tape, torn edges, strokes and small props for the stage and the interface, all made in code. Import from `@/collage/draw`.
-Everything is a pure function: same seed, same picture, on every machine. Nothing runs on import, nothing needs a canvas or a browser.
-Calls below stay as they are, what they draw keeps getting better. Specimen sheet: http://localhost:3310/collage/lab/draw
+Paper, rips, tape, metal, ink, stickers and halftone, all made in code. Import from `@/collage/draw`, for three.js textures from `@/collage/draw/three`.
+Same seed, same picture, on every machine. Nothing runs on import. Specimen sheets: http://localhost:3310/collage/lab/draw (`?show=spread,edges,fixings,strokes,stickers,tones,stocks&palette=sherbet`).
 
 ## House rules
-- **Units.** Sizes are CSS pixels. For the stage pass `unit`, the length of one CSS pixel in world units (about `0.012`), so fibres and bites keep their real size on big and small sheets.
-- **Direction.** x right, y down, clockwise from the upper left. `cutShapeOf(points, width, height)` turns points into the `CutShape` that `paper.piece` wants.
-- **Seed** is a number or a word. Use the player id or the label, never `Math.random()`, or a sheet changes its edge on every render.
-- **Paths are lazy.** `sheet()` costs about 0.3 ms for a panel; path text is made when first read and then kept. In React wrap it in `useMemo`.
-- Light comes from the upper left. Content policy: no `blob:` addresses anywhere, only path data, `data:` addresses, canvases and files.
+- **Units** are CSS pixels. For the stage pass `unit`, the length of one CSS pixel in world units (about `0.012`), so grain and bites keep their real size.
+- **Direction**: x right, y down, clockwise from the upper left, light from the upper left. `cutShapeOf(points, width, height)` gives the `CutShape` for `paper.piece`.
+- **Seed** is a number or a word. Use the player id or the label, never `Math.random()`.
+- **Two ways to draw**: outlines (`.path`, `.points`) for SVG and geometry, or printed pictures with grain, wear and shadow (`print…`).
+- **Print once and keep it.** A tag takes a few milliseconds, a panel about a tenth of a second. Never print per frame.
+- Content policy: no `blob:` addresses. The kit hands out path data, `data:` addresses, canvases, typed arrays and files of this site.
 
-## Torn and cut paper
+## Printing
 ```ts
-const paper = sheet({ width: 340, height: 120, seed: "clue", edges: { top: "torn", left: "torn", right: "cut", bottom: "straight" } });
-paper.path       // whole piece, fill it in the colour of the core
-paper.facePath   // printed surface on top, fill it with the colour or stock
-paper.lipPath    // only the pale core between them, fill rule evenodd
-paper.fibrePath  // loose fibres over the edge, stroke 0.4 wide in the core colour
-paper.napPath    // { lit, shade }: nap on the core, stroke 0.5 wide in white and warm grey
-paper.points, paper.face   // the same as points, entry i of one belongs to entry i of the other (good for a 3D lip)
+const store = await loadPixels(["cream", "poster", "core"], ["poster"]);   // decoded once, then kept. Outside a browser pass your own `decode`
+const picture = printPaper(sheet({ width: 340, height: 120, seed: "clue" }), { tint: palette.spot1, wear: 0.8, folds: 1 }, scale, store);
+stamp(context, picture);          // on a 2D canvas, at its own place
+const canvas = canvasOf(picture); // or as a canvas
 ```
-| Option | Meaning |
+`scale` is pixels per unit: `devicePixelRatio` on a page. A `Picture` is `{ x, y, width, height, scale, data }`, plain RGBA, and fits `ImageData` and `DataTexture`.
+
+| `printPaper` look | Meaning |
 |---|---|
-| `edges` | `"torn"` (default), `"cut"` (scissors), `"straight"` (leaves the window), or one per side. Sides you leave out are cut. |
-| `depth`, `lip` | How far the rip wanders (9) and how wide the pale core is on average (4.2). Tags: about 4 and 2.2. |
-| `crooked` | How far corners sit from a perfect rectangle (1.4). |
+| `stock` or `tint` | A paper (`cream`, `news`, `black`, `kraft`, `poster`, `maple`, `core`) or any `#rrggbb` printed on poster paper. |
+| `wear`, `folds` | Old scratches and wrinkles, 0 to 1. Creases of this one sheet, about 1 or 2. |
+| `rubbed`, `age`, `thin` | Ink gone at the corners. Yellowed rim. Paper showing through a thin roller. All 0 to 1. |
+| `ear` | `{ corner: "ne", size: 15 }`: a corner folded over. |
+| `lift` | 0 no shadow (the stage casts its own), 1 lying, 3 lifted. |
+| `wide` | For sheets over 500 pixels: nothing ever repeats. |
 
-`scrap(corners, kinds, options)` does the same for any polygon, such as a label that steps in where the second line is short.
-`tearAlong(line, seed, { depth, lip }, unit)` rips along an open line, for example the edge of a court band. The paper lies to the right of the line.
+`layStock(view, unit, look, store)` fills a rectangle with paper.
 
-Colours of the core: `#ece8df` on coloured paper, `#fbf6ea` on cream, `#8f8a80` on black construction paper.
+## Shapes of paper
+`sheet({ width, height, seed, edges, depth, lip })`: `edges` is `"torn"`, `"cut"` or `"straight"`, or one per side. `scrap(corners, kinds, options)` does any polygon, `scrap(starry(0, 0, 20, 11, 14).line, ["cut"])` a burst.
+`band(line, rest, options)` is one long rip along a curve: the paper lies to the right of the line, `rest` closes it. `tearAlong(line, seed, { depth, lip }, unit)` gives the open rip only.
+For SVG: `path` whole piece in the colour of the core, `facePath` the print on top, `lipPath` the core alone (evenodd), `fibrePath` loose fibres, `points` and `face` as points.
 
-## Tape
-```ts
-const strip = tape({ length: 90, width: 24, seed: "hint-left" });
-```
-Fill `path` at about 0.72 opacity (`#dccfae` masking tape). Stroke `crepe.lit` white 0.2 and `crepe.shade` dark 0.12, both 0.5 wide. For each of `ridges` fill `shade` dark at 0.16
-and `lit` white at 0.55. `ends: "hand"` is ripped by hand, `crumple` 0 to 2.
+## Tape and metal
+`printTape(tape({ length: 90, seed }), { kind: "masking" | "clear" | "#1a7fc4", hides }, scale, store)` is really see-through. `ends: "hand"` is ripped, `crumple` 0 to 2.
+`printStaple({ seed }, scale)`, `printPin({ seed, metal }, scale)`. A clip has two halves: `const { back, front } = clip({ seed })`, print `back`, then the page, then `front`, with `printClip(half, { seed, metal }, scale)`. `metal` is `steel`, `brass` or a colour.
 
-## Marker and brush
+## Ink
 ```ts
 const mark = circled(150, 60, { seed: id, width: 5 });
-<path d={mark.path} fill="currentColor" />            // finished. Fill it, never stroke it
-<path d={mark.at(share)} fill="currentColor" />       // while it is drawn, share 0 to 1 in even steps over mark.seconds
-mark.tip(share)                                        // where the pen is, for a marker that follows
+<path d={mark.path} fill="currentColor" />        // fill it, never stroke it. mark.at(share) while it is drawn, over mark.seconds
+const reel = inkReel(printInk(mark, { colour }, scale, store)); reel.show(share);   // the same with real grain, only new pixels cost time
 ```
-`underline(width)`, `circled(w, h)`, `tick(size)`, `cross(w, h)`, `crossOut(w, h)`, `arrow(from, to)`, `zigzag(w, h)`, `scribble(w, h)`, `speedLines(length, spread)`,
-and `freehand(lines)` for anything else. Options for all: `width`, `nib` (`marker`, `brush`, `pen`), `shake`, `dry` (0 wet, 1 almost empty), `seed`.
-In canvas: `context.fill(new Path2D(mark.path))`. In three.js: `mark.outlines` holds the points.
+`underline`, `circled`, `tick`, `cross`, `crossOut`, `arrow`, `zigzag`, `scribble` (`way: "right" | "down"`), `speedLines`, and `freehand(lines)` for the rest.
+`nib`: `marker` felt tip, `crayon` grease pencil for scribbles, `brush` splits when dry, `pen` thin. `dry`, `shake`, `width`, `seed` for all. `mark.tip(share)` says where the pen is.
 
-## Paper stocks
-`STOCKS.cream` and so on: `tile` is the finished sheet for CSS, `map` holds tone (upper half) and relief (lower half) for shaders, 128 is neutral.
+## Stickers
+`printArt(ART.crown(), { colours, size: 64 }, scale, store)`, or `svgUrl(artSvg(ART.crown(), { colours, size: 64 }))` as a small `data:` picture. `border: 0` leaves the cut paper away. Names: see `ART`. `scissors(degrees)` opens at any angle around one pivot, `scissorHalf(side)` gives one blade.
+
+## Papers for CSS
 ```tsx
-<div style={stockStyle("cream")} />            // cream cover paper
-<div style={stockStyle("cream", palette.spot1)} />   // any colour, printed on poster paper
+<div style={paperStyle({ stock: "black", wear: true, seed: "wall", wide: true })} />
+<div style={paperStyle({ tint: palette.spot1, wear: true, seed: "hint" })} />
 ```
-Bake again with `npx tsx collage/tools/draw/bake.ts [name ...]`. Same files every time.
+
+## Dots, lines, hatching
+CSS: `screenStyle(dotScreen({ tone, colour, pitch, angle }))`, `lineScreen`, `screenMask(…)` as a mask, `dotFade(width, height, tone, look)` for dots that grow.
+Shaders: put `DRAW_GLSL` in front. `dkDots`, `dkLines`, `dkHatch` cover `tone` of the paper. Paper on the stage, always with the tooth last:
+```glsl
+vec4 s = dkStock(map, p / span);                       // not for maple: boards would melt, use texture(map, …)
+vec3 paper = dkPaper(colour, s, lamp, gains);          // STOCKS.cream.toneGain and slopeGain
+paper = dkOver(paper, dkWear(wear, p / 512.0, folds)); // optional, WEAR.black.folds
+paper = dkOver(paper, dkTooth(tooth, p / 85.33));      // TOOTH.span. Without it paper looks like plastic
+```
+`dkInk(texel, share)` draws a stroke live. three.js: `stockTexture(store.stock.cream)`, `planeTexture(store.tooth)`, `planeTexture(store.wear.black)`, `inkTexture(picture)`, `pictureTexture(picture)`.
+
+## Baking
+`npx tsx collage/tools/draw/bake.ts [name …]` writes `public/collage/stock/`. Captures: `node collage/qa/slot.mjs -- node collage/tools/draw/look.mjs <folder> --show edges`.

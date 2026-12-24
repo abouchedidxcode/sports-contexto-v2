@@ -12,6 +12,7 @@ uniform highp sampler2D uTable;
 uniform vec2 uPixel;
 uniform vec3 pkToLight;
 varying float vAway;  // pixels from the cut
+varying float vDeep;  // pixels of side wall that show, when it is more than one or two
 varying vec4 vMake;   // slope to the light, how much of the wall shows, black paper, loud
 varying vec4 vFront;  // colour of the sheet, solid
 varying vec4 vSide;   // which way the sheet looks, slack
@@ -49,14 +50,17 @@ void main() {
   vec2 grow = (ahead.xy / ahead.w - flat2) / uPixel;
   vec2 across = (aside.xy / aside.w - flat2) / uPixel;
   across /= max(length(across), 1e-6);
-  /* A card has two rims. The one that reaches further out on the screen is the outline. A side wall thinner than a pixel is covered too. */
+  /* A card has two rims. The one that reaches further out on the screen is the outline. The side wall between them is covered too. */
   float reach = dot((b.xy / b.w - flat2) / uPixel, across);
-  bool thin = abs(reach) < 1.5;
+  float shows = mix(reach, -reach, behind);
+  bool deep = shows >= 1.5;
   bool inner = position.y < 0.5;
-  bool useFar = reach > 0.0 ? !(thin && inner) : thin && inner;
+  bool other = inner && (deep || abs(reach) < 1.5);
+  bool useFar = reach > 0.0 ? !other : other;
   vec4 rim = useFar ? b : a;
-  float held = inner ? -0.5 : 1.0;
-  vAway = held - (thin && inner ? abs(reach) : 0.0);
+  float held = inner ? (deep ? -1.0 : -0.5) : 1.0;
+  vAway = held - (other ? abs(reach) : 0.0);
+  vDeep = deep ? shows : 0.0;
   /* Seen from its edge a sheet has no clear way out, so the step stays short whatever comes out of it. */
   float fine = max(dot(grow, across), 1e-6);
   vec2 move = grow / fine;
@@ -64,7 +68,7 @@ void main() {
   rim.xy += move * held * uPixel * rim.w;
   gl_Position = rim;
   vec3 light = normalize(pkToLight * turn);
-  vMake = vec4(make.x > 0.0 ? dot(side * 0.5, light.xy) * (1.0 - behind) : 0.0, clamp(mix(reach, -reach, behind), 0.0, 1.0), make.w, make.z);
+  vMake = vec4(make.x > 0.0 ? dot(side * 0.5, light.xy) * (1.0 - behind) : 0.0, clamp(shows, 0.0, 1.0), make.w, make.z);
   vec4 sheet = row(5), back = row(6);
   vFront = vec4(mix(sheet.rgb, back.rgb, behind), make.y);
   vSide = vec4(normalize(turn * up) * (1.0 - 2.0 * behind), sheet.w);
@@ -85,6 +89,7 @@ ${HALO_READ}
 varying vec2 vShade;
 varying vec4 vSoft;
 varying float vAway;
+varying float vDeep;
 varying vec4 vMake;
 varying vec4 vFront;
 varying vec4 vSide;
@@ -92,13 +97,20 @@ varying vec3 vWall;
 varying vec3 vWorld;
 void main() {
   float alpha = clamp(1.0 - vAway, 0.0, 1.0) * vFront.a;
+  float wall = vMake.y;
+  if (vDeep > 0.0) {
+    /* The rim of the sheet itself is softened as well. Between the two rims of a thick card its own print shows. */
+    float within = vAway + vDeep;
+    wall *= clamp(within + 0.5, 0.0, 1.0);
+    alpha *= clamp(within * 2.0 + 2.0, 0.0, 1.0) * (1.0 - smoothstep(1.5, 2.5, min(within, -vAway)));
+  }
   if (alpha < 0.01) discard;
   /* The same slope and the same cut core as in the print, without their fibres: nobody sees fibres in one pixel. */
   vec3 sheet = mix(vFront.rgb, mix(vFront.rgb, vec3(1.0), 0.45), clamp(vMake.x * 1.5, 0.0, 0.75)) * (1.0 - clamp(-vMake.x * 1.15, 0.0, 0.62));
   sheet *= mix(0.42, 1.0, pkFacing(normalize(vSide.xyz)));
   vec3 core = vMake.z > 0.5 ? vFront.rgb * 1.9 : mix(vFront.rgb, vec3(0.90, 0.86, 0.78), 0.55) * 0.935;
   core *= mix(0.42, 1.0, pkFacing(normalize(vWall)));
-  vec3 tone = mix(sheet, core, vMake.y);
+  vec3 tone = mix(sheet, core, wall);
   float shadow = pkCast(vWorld, vSide.w).x * 0.92;
   tone = pkBlend(tone * (1.0 - 0.13 * shadow), tone * 0.20 + vec3(0.022, 0.014, 0.012), shadow * 0.72);
   pkFinishLoud(tone, 1.0, vMake.w);
