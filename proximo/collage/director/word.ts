@@ -20,6 +20,8 @@ export interface Word {
 
 const RADIANS = Math.PI / 180;
 const FLIGHT = 0.34;
+/** Seconds from the first letter leaving to the last one lying still. */
+export const wordSeconds = (text: string, gap: number): number => FLIGHT + Math.max(text.replaceAll(" ", "").length - 1, 0) * gap;
 /** How far in front of the players the word hangs. */
 const AHEAD = 2.2;
 

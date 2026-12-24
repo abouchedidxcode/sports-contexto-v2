@@ -3,11 +3,12 @@ import {
   BASELINE_Z, BOARD_Z, COURT_HALF_WIDTH, FIGURE_HEIGHT, HALF_COURT_Z, MYSTERY_Z, RIM_HEIGHT, paletteFor, rankDistance,
   type Cast, type CreateCast, type CreateWorld, type GuessView, type Motion, type Piece, type Shot, type StageContext, type World,
 } from "../../contract";
-import { hang, slap, SLAP_CONTACT, unfold } from "../../engine/ease";
+import { slap, SLAP_CONTACT, unfold } from "../../engine/ease";
 import { AMBIENT } from "../../engine/motions";
 import { randomOf } from "../../engine/random";
 import type { Heard, Moment } from "../moments";
-import { TIMING } from "../timing";
+import { greetFor, TIMING } from "../timing";
+import { createDoll, learnLooks, secondsAt, type Doll } from "./doll";
 
 /** Bare cards that keep the times and tell the moments of the real world and cast. For tuning the camera and for tests. */
 interface Telling { listen(heard: Heard): () => void }
@@ -61,7 +62,8 @@ export const createCardWorld = ((stage: StageContext): World & Telling & { shotF
 
 interface Card { piece: Piece; id: string; state: "cut" | "air" | "down" }
 
-export const createCardCast = ((stage: StageContext): Cast & Telling & { hero: { feet: Vector3; tall: number } | null } => {
+interface CardHero { feet: Vector3; tall: number; ball: Vector3 | null; scoresIn: number | null }
+export const createCardCast = ((stage: StageContext): Cast & Telling & { hero: CardHero | null } => {
   const { paper, motions, clock } = stage;
   const root = new Group();
   const { listen, tell } = createTeller();
@@ -71,9 +73,11 @@ export const createCardCast = ((stage: StageContext): Cast & Telling & { hero: {
   mystery.object.position.copy(spot);
   root.add(mystery.object);
   let player: Piece | null = null;
+  let doll: Doll | null = null;
   let flight: Cast["flight"] = null;
-  const hero = { feet: spot.clone(), tall: FIGURE_HEIGHT };
+  const hero: CardHero = { feet: spot.clone(), tall: FIGURE_HEIGHT, ball: null, scoresIn: null };
   let told = false;
+  void learnLooks(stage);
 
   const cardOf = (id: string, tint: string): Card => {
     const known = cards.get(id);
@@ -110,7 +114,31 @@ export const createCardCast = ((stage: StageContext): Cast & Telling & { hero: {
     hero.feet.copy(spot);
     told = true;
   };
-  const cover = (): void => { player?.object.removeFromParent(); player?.dispose(); player = null; told = false; mystery.object.visible = true; };
+  const cover = (): void => { player?.object.removeFromParent(); player?.dispose(); doll?.dispose(); [player, doll] = [null, null]; told = false; mystery.object.visible = true; };
+  /** The real move of this player from the first step on, with a word at every contact. */
+  const perform = async (body: Doll): Promise<void> => {
+    const { finish, after, scores } = body;
+    const { leave = 4, land = finish.steps - 4 } = finish.beats;
+    const step = (from: number, to: number): Promise<void> => motions.run(secondsAt(to - from), (share) => {
+      const at = from + (to - from) * share;
+      body.show(finish, at);
+      hero.feet.copy(body.feet);
+      hero.ball = body.ball.y > -5 ? body.ball : null;
+      hero.scoresIn = Math.max(secondsAt(scores - at), 0);
+    }).done;
+    tell("crouch", body.feet);
+    await step(0, leave);
+    tell("takeoff", body.feet);
+    const top = leave + (Math.min(scores, land) - leave) * 0.45;
+    await step(leave, top);
+    tell("hang", body.feet);
+    const order = [["slam", scores], ["land", land]] as const;
+    let at = top;
+    for (const [moment, when] of [...order].sort((one, two) => one[1] - two[1])) { await step(at, when); at = when; clock.strike(); tell(moment, moment === "slam" ? new Vector3(0, RIM_HEIGHT, 0) : body.feet, moment === "land" ? body.weight : 1); }
+    tell("celebrate", body.feet);
+    [hero.ball, hero.scoresIn] = [null, null];
+    void motions.run(secondsAt(after.steps), (share) => body.show(after, share * after.steps), { group: AMBIENT });
+  };
 
   return {
     root, listen, count: 0,
@@ -160,20 +188,13 @@ export const createCardCast = ((stage: StageContext): Cast & Telling & { hero: {
         tell("ripped", spot);
       })();
       const done = shown.then(async () => {
-        await motions.wait(solve.greet).done;
-        tell("crouch", spot);
-        await motions.wait(solve.crouch).done;
-        tell("takeoff", spot);
-        const bend = hang();
-        void motions.wait(solve.air * 0.5).done.then(() => tell("hang", hero.feet));
-        await motions.run(solve.air, (share) => {
-          const time = bend(share);
-          hero.feet.set(0, 4 * time * (1 - time) * (3.4 - tall * 0.6), MYSTERY_Z - share * 0.4);
-          player?.object.position.copy(hero.feet);
-        }).done;
-        tell("slam", new Vector3(0, RIM_HEIGHT, 0));
-        await motions.run(solve.land, (share) => { hero.feet.set(0, 0, MYSTERY_Z - 0.4 * (1 - share)); player?.object.position.copy(hero.feet); }).done;
-        tell("land", spot);
+        player?.object.removeFromParent();
+        doll?.dispose();
+        doll = createDoll(stage, answer, stage.palette.spot1);
+        root.add(doll.root);
+        hero.tall = doll.tall;
+        await motions.wait(greetFor(secondsAt(doll.finish.beats.leave ?? 4))).done;
+        await perform(doll);
       });
       return { shown, done };
     },

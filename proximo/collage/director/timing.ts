@@ -30,21 +30,28 @@ export const TIMING = {
     crack: 0.3,
     /** Black paper tearing off. The face is readable at the end of it. */
     rip: 0.85,
-    /** The player is there, in colour, at full size. Time to recognise the face. */
-    greet: 0.4,
-    /** Bending the knees. */
-    crouch: 0.25,
-    /** Take-off to the ball going in, hang included. */
+    /** The player is there, in colour, at full size. The longest they stand still before the finish starts, see `greetFor`. */
+    greet: 0.3,
+    /** How long the face is in the picture before the feet leave the floor, standing and running up together. */
+    face: 0.9,
+    /** Bent knees, or a run-up, until the feet leave the floor. The move decides, this is the longest one. */
+    runUp: 0.85,
+    /** Take-off to the ball going in, hang included. The move decides here too. */
     air: 0.85,
     /** Swinging, dropping, landing. */
     land: 0.7,
     /** Between two letters of the word. */
     letter: 0.065,
-    /** The hero frame stands still. */
-    hero: 0.72,
+    /** The hero frame stands still: at least `look`, at most `hero`, so that everything from the hit on takes `whole`. */
+    look: 0.3,
+    hero: 0.85,
+    whole: 4.8,
   },
   pass: { peel: 1.35, rest: 0.55 },
 } as const;
+
+/** Seconds a solved player stands there before their finish starts. Whoever has a long run-up starts sooner, their face is in the picture all the way. */
+export const greetFor = (runUpSeconds: number): number => Math.min(Math.max(TIMING.solve.face - runUpSeconds, 0.12), TIMING.solve.greet);
 
 /** How loud each zone is, 0 to 1. Everything that answers a landing (dust, crowd, sound) is scaled from this. */
 export const LOUDNESS: Record<Zone, number> = { target: 1, rim: 0.94, paint: 0.7, midrange: 0.46, three: 0.32, deep: 0.2, far: 0.14 };

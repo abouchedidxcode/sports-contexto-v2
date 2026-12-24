@@ -85,13 +85,34 @@ export function portraitShot(frame: StageFrame, feet: Vector3, tall: number, ang
   return fitShot(chosen, angle, frame, room);
 }
 
-/** A figure and the hoop together, for the finish: from under the board to the top of whoever is flying. */
-export function finishShot(frame: StageFrame, feet: Vector3, tall: number, angle: Angle, room = 0.06): Shot {
+/** A figure and the hoop together, for the finish: from the shoes to the top of the board, and the ball wherever it is. */
+export function finishShot(frame: StageFrame, feet: Vector3, tall: number, angle: Angle, room = 0.06, ball: Vector3 | null = null): Shot {
   chosen.length = 0;
   hoop();
   take(-0.5, RIM_HEIGHT - 0.7, 0);
   take(feet.x - 0.7, feet.y, feet.z);
   take(feet.x + 0.7, feet.y + tall, feet.z);
+  if (ball && ball.y > 0) take(ball.x, Math.min(ball.y, HIGHEST_BALL) + 0.3, ball.z);
+  return fitShot(chosen, angle, frame, room);
+}
+/** Higher than this a ball may leave the picture for a moment. Following it would make everybody else tiny. */
+const HIGHEST_BALL = 5.2;
+
+/** Up at the rim with whoever gets there: board, net, hands and face. */
+export function rimShot(frame: StageFrame, feet: Vector3, tall: number, angle: Angle, room = 0.04): Shot {
+  chosen.length = 0;
+  hoop();
+  take(-0.6, RIM_HEIGHT - 1.05, 0);
+  take(feet.x - 0.55, feet.y + tall * 0.42, feet.z);
+  take(feet.x + 0.55, feet.y + tall, feet.z);
+  return fitShot(chosen, angle, frame, room);
+}
+
+/** Face, shoulders and what the hands are doing. */
+export function bustShot(frame: StageFrame, feet: Vector3, tall: number, angle: Angle, room = 0.06): Shot {
+  chosen.length = 0;
+  take(feet.x - 0.72, feet.y + tall * 0.34, feet.z);
+  take(feet.x + 0.72, feet.y + tall + 0.16, feet.z);
   return fitShot(chosen, angle, frame, room);
 }
 

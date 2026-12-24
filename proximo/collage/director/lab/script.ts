@@ -1,5 +1,6 @@
 import type { Zone } from "@/lib/shared/types";
 import type { AnswerView, GuessView, RoundView, Stage, StageEvent } from "../../contract";
+import { costumeOf } from "../../set/costumes";
 
 /** Made-up rounds for the lab: enough of everything, nobody real. */
 export const someone = (id: string, group: "G" | "F" | "C" = "F"): GuessView => ({ id, name: id, team: "BOS", group, rank: 0, zone: "far", order: 1, best: true, fits: 0 });
@@ -19,6 +20,14 @@ export function zoneOf(rank: number): Zone {
   return rank <= 400 ? "deep" : "far";
 }
 
+/** `solve:yao-ming/7` solves the seventh round with somebody of the example set, `solve:2` the second with nobody in particular. */
+function starOf(value: string, how: "solved" | "passed" = "solved"): AnswerView {
+  const [who = "", round = "1"] = value.split("/");
+  if (/^\d*$/.test(who)) return answerOf(Number(who) || 1, how);
+  const team = costumeOf(who)?.team ?? "BOS";
+  return { ...answerOf(Number(round) || 1, how), id: who, name: who.split("-").map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join(" "), team };
+}
+
 /** `?play=open,g:900,g:80,g:4,hint,solve:1,turn:2` runs a list of events one after the other. A number alone waits that many seconds. */
 export function eventsFor(word: string): readonly (StageEvent | number)[] {
   const [name = "", value = ""] = word.split(":");
@@ -31,8 +40,8 @@ export function eventsFor(word: string): readonly (StageEvent | number)[] {
     case "g": { const guess = guessOf(`guess-${count}`, count); return [{ type: "throw", pick: guess }, 0.08, { type: "land", guess }]; }
     case "worse": { const guess = guessOf(`guess-${count}`, count, false); return [{ type: "throw", pick: guess }, 0.08, { type: "land", guess }]; }
     case "hint": return [{ type: "hint", from: "clock", hint: { level: count, label: "", text: "" } }];
-    case "solve": return [{ type: "throw", pick: { ...someone(`star-${count}`) } }, 0.08, { type: "reveal", answer: answerOf(count) }];
-    case "pass": return [{ type: "reveal", answer: answerOf(count, "passed") }];
+    case "solve": { const answer = starOf(value); const { id, name: called, team, group } = answer; return [{ type: "throw", pick: { id, name: called, team, group } }, 0.08, { type: "reveal", answer }]; }
+    case "pass": return [{ type: "reveal", answer: starOf(value, "passed") }];
     case "finale": return [{ type: "finale", chain: Array.from({ length: 7 }, (_, i) => answerOf(i + 1)), total: 700, band: "" }];
     default: return [];
   }

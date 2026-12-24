@@ -6,12 +6,13 @@ import {
 } from "@/collage/contract";
 import { createCardCast, createCardWorld } from "@/collage/director/lab/cards";
 import { createChoreographer } from "@/collage/director/choreographer";
-import { blankFigures, blankMoves } from "@/collage/engine/blank";
+import { blankFigures } from "@/collage/engine/blank";
 import { DrivenClock } from "@/collage/engine/clock";
 import { createMotions, type DrivenMotions } from "@/collage/engine/motions";
 import { createPipeline } from "@/collage/engine/pipeline";
 import { createRandom } from "@/collage/engine/random";
 import { createRig, type DrivenRig } from "@/collage/engine/rig";
+import { createMoves } from "@/collage/moves";
 
 export const PHONE: StageFrame = { width: 390, height: 844, top: 118, right: 0, bottom: 250, left: 0, keyboard: false };
 
@@ -67,7 +68,7 @@ export function createBench(options: { calm?: boolean; frame?: StageFrame; fps?:
       unlock: () => Promise.resolve(), play: (cue) => { cues.push(cue); }, music: () => undefined, tension: () => undefined, setMuted: () => undefined, isMuted: () => true, tap: () => null, dispose: () => undefined,
     },
     get palette() { return palette; },
-    renderer: {} as WebGLRenderer, figures: blankFigures(), moves: blankMoves(),
+    renderer: {} as WebGLRenderer, figures: blankFigures(), moves: createMoves(),
     wake: () => undefined, warm: () => Promise.resolve(),
     report: (problem, where) => { troubles.push(`${where}: ${problem instanceof Error ? problem.message : String(problem)}`); },
   };

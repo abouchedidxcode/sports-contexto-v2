@@ -8,37 +8,42 @@ export const RUSH = 11;
 export interface Tempo {
   /** Hold the picture. The camera still trembles, nothing else moves. */
   freeze(seconds: number): void;
-  /** Slow motion for a while, then ease back to normal over `back`. */
-  slow(rate: number, seconds: number, back?: number): void;
+  /** Slow motion for a while, then ease back over `back` to `after`: normal speed, or a little more to catch up. `after` holds until `clear`. */
+  slow(rate: number, seconds: number, back?: number, after?: number): void;
   /** Back to normal speed now. */
   clear(): void;
   /** Fast-forward for as long as `needed` says so. Holds and slow motion asked for meanwhile are left out. */
   rush(needed: () => boolean): void;
   readonly rushing: boolean;
+  /** Seconds the player has been watching. Slow motion and held frames count in full. */
+  readonly watched: number;
   update(): void;
 }
 
 export function createTempo(clock: StageClock, calm: () => boolean): Tempo {
-  let [frozen, slowRate, slowLeft, back, backLeft] = [0, 1, 0, 1, 0];
+  let [frozen, slowRate, slowLeft, back, backLeft, cruise] = [0, 1, 0, 1, 0, 1];
   let hurried: (() => boolean) | null = null;
+  let watched = 0;
 
   const apply = (): void => {
     if (hurried) clock.rate = RUSH;
     else if (frozen > 0) clock.rate = 0;
-    else clock.rate = slowLeft > 0 ? slowRate : backLeft > 0 ? mix(1, slowRate, (backLeft / back) ** 1.6) : 1;
+    else clock.rate = slowLeft > 0 ? slowRate : backLeft > 0 ? mix(cruise, slowRate, (backLeft / back) ** 1.6) : cruise;
   };
-  const clear = (): void => { [frozen, slowLeft, backLeft] = [0, 0, 0]; apply(); };
+  const clear = (): void => { [frozen, slowLeft, backLeft, cruise] = [0, 0, 0, 1]; apply(); };
 
   return {
     clear,
     get rushing() { return hurried !== null; },
+    get watched() { return watched; },
     freeze(seconds) {
       if (calm() || hurried) return;
       frozen = Math.max(frozen, seconds);
       apply();
     },
-    slow(rate, seconds, ease = 0.18) {
+    slow(rate, seconds, ease = 0.18, after = 1) {
       if (calm() || hurried) return;
+      cruise = after;
       slowRate = slowLeft > 0 ? Math.min(slowRate, rate) : rate;
       slowLeft = Math.max(slowLeft, seconds);
       back = Math.max(ease, 0.001);
@@ -49,6 +54,7 @@ export function createTempo(clock: StageClock, calm: () => boolean): Tempo {
     update() {
       if (hurried && !hurried()) hurried = null;
       let left = clock.real;
+      watched += left;
       const held = Math.min(frozen, left);
       frozen -= held;
       left -= held;
