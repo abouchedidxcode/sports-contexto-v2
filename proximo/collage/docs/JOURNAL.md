@@ -1,6 +1,6 @@
 # Development journal
 
-## 24 December 2026, 14:45 · Seven real builds without heads
+## 24 December 2026, 14:43 · Seven real builds without heads
 Twenty minutes after the switch to code, a stranger could name most of seven headless bodies: Bogues, Iverson, Jordan, Durant, O'Neal, Yao, Bol. Shorts alone tell the decade. The first torn-paper court stands too, printed pale until a guess lights a band up.
 
 What went wrong and what we learned:
