@@ -1,6 +1,6 @@
 import type { HandShape } from "../contract";
 import type { Shift } from "./ball";
-import type { Girth } from "./bones";
+import { BALL_RADIUS, HEAD_RISE, type Girth } from "./bones";
 import type { HandGoal } from "./goals";
 import { handTarget, handTurn, pullShoulder } from "./hand";
 import { bendLimb } from "./limb";
@@ -31,6 +31,8 @@ export function bendArm(side: "L" | "R", goal: Between<HandGoal>, shrug: number,
   pullShoulder(rig, sign, raised(rig, shoulder, wish) + shrug, forward(rig, shoulder, wish), shoulder);
   elbowPole(from, sign, rig, shoulder, wish, pole);
   if (share > 0) lerp(pole, elbowPole(to, sign, rig, shoulder, wish, poleTo), share, pole);
+  const seen = (from.behind ? 0 : 1 - share) + (to.behind ? 0 : share);
+  if (seen > 0 && from.on !== "court" && to.on !== "court") clearHead(rig, shoulder, wish, from.shape === "palm" || to.shape === "palm", seen);
   const wrist = copy(wish, at[wristName]);
   bendLimb(shoulder, wrist, bones.upperArm, bones.forearm, pole, -1, at[elbowName], turn[shoulderName], turn[elbowName]);
   const forearm = turn[elbowName];
@@ -39,6 +41,24 @@ export function bendArm(side: "L" | "R", goal: Between<HandGoal>, shrug: number,
   if (share > 0) qMix(turnA, handTurn(to, sign, rig, ball, wrist, forearm, turnB), share, turnA);
   qCopy(turnA, turn[wristName]);
   return share < 0.5 ? from.shape : to.shape;
+}
+
+/** The photo head lies in front of everything. A hand that would end behind it is moved out to its edge, in the plane of the picture. */
+function clearHead(rig: OpenRig, shoulder: V3, wrist: V3, ball: boolean, share: number): void {
+  const { bones, at, turn } = rig;
+  reach(at.head, qRotate(turn.head, UP, offset), (HEAD_RISE - 0.5) * bones.head, offset);
+  sub(wrist, shoulder, line);
+  const long = Math.hypot(line[0], line[1], line[2]) || 1;
+  /* The middle of the hand, or of the ball in it, goes on from the wrist about the way the arm points. */
+  const on = ball ? bones.hand * 0.5 + BALL_RADIUS * 0.5 : bones.hand * 0.4;
+  const [x, y] = [wrist[0] + (line[0] / long) * on - offset[0], wrist[1] + (line[1] / long) * on - offset[1]];
+  const room = ball ? BALL_RADIUS * 0.55 : bones.hand * 0.3;
+  const [wide, high] = [bones.head * 0.38 + room, bones.head * 0.5 + room];
+  const near = Math.hypot(x / wide, y / high);
+  if (near >= 1 || near < 1e-4) return;
+  const push = (1 / near - 1) * share;
+  wrist[0] += x * push;
+  wrist[1] += y * push;
 }
 
 /** From one place to another around the shoulder instead of through the chest, so hands move on arcs. */

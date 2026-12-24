@@ -29,7 +29,7 @@ export function bonesFor(look: Pick<Look, "height" | "weight">): Bones {
   const body = statureFor(look.height) - HEAD_HEIGHT * HEAD_RISE;
 
   /* Tall people are mostly legs. The trunk takes what the legs leave. */
-  const legs = body * mix(0.535, 0.61, tall);
+  const legs = body * mix(0.562, 0.637, tall);
   const ankle = legs * 0.118;
   const thigh = legs * 0.45;
   const shin = legs - ankle - thigh;

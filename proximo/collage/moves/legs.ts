@@ -106,6 +106,6 @@ function kneePole(goal: FootGoal, sign: 1 | -1, rig: OpenRig, out: V3): V3 {
 function lowest(rig: OpenRig, ankle: "ankleL" | "ankleR"): number {
   const { bones, at, turn } = rig;
   const heel = qRotate(turn[ankle], set(offset, 0, -bones.ankle, -FOOT.heel * bones.foot), offset)[1];
-  const ball = qRotate(turn[ankle], set(offset, 0, -bones.ankle, FOOT.ball * bones.foot), offset)[1];
-  return at[ankle][1] + Math.min(heel, ball);
+  const tip = qRotate(turn[ankle], set(offset, 0, -bones.ankle * 0.82, (FOOT.ball + FOOT.toes) * bones.foot), offset)[1];
+  return at[ankle][1] + Math.min(heel, tip);
 }

@@ -21,6 +21,8 @@ export interface HandGoal {
   elbow: Vec3 | null;
   /** Fingers and palm turn with the chest instead of standing still in the picture. */
   rides: boolean;
+  /** The hand may disappear behind the photo head. Otherwise it is kept beside it. */
+  behind: boolean;
   shape: HandShape;
 }
 
@@ -41,9 +43,9 @@ export interface FootGoal {
 export interface BallGoal {
   /**
    * L, R: in the palm of that hand. tipL, tipR: turning on that fingertip. both: between the hands, at `at` from the chest joint in shoulder widths,
-   * turning with the chest. court: at `at` in metres.
+   * turning with the chest. hipL, hipR: against that hip, `at` in metres away from it. court: at `at` in metres.
    */
-  on: Side | "tipL" | "tipR" | "both" | "court";
+  on: Side | "tipL" | "tipR" | "both" | "hipL" | "hipR" | "court";
   at: Vec3;
   /** Degrees the ball has turned so far around `axis`. */
   roll: number;
@@ -77,19 +79,21 @@ const parallel = (one: Vec3, two: Vec3): boolean => { const [a, b] = [long(one),
 /** The way a hanging limb points after it swung `front` degrees forward and `out` degrees to the side. 180 is straight up. */
 export const swing = (front: number, out = 0): Vec3 => [Math.sin(out * RAD) * Math.cos(front * RAD), -Math.cos(out * RAD) * Math.cos(front * RAD), Math.sin(front * RAD)];
 
-export type HandMore = Partial<Pick<HandGoal, "fingers" | "palm" | "elbow" | "shape" | "rides">> & {
-  /** Read fingers, palm and elbow as directions in the picture, whatever the heading. */
+export type HandMore = Partial<Pick<HandGoal, "fingers" | "palm" | "elbow" | "shape" | "rides" | "behind">> & {
+  /** Read everything as directions in the picture, whatever the heading. */
   still?: boolean;
 };
 const hand = (on: HandGoal["on"], at: Vec3, more: HandMore, turnAt: boolean): Hand => (side, { heading }) => {
   const { still = false, ...rest } = more;
-  const goal: HandGoal = { on, at: turnAt ? headed(at, side, heading) : at, fingers: null, palm: null, elbow: null, rides: false, shape: "relaxed", ...rest };
+  const goal: HandGoal = { on, at: turnAt && !still ? headed(at, side, heading) : at, fingers: null, palm: null, elbow: null, rides: false, behind: false, shape: "relaxed", ...rest };
   if (heading !== 0 && !still && !goal.rides) for (const name of ["fingers", "palm", "elbow"] as const) { const way = goal[name]; if (way) goal[name] = headed(way, side, heading); }
   return goal;
 };
 
 /** Draw an arm with two strokes: where the upper arm points and where the forearm points. */
 export const arm = (upper: Vec3, lower: Vec3, more: HandMore = {}): Hand => hand("shoulder", joined(upper, lower, UPPER_ARM), { elbow: parallel(upper, lower) ? null : long(upper), ...more }, true);
+/** An arm that just hangs: a little away from the ribs, a little bent. */
+export const dangle = (front = 4, out = 14, bend = 16, more: HandMore = {}): Hand => arm(swing(front, out), swing(front + bend, out * 0.35), more);
 /** The hand somewhere in the air, from the shoulder in arm lengths, elbow wherever it falls. */
 export const air = (out: number, up: number, front: number, more: HandMore = {}): Hand => hand("shoulder", [out, up, front], more, true);
 /** The hand in front of the chest, from the chest joint in shoulder widths. Moves and turns with the chest. */
@@ -125,4 +129,6 @@ const ACROSS: Vec3 = [1, 0, 0];
 export const palmed = (side: Side, roll = 0, axis: Vec3 = ACROSS): BallGoal => ({ on: side, at: NONE, roll, axis, held: true });
 export const onTip = (side: Side, roll = 0): BallGoal => ({ on: side === "L" ? "tipL" : "tipR", at: NONE, roll, axis: [0, 1, 0], held: true });
 export const gripped = (out: number, up: number, front: number, roll = 0): BallGoal => ({ on: "both", at: [out, up, front], roll, axis: ACROSS, held: true });
+/** Clamped between forearm and hip. `out` metres of air between them, `up` and `front` from the middle of the hips. */
+export const onSide = (side: Side, out: number, up: number, front: number): BallGoal => ({ on: side === "L" ? "hipL" : "hipR", at: [out, up, front], roll: 20, axis: ACROSS, held: true });
 export const loose = (at: Vec3 | V3, roll = 0, axis: Vec3 = ACROSS): BallGoal => ({ on: "court", at: [at[0], at[1], at[2]], roll, axis, held: false });

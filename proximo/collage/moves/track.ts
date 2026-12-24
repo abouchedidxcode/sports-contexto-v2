@@ -70,6 +70,27 @@ export interface Key {
   ball?: BallGoal | null;
 }
 
+/** A ball changes hands in the last step before its next key, never slowly, and hands that hold it together stay on it until then. */
+function handOver(track: Track): void {
+  const { ball } = track;
+  for (let i = ball.length - 1; i > 0; i--) {
+    const [before, after] = [ball[i - 1] as Mark<BallGoal | null>, ball[i] as Mark<BallGoal | null>];
+    if (before.value?.on === after.value?.on) continue;
+    const at = after.at - 1;
+    if (at > before.at) ball.splice(i, 0, { at, pace: "even", value: before.value });
+    if (before.value?.on !== "both") continue;
+    for (const line of [track.handL, track.handR]) {
+      const next = line.findIndex((mark) => mark.at > at);
+      const last = line[next < 0 ? line.length - 1 : next - 1];
+      if (next > 0 && last && last.at < at && last.value.on === "ball" && line[next]?.value.on !== "ball") line.splice(next, 0, { at, pace: "even", value: last.value });
+    }
+  }
+}
+
+/** What `nudge` adds: like a `Key`, for the trunk only. */
+export type Nudge = Partial<Record<"hips" | "pelvis" | "chest" | "head", Vec3> & { shrug: readonly [number, number] }>;
+const ZERO: Vec3 = [0, 0, 0];
+
 /** Collects keys for one body and turns body units into metres. */
 export class Sheet implements Ground {
   readonly track: Track = { hips: [], lift: [], pelvis: [], chest: [], head: [], shrug: [], footL: [], footR: [], handL: [], handR: [], ball: [] };
@@ -89,13 +110,7 @@ export class Sheet implements Ground {
 
   key(at: number, key: Key, pace: Pace = "both"): this {
     const { track, bones, leg, root } = this;
-    const put = <T>(line: Line<T>, value: T | undefined): void => {
-      if (value === undefined) return;
-      const next = line.findIndex((mark) => mark.at >= at);
-      const mark = { at, pace, value };
-      if (next < 0) line.push(mark);
-      else line.splice(next, (line[next] as Mark<T>).at === at ? 1 : 0, mark);
-    };
+    const put = <T>(line: Line<T>, value: T | undefined): void => { if (value !== undefined) this.#put(line, at, pace, value); };
     if (key.hips) {
       const way = headed([key.hips[0], 0, key.hips[2]], "L", this.heading);
       put(track.hips, [root[0] + way[0] * leg, bones.ankle + key.hips[1] * leg, root[1] + way[2] * leg] as const);
@@ -118,13 +133,39 @@ export class Sheet implements Ground {
     for (const name of names.length ? names : (Object.keys(this.track) as (keyof Track)[])) {
       const line = this.track[name] as Line<unknown>;
       const mark = line.filter((one) => one.at <= at).at(-1);
-      if (!mark) continue;
-      const next = line.findIndex((one) => one.at >= until);
-      const again = { at: until, pace: "both" as const, value: mark.value };
-      if (next < 0) line.push(again);
-      else line.splice(next, (line[next] as Mark<unknown>).at === until ? 1 : 0, again);
+      if (mark) this.#put(line, until, "both", mark.value);
     }
     return this;
+  }
+
+  /** A small change from where the body is at `at`: degrees, leg lengths and metres are added to what is there. */
+  nudge(at: number, by: Nudge, pace: Pace = "both"): this {
+    const more = (name: "pelvis" | "chest" | "head" | "shrug" | "hips"): void => {
+      const add = by[name];
+      const line = this.track[name];
+      if (!add || !line.length) return;
+      const { from, to, share } = look(line, at, { from: ZERO, to: ZERO, share: 0, line: [], index: 0 });
+      const size = name === "hips" ? this.leg : 1;
+      const value: Vec3 = [0, 1, 2].map((i) => (from[i] as number) + ((to[i] as number) - (from[i] as number)) * share + (add[i] ?? 0) * size) as unknown as Vec3;
+      this.#put(line, at, pace, value);
+    };
+    more("hips"); more("pelvis"); more("chest"); more("head"); more("shrug");
+    return this;
+  }
+  /** Back to how it was at an earlier key. */
+  back(at: number, as: number, pace: Pace = "both", ...names: (keyof Track)[]): this {
+    for (const name of names.length ? names : (Object.keys(this.track) as (keyof Track)[])) {
+      const line = this.track[name] as Line<unknown>;
+      const mark = line.filter((one) => one.at <= as).at(-1);
+      if (mark) this.#put(line, at, pace, mark.value);
+    }
+    return this;
+  }
+  #put<T>(line: Line<T>, at: number, pace: Pace, value: T): void {
+    const next = line.findIndex((mark) => mark.at >= at);
+    const mark = { at, pace, value };
+    if (next < 0) line.push(mark);
+    else line.splice(next, (line[next] as Mark<T>).at === at ? 1 : 0, mark);
   }
 
   /** The track as it stands, with a quiet value on every line that was never written. */
@@ -145,6 +186,7 @@ export class Sheet implements Ground {
   /** The finished track. A loop gets its first marks again at the end, so the circle closes. */
   done(steps: number, loop: boolean): Track {
     const track = this.view();
+    handOver(track);
     if (loop) for (const line of Object.values(track) as Line<unknown>[]) {
       const first = line[0] as Mark<unknown>;
       const last = line[line.length - 1] as Mark<unknown>;

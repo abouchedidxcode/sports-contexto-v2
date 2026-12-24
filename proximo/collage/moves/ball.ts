@@ -1,5 +1,5 @@
 import type { Side } from "../contract";
-import { BALL_RADIUS } from "./bones";
+import { BALL_RADIUS, girthOf } from "./bones";
 import type { BallGoal } from "./goals";
 import { add, copy, lerp, mix, q4, qAxis, qMix, qMul, qRotate, set, UP, v3, type Q4, type V3 } from "./math";
 import { ballOf, dropBall, type OpenRig } from "./rig";
@@ -15,11 +15,16 @@ const carried = v3();
 const turnA = q4();
 const turnB = q4();
 
-/** Between two hands or on its own: known before the arms are. */
+/** Between two hands, against a hip or on its own: known before the arms are. */
 function free(goal: BallGoal, rig: OpenRig, shift: Shift, out: V3): boolean {
   if (goal.on === "both") {
     const wide = rig.bones.shoulders;
     add(rig.at.chest, qRotate(rig.turn.chest, set(out, goal.at[0] * wide, goal.at[1] * wide, goal.at[2] * wide), out), out);
+    return true;
+  }
+  if (goal.on === "hipL" || goal.on === "hipR") {
+    const aside = (goal.on === "hipL" ? 1 : -1) * (girthOf(rig.bones).hipWide + BALL_RADIUS * 0.92 + goal.at[0]);
+    add(rig.at.hips, qRotate(rig.turn.hips, set(out, aside, goal.at[1], goal.at[2]), out), out);
     return true;
   }
   if (goal.on === "court") { set(out, goal.at[0] - shift.x, goal.at[1] - shift.y, goal.at[2] - shift.z); return true; }
@@ -37,6 +42,15 @@ export function ballBefore(now: Between<BallGoal | null>, rig: OpenRig, shift: S
   return first ? copy(nearBall, carried) : second ? copy(farBall, carried) : null;
 }
 
+/** The hand whose palm or fingertip carries the ball now, or is about to. */
+export function holderOf({ from, to, share }: Between<BallGoal | null>): Side | null {
+  for (const goal of share < 0.5 ? [from, to] : [to, from]) {
+    if (goal?.on === "L" || goal?.on === "tipL") return "L";
+    if (goal?.on === "R" || goal?.on === "tipR") return "R";
+  }
+  return null;
+}
+
 function place(goal: BallGoal, rig: OpenRig, shift: Shift, out: V3): void {
   if (free(goal, rig, shift, out)) return;
   if (goal.on === "L" || goal.on === "R") palmPoint(rig, goal.on, out);
@@ -46,7 +60,7 @@ function place(goal: BallGoal, rig: OpenRig, shift: Shift, out: V3): void {
 function turned(goal: BallGoal, rig: OpenRig, out: Q4): Q4 {
   qAxis(goal.axis, goal.roll, out);
   if (goal.on === "L" || goal.on === "R") return qMul(rig.turn[goal.on === "L" ? "wristL" : "wristR"], out, out);
-  return goal.on === "both" ? qMul(rig.turn.chest, out, out) : out;
+  return goal.on === "both" ? qMul(rig.turn.chest, out, out) : goal.on === "hipL" || goal.on === "hipR" ? qMul(rig.turn.hips, out, out) : out;
 }
 
 /** Puts the ball into the finished pose. */
@@ -67,7 +81,7 @@ export function carry(now: Between<BallGoal | null>, rig: OpenRig, shift: Shift)
   copy(nearBall, ball.at);
   ball.turn[0] = turnA[0]; ball.turn[1] = turnA[1]; ball.turn[2] = turnA[2]; ball.turn[3] = turnA[3];
   const holder = share < 1 ? from : next;
-  ball.held = !holder.held ? null : holder.on === "both" ? "both" : holder.on === "L" || holder.on === "tipL" ? "L" : holder.on === "R" || holder.on === "tipR" ? "R" : null;
+  ball.held = !holder.held ? null : holder.on === "both" ? "both" : holder.on === "court" ? null : holder.on.endsWith("L") ? "L" : "R";
 }
 
 /** Middle of a ball that lies in this palm. */

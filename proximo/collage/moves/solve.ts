@@ -1,11 +1,11 @@
 import type { Bones, Vec3 } from "../contract";
 import { bendArm } from "./arms";
-import { ballBefore, carry, type Shift } from "./ball";
-import { girthOf } from "./bones";
+import { ballBefore, carry, holderOf, palmPoint, type Shift } from "./ball";
+import { girthOf, type Girth } from "./bones";
 import type { BallGoal, FootGoal, HandGoal } from "./goals";
 import { bendLeg, ceiling, footGoal, type Step } from "./legs";
 import { STRAIGHT } from "./limb";
-import { add, lerp, mix, q4, qBody, qMix, qRotate, reach, set, UP, v3, type Q4 } from "./math";
+import { add, lerp, mix, q4, qBody, qMix, qRotate, reach, set, UP, v3, type Q4, type V3 } from "./math";
 import type { OpenRig } from "./rig";
 import { look, type Between, type Track } from "./track";
 
@@ -21,6 +21,7 @@ const body = v3();
 const shrug = v3();
 const offset = v3();
 const spot = v3();
+const palm = v3();
 
 function trunk(rig: OpenRig): void {
   const { bones, at, turn } = rig;
@@ -35,6 +36,11 @@ function trunk(rig: OpenRig): void {
 function hipJoints({ bones, at, turn }: OpenRig): void {
   add(at.hips, qRotate(turn.hips, set(offset, bones.hips / 2, 0, 0), offset), at.hipL);
   add(at.hips, qRotate(turn.hips, set(offset, -bones.hips / 2, 0, 0), offset), at.hipR);
+}
+
+function arm(side: "L" | "R", rig: OpenRig, girth: Girth, shift: Shift, ball: V3 | null): void {
+  if (side === "L") rig.handL = bendArm("L", now.handL, shrug[0], rig, girth, shift, ball);
+  else rig.handR = bendArm("R", now.handR, shrug[1], rig, girth, shift, ball);
 }
 
 function twist(goal: Between<Vec3>, out: Q4): void {
@@ -84,8 +90,11 @@ export function solve(track: Track, step: number, bones: Bones, shift: Shift, ri
 
   lerp(now.shrug.from, now.shrug.to, now.shrug.share, shrug);
   const girth = girthOf(bones);
-  const ball = ballBefore(now.ball, rig, shift);
-  rig.handL = bendArm("L", now.handL, shrug[0], rig, girth, shift, ball);
-  rig.handR = bendArm("R", now.handR, shrug[1], rig, girth, shift, ball);
+  /* The hand that carries the ball goes first, so the other one can find it. */
+  const free = ballBefore(now.ball, rig, shift);
+  const holder = holderOf(now.ball);
+  const [first, second] = holder === "L" ? (["L", "R"] as const) : (["R", "L"] as const);
+  arm(first, rig, girth, shift, free);
+  arm(second, rig, girth, shift, free ?? (holder ? palmPoint(rig, holder, palm) : null));
   carry(now.ball, rig, shift);
 }
