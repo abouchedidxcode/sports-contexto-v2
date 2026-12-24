@@ -81,6 +81,7 @@ export function createFans(sheet: Sheet, uniforms: Record<string, IUniform>, gls
       act.data[at + 7] = shown.nod;
       act.data[at + 8] = FITTINGS[fitting + 1] ?? 0;
       act.data[at + 9] = FITTINGS[fitting + 2] ?? 0;
+      act.data[at + 10] = shown.along;
     },
     print() { act.texture.needsUpdate = true; },
     dispose() {

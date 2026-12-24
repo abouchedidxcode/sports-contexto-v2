@@ -13,9 +13,9 @@ precision highp sampler2D;
 attribute vec2 seat;        // person, part
 uniform sampler2D uCells;   // three texels a picture
 uniform sampler2D uFolk;    // who sits there: four texels a person, written once a round
-uniform sampler2D uAct;     // what they do now: two texels a person, written once a held pose
+uniform sampler2D uAct;     // what they do now: three texels a person, written once a held pose
 varying vec2 vAt;           // on the sheet, in pixels
-varying vec2 vTint;         // the same place on the colour tile
+varying vec2 vTint;         // from a place on the sheet to the same place on the colour tile
 varying vec4 vBox;          // the picture on the sheet
 varying vec2 vDots;         // place on the row's paper, in world units
 varying vec4 vInk;          // cloth tone, cloth plate, hat plate, skin tone
@@ -32,6 +32,7 @@ void main() {
   bool head = part < 4 ? (part == 1 || part == 3) : ((part == 4) == (now.z > 0.5));
   int cell = int((head ? now.y : now.x) + 0.5);
   vec4 box = texelFetch(uCells, ivec2(0, cell), 0), place = texelFetch(uCells, ivec2(1, cell), 0), far = texelFetch(uCells, ivec2(2, cell), 0);
+  feet.xz += vec2(stand.y, -stand.x) * pin.z;
   float density = head ? ${number(TABLE.density.head)} : ${number(TABLE.density.body)};
   vec2 corner = position.xy;
   vec2 size = box.zw / density, low = place.xy, at;
@@ -44,15 +45,15 @@ void main() {
     vTint = vec2(0.0);
   } else {
     at = low + corner * size;
-    vec2 inside = vec2(corner.x, 1.0 - corner.y) * box.zw;
-    vAt = box.xy + inside;
+    vAt = box.xy + vec2(corner.x, 1.0 - corner.y) * box.zw;
     vBox = vec4(box.xy + 0.5, box.xy + box.zw - 0.5);
-    vTint = place.z > 0.0 ? place.zw + inside / ${number(HALF)} : vec2(-1.0);
+    vTint = place.z > 0.0 ? place.zw - box.xy / ${number(HALF)} : vec2(-9999.0);
   }
   /* Whoever is off the bench still has legs down there, in the dark. */
   float hop = now.w / stand.w;
   vMood = vec4(more.x, way.y, way.z, head ? 1.0 : at.y - 0.3);
-  if (!head && corner.y < 0.5) { at.y -= hop + LEGS; vMood.w -= hop + LEGS; vAt.y += (hop + LEGS) * (part < 4 ? ${number(FAR.density)} : density); }
+  float legs = max(hop, 0.0) + LEGS;
+  if (!head && corner.y < 0.5) { at.y -= legs; vMood.w -= legs; vAt.y += legs * (part < 4 ? ${number(FAR.density)} : density); }
   if (head) at = turnBy(way.w) * at + pin.xy;
   vDots = vec2(dot(feet.xz, vec2(stand.y, -stand.x)) + at.x * stand.w, feet.y + at.y * stand.w);
   at = turnBy(way.x) * (at - vec2(0.0, 0.4)) + vec2(0.0, 0.4 + hop);
@@ -89,7 +90,8 @@ vec3 plateOf(float which, vec3 plain) { return which < 0.5 ? plain : which < 1.5
 
 void main() {
   pkTouch(vDots);
-  float grey = texture2D(uSheet, clamp(vAt, vBox.xy, vBox.zw) / SHEET).r;
+  vec2 spot = clamp(vAt, vBox.xy, vBox.zw);
+  float grey = texture2D(uSheet, spot / SHEET).r;
   if (vPart.x < 3.5) {
     float far = (grey - 0.5) * ${number(FAR.reach * 2)};
     float rough = (pkGrain.w - 0.5) * 0.016 + pkGrain.x * 0.004;
@@ -112,7 +114,7 @@ void main() {
   if (cover < 0.01) discard;
   float tone = max(grey - ${number(RIM)}, 0.0) / ${number(1 - RIM)};
   float light = tone * tone;
-  float tint = vTint.x < 0.0 ? 0.5 : texture2D(uSheet, vTint / SHEET).r;
+  float tint = vTint.x < -9000.0 ? 0.5 : texture2D(uSheet, (vTint + spot / ${number(HALF)}) / SHEET).r;
   float cloth = smoothstep(0.62, 0.86, tint), skin = smoothstep(0.38, 0.14, tint);
   bool head = vPart.y > 0.5;
   float hue = head ? vInk.z : vInk.y;
