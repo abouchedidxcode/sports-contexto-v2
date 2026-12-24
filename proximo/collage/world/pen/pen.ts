@@ -7,15 +7,15 @@ import { rgb } from "../print/colour";
  * Draws flat shapes on a page: cover, stickers, marks on the floor, small things that stand up. x runs to the right, y toward the viewer, as on
  * the floor of the court. Everything ends in one mesh that bends with its page, painted in the order it was drawn.
  */
-export const STUFF = { paper: 0, black: 1, shadow: 2, tape: 3, news: 4, kraft: 5, tracing: 6, chalk: 7, ink: 8 } as const;
+export const STUFF = { paper: 0, black: 1, shadow: 2, tape: 3, news: 4, kraft: 5, tracing: 6, chalk: 7, ink: 8, veil: 9 } as const;
 export type Stuff = keyof typeof STUFF;
 
 /**
- * How a shape moves by itself. fold: a paper chain, `share` of the way over one link, creased in the middle. flap: loose paper, 0 where it is
- * glued. hop: jumps toward the hoop side of the page. chain: rides on a paper chain without a crease, like the tape between two links.
+ * How a shape moves by itself. flap: loose paper, `share` is 0 where it is glued, `size` how far it stands off. wave: goes up and down with the
+ * wave through a chain of hands, `share` is how many hands it went through before, `size` how high it gets.
  */
-export type Ride = readonly [kind: "still" | "fold" | "flap" | "hop" | "chain", share: number, size: number, phase: number];
-const RIDES = { still: 0, fold: 1, flap: 2, hop: 3, chain: 4 } as const;
+export type Ride = readonly [kind: "still" | "flap" | "wave", share: number, size: number, phase: number];
+const RIDES = { still: 0, flap: 1, wave: 2 } as const;
 
 /** An edge that was ripped. `far` is the distance inside the rip line, `along` the way along it. */
 export interface Rip { far(x: number, y: number): number; along(x: number, y: number): number; width: number; /** Another number, another rip. */ row: number }
@@ -23,7 +23,7 @@ export interface Rip { far(x: number, y: number): number; along(x: number, y: nu
 export interface Look {
   ink?: string;
   stuff?: Stuff;
-  /** Black print dots over it, 0 to 1, the same everywhere or by place. A shadow is nothing but dots. */
+  /** Black print dots over it, 0 to 1, the same everywhere or by place. A shadow is nothing but dots, a veil the same without dots. */
   shade?: number | ((x: number, y: number) => number);
   /** Height above the page. */
   lift?: number;
@@ -88,24 +88,19 @@ export class Pen {
     return { x: atX + x * cos - y * sin, y: atY + x * sin + y * cos, ownX: x, ownY: y };
   }
 
-  #put(corner: Corner, look: Look, tint: readonly [number, number, number], side: number): void {
+  #put(corner: Corner, look: Look, tint: readonly [number, number, number]): void {
     const { position, paint, stuff, ride } = this.#data;
     position.push(corner.x, this.lift + (look.lift ?? 0), corner.y);
     paint.push(...tint, typeof look.shade === "function" ? look.shade(corner.ownX, corner.ownY) : look.shade ?? 0);
     const { rip } = look;
     stuff.push(STUFF[look.stuff ?? "paper"], rip ? rip.far(corner.ownX, corner.ownY) * this.#place.size : 9, rip ? rip.along(corner.ownX, corner.ownY) * this.#place.size : corner.ownX, rip ? rip.row + rip.width : 0);
     const [kind, share, size, phase] = look.ride?.(corner.ownX, corner.ownY) ?? ["still", 0, 0, 0];
-    /* Both sides of a crease know which one they are, so the light breaks there and does not run round it. */
-    ride.push(RIDES[kind], kind === "fold" ? (side < 0 ? Math.min(share, 0.4999) : Math.max(share, 0.5001)) : share, size, phase);
+    ride.push(RIDES[kind], share, size, phase);
   }
 
-  #triangle(corners: readonly Corner[], look: Look, tint: readonly [number, number, number], side = 0): void {
-    if (look.ride && side === 0) {
-      for (const half of [-1, 1]) { const part = cut(corners, ({ ownX }) => ownX * half); if (part.length > 2) this.#triangle(part, look, tint, half); }
-      return;
-    }
+  #triangle(corners: readonly Corner[], look: Look, tint: readonly [number, number, number]): void {
     const fan = (shape: readonly Corner[]): void => {
-      for (let i = 2; i < shape.length; i++) for (const corner of [shape[0], shape[i - 1], shape[i]]) this.#put(corner as Corner, look, tint, side);
+      for (let i = 2; i < shape.length; i++) for (const corner of [shape[0], shape[i - 1], shape[i]]) this.#put(corner as Corner, look, tint);
     };
     const rows = corners.map(({ y }) => (y - SPINE_Z) / ROW);
     const [first, last] = [Math.floor(Math.min(...rows)), Math.ceil(Math.max(...rows)) - 1];

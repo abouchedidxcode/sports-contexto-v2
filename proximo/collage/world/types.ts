@@ -1,5 +1,5 @@
 import type { Matrix4, Vector3 } from "three";
-import type { Shot, World } from "../contract";
+import type { Motion, Shot, World } from "../contract";
 
 export type WorldMoment = "corner" | "lift" | "flaps" | "land" | "band" | "stand" | "board" | "net" | "tape" | "upright" | "flat" | "shut";
 /** Something that just happened, on the exact frame, for sound and camera. */
@@ -12,6 +12,8 @@ export interface BookWorld extends World {
   shotFor(state: BookState): Shot;
   /** Where the line-up stands at the end: `cast.lineUp(chain, world.lineUpAt)`. */
   readonly lineUpAt: Vector3;
+  /** The photo of the seven is taken: one light picture, then its border falls into place. */
+  click(): Motion;
   /** Returns a function that stops listening. */
   listen(heard: (beat: WorldBeat) => void): () => void;
   /** Draws the spread of this round ahead of time, a little every frame. Settles when showing it costs nothing any more. */

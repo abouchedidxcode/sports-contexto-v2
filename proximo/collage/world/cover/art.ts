@@ -53,7 +53,7 @@ function ball(pen: Pen, page: Box, { ball: { x, y, radius } }: CoverPlan): void 
 }
 
 /** Boards that run toward the viewer, with a thick line and half a circle on them. */
-function boards(pen: Pen, page: Box, { floor, links }: CoverPlan): void {
+function boards(pen: Pen, page: Box, { floor, feet }: CoverPlan): void {
   const roll = dice(5);
   const area: Box = { ...page, top: floor - 0.6 };
   const vanish: Point = [0, floor - 17];
@@ -75,7 +75,6 @@ function boards(pen: Pen, page: Box, { floor, links }: CoverPlan): void {
       y = next;
     }
   }
-  const feet = Math.max(...links.map(({ y }) => y));
   const ring = Array.from({ length: 41 }, (_, i): Point => [Math.cos((i / 40) * Math.PI) * page.right * 0.52, feet + 0.62 + Math.sin((i / 40) * Math.PI) * page.right * 0.34]);
   pen.line([[page.left, feet + 0.62], [page.right, feet + 0.62]], 0.15, { ink: INK, stuff: "ink", lift: 0.036 }).line(ring, 0.15, { ink: INK, stuff: "ink", lift: 0.036 });
 }

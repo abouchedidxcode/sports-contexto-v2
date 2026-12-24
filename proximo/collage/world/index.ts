@@ -11,7 +11,8 @@ export type { BookState, BookWorld, WorldBeat, WorldMoment } from "./types";
 export function createWorld(stage: StageContext): BookWorld {
   const shade = shadeOf(stage);
   const book = createBook(stage, shade);
-  const lineUpAt = new Vector3(0, 0, -5.4);
+  /* In front of the hoop, where the light falls and nothing stands in the way. */
+  const lineUpAt = new Vector3(0, 0, 3.4);
   return {
     root: book.root,
     lineUpAt,
@@ -19,6 +20,7 @@ export function createWorld(stage: StageContext): BookWorld {
     open: (round) => book.unfold(round.index),
     turn: (round) => book.turn(round.index),
     finale: (chain) => book.finale(chain),
+    click: () => book.click(),
     prepare: (round) => book.prepare(round),
     swish: (power) => book.open.hoop.swish(power),
     rattle: (power) => book.open.hoop.rattle(power),

@@ -28,6 +28,8 @@ export interface Book {
   unfold(round: number): Motion;
   turn(round: number): Motion;
   finale(chain: readonly AnswerView[]): Motion;
+  /** The photographer's button. */
+  click(): Motion;
   prepare(round: number): Promise<void>;
   listen(heard: (beat: WorldBeat) => void): () => void;
   carry(x: number, z: number, into: Matrix4): Matrix4;
@@ -216,10 +218,11 @@ export function createBook(stage: StageContext, shade: Shade): Book {
 
   const finale = (chain: readonly AnswerView[]): Motion => {
     running?.finish();
-    /* A finished game that is opened again: the last court is up at once, without a page being turned for it. */
+    set.dress(chain);
+    /* A finished game that is opened again: the magazine opens straight onto its last page. */
+    if (state === "cover") { const opening = unfold(LAST); state = "finale"; return opening; }
     if (state !== "open") { ready(here(), LAST); other().root.visible = false; cover.put(); show(here()); desk.book(WING_X, FREE_Z, 1); }
     state = "finale";
-    set.dress(chain);
     return perform(TIMING.finale, set.pose, []);
   };
 
@@ -229,6 +232,7 @@ export function createBook(stage: StageContext, shade: Shade): Book {
     get state() { return state; },
     get open() { return here(); },
     cover: lay, unfold, turn, finale,
+    click: () => set.click(),
     prepare(round) {
       const spread = state === "open" || state === "finale" ? other() : here();
       return spread.dress(round);

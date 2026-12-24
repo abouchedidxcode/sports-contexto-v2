@@ -6,15 +6,17 @@ import { RIPPED } from "../print/ripped";
 import type { Shade } from "../print/shade";
 import { STUFF } from "./pen";
 
-/** The ripple that runs along a chain: how many humps to a unit, how fast, how high as a share of the fold. */
-const WAVE = { across: "0.42", speed: "2.6", high: "1.15" } as const;
+/** The wave through a chain of hands, drawing by drawing: how high each hand is, and how many drawings later the next one goes up. */
+export const WAVE = [0, 0.6, 1, 0.5, 0] as const;
+export const DELAY = 2;
+const waveCode = `float waveAt(float drawing) { return ${WAVE.map((high, i) => `drawing < ${i}.5 ? ${high.toFixed(2)} : `).join("")}0.0; }`;
 
 /** `flat`: printed onto a sheet from straight above, without a page to bend with and without light. */
 const VERTEX = (flat: boolean): string => /* glsl */ `
 attribute vec4 paint;
 attribute vec4 stuff;
 attribute vec4 ride;
-uniform vec4 uAir;  // stage time held in twelfths, how far the chain is folded, how wild loose paper is, height of the whole sheet
+uniform vec4 uAir;  // stage time held in twelfths, drawings since a wave began, how wild loose paper is, height of the whole sheet
 uniform vec2 uNear; // how much closer to the camera everything counts, and by how much more with its height
 varying vec4 vPaint;
 varying vec4 vStuff;
@@ -22,30 +24,15 @@ varying vec2 vAt;
 varying vec3 vWorld;
 varying vec3 vFace;
 ${flat ? "" : leafShader()}
+${waveCode}
 void main() {
   vPaint = paint;
   vStuff = stuff;
   vec3 q = position;
   vec3 n = vec3(0.0, 1.0, 0.0);
   q.y += uAir.w;
-  /* Now and then somebody at the left end gives the whole chain a shake, and it runs through to the right. */
-  if (ride.x > 3.5 || (ride.x > 0.5 && ride.x < 1.5)) {
-    float ripple = sin(q.x * ${WAVE.across} - uAir.x * ${WAVE.speed});
-    float swell = pow(max(ripple, 0.0), 5.0) * uAir.z;
-    q.z -= swell * ride.z * ${WAVE.high};
-    q.y += swell * ride.z * 0.35;
-  }
-  if (ride.x > 2.5 && ride.x < 3.5) q.z -= ride.z * abs(sin(uAir.x * 3.4 + ride.w));
-  else if (ride.x > 3.5) q.y += ride.y * uAir.y;
-  else if (ride.x > 1.5) {
-    float loose = ride.y * ride.y * ride.z * (1.0 + uAir.z * sin(uAir.x * 2.1 + ride.w));
-    q.y += loose;
-  } else if (ride.x > 0.5) {
-    float tall = ride.z * uAir.y * (1.0 + 0.24 * sin(uAir.x * 1.7 + ride.w));
-    float side = ride.y * 2.0 - 1.0;
-    q.y += tall * (1.0 - abs(side));
-    n = normalize(vec3(sign(side) * 0.42 * uAir.y * (1.0 + 0.24 * sin(uAir.x * 1.7 + ride.w)), 1.0, 0.0));
-  }
+  if (ride.x > 1.5) q.z -= ride.z * waveAt(uAir.y - ride.y * ${DELAY.toFixed(1)});
+  else if (ride.x > 0.5) q.y += ride.y * ride.y * ride.z * (1.0 + uAir.z * sin(uAir.x * 2.1 + ride.w));
   vAt = q.xz;
   vec4 placed = modelMatrix * vec4(${flat ? "q" : "onLeaf(q, n)"}, 1.0);
   vWorld = placed.xyz;
@@ -82,6 +69,10 @@ void main() {
     ${flat ? "gl_FragColor = vec4(pkInkBlack, dots * dots);" : "pkFinish(pkInkBlack, dots * dots);"}
     return;
   }
+  if (stuff == ${STUFF.veil}) {
+    ${flat ? "gl_FragColor = vec4(pkInkBlack, vPaint.a);" : "pkFinish(pkInkBlack, vPaint.a);"}
+    return;
+  }
   if (stuff == ${STUFF.tape}) {
     float crepe = texture2D(pkStock, vec2(vStuff.z * 1.4, vAt.y * 0.12 + vAt.x * 0.05)).r - 0.5;
     float ridge = texture2D(pkStock, vec2(vStuff.z * 0.21, 0.4)).a - 0.5;
@@ -109,7 +100,7 @@ void main() {
 
 export interface PenInk {
   readonly material: ShaderMaterial;
-  /** x: stage time held in twelfths. y: how far a chain is folded. z: how wild loose paper is. w: height above the page. */
+  /** x: stage time held in twelfths. y: drawings since a wave began. z: how wild loose paper is. w: height above the page. */
   readonly air: Vector4;
   follow(page: Pick<Leaf, "uniforms">): void;
   /** Paper colours of the spread. */
@@ -119,7 +110,7 @@ export interface PenInk {
 
 /** The print for everything drawn with the pen. */
 export function penInk(shade: Shade, { flat = false, near = [0, 0] }: { flat?: boolean; near?: readonly [number, number] } = {}): PenInk {
-  const air = new Vector4(0, 1, 1, 0);
+  const air = new Vector4(0, 0, 1, 0);
   const uniforms: { [name: string]: IUniform } = { ...shade.uniforms, uAir: { value: air }, uNear: { value: new Vector2(...near) }, uCream: { value: new Vector3(1, 1, 1) }, uNews: { value: new Vector3(1, 1, 1) } };
   const material = new ShaderMaterial({ uniforms, vertexShader: VERTEX(flat), fragmentShader: FRAGMENT(shade.glsl, flat), transparent: true, side: DoubleSide, depthTest: !flat, depthWrite: !flat });
   return {

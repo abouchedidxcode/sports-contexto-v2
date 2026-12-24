@@ -11,9 +11,10 @@ import { dice } from "../print/dice";
 import { createPlate } from "../print/plate";
 import type { Shade } from "../print/shade";
 import { drawArt } from "./art";
-import { drawChain } from "./chain";
 import { createLid, LID_FIRST } from "./lid";
 import { planCover, unitsFor, type CoverPlan } from "./places";
+import { createSeven } from "./seven";
+import { drawTapes } from "./tapes";
 
 /** The front of the magazine: a page of its own that lifts off the first spread. */
 export interface Cover {
@@ -43,7 +44,7 @@ export const PILE = 0.22;
 const CORNER = { length: 4.4, angle: 0.62 } as const;
 
 /** Drawn again only when the free part of the window has really changed. */
-const planKey = ({ half, floor, ball, links }: CoverPlan): string => [half, floor, ball.y, ball.radius, links.length, links[0]?.size ?? 0].map((value) => value.toFixed(1)).join(" ");
+const planKey = ({ half, floor, ball, size, people }: CoverPlan): string => [half, floor, ball.y, ball.radius, size, people[4]?.row ?? 0].map((value) => value.toFixed(1)).join(" ");
 
 /** The other pages under the cover, never quite straight. */
 function drawBlock(pen: Pen, half: number): void {
@@ -63,7 +64,8 @@ export function createCover(stage: StageContext, shade: Shade): Cover {
   const [press, loose, pile] = [penInk(shade, { flat: true }), penInk(shade, { near: [LID_FIRST + 0.12, 4] }), penInk(shade)];
   for (const ink of [press, loose, pile]) ink.stock(COVER_PALETTE);
   /* What is glued on top may hang over the edge, so it does not fold with the flaps. */
-  loose.follow({ uniforms: { ...page.uniforms, uGates: { value: new Vector2() } } });
+  const glued = { uniforms: { ...page.uniforms, uGates: { value: new Vector2() } } };
+  loose.follow(glued);
   pile.follow(new Leaf());
   const plate = createPlate(stage);
   const lid = createLid(shade, page);
@@ -78,26 +80,28 @@ export function createCover(stage: StageContext, shade: Shade): Cover {
   const block = sheet(pile, "pages under the cover", 0);
   lid.mesh.renderOrder = 1;
   root.add(lid.mesh);
-  const chainMesh = sheet(loose, "the seven", 2);
-  let plan = planCover(stage.rig.frame);
-  let shown: readonly AnswerView[] = [];
+  const tapes = sheet(loose, "tape on their hands", 3);
+  const seven = createSeven(stage, shade, press, page, glued);
+  root.add(seven.root);
+  let plan = planCover(stage.rig.frame, seven.sizes);
   let drawn = "";
   let air = 1;
 
   const draw = (): void => {
     const { frame } = stage.rig;
     const key = planKey(plan);
-    plate.print(`${key} ${frame.width} ${frame.height}`, { left: -plan.half, right: plan.half, top: SPINE_Z, bottom: FREE_Z }, (stage.renderer.getPixelRatio() * 1.12) / unitsFor(frame, plan.half), press, () => { const pen = new Pen(); pen.bends = false; drawArt(pen, plan); return pen; });
+    const sharp = stage.renderer.getPixelRatio() / unitsFor(frame, plan.half);
+    plate.print(`${key} ${frame.width} ${frame.height}`, { left: -plan.half, right: plan.half, top: SPINE_Z, bottom: FREE_Z }, sharp * 1.12, press, () => { const pen = new Pen(); pen.bends = false; drawArt(pen, plan); return pen; });
     lid.show(plate);
-    const now = `${key} ${shown.map(({ id, how }) => `${id}${how}`).join()}`;
-    if (now === drawn) return;
-    drawn = now;
+    seven.stand(plan, sharp);
+    if (key === drawn) return;
+    drawn = key;
     const [pen, under] = [new Pen(), new Pen()];
-    drawChain(pen, plan, shown);
+    drawTapes(pen, plan);
     drawBlock(under, plan.half);
-    chainMesh.geometry.dispose();
+    tapes.geometry.dispose();
     block.geometry.dispose();
-    chainMesh.geometry = pen.finish();
+    tapes.geometry = pen.finish();
     block.geometry = under.finish();
   };
 
@@ -110,7 +114,7 @@ export function createCover(stage: StageContext, shade: Shade): Cover {
   return {
     root, page, corner,
     get plan() { return plan; },
-    dress(chain) { shown = chain; plan = planCover(stage.rig.frame); draw(); },
+    dress(chain) { seven.dress(chain); plan = planCover(stage.rig.frame, seven.sizes); draw(); },
     announce: (palette) => lid.dress(palette),
     rest(clock) {
       const now = stage.calm ? 0 : clock.now;
@@ -122,15 +126,15 @@ export function createCover(stage: StageContext, shade: Shade): Cover {
       page.shape(corner);
       lid.pose(plan.half);
       block.visible = true;
-      loose.air.y = 1;
+      seven.lift(0);
     },
     lift(open) {
       page.middle = plan.half;
       lid.pose(plan.half);
       block.visible = open < 0.35;
-      loose.air.y = Math.max(0.15, 1 - open * 2.4);
+      seven.lift(open);
     },
-    put() { root.visible = false; plate.release(); },
+    put() { root.visible = false; plate.release(); seven.put(); },
     shot() {
       const frame: StageFrame = stage.rig.frame;
       const units = unitsFor(frame, plan.half);
@@ -141,12 +145,16 @@ export function createCover(stage: StageContext, shade: Shade): Cover {
       loose.air.x = stage.calm ? 0 : clock.step;
       loose.air.z = stage.calm ? 0 : 1;
       if (!root.visible) return;
-      const next = planCover(stage.rig.frame);
+      const next = planCover(stage.rig.frame, seven.sizes);
       if (planKey(next) !== planKey(plan)) { plan = next; draw(); }
+      seven.update(clock);
+      loose.air.y = seven.beat;
+      tapes.visible = seven.taped;
     },
-    restore: () => plate.restore(),
+    restore() { plate.restore(); seven.restore(); },
     dispose() {
-      chainMesh.geometry.dispose();
+      seven.dispose();
+      tapes.geometry.dispose();
       block.geometry.dispose();
       for (const ink of [press, loose, pile]) ink.dispose();
       lid.dispose();
