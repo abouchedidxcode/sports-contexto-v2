@@ -120,6 +120,11 @@ export function createRig(motions: Motions, look: Look, first: StageFrame, start
       if (length === 0 && !options.delay) { blend.share = 1; land(blend); settlePose(); place(); }
       return motion;
     },
+    set(next) {
+      blends.length = 0;
+      base.x = next.target[0]; base.y = next.target[1]; base.z = next.target[2];
+      base.width = next.width; base.height = next.height; base.pitch = next.pitch; base.yaw = next.yaw; base.lens = next.lens;
+    },
     fit: (points, angle, margin) => fitShot(points, angle, wanted, margin),
     shake(power) { if (!calm) trauma = Math.min(1, Math.max(trauma, 0) + Math.max(power, 0)); },
     kick(power, down = 1, right = 0) { if (!calm) { knock.down.speed += power * down * 42; knock.across.speed += power * right * 42; } },

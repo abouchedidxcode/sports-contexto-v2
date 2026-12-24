@@ -79,6 +79,8 @@ export interface CameraRig {
   readonly frame: StageFrame;
   /** Glide or cut (`seconds` 0) to a shot. */
   move(shot: Partial<Shot>, seconds: number, options?: MotionOptions): Motion;
+  /** Put the camera here now and drop every move in progress. Costs nothing, so an operator can call it every frame. */
+  set(shot: Shot): void;
   /** 0 to 1. Decays by itself. Ignored in calm mode. */
   shake(power: number): void;
   /** The closest shot from this angle that keeps every point inside the free part of the window. `margin` is a share of its smaller side. */
