@@ -1,3 +1,4 @@
+import { HALO_TONE } from "../light/order";
 import { BEND } from "./bend";
 import { PK } from "./pk";
 
@@ -10,7 +11,7 @@ varying vec3 vWorld;
 varying vec2 vRim;
 varying float vSlope;
 uniform vec3 pkToLight;
-uniform vec4 uSize; // width and height of the picture in world units
+uniform vec4 uSize; // width and height of the picture in world units first
 ${BEND}
 void main() {
   vec3 n = normal;
@@ -39,7 +40,7 @@ uniform vec4 uMix;    // news, blackout, slip, lift
 uniform vec4 uPress;  // dot pitch, crease, fibre width of rips, stock is black
 uniform float uHold;  // share of flat tone that stays in the dots
 uniform float uLoud;  // keeps its colours while the stage is hushed
-uniform vec4 uSize;
+uniform vec4 uSize;   // width, height, how dark its own soft shadow is where a rip is blended into it
 uniform vec4 uSeed;   // place on the big sheet, direction of the slip
 uniform vec3 uPaper;
 uniform vec3 uBack;
@@ -137,6 +138,7 @@ void main() {
   }
 
   float alpha = 1.0;
+  float under = 0.0;
   if (uMore.w > 0.0) {
     /* Tape: fine crepe across the strip, thicker at its edges, and a wrinkle that stands up into the light. */
     float crepe = texture2D(pkStock, vec2(at.x * 2.3, at.y * 0.31)).r - 0.5;
@@ -153,6 +155,8 @@ void main() {
     tone = torn.rgb;
     alpha *= torn.a;
     line = 0.0;
+    /* Between the last fibres one looks at the soft shadow of this very sheet: dark on the side away from the light. */
+    under = (1.0 - alpha) * uSize.z * clamp(0.5 + vSlope * 3.4, 0.0, 1.0);
   }
 
   vec2 dark = pkCast(vWorld, uMore.z);
@@ -174,4 +178,5 @@ void main() {
   tone *= mix(0.42, 1.0, turned) * (1.0 + (dot(n, pkToLight) - 0.43) * 0.05);
   if (alpha < 0.02) discard;
   pkFinishLoud(tone, alpha, uLoud);
+  if (under > 0.0) gl_FragColor = vec4(mix(${HALO_TONE}, gl_FragColor.rgb, alpha / (alpha + under)), alpha + under);
 }`;

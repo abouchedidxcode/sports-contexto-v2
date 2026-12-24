@@ -1,6 +1,7 @@
 import { Color, ColorManagement, DoubleSide, FrontSide, ShaderMaterial, SRGBColorSpace, Vector3, Vector4 } from "three";
 import type { IUniform, Texture } from "three";
 import type { Print, Stock } from "../../contract/paper";
+import type { EdgeInk } from "../light/hem";
 import { PRINT_FRAGMENT, PRINT_VERTEX } from "./print";
 
 /** Bare colour of each paper. */
@@ -50,11 +51,14 @@ export interface SheetLook {
   fibre: number;
   /** 1, or left out, is solid paper. Tape lets some of what lies under it through. */
   sheer?: number;
+  /** The screen has no multisampling, so the ragged end of a rip is blended with what lies under it: this much of its own soft shadow. */
+  blended?: number;
 }
 
 export interface PrintMaterial {
   readonly material: ShaderMaterial;
   readonly bend: IUniform<Vector4>;
+  readonly edge: EdgeInk;
   print(next: Partial<Print>): void;
   size(width: number, height: number): void;
 }
@@ -63,17 +67,18 @@ const isLight = (texture: Texture): number => (texture.colorSpace === SRGBColorS
 
 export function printMaterial(shared: SharedInk, print: Print, look: SheetLook): PrintMaterial {
   const sheer = (look.sheer ?? 1) < 1;
+  const ragged = look.fibre > 0 && !sheer;
   const plate = (): IUniform<Texture | null> => ({ value: null });
   const tint = (): IUniform<Vector3> => ({ value: new Vector3() });
   const uniforms = {
     ...shared,
     uInk: plate(), uKey: plate(), uPhoto: plate(), uFlats: plate(), uPlate: plate(),
     uHas: { value: new Vector4() }, uMore: { value: new Vector4(0, look.flat ? 1 : 0, look.receives ? (look.casts ? OWN_SHADOW : 0.004) : NO_SHADOW, sheer ? look.sheer ?? 0 : 0) }, uMix: { value: new Vector4() },
-    uPress: { value: new Vector4(look.pitch, look.crease, look.fibre, 0) }, uSize: { value: new Vector4(look.width, look.height, 0, 0) }, uSeed: { value: look.seed }, uBend: { value: new Vector4() }, uHold: { value: 0 }, uLoud: { value: 0 },
+    uPress: { value: new Vector4(look.pitch, look.crease, look.fibre, 0) }, uSize: { value: new Vector4(look.width, look.height, look.blended ?? 0, 0) }, uSeed: { value: look.seed }, uBend: { value: new Vector4() }, uHold: { value: 0 }, uLoud: { value: 0 },
     uPaper: tint(), uBack: tint(), uInkTone: tint(), uSpot1: tint(), uSpot2: tint(), uSpot3: tint(),
   };
-  const material = new ShaderMaterial({ uniforms, vertexShader: PRINT_VERTEX, fragmentShader: PRINT_FRAGMENT, side: look.flat ? DoubleSide : FrontSide, transparent: sheer, depthWrite: !sheer });
-  material.alphaToCoverage = look.fibre > 0 && !sheer;
+  const material = new ShaderMaterial({ uniforms, vertexShader: PRINT_VERTEX, fragmentShader: PRINT_FRAGMENT, side: look.flat ? DoubleSide : FrontSide, transparent: sheer || (ragged && look.blended !== undefined), depthWrite: !sheer });
+  material.alphaToCoverage = ragged && look.blended === undefined;
   printColour(STOCK_TINT[look.back], uniforms.uBack.value);
   printColour(INK, uniforms.uInkTone.value);
   const apply = (next: Partial<Print>): void => {
@@ -95,5 +100,6 @@ export function printMaterial(shared: SharedInk, print: Print, look: SheetLook):
     if (next.inkTone !== undefined) printColour(next.inkTone, uniforms.uInkTone.value);
   };
   apply(print);
-  return { material, bend: uniforms.uBend, print: apply, size: (width, height) => { uniforms.uSize.value.x = width; uniforms.uSize.value.y = height; } };
+  const edge: EdgeInk = { paper: uniforms.uPaper.value, back: uniforms.uBack.value, press: uniforms.uPress.value, more: uniforms.uMore.value, loud: uniforms.uLoud };
+  return { material, bend: uniforms.uBend, edge, print: apply, size: (width, height) => { uniforms.uSize.value.x = width; uniforms.uSize.value.y = height; } };
 }

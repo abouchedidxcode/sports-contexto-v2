@@ -1,4 +1,4 @@
-import { LinearFilter, LinearMipmapLinearFilter, NoBlending, NoColorSpace, RepeatWrapping, ShaderMaterial, WebGLRenderTarget } from "three";
+import { LinearFilter, LinearMipmapLinearFilter, NoBlending, NoColorSpace, RedFormat, RepeatWrapping, ShaderMaterial, WebGLRenderTarget } from "three";
 import type { Texture, WebGLRenderer } from "three";
 import { bake, SCREEN_VERTEX } from "./bake";
 
@@ -6,11 +6,7 @@ import { bake, SCREEN_VERTEX } from "./bake";
 export const TILE = 2.4;
 const DOTS = 512;
 
-/**
- * Paper, drawn from nothing: every channel repeats without a seam.
- * red: fibres and tooth around 0.5. green: wear, 0 none to 1 rubbed white. blue: creases lit from the upper left, around 0.5. alpha: soft clumps.
- */
-const FRAGMENT = /* glsl */ `
+const NOISE = /* glsl */ `
 varying vec2 vAt;
 const float PI = 3.14159265;
 
@@ -53,8 +49,14 @@ float threads(vec2 at, int cells, float size, float wide, int salt) {
     sum += body * (b.y > 0.42 ? 0.45 + b.z * 0.55 : -0.35 - b.z * 0.65);
   }
   return sum;
-}
+}`;
 
+/**
+ * Paper, drawn from nothing: every channel repeats without a seam.
+ * red: fibres and tooth around 0.5. green: wear, 0 none to 1 rubbed white. blue: creases lit from the upper left, around 0.5. alpha: soft clumps.
+ */
+const FRAGMENT = /* glsl */ `
+${NOISE}
 /*
  * Paper that was folded and smoothed out again. Next to every fold one side leans to the light and the other away from it, and a little
  * further off the sheet lies flat again. cells folds are tried, reach is their length and wide the zone that still leans, in tiles.
@@ -104,15 +106,33 @@ void main() {
   gl_FragColor = vec4(clamp(red, 0.0, 1.0), wear(vAt), clamp(0.5 + creases(vAt) * 0.42, 0.0, 1.0), clamp((clump - 0.5) * 1.9 + 0.5, 0.0, 1.0));
 }`;
 
-export interface Stock { readonly texture: Texture; restore(): void; dispose(): void }
+/** Side of the tooth tile in dots. */
+export const TEETH = 256;
+/**
+ * The tooth of all paper: ends of short fibres in the light, a dot or two wide, around 0.5. Most of its contrast sits in grains of one and two dots
+ * and hardly any in larger ones, as measured on flat paper in the approved pictures, so nobody sees it repeat.
+ */
+const TEETH_FRAGMENT = /* glsl */ `
+${NOISE}
+void main() {
+  /* Mostly sand, a few fibres: with more relief than this it turns into leather. */
+  float sand = (pick(ivec2(floor(vAt * float(${TEETH}))), ${TEETH}, 71).x - 0.5) * 2.3 + (soft(vAt, ${TEETH / 2}, 74) - 0.5) * 0.9;
+  float fibre = threads(vAt, 61, 0.8, 0.20, 72) * 0.20 + threads(vAt.yx, 83, 0.8, 0.24, 73) * 0.16;
+  gl_FragColor = vec4(clamp(0.5 + (sand + fibre) * 0.27, 0.0, 1.0), 0.0, 0.0, 1.0);
+}`;
+
+export interface Stock { readonly texture: Texture; readonly teeth: Texture; restore(): void; dispose(): void }
 
 export function createStock(renderer: WebGLRenderer): Stock {
   const target = new WebGLRenderTarget(DOTS, DOTS, { depthBuffer: false, generateMipmaps: true, minFilter: LinearMipmapLinearFilter, magFilter: LinearFilter, wrapS: RepeatWrapping, wrapT: RepeatWrapping, colorSpace: NoColorSpace, anisotropy: Math.min(4, renderer.capabilities.getMaxAnisotropy()) });
+  const teeth = new WebGLRenderTarget(TEETH, TEETH, { format: RedFormat, depthBuffer: false, minFilter: LinearFilter, magFilter: LinearFilter, wrapS: RepeatWrapping, wrapT: RepeatWrapping, colorSpace: NoColorSpace });
   const draw = (): void => {
-    const material = new ShaderMaterial({ vertexShader: SCREEN_VERTEX, fragmentShader: FRAGMENT, depthTest: false, depthWrite: false, blending: NoBlending });
-    bake(renderer, material, target);
-    material.dispose();
+    for (const [fragmentShader, into] of [[FRAGMENT, target], [TEETH_FRAGMENT, teeth]] as const) {
+      const material = new ShaderMaterial({ vertexShader: SCREEN_VERTEX, fragmentShader, depthTest: false, depthWrite: false, blending: NoBlending });
+      bake(renderer, material, into);
+      material.dispose();
+    }
   };
   draw();
-  return { texture: target.texture, restore: draw, dispose: () => target.dispose() };
+  return { texture: target.texture, teeth: teeth.texture, restore: draw, dispose: () => { target.dispose(); teeth.dispose(); } };
 }

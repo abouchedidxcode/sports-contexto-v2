@@ -24,7 +24,7 @@ export interface PaperHook { ready: boolean; step(seconds: number): void; info()
 declare global { interface Window { __paper?: PaperHook } }
 
 export function startBench(canvas: HTMLCanvasElement, name: string, query: URLSearchParams): () => void {
-  const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: false, preserveDrawingBuffer: true });
+  const renderer = new WebGLRenderer({ canvas, antialias: query.get("aa") !== "0", alpha: false, preserveDrawingBuffer: true });
   renderer.outputColorSpace = SRGBColorSpace;
   renderer.toneMapping = NoToneMapping;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 3));
@@ -34,6 +34,7 @@ export function startBench(canvas: HTMLCanvasElement, name: string, query: URLSe
   const random = seeded(Number(query.get("seed") ?? 7));
   const quality = (query.get("quality") ?? "high") as Quality;
   const paper = createPaperKit({ renderer, scene, quality, calm: false, random });
+  if (query.get("hem") === "0") scene.getObjectByName("paper-hem")?.layers.disableAll();
   const clock = { now: 0, delta: 0, step: 0, stepped: true, rate: Number(query.get("rate") ?? 1), real: 0, pose: 0, strike: (): void => undefined };
   const loader = new TextureLoader();
   let view: Parameters<Bench["frame"]> | null = null;

@@ -1,6 +1,6 @@
 import { Box3, BufferAttribute, BufferGeometry, DynamicDrawUsage, Sphere, StaticDrawUsage, Vector3 } from "three";
 import type { CutShape } from "../../contract/paper";
-import { cutSheet } from "./cutter";
+import { cutSheet, LINE } from "./cutter";
 import type { Cut, CutSize } from "./cutter";
 
 const ATTRIBUTES = [["position", 3], ["normal", 3], ["uv", 2], ["rim", 2]] as const;
@@ -9,6 +9,9 @@ const ATTRIBUTES = [["position", 3], ["normal", 3], ["uv", 2], ["rim", 2]] as co
 export class Sheet {
   readonly geometry = new BufferGeometry();
   readonly lean = new BufferGeometry();
+  /** The clean outer line of the cut, for the soft line around it. Only the first `lines` bits count. */
+  line = new Float32Array(0);
+  lines = 0;
   #room = 0;
   readonly #moving: boolean;
 
@@ -39,6 +42,10 @@ export class Sheet {
     }
     this.geometry.setDrawRange(0, cut.count);
     this.lean.setDrawRange(0, cut.front);
+    const numbers = cut.lines * LINE;
+    if (this.line.length < numbers) this.line = new Float32Array(this.#moving ? Math.ceil(cut.lines * 1.3) * LINE : numbers);
+    this.line.set(cut.line.subarray(0, numbers));
+    this.lines = cut.lines;
     this.#measure(cut);
   }
 

@@ -4,6 +4,8 @@
  */
 export const PK = /* glsl */ `
 uniform sampler2D pkStock;
+uniform sampler2D pkTeeth;
+uniform float pkBite; // how strong the tooth is on this screen
 uniform sampler2D pkSun;
 uniform vec4 pkSunArea;
 uniform vec4 pkSunSlope;
@@ -13,10 +15,20 @@ const vec3 pkInkBlack = vec3(0.090, 0.071, 0.059);
 
 /* The sheet under this pixel. x: fibre, -1 dark to 1 light. y: wear, 0 to 1. z: crease, -1 in shade to 1 in the light. w: soft clumps, 0 to 1. */
 vec4 pkGrain;
+/*
+ * The tooth of the sheet, without which paper looks like plastic. Its grains lie still on the paper but are always about a pixel or two wide, so a
+ * floor far away has as much of it as a page in the hand. Two sizes are mixed, so nothing jumps when the camera comes closer.
+ */
+float pkTooth = 0.0;
+float pkTeethAt(vec2 at, float octave) { return textureLod(pkTeeth, at * exp2(-octave) * 0.0039 + fract(octave * vec2(0.618, 0.347)), 0.0).r - 0.5; }
 void pkTouch(vec2 at) {
   vec4 a = texture2D(pkStock, at * 0.41667);
   float b = texture2D(pkStock, at.yx * 1.613 + vec2(0.37, 0.11)).r;
   pkGrain = vec4((a.r - 0.5) * 1.5 + (b - 0.5) * 1.2, a.g, (a.b - 0.5) * 2.4, a.a);
+  vec2 x = dFdx(at), y = dFdy(at);
+  float size = 0.5 * log2(clamp(max(dot(x, x), dot(y, y)), 1e-10, 1e4));
+  float octave = floor(size), share = size - octave;
+  pkTooth = mix(pkTeethAt(at, octave), pkTeethAt(at, octave + 1.0), share) / sqrt(share * share + (1.0 - share) * (1.0 - share));
 }
 
 float pkLuma(vec3 c) { return dot(c, vec3(0.30, 0.55, 0.15)); }
@@ -143,9 +155,16 @@ vec3 pkHushed(vec3 tone, float loud) {
   return mix(tone, vec3(1.0, 0.955, 0.87) * grey * 0.64, quiet);
 }
 
+/* The tooth over a finished print: pale specks on black, dark ones on cream, most of it on flat colour. Measured in the approved pictures. */
+vec3 pkBitten(vec3 tone) {
+  float light = pkLuma(tone);
+  float power = mix(0.8, 1.0, smoothstep(0.1, 0.4, light)) * mix(1.0, 0.27, smoothstep(0.76, 0.93, light));
+  return tone + pkTooth * (pkTooth < 0.0 ? 0.6 + 0.8 * light : 1.4 - 0.8 * light) * power * pkBite;
+}
+
 /* Print value to picture. The last call of every fragment shader. */
 void pkFinishLoud(vec3 tone, float alpha, float loud) {
-  gl_FragColor = vec4(pkToLinear(clamp(pkHushed(tone, loud), 0.0, 1.0)), alpha);
+  gl_FragColor = vec4(pkToLinear(clamp(pkBitten(pkHushed(tone, loud)), 0.0, 1.0)), alpha);
   #include <colorspace_fragment>
 }
 void pkFinish(vec3 tone, float alpha) { pkFinishLoud(tone, alpha, 0.0); }`;

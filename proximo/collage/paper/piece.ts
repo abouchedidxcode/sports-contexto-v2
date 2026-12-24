@@ -7,6 +7,8 @@ import type { CutSize } from "./cut/cutter";
 import { Sheet } from "./cut/store";
 import type { SheetStore } from "./cut/store";
 import type { Halo, HaloPiece } from "./light/halo";
+import type { Hem, HemPiece } from "./light/hem";
+import { ORDER } from "./light/order";
 import { registerCaster } from "./light/sun";
 import type { Sun } from "./light/sun";
 import { defaultPrint, FINE_DOTS, PHOTO_DOTS, printMaterial } from "./press/material";
@@ -34,6 +36,8 @@ export interface PressRoom {
   readonly sheets: SheetStore;
   readonly sun: Sun;
   readonly halo: Halo;
+  /** Draws the soft line around clean cuts. Not there when the screen smooths edges itself. */
+  readonly hem: Hem | null;
   burst(kind: BurstKind, at: Vector3, options?: Toss): void;
   track(piece: Piece): void;
   untrack(piece: Piece): void;
@@ -77,15 +81,18 @@ export function createPiece(room: PressRoom, options: SheetOptions): Piece {
 
   const print: Print = { ...defaultPrint(options.print?.stock ?? "cream"), ...options.print };
   const casts = options.castShadow ?? true;
-  const ink = printMaterial(room.shared, print, { width, height, back: options.back ?? "kraft", seed: layOut(room.random), flat: thickness === 0, casts, receives: options.receiveShadow ?? true, pitch: options.dots ?? (print.photo ? PHOTO_DOTS : FINE_DOTS), crease: options.crease ?? 0.35, fibre, sheer: options.sheer });
+  const strength = options.halo ?? (casts && thickness > 0 ? (thickness < CARD * 0.6 ? HALO_THIN : HALO) : 0);
+  const ink = printMaterial(room.shared, print, { width, height, back: options.back ?? "kraft", seed: layOut(room.random), flat: thickness === 0, casts, receives: options.receiveShadow ?? true, pitch: options.dots ?? (print.photo ? PHOTO_DOTS : FINE_DOTS), crease: options.crease ?? 0.35, fibre, sheer: options.sheer, ...(room.hem ? { blended: strength } : {}) });
   const object = new Mesh(sheet.geometry, ink.material);
+  object.renderOrder = (options.sheer ?? 1) < 1 ? ORDER.sheer : ink.material.transparent ? ORDER.torn : 0;
   object.castShadow = casts;
   object.receiveShadow = options.receiveShadow ?? true;
   const dark = casts ? room.sun.casterMaterial(ink.bend) : null;
   if (dark) registerCaster(object, () => sheet.lean, dark);
-  const strength = options.halo ?? (casts && thickness > 0 ? (thickness < CARD * 0.6 ? HALO_THIN : HALO) : 0);
   const soft: HaloPiece | null = strength > 0 ? { object, bend: ink.bend, half: thickness / 2, strength, lean: () => sheet.lean } : null;
   if (soft) room.halo.add(soft);
+  const hem: HemPiece | null = room.hem ? { object, bend: ink.bend, ink: ink.edge, half: thickness / 2, solid: options.sheer ?? 1, soft, cut: () => sheet } : null;
+  if (hem) room.hem?.add(hem);
   const curl = { across: 0, along: 0, twist: 0 };
   const roll = (): void => { ink.bend.value.set(curl.along / width, curl.across / height, curl.twist / height, (0.5 - origin[0]) * width); if (dark) room.sun.touch(); };
   let gone = false;
@@ -108,6 +115,7 @@ export function createPiece(room: PressRoom, options: SheetOptions): Piece {
       } else sheet.recut(next, sizeOf(width, height, origin));
       ink.size(width, height);
       if (soft) room.halo.recut(soft);
+      if (hem) room.hem?.recut(hem);
       roll();
     },
     dispose() {
@@ -117,6 +125,7 @@ export function createPiece(room: PressRoom, options: SheetOptions): Piece {
       ink.material.dispose();
       dark?.dispose();
       if (soft) room.halo.remove(soft);
+      if (hem) room.hem?.remove(hem);
       if (key !== null) room.sheets.give(key); else sheet.dispose();
       room.untrack(piece);
     },

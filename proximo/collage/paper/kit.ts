@@ -11,6 +11,7 @@ import { loadFaces } from "./letter/faces";
 import { createTag, rewriteTag } from "./letter/tag";
 import { createLetters, jerseyPlate } from "./letter/words";
 import { Halo } from "./light/halo";
+import { Hem } from "./light/hem";
 import { createSun, registerCaster } from "./light/sun";
 import type { PressRoom } from "./piece";
 import { createPiece, layOut } from "./piece";
@@ -33,14 +34,18 @@ export interface PaperStage {
 }
 
 const SHARE: Record<Quality, number> = { low: 0.4, mid: 0.7, high: 1 };
+/** How strong the tooth of the paper is with two pixels to a point. With one pixel its grains would be twice as large, so there it is weaker. */
+const BITE = 0.125;
 
 export function createPaperKit(stage: PaperStage): PaperKit {
   const stock = createStock(stage.renderer);
   const sun = createSun(stage.renderer);
   const hush = { value: 0 };
-  const shared: SharedInk = { pkStock: { value: stock.texture }, pkHush: hush, ...sun.uniforms };
+  const bite = { value: BITE };
+  const shared: SharedInk = { pkStock: { value: stock.texture }, pkTeeth: { value: stock.teeth }, pkBite: bite, pkHush: hush, ...sun.uniforms };
   const shade: PaperShade = { uniforms: shared, glsl: PK };
   const halo = new Halo(stage.renderer, stage.scene, sun.uniforms.pkToLight);
+  const hem = stage.renderer.getContextAttributes()?.antialias === true ? null : new Hem(stage.scene, shared, halo);
   const sheets = new SheetStore();
   const pieces = new Set<Piece>();
   const flocks = new Map<BurstKind, Flock>();
@@ -58,6 +63,7 @@ export function createPaperKit(stage: PaperStage): PaperKit {
     sheets,
     sun,
     halo,
+    hem,
     burst,
     track: (piece) => { pieces.add(piece); },
     untrack: (piece) => { pieces.delete(piece); },
@@ -107,10 +113,12 @@ export function createPaperKit(stage: PaperStage): PaperKit {
     hush(amount) { hush.value = Math.min(1, Math.max(0, amount)); },
     update(clock: StageClock) {
       now = clock.now;
+      bite.value = BITE * Math.min(1, Math.max(0.5, stage.renderer.getPixelRatio() / 2));
       for (const flock of flocks.values()) flock.update(clock);
       stage.scene.updateMatrixWorld();
       sun.update(stage.scene, quality);
       halo.update();
+      hem?.update();
     },
     tune(next) { quality = next; },
     restore() { stock.restore(); sun.restore(); halo.restore(); },
@@ -122,6 +130,7 @@ export function createPaperKit(stage: PaperStage): PaperKit {
       flocks.clear();
       plates.clear();
       halo.dispose();
+      hem?.dispose();
       sun.dispose();
       stock.dispose();
     },

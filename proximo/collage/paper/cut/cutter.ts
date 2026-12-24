@@ -37,7 +37,11 @@ export interface Cut {
   count: number;
   /** Vertices of the front come first, enough for a shadow. */
   front: number;
+  /** The clean outer line in straight bits, `LINE` numbers each: both ends, then the way out of the paper at both ends. */
+  line: Float32Array;
+  lines: number;
 }
+export const LINE = 8;
 
 /** How far the loose fibres reach over a tear and how deep the torn zone goes, as a share of the fibre width. */
 const REACH = 0.75;
@@ -46,7 +50,7 @@ const TILT = 0.5;
 
 let list = new TriangleList();
 let spare = new TriangleList();
-const out: Cut = { position: new Float32Array(0), normal: new Float32Array(0), uv: new Float32Array(0), rim: new Float32Array(0), count: 0, front: 0 };
+const out: Cut = { position: new Float32Array(0), normal: new Float32Array(0), uv: new Float32Array(0), rim: new Float32Array(0), count: 0, front: 0, line: new Float32Array(0), lines: 0 };
 const rings: Ring[] = [];
 const flat: number[] = [];
 const starts: number[] = [];
@@ -146,27 +150,66 @@ export function cutSheet(shape: CutShape, size: CutSize): Cut {
     for (const ring of rings) wall(ring, half, rows, columns, size, push);
   }
   out.count = count;
+  trace(rows, columns, size);
   return out;
 }
 
 const cuts: number[] = [];
+/** Where a clean side starts, folds and ends, as shares of its length. */
+function stations(ring: Ring, i: number, rows: number, columns: number, size: CutSize): readonly number[] {
+  const { width, height, origin } = size;
+  const j = (i + 1) % ring.count;
+  const [ax, ay, bx, by] = [ring.outX[i] as number, ring.outY[i] as number, ring.outX[j] as number, ring.outY[j] as number];
+  const [start, end] = clean(ring, i, size.fibre ?? 0);
+  cuts.length = 0;
+  cuts.push(start, end);
+  for (let k = 1; k < rows; k++) { const share = ((origin[1] - k / rows) * height - ay) / (by - ay); if (share > start + 1e-4 && share < end - 1e-4) cuts.push(share); }
+  for (let k = 1; k < columns; k++) { const share = ((k / columns - origin[0]) * width - ax) / (bx - ax); if (share > start + 1e-4 && share < end - 1e-4) cuts.push(share); }
+  if (cuts.length > 2) cuts.sort((a, b) => a - b);
+  return cuts;
+}
+
+/** The way out of the paper at a corner. Long enough that both of its sides move out by one. */
+function wayOut(ring: Ring, before: number, after: number): readonly [number, number] {
+  const [ax, ay, bx, by] = [ring.normalX[before] as number, ring.normalY[before] as number, ring.normalX[after] as number, ring.normalY[after] as number];
+  const long = Math.hypot(ax + bx, ay + by) || 1;
+  const reach = 1 / Math.max(((ax + bx) * bx + (ay + by) * by) / long, 0.6);
+  return [((ax + bx) / long) * reach, ((ay + by) / long) * reach];
+}
+
+/** The outer line of every clean side, for the soft line that is drawn around it. */
+function trace(rows: number, columns: number, size: CutSize): void {
+  out.lines = 0;
+  for (const ring of rings) {
+    for (let i = 0; i < ring.count; i++) {
+      if (ring.torn[i]) continue;
+      const [before, next] = [(i + ring.count - 1) % ring.count, (i + 1) % ring.count];
+      const own = [ring.normalX[i] as number, ring.normalY[i] as number] as const;
+      const [from, to] = [ring.torn[before] ? own : wayOut(ring, before, i), ring.torn[next] ? own : wayOut(ring, next, i)];
+      const [ax, ay] = [ring.outX[i] as number, ring.outY[i] as number];
+      const [dx, dy] = [(ring.outX[next] as number) - ax, (ring.outY[next] as number) - ay];
+      const shares = stations(ring, i, rows, columns, size);
+      if (out.line.length < (out.lines + shares.length) * LINE) { const longer = new Float32Array((out.lines + shares.length) * LINE * 2); longer.set(out.line); out.line = longer; }
+      for (let k = 0; k + 1 < shares.length; k++) {
+        const [s, e] = [shares[k] as number, shares[k + 1] as number];
+        const [first, last] = [k === 0 ? from : own, k + 2 === shares.length ? to : own];
+        out.line.set([ax + dx * s, ay + dy * s, ax + dx * e, ay + dy * e, first[0], first[1], last[0], last[1]], out.lines * LINE);
+        out.lines++;
+      }
+    }
+  }
+}
 
 /** The cut edge of the card, broken where the sheet folds. */
 function wall(ring: Ring, half: number, rows: number, columns: number, size: CutSize, push: (x: number, y: number, z: number, nx: number, ny: number, nz: number, kind: number, depth: number) => void): void {
-  const { width, height, origin } = size;
   for (let i = 0; i < ring.count; i++) {
     if (ring.torn[i]) continue;
     const j = (i + 1) % ring.count;
     const [ax, ay, bx, by] = [ring.outX[i] as number, ring.outY[i] as number, ring.outX[j] as number, ring.outY[j] as number];
     const [nx, ny] = [ring.normalX[i] as number, ring.normalY[i] as number];
-    const [start, end] = clean(ring, i, size.fibre ?? 0);
-    cuts.length = 0;
-    cuts.push(start, end);
-    for (let k = 1; k < rows; k++) { const share = ((origin[1] - k / rows) * height - ay) / (by - ay); if (share > start + 1e-4 && share < end - 1e-4) cuts.push(share); }
-    for (let k = 1; k < columns; k++) { const share = ((k / columns - origin[0]) * width - ax) / (bx - ax); if (share > start + 1e-4 && share < end - 1e-4) cuts.push(share); }
-    if (cuts.length > 2) cuts.sort((a, b) => a - b);
-    for (let k = 0; k + 1 < cuts.length; k++) {
-      const [s, e] = [cuts[k] as number, cuts[k + 1] as number];
+    const shares = stations(ring, i, rows, columns, size);
+    for (let k = 0; k + 1 < shares.length; k++) {
+      const [s, e] = [shares[k] as number, shares[k + 1] as number];
       const [px, py, qx, qy] = [ax + (bx - ax) * s, ay + (by - ay) * s, ax + (bx - ax) * e, ay + (by - ay) * e];
       push(px, py, half, nx, ny, 0, EDGE, 1); push(px, py, -half, nx, ny, 0, EDGE, 0); push(qx, qy, -half, nx, ny, 0, EDGE, 0);
       push(px, py, half, nx, ny, 0, EDGE, 1); push(qx, qy, -half, nx, ny, 0, EDGE, 0); push(qx, qy, half, nx, ny, 0, EDGE, 1);

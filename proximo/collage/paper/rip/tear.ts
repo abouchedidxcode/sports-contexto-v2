@@ -2,6 +2,7 @@ import { BufferAttribute, BufferGeometry, DoubleSide, DynamicDrawUsage, Group, M
 import type { IUniform, Texture } from "three";
 import { RIP } from "../../contract/paper";
 import type { Point, Tear, TearOptions, TearPart } from "../../contract/paper";
+import { ORDER } from "../light/order";
 import { registerCaster } from "../light/sun";
 import type { PressRoom } from "../piece";
 import { printColour, STOCK_TINT } from "../press/material";
@@ -91,7 +92,9 @@ export function createTear(room: PressRoom, options: TearOptions): Tear {
   const sheets = cuts.map((cut, i): Sheet => {
     const mask: Texture | null = (parts[i] as TearPart).mask ?? null;
     const material = new ShaderMaterial({ uniforms: { ...uniforms, uMask: { value: mask }, uLook: { value: new Vector4(mask ? 1 : 0, black ? 1 : 0, wander, 0.6) }, uCover: { value: COVER } }, vertexShader: RIP_VERTEX, fragmentShader: RIP_FRAGMENT, side: DoubleSide });
-    material.alphaToCoverage = true;
+    /* Without multisampling the ragged lips are blended, or they would end in steps. */
+    material.transparent = room.hem !== null;
+    material.alphaToCoverage = room.hem === null;
     const geometry = new BufferGeometry();
     const moving = (): BufferAttribute => { const attribute = new BufferAttribute(new Float32Array(cut.count * 3), 3); attribute.setUsage(DynamicDrawUsage); return attribute; };
     const [position, normal] = [moving(), moving()];
@@ -104,6 +107,7 @@ export function createTear(room: PressRoom, options: TearOptions): Tear {
     geometry.boundingSphere = new Sphere(new Vector3(), 100);
     const mesh = new Mesh(geometry, material);
     mesh.castShadow = true;
+    if (material.transparent) mesh.renderOrder = ORDER.torn;
     const dark = new BufferGeometry();
     dark.setAttribute("position", position);
     dark.setIndex(new BufferAttribute(new Uint32Array(cut.count), 1).setUsage(DynamicDrawUsage));
