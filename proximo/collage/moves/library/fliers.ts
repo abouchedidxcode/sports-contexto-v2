@@ -13,7 +13,7 @@ const SLAM = 19;
 const ball = (more: HandMore = {}): HandMore => ({ shape: "palm", palm: [0, 0.2, 1], still: true, ...more });
 const open = (more: HandMore = {}): HandMore => ({ shape: "open", still: true, ...more });
 
-interface Flight {
+export interface Flight {
   way: Approach;
   /** Where the body is above the floor when the ball goes in, and under the rim afterwards. */
   end: number;
@@ -24,7 +24,7 @@ interface Flight {
 }
 
 /** Run-up and take-off: the right knee goes up, everything else gets long. */
-function takeOff(page: Page, rim: Vec3): Flight {
+export function takeOff(page: Page, rim: Vec3): Flight {
   const { leg: long, bones } = page;
   const way = wayFor(page);
   driveOutAndBack(page, way);
@@ -40,14 +40,14 @@ function takeOff(page: Page, rim: Vec3): Flight {
 }
 
 /** The hand goes through the ring with the ball, the body folds over it. Sets how high all of this happens. */
-function throwDown(page: Page, rim: Vec3, { at }: Flight): void {
+export function throwDown(page: Page, rim: Vec3, { at }: Flight, slam = SLAM): void {
   at(1);
-  page.key(SLAM, {
+  page.key(slam, {
     hips: [0, 0.98, 0], pelvis: [-20, 14, -2], chest: [-22, 18, -10], head: [-16, 4, -8], R: overRim(rim, 0.06), ball: palmed("R"),
     L: arm([0.9, -0.35, 0.3], [0.8, 0.1, 0.5], open({ shape: "fist" })), footL: leg(swing(34, 8), swing(-30), 34), footR: leg(swing(56, 12), swing(-20), 30),
   }, "in");
-  const low = Math.max(0.05, page.liftFor(SLAM, "R", 0.9));
-  leap(page, LEAVE, 15, 17, SLAM, low, low + 0.34 + page.arm * 0.14);
+  const low = Math.max(0.05, page.liftFor(slam, "R", 0.9));
+  leap(page, LEAVE, slam - 4, slam - 2, slam, low, low + 0.34 + page.arm * 0.14);
 }
 
 /** One hand stays on the iron, the body swings under it and lets go. */

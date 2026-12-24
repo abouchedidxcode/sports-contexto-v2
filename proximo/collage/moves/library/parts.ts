@@ -43,12 +43,14 @@ export function landing(page: Page, { x, z, touch, deep = 0.66, sink = 2 }: Land
   }, "out");
   /* Out of the knees and home in one go: the near foot first, the other one follows and stays a little in front. */
   page.from(x * 0.62, z * 0.6);
+  const steps = leg(swing(20, 18), swing(-14, 10), 10);
+  const near = x >= 0;
   page.key(low + 2, {
-    hips: [0, 0.84, 0], pelvis: [-14, 10, -3], chest: [2, 12, 2], head: [0, 0, 0], footL: stood(...left, 18, 14), footR: leg(swing(20, 18), swing(-14, 10), 10),
+    hips: [0, 0.84, 0], pelvis: [-14, 10, -3], chest: [2, 12, 2], head: [0, 0, 0], footL: near ? stood(...left, 18, 14) : steps, footR: near ? steps : stood(...right, 22, 14),
     R: arm(swing(-14, 30), swing(20, 14), { shape: "fist" }), L: arm(swing(14, 26), swing(44, 8), { shape: "fist" }),
   }, "both");
   page.from(0, 0);
-  page.key(low + 3, { footR: easy.footR, footL: stood(...left, 18, 30) }, "both");
+  page.key(low + 3, near ? { footR: easy.footR, footL: stood(...left, 18, 30) } : { footL: easy.footL, footR: stood(...right, 22, 30) }, "both");
   const up = low + 5;
   page.key(up, easy, "both");
   return up;

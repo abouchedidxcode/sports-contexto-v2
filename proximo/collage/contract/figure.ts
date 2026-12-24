@@ -106,8 +106,9 @@ export const MOVE_NAMES = [
   "dribble", "crossover", "threat", "run", "stance", "slide",
   "jumper", "setShot", "hook", "layup", "fingerRoll", "rebound", "block",
   "dunk", "slam", "tomahawk", "windmill", "reverse", "hang", "drop",
-  "highJumper", "doubleClutch", "offTheGlass", "swat", "tiptoe",
+  "highJumper", "stepBack", "killerCross", "pullUp", "fadeaway", "oneLeg", "bank", "deepThree", "babyHook", "euroStep", "steal", "doubleClutch", "oneHander", "reach", "offTheGlass", "swat", "tiptoe",
   "fist", "armsUp", "flex", "point", "clap", "bow", "team", "wag", "rev",
+  "roof", "silencer", "myHouse", "yap", "ear", "temple", "brush", "blow", "shimmy",
 ] as const;
 export type MoveName = (typeof MOVE_NAMES)[number];
 

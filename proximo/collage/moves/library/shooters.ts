@@ -6,7 +6,7 @@ import { easy } from "./parts";
 import { jumpShot } from "./shot";
 
 /** One hard dribble to the picture's right, away from the hoop, ending on the inside foot. The feet are set at `until`. */
-function stepAcross(page: Page, x: number, z: number, face: number, until: number): void {
+export function stepAcross(page: Page, x: number, z: number, face: number, until: number): void {
   const { leg: long } = page;
   const first = x * 0.52;
   const inside = x - 0.26 * long * Math.cos((face * Math.PI) / 180);
@@ -36,12 +36,14 @@ function stepAcross(page: Page, x: number, z: number, face: number, until: numbe
 }
 
 /** Three easy steps home while the ball is in the air, watching it. The arm comes down last. */
-function strollHome(page: Page, from: number, x: number, z: number): void {
+export function strollHome(page: Page, from: number, x: number, z: number): void {
   page.from(x * 0.62, z).head(-64);
   page.key(from + 2, { hips: [0, 0.92, 0], pelvis: [-24, 4, 0], chest: [-24, 1, 4], head: [-14, -8, 2], footL: stood(x + 0.12, z + 0.04, 0, 30), footR: leg(swing(30, 4), swing(-8), 6) }, "both");
   page.from(x * 0.3, z * 0.7);
   page.key(from + 5, { hips: [0, 0.92, 0], pelvis: [-22, 3, 0], chest: [-18, 0, 3], head: [-12, -6, 2], footR: stood(x * 0.34, z * 0.7, 0), footL: leg(swing(24, 4), swing(-18), 10), L: dangle(-14, 16, 24) }, "both");
   page.from(0, 0).head(0);
+  page.key(from + 4, { R: arm([0.6, -0.4, 0.5], [0.3, 0.3, 0.9], { shape: "relaxed", still: true }) }, "both");
+  page.key(from + 6, { R: arm([0.62, -0.75, 0.1], [0.3, -0.55, 0.8], { shape: "relaxed", still: true }) }, "both");
   page.key(from + 6, { footR: stood(x * 0.34, z * 0.7, 0, 26), footL: easy.footL }, "both");
   page.key(from + 8, easy, "both");
 }
