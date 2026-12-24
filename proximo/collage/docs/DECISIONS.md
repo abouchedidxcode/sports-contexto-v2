@@ -22,3 +22,6 @@ Newest at the bottom. "Owner" means the person asked for it. "Lead" means I chos
 | 2026-12-24 | Lead | The mystery player is dressed from the hints already shown, like a paper doll. Size and build never change before the answer. |
 | 2026-12-24 | Lead | Heights and weights come from the project's checked profiles, then public-domain data by NBA id, then averages. They are for looks only and never touch the puzzle engine. |
 | 2026-12-24 | Lead | Sound in the collage is on after the first tap, with a visible switch. The current site keeps its own setting. |
+| 2026-12-24 | Lead | Seven rounds are seven places (SCRIPT.md), not one arena in seven colours. |
+| 2026-12-24 | Lead | The thick cream border is reserved for players, ball, tags and stickers. Crowd and scenery are dark print. |
+| 2026-12-24 | Lead | Touching the court is allowed as a toy: figures wobble, the crowd ripples, a touched guess opens its line. It changes no rule. |

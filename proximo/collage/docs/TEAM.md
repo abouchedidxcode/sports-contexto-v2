@@ -3,7 +3,7 @@
 `APP` is `proximo-repo/proximo`. `PROJECT` is the folder above the repo clone.
 
 ## Read first
-BAR.md, ART.md, FIGURES.md, SCRIPT.md, COPY.md, the contract in `collage/contract/`, and `proximo/AGENTS.md`. OWNER_APPROACH.md once it exists.
+BAR.md, ART.md, FIGURES.md, SCRIPT.md, COPY.md, the contract in `collage/contract/`, and `proximo/AGENTS.md`. Then OWNER_APPROACH.md, sections 3 to 6: what the owner praised and rejected before.
 
 ## Who owns what
 | Stream | Paths (only this stream edits them) |
@@ -11,7 +11,8 @@ BAR.md, ART.md, FIGURES.md, SCRIPT.md, COPY.md, the contract in `collage/contrac
 | Director (lead) | `collage/docs/`, `collage/contract/`, `collage/app/`, `app/collage/page.tsx`, `package.json` |
 | Motion (engine and choreography) | `collage/engine/`, `collage/director/`, `collage/stage.ts`, `collage/contract/engine.ts` |
 | Paper (materials, tearing, lettering, scraps) | `collage/paper/`, `collage/contract/paper.ts` |
-| World (book, court, seven spreads, arena) | `collage/world/` |
+| World (book, seven courts, desk, cover, final issue) | `collage/world/` |
+| Arenas (walls, stands, scenery of the seven places) | `collage/world/arena/` |
 | Hoop and ball | `collage/hoop/`, `collage/ball/` |
 | Crowd | `collage/crowd/` |
 | Cast (acting, placing, mystery player, reveal) | `collage/cast/` |

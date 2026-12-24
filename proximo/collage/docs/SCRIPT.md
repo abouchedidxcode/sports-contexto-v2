@@ -36,7 +36,8 @@ The last cut-out flies at the mystery player and hits. Black paper splits from t
 A pass is gentle: the black paper is peeled off by hand, the player is printed in black and white, no cheering.
 
 ## Between rounds
-A strip of tape is pulled from the solved player, across the page, with the connection written on it. The page turns, the colours change, the next court unfolds, and the tape ends at the new mystery player. Each round is a different spread: other colours, other dressing, a fuller and louder arena. The first is a quiet warm-up. The seventh is the final.
+A strip of tape is pulled from the solved player, across the page, with the connection written on it. The page turns, the colours change, the next court unfolds, and the tape ends at the new mystery player. Each round is a different place with its own floor, hoop, scenery and people, and each is fuller and louder than the last:
+1 an empty practice gym on a Sunday morning, 2 a street court in the afternoon, 3 a school gym at a pep rally, 4 the big-city arena, 5 a summer tournament in a park under a striped tent, 6 a rooftop at night under a torn moon, 7 the final. Nobody writes these names on screen, the pictures say it.
 
 ## The end
 The book closes to a new cover: the player's own issue. All seven stand shoulder to shoulder at their true sizes like a team photo, in colour if solved and in newsprint if passed. Score counts up, the band is stamped, the chain is laid out with its links, and sharing, stats, tonight's games and another chain are one tap away.

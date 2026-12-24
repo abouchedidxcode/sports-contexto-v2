@@ -1,5 +1,14 @@
 # Development journal
 
+## 24 December 2026, 14:45 · Seven real builds without heads
+Twenty minutes after the switch to code, a stranger could name most of seven headless bodies: Bogues, Iverson, Jordan, Durant, O'Neal, Yao, Bol. Shorts alone tell the decade. The first torn-paper court stands too, printed pale until a guess lights a band up.
+
+What went wrong and what we learned:
+- The first hoop was finished in fourteen minutes and looked like it: a ring standing upright, a solid block for a target. Its machinery was fine, its maker had never seen it, because the paper shader was broken at that moment. "Written, not seen" is worth nothing. A second maker starts from the approved picture and has to compare after every step.
+- The first crowd was rows of round doll heads with cream borders. New rule: a cream border means "this is a player". The crowd is one dark printed photograph per row.
+- Seven colour pairs are not seven rounds. The world builder turned them into seven places: practice gym, street court, pep rally, big-city arena, tent in a park, rooftop at night, the final.
+- The project's own data gives eight fathers and sons one shared body (Larry Nance and his son, for example). For looks they are told apart now. The data itself is untouched and goes to the owner as a note.
+
 ## 24 December 2026, 14:28 · No more pictures, players get built
 The owner asked for everything in code and for smart characters: colour, height, build. That is a better idea than the one it replaces. The seventeen drawn poses and eighty props are out of the game (kept outside the repo to look at). Instead every one of the 2,435 players gets a body of their own, made in the browser from real height, weight, period and shooting hand, posed on a skeleton and printed as a halftone cut-out twelve times a second. The approved pictures already looked like that: bodies like photographs in a cheap magazine.
 
