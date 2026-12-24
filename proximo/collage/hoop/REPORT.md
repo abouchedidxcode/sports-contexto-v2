@@ -1,20 +1,19 @@
 # Hoop and ball implementation report
 
-## Best and weakest captures
+## Seen captures
 
-- Best visible motion: [hoop-lab-swish.png](PROJECT/captures/hoop/hoop-lab-swish.png). The twelve rope strands fan, cross into diamonds and settle without exploding.
-- Rattle capture: [hoop-lab-rattle.png](PROJECT/captures/hoop/hoop-lab-rattle.png).
-- Weakest capture: [hoop-lab-rest.png](PROJECT/captures/hoop/hoop-lab-rest.png), because the shared paper shader currently fails before its meshes render.
-- Motion strips are not yet available. The browser harness captured representative stills only, so the report does not claim unseen strips.
+- Seven round-specific hoops are on [all-seven-hoops.png](PROJECT/captures/hoop/final/all-seven-hoops.png). Round 2 has a fan board, round 3 a narrow stand, round 6 a dark board and round 7 red paper rays.
+- The approved round 4 picture is beside the current cut-out in [comparison-goal-hoop4.png](PROJECT/captures/hoop/final/comparison-goal-hoop4.png).
+- The held frames are in [rise-strip.png](PROJECT/captures/hoop/final/rise-strip.png), [swish-strip.png](PROJECT/captures/hoop/final/swish-strip.png), [rattle-strip.png](PROJECT/captures/hoop/final/rattle-strip.png), [pull-strip.png](PROJECT/captures/hoop/final/pull-strip.png), [release-strip.png](PROJECT/captures/hoop/final/release-strip.png) and [flight-strip.png](PROJECT/captures/hoop/final/flight-strip.png).
 
-## Measured cost
+## What the pictures show
 
-The queued headless GPU run at 390x844 reported 12 draw calls, 5,736 triangles, 59.1 fps and 18.6 ms worst frame after the lab settled. The part itself uses one dynamic net geometry, two line draws for the cord/ink pair and a small number of paper pieces.
+The board has a cream outer cut, black inner edge, scratches and a dotted upper corner. The orange target is open in the middle. The rim is a level ellipse that overlaps the lower board edge, with a short orange bracket. The net is a wide cream ribbon lattice with black edges and a scalloped lower edge. The stand is a tapered blue or round-specific spot-colour tower with a wide foot and a halftone side. The ball has a cream paper border, orange face and four ink seam curves. The swish strip shows the net widening and folding as one curtain. Round 7 has red rays behind the board.
 
-## Working
+## Measured capture cost
 
-The hoop is positioned against `RIM_HEIGHT`, `RIM_RADIUS` and `BOARD_Z`. `dress`, `rise`, `swish`, `rattle` and `pull` all update in place. Net motion uses a bounded 120 Hz fixed-step accumulator and segment-length projection. The ball keeps one sphere mesh, applies every supplied quaternion, and toggles pooled streak lines without rebuilding geometry. Focused Vitest coverage passes in `tests/collage/hoop.test.ts`.
+The static high-quality phone capture reported 24 draw calls, 5,256 triangles, 59.7 fps and a 34.2 ms worst frame during warm-up. The swish capture reported 25 draw calls, 5,262 triangles, 59 fps and a 22.9 ms worst frame. The pull capture reported 40 draw calls, 7,859 triangles, 59.1 fps and a 34 ms worst frame.
 
-## Written but not seen
+## Still weaker than the approved picture
 
-Paper thickness, stock, layered rim, board pad, stand cards, ball print and cast-shadow flags are wired through the paper contract. The current browser evidence cannot show those meshes until the paper shader's GLSL reserved-word error is repaired by the paper stream.
+The stand remains a single front tower in the playing view, so its second side is only visible as a halftone strip. The ball stays orange in the isolated lab while the hoop palettes change. The hoop draw-call count is above the five-call target, although the phone capture stayed near 60 fps. The final board rays are stronger and cleaner than the torn-paper rays in the approved picture.
