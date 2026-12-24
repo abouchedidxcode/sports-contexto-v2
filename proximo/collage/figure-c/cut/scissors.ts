@@ -9,22 +9,20 @@ import { Field } from "./field";
 export interface Blob { x0: number; y0: number; x1: number; y1: number; r0: number; r1: number }
 export interface CutOut { shape: CutShape; left: number; bottom: number; width: number; height: number }
 
-const CELL = 0.024;
-const MOST = 200;
-const FAR = 9;
+const CELL = 0.028;
+const MOST = 160;
 /** Half the width of a gap the scissors still go into. */
 const BLADE = 0.05;
 /** A place is inside a gap when a disc of this radius cannot get there from outside. */
 const OUTSIDE = 0.3;
 /** Paper left inside a gap, as a share of the border. */
 const CLOSE = 0.24;
-const grid = (): Field => new Field(new Float32Array(MOST * MOST));
 
 export class Scissors {
-  private readonly away = grid();
-  private readonly room = grid();
-  private readonly filled = grid();
-  private readonly air = grid();
+  private readonly away = new Field(MOST);
+  private readonly room = new Field(MOST);
+  private readonly filled = new Field(MOST);
+  private readonly air = new Field(MOST);
   private readonly blobs: Blob[] = [];
 
   clear(): void { this.blobs.length = 0; }
@@ -47,9 +45,9 @@ export class Scissors {
     const cell = Math.max(CELL, (right - left) / (MOST - 2), (top - bottom) / (MOST - 2));
     const wide = Math.ceil((right - left) / cell) + 1;
     const high = Math.ceil((top - bottom) / cell) + 1;
-    map.fill(FAR, 0, wide * high);
-    near.wide = wide; near.high = high; near.cell = cell;
-    const reach = border + cell * 1.6;
+    near.open(wide, high, cell);
+    /* Exact close to the drawing, the sweeps carry it on from there. */
+    const reach = cell * 2.2;
     for (const { x0, y0, x1, y1, r0, r1 } of blobs) {
       const edge = Math.max(r0, r1) + reach;
       const i0 = Math.max(0, Math.floor((Math.min(x0, x1) - edge - left) / cell)), i1 = Math.min(wide - 1, Math.ceil((Math.max(x0, x1) + edge - left) / cell));
@@ -58,12 +56,11 @@ export class Scissors {
       const scale = 1 / Math.max(1e-9, dx * dx + dy * dy);
       for (let j = j0; j <= j1; j++) {
         const py = bottom + j * cell - y0;
-        for (let i = i0; i <= i1; i++) {
+        for (let i = i0, at = near.at(i0, j); i <= i1; i++, at++) {
           const px = left + i * cell - x0;
           const share = Math.min(1, Math.max(0, (px * dx + py * dy) * scale));
           const ex = px - dx * share, ey = py - dy * share;
           const away = Math.sqrt(ex * ex + ey * ey) - r0 - (r1 - r0) * share;
-          const at = j * wide + i;
           if (away < (map[at] as number)) map[at] = away;
         }
       }
@@ -73,14 +70,14 @@ export class Scissors {
     filled.awayFrom(slot, BLADE);
     air.awayFrom(filled, OUTSIDE, true);
     /* From here on `map` holds how far a place is outside the cut, and `slot` how wide the paper is there. */
-    for (let at = 0; at < wide * high; at++) {
+    for (let j = 0; j < high; j++) for (let i = 0, at = near.at(0, j); i < wide; i++, at++) {
       const beside = filled.values[at] as number;
       const inside = smooth(0.012, 0.075, beside + (air.values[at] as number) - OUTSIDE);
       const paper = border * (1 - (1 - CLOSE) * inside);
       slot.values[at] = paper;
       map[at] = beside - paper;
     }
-    const loops = trace(map, wide, high).map((loop) => snip(loop, ([x, y]) => (slack / cell) * ((slot.values[Math.round(y) * wide + Math.round(x)] as number) / border))).filter((loop) => loop.length > 3);
+    const loops = trace(near).map((loop) => snip(loop, ([x, y]) => (slack / cell) * ((slot.values[slot.at(Math.round(x), Math.round(y))] as number) / border))).filter((loop) => loop.length > 3);
     loops.sort((one, two) => Math.abs(area(two)) - Math.abs(area(one)));
     const width = (wide - 1) * cell, height = (high - 1) * cell;
     const place = ([x, y]: Point): Point => [x / (wide - 1), 1 - y / (high - 1)];
@@ -98,10 +95,11 @@ const area = (loop: readonly Point[]): number => {
 };
 
 /** Closed lines at height 0 of the map, in cells. */
-function trace(map: Float32Array, wide: number, high: number): Point[][] {
+function trace(map: Field): Point[][] {
+  const { values, wide, high } = map;
   const next = new Map<number, number>();
   const places = new Map<number, Point>();
-  const value = (i: number, j: number): number => map[j * wide + i] as number;
+  const value = (i: number, j: number): number => values[map.at(i, j)] as number;
   /* An edge of the grid is known by its lower left corner and its direction. */
   const across = (i: number, j: number): number => { const id = (j * wide + i) * 2; if (!places.has(id)) { const a = value(i, j), b = value(i + 1, j); places.set(id, [i + a / (a - b), j]); } return id; };
   const upward = (i: number, j: number): number => { const id = (j * wide + i) * 2 + 1; if (!places.has(id)) { const a = value(i, j), b = value(i, j + 1); places.set(id, [i, j + a / (a - b)]); } return id; };

@@ -20,7 +20,9 @@ vec4 coverAt(int patchId, float along) {
   if (limb < 0 || limb > 3) return vec4(0.0);
   for (int i = 0; i < 3; i++) { vec4 c = uCovers[limb * 3 + i]; if (c.w > 0.5 && along > c.x && along < c.y) return c; }
   return vec4(0.0);
-}`;
+}
+/** Its garment number: skin, socks, or bands for everything else that is worn on a limb. */
+float garmentOf(vec4 cover) { return cover.w < 0.5 ? 0.0 : cover.w < 1.5 ? 0.6 : 1.0; }`;
 
 const SKIN_WRAP = /* glsl */ `
 ${WRAP}
@@ -101,6 +103,7 @@ void main() {
 
 export const HULL_FRAGMENT = /* glsl */ `
 precision highp float;
+${COVERS}
 ${COVERED}
 ${CUFFS}
 in vec3 vAt;
@@ -110,7 +113,7 @@ layout(location = 0) out vec4 outFlats;
 layout(location = 1) out vec4 outInk;
 void main() {
   if (covered(vAt, vAlong, vPatch) || shod(vAt, vAlong, vPatch)) discard;
-  outFlats = vec4(0.09, 0.07, 0.06, 1.0); outInk = vec4(1.0, 0.0, 0.0, 1.0);
+  outFlats = vec4(0.09, 0.07, 0.06, 1.0); outInk = vec4(1.0, 0.0, garmentOf(coverAt(vPatch, vAlong)), 1.0);
 }`;
 
 export const SHADOW_FRAGMENT = /* glsl */ `
@@ -183,7 +186,7 @@ void main() {
     float upper = (vAlong - cover.x) * bone;
     float lower = (cover.y - vAlong) * bone;
     natural = 0.0;
-    garment = 153.0 / 255.0;
+    garment = garmentOf(cover);
     float pen = uPen * 0.42;
     ink = max(stroke(upper, pen * 1.6), stroke(lower, pen * 1.6));
     tone = uCloth;
@@ -193,7 +196,7 @@ void main() {
       ink = max(ink, smoothstep(0.07, 0.03, rib) * step(upper, 0.05) * 0.6);
       float band = upper - 0.055;
       for (int i = 0; i < int(uStripes); i++) { float s = abs(band - float(i) * 0.036) - 0.011; if (s < 0.0) tone = i == 1 ? uTrim : uJersey; ink = max(ink, stroke(s, pen * 0.5)); }
-    } else if (cover.w < 2.5) { tone = uTrim; garment = 1.0; }
+    } else if (cover.w < 2.5) tone = uTrim;
     else if (cover.w < 3.5) { tone = vec3(0.13, 0.12, 0.12); }
     else { tone = vec3(0.13, 0.12, 0.12); float knee = length(vec2((vAlong - 1.0) * bone, vTurn.x * 0.05)); ink = max(ink, stroke(knee - 0.045, pen)); }
   }

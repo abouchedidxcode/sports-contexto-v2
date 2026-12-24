@@ -28,6 +28,6 @@ float specks(vec2 at, float lit) {
   float wave = 0.5 + 0.25 * (cos(6.2831853 * q.x) + cos(6.2831853 * q.y));
   float soft = clamp(length(vec2(dFdx(q.x), dFdy(q.x))) * 1.3, 0.03, 1.0);
   float level = mix(1.0 + soft, -soft, lit);
-  return mix(smoothstep(level - soft, level + soft, wave), lit, smoothstep(0.42, 0.8, soft));
+  return mix(smoothstep(level - soft, level + soft, wave), lit, smoothstep(0.3, 0.48, soft));
 }
 `;

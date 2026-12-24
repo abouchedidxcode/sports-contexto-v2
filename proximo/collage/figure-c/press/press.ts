@@ -1,5 +1,5 @@
 import {
-  BackSide, BufferGeometry, Color, DepthTexture, DoubleSide, FrontSide, GLSL3, LessEqualCompare, Matrix4, Mesh, NoColorSpace, OrthographicCamera, RawShaderMaterial, Scene, SphereGeometry,
+  BackSide, BufferGeometry, Color, DepthTexture, DoubleSide, FrontSide, GLSL3, LessEqualCompare, Matrix4, Mesh, OrthographicCamera, RawShaderMaterial, Scene, SphereGeometry,
   UnsignedIntType, Vector3, Vector4, WebGLRenderTarget, type IUniform, type Side as Facing, type WebGLRenderer,
 } from "three";
 import type { Cut, Look, Paint, Rig } from "../../contract";
@@ -9,11 +9,12 @@ import { SHOE_FRAGMENT, SHOE_HULL_FRAGMENT, SHOE_HULL_VERTEX, SHOE_VERTEX } from
 import { HULL_FRAGMENT, HULL_VERTEX, SHADOW_FRAGMENT, SKIN_FRAGMENT, SKIN_VERTEX } from "../glsl/skin";
 import { SHOES, shoeGeometry } from "../shoe/last";
 import { aboveOf } from "../shoe/view";
-import { poseBody, type Posed } from "../solid/body";
+import type { Posed } from "../solid/body";
 import { FOOT, TOE_HEIGHT } from "../solid/girth";
-import { CLOTH, PATCHES } from "../solid/patches";
+import { CLOTH, PATCHES, type Patch } from "../solid/patches";
 import { cross, dot, frame, unit, type Frame } from "../solid/vector";
 import { dressCloth, dressLimbs, dressPaint, shoePaint, tone } from "./dress";
+import { Copier } from "./copy";
 import { Plates } from "./plates";
 import { sheetGeometry } from "./sheets";
 
@@ -22,6 +23,10 @@ const SHOE_SIZE = 1.2;
 
 /** A window on the figure's plane, in metres. */
 export interface Window { left: number; bottom: number; width: number; height: number }
+
+/** How finely the sheets are laid: share of the angles, every how many-th ring. The lamp only needs the coarse one. */
+export type Grain = "fine" | "middle" | "coarse";
+const GRAINS: Record<Grain, readonly [number, number]> = { fine: [1, 1], middle: [0.72, 1], coarse: [0.5, 2] };
 
 interface ShoeParts { group: Mesh[]; uniforms: Record<string, IUniform> }
 
@@ -37,22 +42,42 @@ export class Press {
   private readonly shoes: [ShoeParts, ShoeParts];
   private readonly head: Mesh;
   private readonly materials: RawShaderMaterial[] = [];
+  readonly copier: Copier;
+  /** Skin first, then cloth, for every grain that was needed. */
+  private readonly sheets = new Map<Grain, readonly [BufferGeometry, BufferGeometry]>();
+  private readonly laid: readonly [Mesh[], Mesh[]];
 
   constructor(private readonly renderer: WebGLRenderer) {
+    this.copier = new Copier(renderer);
     const depth = new DepthTexture(640, 640, UnsignedIntType);
     depth.compareFunction = LessEqualCompare;
     this.shadow = new WebGLRenderTarget(640, 640, { depthTexture: depth });
     const shared = { ...this.plates.uniforms, uShadow: { value: depth } };
-    const skin = sheetGeometry(PATCHES.filter((patch) => !CLOTH.has(patch)), 1);
-    const cloth = sheetGeometry(PATCHES.filter((patch) => CLOTH.has(patch)), 1);
-    this.lay(skin, shared, SKIN_VERTEX, SKIN_FRAGMENT, HULL_VERTEX, HULL_FRAGMENT, SHADOW_FRAGMENT);
-    this.lay(cloth, shared, CLOTH_VERTEX, CLOTH_FRAGMENT, CLOTH_HULL_VERTEX, CLOTH_HULL_FRAGMENT, CLOTH_SHADOW_FRAGMENT, DoubleSide);
+    const [skin, cloth] = this.sheet("coarse");
+    const skins = this.lay(skin, shared, SKIN_VERTEX, SKIN_FRAGMENT, HULL_VERTEX, HULL_FRAGMENT, SHADOW_FRAGMENT);
+    const cloths = this.lay(cloth, shared, CLOTH_VERTEX, CLOTH_FRAGMENT, CLOTH_HULL_VERTEX, CLOTH_HULL_FRAGMENT, CLOTH_SHADOW_FRAGMENT, DoubleSide);
+    this.laid = [skins, cloths];
     this.shoes = [this.cobble(shared, false), this.cobble(shared, true)];
     /* The photo head is not ours to draw, but it throws a shadow on neck and chest, so that it sits on them. */
     this.head = new Mesh(new SphereGeometry(1, 20, 14), this.make(shared,
       "precision highp float; in vec3 position; uniform mat4 uLamp; uniform mat4 modelMatrix; void main() { gl_Position = uLamp * modelMatrix * vec4(position, 1.0); }", SHADOW_FRAGMENT, DoubleSide));
     this.head.frustumCulled = false;
     this.dark.add(this.head);
+  }
+
+  private sheet(grain: Grain): readonly [BufferGeometry, BufferGeometry] {
+    const known = this.sheets.get(grain);
+    if (known) return known;
+    const [share, stride] = GRAINS[grain];
+    const cover = (cloth: boolean): readonly Patch[] => PATCHES.filter((patch) => CLOTH.has(patch) === cloth);
+    const made = [sheetGeometry(cover(false), share, stride), sheetGeometry(cover(true), share, stride)] as const;
+    this.sheets.set(grain, made);
+    return made;
+  }
+
+  /** Everything the card has to know before the first print. */
+  async warm(): Promise<void> {
+    for (const scene of [this.dark, this.scene, ...this.copier.scenes]) await this.renderer.compileAsync(scene, this.camera);
   }
 
   private make(uniforms: Record<string, IUniform>, vertexShader: string, fragmentShader: string, side: Facing, shadow = false): RawShaderMaterial {
@@ -147,9 +172,9 @@ export class Press {
     this.head.matrixWorldNeedsUpdate = true;
   }
 
-  print(rig: Rig, look: Look, paint: Paint, target: WebGLRenderTarget, view: Window): void {
+  print(rig: Rig, body: Posed, look: Look, paint: Paint, target: WebGLRenderTarget, view: Window, grain: Grain): void {
     const { plates, renderer } = this;
-    const body = poseBody(rig);
+    this.sheet(grain).forEach((geometry, kind) => { for (const mesh of this.laid[kind as 0 | 1].slice(0, 2)) mesh.geometry = geometry; });
     plates.solid.begin();
     plates.solid.fill(body);
     dressCloth(plates, body, PATTERNS[look.cut]);
@@ -167,19 +192,21 @@ export class Press {
     renderer.setRenderTarget(this.shadow);
     renderer.clear();
     renderer.render(this.dark, this.camera);
-    renderer.setRenderTarget(target);
+    const sheet = this.copier.sheet(target);
+    renderer.setRenderTarget(sheet);
     renderer.clear();
     renderer.render(this.scene, this.camera);
+    this.copier.copy(sheet, target);
     renderer.setRenderTarget(before);
     renderer.setClearColor(this.ground, veil);
   }
 
   dispose(): void {
     this.plates.dispose();
+    this.copier.dispose();
     this.shadow.dispose();
+    for (const pair of this.sheets.values()) for (const geometry of pair) geometry.dispose();
     for (const material of this.materials) material.dispose();
     for (const geometry of this.lasts.values()) geometry.dispose();
   }
 }
-
-export const plateTarget = (width: number, height: number): WebGLRenderTarget => new WebGLRenderTarget(width, height, { count: 2, samples: 4, colorSpace: NoColorSpace });

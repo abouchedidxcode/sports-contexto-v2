@@ -4,16 +4,18 @@ import { GRID, patchIndex, type Patch } from "../solid/patches";
 /** Sheets whose rings run up the body instead of outwards. Their triangles are turned round, so that outside is outside everywhere. */
 const UPWARD: ReadonlySet<Patch> = new Set<Patch>(["torso", "neck", "jersey"]);
 
-/** One mesh with a grid for every sheet. A vertex only knows its sheet, its ring and its angle; the shader finds the place. */
-export function sheetGeometry(patches: readonly Patch[], share: number): BufferGeometry {
+/** One mesh with a grid for every sheet. A vertex only knows its sheet, its ring and its angle; the shader finds the place. Small prints take fewer angles and skip rings. */
+export function sheetGeometry(patches: readonly Patch[], share: number, stride = 1): BufferGeometry {
   const slots: number[] = [];
   const faces: number[] = [];
   for (const patch of patches) {
-    const [rings, full] = GRID[patch];
+    const [all, full] = GRID[patch];
+    const places = Array.from({ length: all }, (_, ring) => ring).filter((ring) => ring % stride === 0 || ring === all - 1);
+    const rings = places.length;
     const segments = Math.max(8, Math.round((full * share) / 4) * 4);
     const first = slots.length / 4;
     const id = patchIndex(patch);
-    for (let ring = 0; ring < rings; ring++) {
+    for (const ring of places) {
       for (let step = 0; step <= segments; step++) {
         const angle = ((step % segments) / segments) * Math.PI * 2;
         slots.push(id, ring, Math.cos(angle), Math.sin(angle));
