@@ -17,11 +17,11 @@ export interface ShoeCut {
   design: number;
 }
 export const SHOES: Record<Cut, ShoeCut> = {
-  belted: { collar: 0.44, heelTab: 0.43, tongue: 0.5, heel: 0.07, ball: 0.062, lip: 0.015, toe: 0.155, full: 0.95, design: 0 },
-  short: { collar: 0.29, heelTab: 0.31, tongue: 0.37, heel: 0.082, ball: 0.06, lip: 0.02, toe: 0.15, full: 0.98, design: 1 },
-  loose: { collar: 0.4, heelTab: 0.43, tongue: 0.49, heel: 0.105, ball: 0.08, lip: 0.04, toe: 0.18, full: 1.1, design: 2 },
-  baggy: { collar: 0.37, heelTab: 0.39, tongue: 0.45, heel: 0.11, ball: 0.08, lip: 0.045, toe: 0.175, full: 1.1, design: 3 },
-  slim: { collar: 0.29, heelTab: 0.35, tongue: 0.4, heel: 0.115, ball: 0.075, lip: 0.05, toe: 0.15, full: 0.98, design: 4 },
+  belted: { collar: 0.44, heelTab: 0.42, tongue: 0.5, heel: 0.08, ball: 0.074, lip: 0.02, toe: 0.17, full: 0.96, design: 0 },
+  short: { collar: 0.29, heelTab: 0.285, tongue: 0.39, heel: 0.105, ball: 0.082, lip: 0.03, toe: 0.175, full: 1, design: 1 },
+  loose: { collar: 0.4, heelTab: 0.385, tongue: 0.49, heel: 0.13, ball: 0.1, lip: 0.045, toe: 0.2, full: 1.08, design: 2 },
+  baggy: { collar: 0.38, heelTab: 0.37, tongue: 0.46, heel: 0.135, ball: 0.105, lip: 0.05, toe: 0.2, full: 1.08, design: 3 },
+  slim: { collar: 0.3, heelTab: 0.31, tongue: 0.42, heel: 0.145, ball: 0.1, lip: 0.052, toe: 0.175, full: 1, design: 4 },
 };
 
 /** Half widths of the sole, outer and inner side, from heel (0) to toe (1). */
@@ -84,7 +84,7 @@ export function shoeGeometry(cut: ShoeCut, slices: number): BufferGeometry {
         const rise = clamp(y, 0, 1);
         across = wide * x * cut.full * mix(1, narrow, smooth(0.15, 0.9, rise));
         up = lift + mid + (Math.max(top, mid + 0.03) - mid) * y;
-        along += 0.05 * smooth(0.14, 0, at) * smooth(0.2, 0.7, rise) * (1 - smooth(0.75, 1, rise) * 0.4) - 0.03 * smooth(0.86, 1, at) * rise;
+        along += 0.085 * smooth(0.16, 0, at) * smooth(0.15, 0.9, rise) - 0.03 * smooth(0.86, 1, at) * rise;
       }
       places.push((right ? 1 : -1) * across, up, along - HEEL_BACK);
       coats.push(at, (right ? 1 : -1) * x, y);

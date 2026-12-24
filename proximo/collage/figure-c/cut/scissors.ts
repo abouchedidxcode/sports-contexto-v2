@@ -1,15 +1,30 @@
 import type { CutShape, Point, Vec3 } from "../../contract";
+import { smooth } from "../solid/vector";
+import { Field } from "./field";
 
-/** The scissors: a coarse map of how far every place is from the drawing, and a line around it that keeps its distance and is cut in snips. */
+/**
+ * The scissors: a coarse map of how far every place is from the drawing, and a line around it that keeps its distance and is cut in snips. Outside the
+ * paper stays wide. Between the legs and under an arm the blades go in and cut close, unless the gap is too narrow for them.
+ */
 export interface Blob { x0: number; y0: number; x1: number; y1: number; r0: number; r1: number }
 export interface CutOut { shape: CutShape; left: number; bottom: number; width: number; height: number }
 
-const CELL = 0.026;
+const CELL = 0.024;
 const MOST = 200;
 const FAR = 9;
+/** Half the width of a gap the scissors still go into. */
+const BLADE = 0.05;
+/** A place is inside a gap when a disc of this radius cannot get there from outside. */
+const OUTSIDE = 0.3;
+/** Paper left inside a gap, as a share of the border. */
+const CLOSE = 0.24;
+const grid = (): Field => new Field(new Float32Array(MOST * MOST));
 
 export class Scissors {
-  private readonly map = new Float32Array(MOST * MOST);
+  private readonly away = grid();
+  private readonly room = grid();
+  private readonly filled = grid();
+  private readonly air = grid();
   private readonly blobs: Blob[] = [];
 
   clear(): void { this.blobs.length = 0; }
@@ -20,7 +35,8 @@ export class Scissors {
 
   /** `border` metres of paper around everything, snips that stray at most `slack` from the true line. */
   cut(border: number, slack: number): CutOut {
-    const { map, blobs } = this;
+    const { blobs, away: near, room: slot, filled, air } = this;
+    const map = near.values;
     let [left, bottom, right, top] = [Infinity, Infinity, -Infinity, -Infinity];
     for (const { x0, y0, x1, y1, r0, r1 } of blobs) {
       left = Math.min(left, x0 - r0, x1 - r1); right = Math.max(right, x0 + r0, x1 + r1);
@@ -32,6 +48,7 @@ export class Scissors {
     const wide = Math.ceil((right - left) / cell) + 1;
     const high = Math.ceil((top - bottom) / cell) + 1;
     map.fill(FAR, 0, wide * high);
+    near.wide = wide; near.high = high; near.cell = cell;
     const reach = border + cell * 1.6;
     for (const { x0, y0, x1, y1, r0, r1 } of blobs) {
       const edge = Math.max(r0, r1) + reach;
@@ -51,13 +68,25 @@ export class Scissors {
         }
       }
     }
-    const loops = trace(map, wide, high, border).map((loop) => snip(loop, slack / cell)).filter((loop) => loop.length > 3);
+    near.spread();
+    slot.awayFrom(near, BLADE);
+    filled.awayFrom(slot, BLADE);
+    air.awayFrom(filled, OUTSIDE, true);
+    /* From here on `map` holds how far a place is outside the cut, and `slot` how wide the paper is there. */
+    for (let at = 0; at < wide * high; at++) {
+      const beside = filled.values[at] as number;
+      const inside = smooth(0.012, 0.075, beside + (air.values[at] as number) - OUTSIDE);
+      const paper = border * (1 - (1 - CLOSE) * inside);
+      slot.values[at] = paper;
+      map[at] = beside - paper;
+    }
+    const loops = trace(map, wide, high).map((loop) => snip(loop, ([x, y]) => (slack / cell) * ((slot.values[Math.round(y) * wide + Math.round(x)] as number) / border))).filter((loop) => loop.length > 3);
     loops.sort((one, two) => Math.abs(area(two)) - Math.abs(area(one)));
     const width = (wide - 1) * cell, height = (high - 1) * cell;
     const place = ([x, y]: Point): Point => [x / (wide - 1), 1 - y / (high - 1)];
     const [outline = [], ...rest] = loops;
     /* Small holes stay paper, nobody cuts those out. */
-    const holes = rest.filter((loop) => Math.abs(area(loop)) * cell * cell > 0.011).map((loop) => loop.map(place));
+    const holes = rest.filter((loop) => Math.abs(area(loop)) * cell * cell > 0.008).map((loop) => loop.map(place));
     return { shape: { aspect: width / height, outline: outline.map(place), holes }, left, bottom, width, height };
   }
 }
@@ -68,11 +97,11 @@ const area = (loop: readonly Point[]): number => {
   return sum / 2;
 };
 
-/** Closed lines at one height of the map, in cells. */
-function trace(map: Float32Array, wide: number, high: number, level: number): Point[][] {
+/** Closed lines at height 0 of the map, in cells. */
+function trace(map: Float32Array, wide: number, high: number): Point[][] {
   const next = new Map<number, number>();
   const places = new Map<number, Point>();
-  const value = (i: number, j: number): number => (map[j * wide + i] as number) - level;
+  const value = (i: number, j: number): number => map[j * wide + i] as number;
   /* An edge of the grid is known by its lower left corner and its direction. */
   const across = (i: number, j: number): number => { const id = (j * wide + i) * 2; if (!places.has(id)) { const a = value(i, j), b = value(i + 1, j); places.set(id, [i + a / (a - b), j]); } return id; };
   const upward = (i: number, j: number): number => { const id = (j * wide + i) * 2 + 1; if (!places.has(id)) { const a = value(i, j), b = value(i, j + 1); places.set(id, [i, j + a / (a - b)]); } return id; };
@@ -106,8 +135,8 @@ function trace(map: Float32Array, wide: number, high: number, level: number): Po
   return loops;
 }
 
-/** Straight snips: as few corners as keep the line within `slack`. */
-function snip(loop: readonly Point[], slack: number): Point[] {
+/** Straight snips: as few corners as keep the line within the slack of each place. */
+function snip(loop: readonly Point[], slack: (at: Point) => number): Point[] {
   let far = 0, most = -1;
   const [sx, sy] = loop[0] as Point;
   loop.forEach(([x, y], index) => { const away = (x - sx) ** 2 + (y - sy) ** 2; if (away > most) { most = away; far = index; } });
@@ -118,11 +147,11 @@ function snip(loop: readonly Point[], slack: number): Point[] {
     const [bx, by] = open[to] as Point;
     const dx = bx - ax, dy = by - ay;
     const long = Math.hypot(dx, dy) || 1;
-    let worst = slack, at = -1;
+    let worst = 1, at = -1;
     for (let i = from + 1; i < to; i++) {
-      const [x, y] = open[i] as Point;
-      const away = Math.abs((x - ax) * dy - (y - ay) * dx) / long;
-      if (away > worst) { worst = away; at = i; }
+      const place = open[i] as Point;
+      const stray = Math.abs((place[0] - ax) * dy - (place[1] - ay) * dx) / long / slack(place);
+      if (stray > worst) { worst = stray; at = i; }
     }
     if (at > 0) { keep.add(at); split(from, at); split(at, to); }
   };

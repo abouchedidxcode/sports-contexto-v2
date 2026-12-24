@@ -17,6 +17,28 @@ export const tone = (colour: string, into: Vector3): void => {
   into.set(mixed.r, mixed.g, mixed.b);
 };
 
+export interface ShoePaint { main: string; accent: string; second: string; rubber: string; tread: string; tongue: string }
+const LEATHER = "#f4ecd8";
+const GUM = "#c79a5e";
+const luma = (colour: string): number => { const mixed = new Color(colour).convertLinearToSRGB(); return mixed.r * 0.3 + mixed.g * 0.55 + mixed.b * 0.15; };
+
+/** Shoes in the colours of the shirt, as each period wore them: canvas, then suede or white leather with panels, then whole shoes in team colours. */
+export function shoePaint(look: Look, paint: Paint): ShoePaint {
+  const white = luma(paint.jersey) > 0.8;
+  const [main, other] = white ? [LEATHER, paint.trim] : [paint.jersey, paint.trim];
+  const nearlyBlack = luma(other) < 0.16;
+  const dark = luma(paint.piping) < 0.16 || nearlyBlack ? INK : paint.piping;
+  const rest = { rubber: LEATHER, tread: other, tongue: INK };
+  switch (look.cut) {
+    case "belted": return { ...rest, main: white ? paint.trim : paint.jersey, accent: LEATHER, second: LEATHER, tread: GUM };
+    case "short": return look.gear.includes("longSocks") && !white
+      ? { ...rest, main, accent: other, second: LEATHER, tongue: other, tread: GUM }
+      : { ...rest, main: LEATHER, accent: white ? other : main, second: white ? dark : other, tongue: white ? other : main, tread: GUM };
+    case "loose": return { ...rest, main, accent: nearlyBlack ? INK : other, second: nearlyBlack ? LEATHER : dark };
+    default: return { ...rest, main, accent: nearlyBlack ? paint.piping : other, second: dark, tongue: nearlyBlack ? INK : dark };
+  }
+}
+
 /** Jersey and shorts on this pose: solids, rails, folds and where the tailor cut. */
 export function dressCloth(plates: Plates, body: Posed, cut: Pattern): void {
   const { solid, folds, uniforms } = plates;

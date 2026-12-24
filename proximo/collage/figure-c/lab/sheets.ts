@@ -1,5 +1,5 @@
 import { PerspectiveCamera, WebGLRenderer } from "three";
-import type { Look, MoveName, Paint, Rig } from "../../contract";
+import type { Look, MoveName, Paint, Rig, Side } from "../../contract";
 import { readLooks, cutFor } from "../../looks";
 import { BALL_RADIUS, createMoves } from "../../moves";
 import { cook } from "../../moves/recipe";
@@ -59,8 +59,8 @@ async function run(): Promise<void> {
     const look: Look = { ...base, cut: cutFor(costume.season), gear: costume.gear };
     const bones = moves.bonesFor(look);
     const options = { rim: [1.1, 3.05, 0.2] as const, hand: look.hand, seed: 0.4 };
-    const recipe = DRAWN[pose];
-    const move = recipe ? cook(recipe, options) : moves.move(pose as MoveName, options);
+    const recipe = pose.startsWith("@") ? undefined : DRAWN[pose];
+    const move = recipe ? cook(recipe, options) : moves.move(pose.replace("@", "") as MoveName, options);
     const rig: Rig = move.pose(Number(step), bones);
     const face = given.faces[id];
     const paint: Paint = { skin: face ? Proof.skinOf(face) : null, jersey: costume.jersey, trim: costume.trim, piping: costume.piping, code: costume.team };
@@ -69,15 +69,18 @@ async function run(): Promise<void> {
     const x = place === "" ? (room * (index + 0.5)) / people.length : Number(place);
     const y = Number(floor) + move.travel(Number(step), bones)[1];
     const held = rig.ball;
-    const behind = held !== null && held.at[2] < rig.at.chest[2] - 0.05;
+    /* A ball far behind the back lies under everybody. One in a hand lies on the figure with the fingers printed over it. */
+    const behind = held !== null && held.at[2] < rig.at.chest[2] - (held.held ? 0.34 : 0.05);
+    const over = (side: Side): boolean => held !== null && !behind && (held.held === side || held.held === "both") && held.at[2] - rig.at[`wrist${side}`][2] < 0.3;
     const ball = (): void => { if (held) proof.ball(x + held.at[0], y + held.at[1], BALL_RADIUS, held.turn); };
     const neck = [x + rig.at.head[0], y + rig.at.head[1]] as const;
     const photo = face ? await proof.face(`${given.folder}${id}.webp`, face, neck, picture.anchors.neck.angle, news) : null;
     photo?.border();
     if (behind) ball();
-    proof.figure(renderer, picture, x, y, news, index + 1);
+    const print = proof.figure(renderer, picture, x, y, news, index + 1);
+    if (held?.held && !behind) { ball(); print((["L", "R"] as const).filter(over)); }
     photo?.print();
-    if (!behind) ball();
+    if (!held?.held && !behind) ball();
     figure.dispose();
   }
   const points = number("points", 0);

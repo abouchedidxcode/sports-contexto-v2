@@ -5,7 +5,7 @@ type Strokes = readonly (readonly number[])[];
 const ALPHABET: Readonly<Record<string, Strokes>> = {
   A: [[0, 0, 0, 4.6, 1.4, 6, 2.6, 6, 4, 4.6, 4, 0], [0, 2.4, 4, 2.4]],
   B: [[0, 0, 0, 6, 3, 6, 4, 5.2, 4, 3.9, 3.1, 3.1, 0, 3.1], [3.1, 3.1, 4, 2.3, 4, 0.8, 3, 0, 0, 0]],
-  C: [[4, 4.2, 4, 5, 3, 6, 1, 6, 0, 5, 0, 1, 1, 0, 3, 0, 4, 1, 4, 1.8]],
+  C: [[4, 4.8, 4, 5, 3, 6, 1, 6, 0, 5, 0, 1, 1, 0, 3, 0, 4, 1, 4, 1.2]],
   D: [[0, 0, 0, 6, 2.8, 6, 4, 4.8, 4, 1.2, 2.8, 0, 0, 0]],
   E: [[4, 6, 0, 6, 0, 0, 4, 0], [0, 3, 3.1, 3]],
   F: [[4, 6, 0, 6, 0, 0], [0, 3, 3.1, 3]],
@@ -30,8 +30,8 @@ const ALPHABET: Readonly<Record<string, Strokes>> = {
   Y: [[0, 6, 2, 3, 4, 6], [2, 3, 2, 0]],
   Z: [[0, 6, 4, 6, 0, 0, 4, 0]],
 };
-const WIDE = 256;
-const HIGH = 128;
+const WIDE = 512;
+const HIGH = 256;
 
 /** The franchise codes, drawn once each. Red is the letter, green the letter with its outline. */
 export class Letters {
@@ -47,7 +47,7 @@ export class Letters {
     if (pen) {
       const letters = [...code.toUpperCase()].map((letter) => ALPHABET[letter]).filter((strokes): strokes is Strokes => strokes !== undefined);
       const advance = 6.3;
-      const unit = Math.min(11.4, (WIDE - 34) / (advance * letters.length));
+      const unit = Math.min(22.8, (WIDE - 68) / (advance * letters.length));
       pen.globalCompositeOperation = "lighter";
       pen.lineJoin = "miter";
       pen.miterLimit = 3;

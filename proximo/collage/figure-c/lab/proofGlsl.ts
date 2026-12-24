@@ -29,18 +29,27 @@ uniform vec2 uSize;
 uniform vec2 uSeed;
 uniform float uNews;
 uniform float uPitch;
+uniform vec4 uHands[2]; // metres in the picture, from the wrist to the fingertips
+uniform float uGrip;    // how far fingers spread. 0 prints the whole figure on its paper, more only the hands
 varying vec2 vUv;
 ${TOOLS}
+float beside(vec2 p, vec4 line) { vec2 way = line.zw - line.xy; vec2 q = p - line.xy; return length(q - way * clamp(dot(q, way) / max(dot(way, way), 1e-6), 0.0, 1.0)); }
 void main() {
+  float only = 1.0;
+  if (uGrip > 0.0) only = step(min(beside(vUv * uSize, uHands[0]), beside(vUv * uSize, uHands[1])), uGrip);
+  if (only < 0.5) discard;
   vec2 at = vUv * uSize + uSeed;
   float grain = fibre(at);
   vec3 paper = CREAM * (0.955 + grain * 0.075);
   vec2 slip = vec2(0.0035, -0.003) / uSize;
   vec4 plate = texture2D(uPlate, vUv);
+  /* For the newspaper the light on skin is read softly, so its fine specks do not fight with the coarse dots. */
+  float calm = uNews * 2.4;
   vec4 flats = texture2D(uFlats, vUv + slip);
   float body = texture2D(uPlate, vUv + slip).a;
   float shade = plate.g / max(plate.a, 0.001);
   vec3 colour = flats.rgb / max(body, 0.001);
+  if (calm > 0.0) colour = mix(colour, texture2D(uFlats, vUv + slip, calm).rgb / max(texture2D(uPlate, vUv + slip, calm).a, 0.001), step(0.5, flats.a));
   float natural = flats.a;
   float speck = (noise(at * 330.0) - 0.5) * 0.12;
   /* Newsprint: skin becomes grey by its own darkness and the light on it. */
@@ -56,7 +65,7 @@ void main() {
   /* The black plate goes on last and catches the fibre a little. */
   float ink = plate.r * (1.0 - smoothstep(0.78, 0.95, noise(at * 260.0 + 7.0)) * 0.35);
   tone = mix(tone, INK, smoothstep(0.12, 0.88, ink));
-  gl_FragColor = vec4(tone, 1.0);
+  gl_FragColor = vec4(tone, uGrip > 0.0 ? smoothstep(0.35, 0.65, max(body, plate.a)) : 1.0);
 }`;
 
 /** The photo becomes a drawing on the same page: ink where it is darker than its surroundings, a few flat tones, dots in the shade. */

@@ -219,7 +219,7 @@ void main() {
       tone = mix(tone, uFill, smoothstep(0.5 - crisp.x, 0.5 + crisp.x, mark.r));
       /* Folds run under the letters, or nobody could read them. */
       vec2 away = abs(spot - 0.5);
-      ink *= 1.0 - 0.92 * smoothstep(0.47, 0.4, away.x) * smoothstep(0.42, 0.36, away.y);
+      ink *= 1.0 - smoothstep(0.62, 0.5, away.x) * smoothstep(0.62, 0.48, away.y);
     }
     tone = mix(tone, uTrim, step(edge, band));
     tone = mix(tone, uPiping, step(edge, band * 0.36));

@@ -1,13 +1,13 @@
 import {
   BufferAttribute, BufferGeometry, Color, LinearFilter, LinearMipmapLinearFilter, Matrix3, Matrix4, Mesh, NoBlending, NoColorSpace, NormalBlending, OrthographicCamera, PlaneGeometry, Quaternion, Scene, ShaderMaterial,
-  ShapeUtils, TextureLoader, Vector2, Vector3, WebGLRenderTarget, type Camera, type IUniform, type Texture, type WebGLRenderer,
+  ShapeUtils, TextureLoader, Vector2, Vector3, Vector4, WebGLRenderTarget, type Camera, type IUniform, type Texture, type WebGLRenderer,
 } from "three";
-import type { CutShape, FigurePicture, Quat } from "../../contract";
+import { HEAD_HEIGHT, type CutShape, type FigurePicture, type Quat, type Side } from "../../contract";
 import { BALL_FRAGMENT, HEAD_FRAGMENT, PLAIN_FRAGMENT, PROOF_FRAGMENT, PROOF_VERTEX } from "./proofGlsl";
 
 /** One line of faces.json: width, height, neck x, neck y, neck width, eyes to chin, tilt in degrees, skin, outline. */
 export type Face = readonly [number, number, number, number, number, number, number, string, string];
-const EYES_TO_CHIN = 0.31;
+const EYES_TO_CHIN = HEAD_HEIGHT / 2;
 /** From the chin down to where the photo's neck is pinned. */
 const THROAT = EYES_TO_CHIN * 0.3;
 
@@ -55,15 +55,27 @@ export class Proof {
     return geometry;
   }
 
-  figure(renderer: WebGLRenderer, picture: FigurePicture, x: number, floor: number, news: number, seed: number): void {
+  /** Lays the figure on the page. Returns a function that prints the named hands again, straight onto whatever lies there by then: a ball under their fingers. */
+  figure(renderer: WebGLRenderer, picture: FigurePicture, x: number, floor: number, news: number, seed: number): (hands: readonly Side[]) => void {
     const { shape, width, height, origin } = picture;
     const left = x - origin[0] * width;
     const bottom = floor - (1 - origin[1]) * height;
     const geometry = this.paper(shape, width, height, left, bottom);
-    this.put(geometry, PROOF_FRAGMENT, {
+    const inks = {
       uFlats: { value: Proof.keep(renderer, picture.flats) }, uPlate: { value: Proof.keep(renderer, picture.ink) }, uSize: { value: new Vector2(width, height) },
       uSeed: { value: new Vector2(seed * 3.7, seed * 1.3) }, uNews: { value: news }, uPitch: { value: this.pitch },
-    }, left, bottom);
+    };
+    this.put(geometry, PROOF_FRAGMENT, { ...inks, uHands: { value: [new Vector4(), new Vector4()] }, uGrip: { value: 0 } }, left, bottom);
+    return (hands) => {
+      if (hands.length === 0) return;
+      const long = picture.anchors.handL.size * height;
+      const lines = hands.map((side) => {
+        const { at, angle } = side === "L" ? picture.anchors.handL : picture.anchors.handR;
+        const [midX, midY, upX, upY] = [at[0] * width, (1 - at[1]) * height, Math.sin(angle) * long, Math.cos(angle) * long];
+        return new Vector4(midX + upX * 0.35, midY + upY * 0.35, midX - upX * 0.6, midY - upY * 0.6);
+      });
+      this.put(geometry, PROOF_FRAGMENT, { ...inks, uHands: { value: [lines[0], lines[1] ?? lines[0]] }, uGrip: { value: long * 0.62 } }, left, bottom, true);
+    };
   }
 
   static skinOf(face: Face): string { return face[7] === "bw" ? "#9b9288" : face[7]; }

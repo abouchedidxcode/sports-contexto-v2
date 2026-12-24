@@ -4,6 +4,14 @@ import { PATCHES, patchIndex } from "../solid/patches";
 import { COVERED } from "./tailor";
 import { WRAP } from "./wrap";
 
+/** Legs end where the shoe closes around them. A plane for each shoe, `w` is its height along the foot's own up. */
+const CUFFS = /* glsl */ `
+uniform vec4 uCuffs[2];
+bool shod(vec3 at, float along, int patchId) {
+  int leg = patchId - ${patchIndex("legL")};
+  return leg >= 0 && leg < 2 && along > 1.6 && dot(at, uCuffs[leg].xyz) < uCuffs[leg].w;
+}`;
+
 /** Socks, bands, sleeves and pads are thicker skin of another colour: from, to, thickness, kind. Three for each limb. */
 const COVERS = /* glsl */ `
 uniform vec4 uCovers[12];
@@ -94,13 +102,14 @@ void main() {
 export const HULL_FRAGMENT = /* glsl */ `
 precision highp float;
 ${COVERED}
+${CUFFS}
 in vec3 vAt;
 in float vAlong;
 flat in int vPatch;
 layout(location = 0) out vec4 outFlats;
 layout(location = 1) out vec4 outInk;
 void main() {
-  if (covered(vAt, vAlong, vPatch)) discard;
+  if (covered(vAt, vAlong, vPatch) || shod(vAt, vAlong, vPatch)) discard;
   outFlats = vec4(0.09, 0.07, 0.06, 1.0); outInk = vec4(1.0, 0.0, 0.0, 1.0);
 }`;
 
@@ -115,6 +124,7 @@ ${FLESH}
 ${LIGHT}
 ${COVERS}
 ${COVERED}
+${CUFFS}
 uniform vec4 uTable[${PATCHES.length}];
 uniform vec3 uSkin;
 uniform vec3 uTrim;
@@ -123,7 +133,7 @@ uniform vec3 uCloth;     // socks and tape: bright paper
 uniform float uStripes;
 uniform vec2 uLimbs;     // arm bone, leg bone in metres
 uniform float uPen;
-uniform float uLit;      // how much lighter the lit planes of skin are
+uniform float uLit;      // how strong the light on skin is
 uniform float uDefined;  // how sharply muscles are cut, 0.8 soft to 2 lean
 in vec3 vAt;
 in vec3 vNormal;
@@ -136,7 +146,7 @@ layout(location = 1) out vec4 outInk;
 float stroke(float away, float pen) { float soft = fwidth(away) + 1e-5; return smoothstep(pen + soft * 0.5, pen - soft * 0.5, abs(away)); }
 
 void main() {
-  if (covered(vAt, vAlong, vPatch)) discard;
+  if (covered(vAt, vAlong, vPatch) || shod(vAt, vAlong, vPatch)) discard;
   vec4 row = uTable[vPatch];
   int first = int(row.x), count = int(row.y);
   vec3 n = vec3(0.0), g;
@@ -188,8 +198,10 @@ void main() {
     else { tone = vec3(0.13, 0.12, 0.12); float knee = length(vec2((vAlong - 1.0) * bone, vTurn.x * 0.05)); ink = max(ink, stroke(knee - 0.045, pen)); }
   }
   vec3 dark = tones(n, normalize(vNormal), vAt, bare ? 0.72 : 0.44, bare ? 1.0 : 0.8);
-  /* Lit planes of skin are printed lighter, as a photo has them. */
-  if (bare) tone = mix(tone, vec3(1.0, 0.92, 0.80), dark.z * uLit);
+  /* The photo covers most of the neck and brings its own shade. */
+  if (vPatch == ${patchIndex("neck")}) dark.x *= 0.3;
+  /* Light on skin is the skin's own colour, brighter and a little warmer, in fine specks. */
+  if (bare) tone = mix(tone, min(tone * 1.42 + vec3(0.10, 0.075, 0.05), vec3(1.0, 0.95, 0.86)), specks(vAt.xy, dark.z) * uLit);
   /* Feathering: brush strokes round the limb that run out of the black into the light. */
   int limb = vPatch - ${patchIndex("armL")};
   if (bare && limb >= 0 && limb <= 3) {

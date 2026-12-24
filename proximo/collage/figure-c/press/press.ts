@@ -8,11 +8,12 @@ import { CLOTH_FRAGMENT, CLOTH_HULL_FRAGMENT, CLOTH_HULL_VERTEX, CLOTH_VERTEX, C
 import { SHOE_FRAGMENT, SHOE_HULL_FRAGMENT, SHOE_HULL_VERTEX, SHOE_VERTEX } from "../glsl/shoe";
 import { HULL_FRAGMENT, HULL_VERTEX, SHADOW_FRAGMENT, SKIN_FRAGMENT, SKIN_VERTEX } from "../glsl/skin";
 import { SHOES, shoeGeometry } from "../shoe/last";
+import { aboveOf } from "../shoe/view";
 import { poseBody, type Posed } from "../solid/body";
 import { FOOT, TOE_HEIGHT } from "../solid/girth";
 import { CLOTH, PATCHES } from "../solid/patches";
 import { cross, dot, frame, unit, type Frame } from "../solid/vector";
-import { dressCloth, dressLimbs, dressPaint, tone, INK } from "./dress";
+import { dressCloth, dressLimbs, dressPaint, shoePaint, tone } from "./dress";
 import { Plates } from "./plates";
 import { sheetGeometry } from "./sheets";
 
@@ -74,8 +75,8 @@ export class Press {
   /** The right shoe is the left one in a mirror, so its outside is the other side of the triangles. */
   private cobble(shared: Record<string, IUniform>, mirrored: boolean): ShoeParts {
     const uniforms: Record<string, IUniform> = {
-      ...shared, uFoot: { value: new Matrix4() }, uToe: { value: new Matrix4() }, uAnkle: { value: new Vector4() }, uFootLong: { value: 0.4 }, uDesign: { value: 0 },
-      uMain: { value: new Vector3() }, uAccent: { value: new Vector3() }, uRubber: { value: new Vector3() }, uTread: { value: new Vector3() },
+      ...shared, uFoot: { value: new Matrix4() }, uToe: { value: new Matrix4() }, uAnkle: { value: new Vector4() }, uFootLong: { value: 0.4 }, uDesign: { value: 0 }, uAbove: { value: 0 },
+      uMain: { value: new Vector3() }, uAccent: { value: new Vector3() }, uSecond: { value: new Vector3() }, uRubber: { value: new Vector3() }, uTread: { value: new Vector3() }, uTongue: { value: new Vector3() },
     };
     const group = this.lay(this.last("loose"), uniforms, SHOE_VERTEX, SHOE_FRAGMENT, SHOE_HULL_VERTEX, SHOE_HULL_FRAGMENT, SHADOW_FRAGMENT, mirrored ? BackSide : FrontSide);
     (group[1]?.material as RawShaderMaterial).side = mirrored ? FrontSide : BackSide;
@@ -106,14 +107,14 @@ export class Press {
       };
       put(uniforms.uFoot?.value as Matrix4, foot, bones.ankle / long, 0);
       put(uniforms.uToe?.value as Matrix4, toe, (bones.ankle * TOE_HEIGHT) / long, FOOT.ball / SHOE_SIZE);
+      const rim = (SHOES[look.cut].collar - 0.03) * long - bones.ankle;
+      this.plates.uniforms.uCuffs.value[index]?.set(foot.y[0], foot.y[1], foot.y[2], dot(foot.at, foot.y) + rim);
       (uniforms.uAnkle?.value as Vector4).set(foot.at[0], foot.at[1], foot.at[2], 0);
       (uniforms.uFootLong as IUniform<number>).value = long;
-      const { design } = SHOES[look.cut];
-      (uniforms.uDesign as IUniform<number>).value = design;
-      tone(design === 0 ? paint.jersey : "#efe5cf", uniforms.uMain?.value as Vector3);
-      tone(design === 3 ? INK : paint.jersey, uniforms.uAccent?.value as Vector3);
-      tone("#f4ecd8", uniforms.uRubber?.value as Vector3);
-      tone(design === 1 || design === 0 ? "#cfae7c" : paint.trim, uniforms.uTread?.value as Vector3);
+      (uniforms.uAbove as IUniform<number>).value = aboveOf(foot, bones.ankle);
+      (uniforms.uDesign as IUniform<number>).value = SHOES[look.cut].design;
+      const { main, accent, second, rubber, tread, tongue } = shoePaint(look, paint);
+      for (const [name, colour] of [["uMain", main], ["uAccent", accent], ["uSecond", second], ["uRubber", rubber], ["uTread", tread], ["uTongue", tongue]] as const) tone(colour, uniforms[name]?.value as Vector3);
       const geometry = this.last(look.cut);
       for (const mesh of shoe.group) mesh.geometry = geometry;
     });
@@ -141,7 +142,7 @@ export class Press {
     const tall = body.bones.head;
     const { matrix } = this.head;
     this.head.matrixAutoUpdate = false;
-    matrix.makeBasis(new Vector3(...head.x), new Vector3(...head.y), new Vector3(...head.z)).scale(new Vector3(tall * 0.33, tall * 0.42, tall * 0.3))
+    matrix.makeBasis(new Vector3(...head.x), new Vector3(...head.y), new Vector3(...head.z)).scale(new Vector3(tall * 0.35, tall * 0.5, tall * 0.36))
       .setPosition(head.at[0] + head.y[0] * tall * 0.44, head.at[1] + head.y[1] * tall * 0.44, head.at[2] + head.y[2] * tall * 0.44);
     this.head.matrixWorldNeedsUpdate = true;
   }

@@ -2,6 +2,7 @@ import type { Vec3 } from "../../contract";
 import { trouser } from "../cloth/shorts";
 import type { Pattern } from "../cloth/tailor";
 import type { Posed } from "../solid/body";
+import { aboveOf, seenFrom } from "../shoe/view";
 import { FOOT } from "../solid/girth";
 import { collarOf } from "../solid/trunk";
 import { lerp, point, reach } from "../solid/vector";
@@ -16,6 +17,8 @@ export function traceBody(scissors: Scissors, body: Posed, cut: Pattern, punch: 
   const wide = girth.chestWide * (1 + cut.ease * 0.5);
   const belly = girth.waistWide * (1.02 + cut.blouse * 0.6);
   stroke(point(chest, -wide * 0.4, 0, 0), point(chest, wide * 0.4, 0, 0), wide * 0.62, wide * 0.62);
+  /* The sides of the shirt under the arms, or the blades would bite into them when the arms go up. */
+  for (const side of [-1, 1]) stroke(point(chest, side * wide * 0.62, bones.chest * 0.34, 0), point(chest, side * wide * 0.6, -bones.spine * 0.5, 0), wide * 0.44, wide * 0.42);
   stroke(chest.at, waist.at, wide * 0.92, belly);
   stroke(waist.at, hips.at, belly, girth.hipWide * 1.02);
   const collar = collarOf(bones);
@@ -23,6 +26,8 @@ export function traceBody(scissors: Scissors, body: Posed, cut: Pattern, punch: 
   for (const arm of arms) {
     const shoulder = reach(arm.upper.at, arm.chest.y, girth.shoulder * 0.2);
     stroke(point(neck, 0, 0, 0), shoulder, collar * 0.7, girth.shoulder * 0.95);
+    /* The armpit, stretched when the arm goes up. */
+    stroke(arm.upper.at, lerp(arm.upper.at, point(chest, 0, -bones.spine * 0.3, 0), 0.62), girth.shoulder * 1.02, wide * 0.6);
     stroke(shoulder, lerp(arm.upper.at, arm.lower.at, 0.5), girth.shoulder * 1.05, girth.upperArm * 1.08);
     stroke(lerp(arm.upper.at, arm.lower.at, 0.5), arm.lower.at, girth.upperArm * 1.08, girth.upperArm * 0.9);
     stroke(arm.lower.at, lerp(arm.lower.at, arm.hand.at, 0.4), girth.forearm * 1.05, girth.forearm * 1.1);
@@ -45,8 +50,10 @@ export function traceBody(scissors: Scissors, body: Posed, cut: Pattern, punch: 
     const { foot } = leg;
     const long = bones.foot * 1.18;
     const sole = -bones.ankle + long * 0.12;
-    stroke(point(foot, 0, sole, -long * (FOOT.heel - 0.1)), point(foot, 0.01, sole, long * 0.4), long * 0.13, long * 0.15);
-    stroke(point(foot, 0.01, sole, long * 0.4), point(foot, 0, sole, long * 0.58), long * 0.15, long * 0.14);
-    stroke(foot.at, point(foot, 0, -bones.ankle * 0.3, long * 0.2), long * 0.15, long * 0.13);
+    const above = aboveOf(foot, bones.ankle);
+    const seen = (x: number, y: number, z: number): Vec3 => seenFrom(above, foot.at, point(foot, x, y, z));
+    stroke(seen(0, sole, -long * (FOOT.heel - 0.1)), seen(0.01, sole, long * 0.4), long * 0.13, long * 0.15);
+    stroke(seen(0.01, sole, long * 0.4), seen(0, sole, long * 0.58), long * 0.15, long * 0.14);
+    stroke(foot.at, seen(0, -bones.ankle * 0.3, long * 0.2), long * 0.15, long * 0.13);
   }
 }
