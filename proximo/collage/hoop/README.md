@@ -21,4 +21,4 @@
 The ball needs no help to fall through: it is solid, ring and net are see-through and write no depth, so the front of the net lies over it and the back behind it.
 
 Change a drawing in `drawing/`, look at it on `/collage/lab/hoop?round=4&view=goal`, then in its place on `/collage/lab/hoop?round=4&view=play&place=1`, which is the page of the round without the book around it.
-Everything is drawn again in `dress` (11 to 24 ms). While nothing moves nothing is written and the stage may rest.
+Everything is drawn again in `dress` (11 to 24 ms, up to 35 ms on a busy machine). While nothing moves nothing is written and the stage may rest.
