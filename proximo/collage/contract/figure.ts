@@ -18,7 +18,8 @@ export type Side = "L" | "R";
 export type Cut = "belted" | "short" | "loose" | "baggy" | "slim";
 /** How somebody plays, worked out from position, size and numbers. Picks poses and the finish after a solve. */
 export type Style = "handler" | "shooter" | "slasher" | "flyer" | "stopper" | "post" | "tower";
-export type Gear = "headband" | "wristbands" | "armSleeve" | "legSleeves" | "kneePads" | "longSocks" | "undershirt";
+/** Things worn on the body. Never anything on the head: the head is a photo and stays as it is. */
+export type Gear = "wristbands" | "armSleeve" | "legSleeves" | "kneePads" | "longSocks" | "undershirt";
 
 /** What the browser may know about the body of anybody on the search list. Facts, never guesses about today's answer. */
 export interface Look {
