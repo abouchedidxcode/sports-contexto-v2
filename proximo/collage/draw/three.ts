@@ -1,6 +1,7 @@
 /** The kit for the 3D stage. Kept apart, so the interface never loads three.js through it. */
-import { DataTexture, LinearFilter, LinearMipmapLinearFilter, NoColorSpace, RepeatWrapping, RGBAFormat, SRGBColorSpace } from "three";
+import { DataTexture, LinearFilter, LinearMipmapLinearFilter, NoColorSpace, RedFormat, RepeatWrapping, RGBAFormat, SRGBColorSpace } from "three";
 import type { StockPixels, Picture } from "./raster/picture";
+import type { WearMarks } from "./raster/wear";
 import { bled, stockTexels } from "./stock/texels";
 import { inkTexels } from "./stroke/print";
 import type { InkPicture } from "./stroke/print";
@@ -28,9 +29,8 @@ export function inkTexture(picture: InkPicture): DataTexture {
   return texture;
 }
 
-/** A repeating stock for `dkStock`. */
-export function stockTexture(stock: StockPixels): DataTexture {
-  const texture = new DataTexture(stockTexels(stock), stock.size, stock.rows, RGBAFormat);
+/** Repeats for ever, stays calm when seen from afar and sharp when seen from the side. */
+function endless(texture: DataTexture): DataTexture {
   texture.colorSpace = NoColorSpace;
   texture.wrapS = RepeatWrapping;
   texture.wrapT = RepeatWrapping;
@@ -41,3 +41,9 @@ export function stockTexture(stock: StockPixels): DataTexture {
   texture.needsUpdate = true;
   return texture;
 }
+
+/** A repeating stock for `dkStock`. */
+export const stockTexture = (stock: StockPixels): DataTexture => endless(new DataTexture(stockTexels(stock), stock.size, stock.rows, RGBAFormat));
+
+/** One grey plane that repeats: `store.tooth` for `dkTooth`, `store.wear.black` for `dkWear` and `dkFold`. */
+export const planeTexture = (plane: WearMarks): DataTexture => endless(new DataTexture(new Uint8Array(plane.marks), plane.size, plane.size, RedFormat));

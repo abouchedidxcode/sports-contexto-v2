@@ -1,5 +1,5 @@
 "use client";
-import { layStock, paperStyle, rgbOf, stamp, STOCKS } from "@/collage/draw";
+import { layStock, paperStyle, rgbOf, stamp, STOCKS, TOOTH, WEAR } from "@/collage/draw";
 import type { StockName } from "@/collage/draw";
 import type { Palette } from "@/collage/contract/palettes";
 import { ROUND_PALETTES } from "@/collage/contract/palettes";
@@ -27,7 +27,7 @@ export function Stocks({ palette }: { palette: Palette }): React.ReactElement {
         stamp(context, { ...view, data: layStock(view, 1, { stock: "black", wear: 1, wide: true, seed: 3 }, store) });
       }} />
       <div style={{ height: 8 }} />
-      <GlBench width={1200} height={300} stock="black" body={`vec4 s = dkStock(map, p / 256.0); colour = vec4(dkPaper(vec3(${night}), s, normalize(vec2(-0.62, -0.78)), vec2(0.8, 0.97)), 1.0);`} />
+      <GlBench width={1200} height={300} stock="black" wear="black" body={`vec4 s = dkStock(map, p / ${STOCKS.black.span.toFixed(2)}); vec3 paper = dkPaper(vec3(${night}), s, normalize(vec2(-0.62, -0.78)), vec2(${STOCKS.black.toneGain}, ${STOCKS.black.slopeGain})); paper = dkOver(paper, dkWear(wear, p / 512.0, vec2(${WEAR.black.folds.x}, ${WEAR.black.folds.y}))); colour = vec4(dkOver(paper, dkTooth(tooth, p / ${TOOTH.span.toFixed(2)})), 1.0);`} />
     </div>
   );
 }

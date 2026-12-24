@@ -16,7 +16,7 @@ export interface StockFile {
   readonly span: number;
   /** Average colour, for the moment before the file is there. */
   readonly paper: string;
-  /** How strongly tone and slope show in the finished tile. `dkPaper` needs both to look the same on the stage. Measured, not guessed. */
+  /** How strongly tone and slope show in the finished tile. With both, `dkPaper` looks the same on the stage. Measured on the baked files, not guessed. */
   readonly toneGain: number;
   readonly slopeGain: number;
 }
@@ -26,21 +26,21 @@ const file = (name: string, paper: string, density: 2 | 3, toneGain: number, slo
 
 export const STOCKS: Readonly<Record<StockName, StockFile>> = {
   /** Uncoated cover paper, calm enough for text. */
-  cream: file("cream", "#f4e9d0", 3, 0.055, 0.055),
+  cream: file("cream", "#f4e9d0", 3, 0.01, 0.004),
   /** Yellowed newsprint, the page behind it shines through. */
-  news: file("news", "#ddd0b4", 2, 0.216, 0.162),
+  news: file("news", "#ddd0b4", 2, 0.149, 0.061),
   /** Black construction paper with undyed fibres. Lay `WEAR.black` over it. */
-  black: file("black", "#1b1917", 3, 0.8, 0.97),
+  black: file("black", "#1b1917", 3, 0.291, 0.214),
   /** Brown card. */
-  kraft: file("kraft", "#b98b58", 3, 0.314, 0.238),
+  kraft: file("kraft", "#b98b58", 3, 0.184, 0.085),
   /** Printed poster paper in middle grey. Lay it over any spot colour with `background-blend-mode: hard-light`. */
-  poster: file("poster", "#808080", 3, 0.187, 0.148),
+  poster: file("poster", "#808080", 3, 0.236, 0.057),
   /** Pale boards cut from paper, running up and down. */
-  maple: file("maple", "#ead8b4", 2, 0.394, 0.123),
+  maple: file("maple", "#e8d8b5", 2, 0.434, 0.048),
   /** The soft inside of a sheet, for torn lips. */
-  core: file("core", "#e6e1d6", 2, 0.4, 0.32),
+  core: file("core", "#e6e1d6", 2, 0.31, 0.215),
   /** Corrugated board seen from the side, 512 by 64. Repeat it sideways only. */
-  cardEdge: file("card-edge", "#c09762", 2, 2.2, 0.3, 64),
+  cardEdge: file("card-edge", "#c09762", 2, 3.018, 0.07, 64),
 };
 
 /**

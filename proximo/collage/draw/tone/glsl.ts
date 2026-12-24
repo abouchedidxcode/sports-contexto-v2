@@ -86,4 +86,9 @@ float dkFold(sampler2D wear, float off, float along, vec2 folds) { return 0.5 + 
 vec3 dkPaper(vec3 colour, vec4 stock, vec2 light, vec2 gains) { return colour * (1.0 + (stock.r - 0.5) * gains.x - dot(stock.gb - 0.5, light) * gains.y); }
 // Photographers' hard light: middle grey changes nothing.
 vec3 dkOver(vec3 under, float top) { return top <= 0.5 ? under * 2.0 * top : 1.0 - 2.0 * (1.0 - under) * (1.0 - top); }
+// The tooth every paper needs on top, from toothTexture. 'at' is the place divided by TOOTH.span. Lay it on with dkOver, last. Finer grains join in when the camera comes close.
+float dkTooth(sampler2D tooth, vec2 at) {
+  float near = smoothstep(0.9, 0.4, length(fwidth(at)) * 181.0);
+  return 0.5 + (texture(tooth, at).r - 0.502) * (1.0 - 0.15 * near) + (texture(tooth, at * 2.7 + 0.37).r - 0.502) * 0.9 * near;
+}
 `;
