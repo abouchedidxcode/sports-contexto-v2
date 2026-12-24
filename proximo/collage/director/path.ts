@@ -56,17 +56,21 @@ function hold({ move, bones, place }: Finish, step: number, rig: Rig | undefined
   return { held, rig: pose };
 }
 
-/** On which steps of this finish something happens. For a shot, `points` is the first drawing in which the ball has come down through the rim. */
+/**
+ * On which steps of this finish something happens. The points are the slam, the hand on the ball, or the first drawing in which the ball has come down
+ * through the rim. A ball that is stolen or thrown off the glass before anybody jumps does not count as either.
+ */
 function marksFrom({ move: { beats, steps } }: Finish, poses: readonly Held[]): Marks {
   const { leave = Math.min(4, steps - 1), release, slam, contact, land = Math.max(steps - 4, 0) } = beats;
-  let points = slam ?? contact ?? -1;
+  const struck = slam ?? (contact !== undefined && contact >= leave ? contact : undefined);
+  let points = struck ?? -1;
   if (points < 0 && release !== undefined) {
     const above = (step: number): boolean => (poses[step]?.ball?.[1] ?? 0) >= RIM_HEIGHT;
     for (let step = release + 1; step < poses.length && points < 0; step++) if (above(step - 1) && !above(step)) points = step;
   }
   if (points < 0) points = Math.min(land + 1, steps - 1);
-  let top = release ?? leave;
-  if (release === undefined) for (let step = leave; step < points; step++) if ((poses[step]?.hips ?? 0) > (poses[top]?.hips ?? 0) + 0.01) top = step;
+  let top = struck === undefined ? release ?? leave : leave;
+  if (struck !== undefined) for (let step = leave; step < points; step++) if ((poses[step]?.hips ?? 0) > (poses[top]?.hips ?? 0) + 0.01) top = step;
   return { start: 0, leave, top, points, land, end: steps - 1 };
 }
 

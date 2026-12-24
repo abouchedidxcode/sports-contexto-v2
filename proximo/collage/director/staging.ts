@@ -1,4 +1,5 @@
 import type { AnswerView, MoveName } from "../contract";
+import { mannerOf } from "../moves";
 import { costumeOf } from "../set/costumes";
 import type { Crop, Mark } from "./path";
 
@@ -112,5 +113,5 @@ const USUAL: Readonly<Record<AnswerView["group"], Staging>> = { G: DRIVE, F: POS
 /** How the finish of this player is filmed. Only ever asked once the answer is on the table. */
 export function stagingFor(answer: AnswerView): Staging {
   const finish = costumeOf(answer.id)?.finish;
-  return (finish && FINISHES[finish]) ?? USUAL[answer.group] ?? POSTER;
+  return (finish && (FINISHES[finish] ?? FINISHES[mannerOf(finish).like])) ?? USUAL[answer.group] ?? POSTER;
 }
