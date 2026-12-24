@@ -38,8 +38,8 @@ export class Card {
   quad(ink: number, shade: number, a: Point, b: Point, c: Point, d: Point): void {
     this.order++;
     const span = this.name === "wall" ? 1.3 : 2;
-    const nx = Math.ceil(Math.max(.1,Math.abs(a[0]-b[0]),Math.abs(d[0]-c[0]))/span);
-    const ny = this.name === "wall" ? Math.ceil(Math.max(.1,Math.abs(a[1]-d[1]),Math.abs(b[1]-c[1]))/span) : 1;
+    const nx = Math.ceil(Math.max(.1,Math.abs(a[0]-b[0]),Math.abs(d[0]-c[0]),Math.abs(a[1]-b[1]),Math.abs(d[1]-c[1]))/span);
+    const ny = this.name === "wall" ? Math.ceil(Math.max(.1,Math.abs(a[1]-d[1]),Math.abs(b[1]-c[1]),Math.abs(a[0]-d[0]),Math.abs(b[0]-c[0]))/span) : 1;
     for (let j=0; j<=ny; j++) {
       const v = j/ny;
       const x1 = a[0]+v*(d[0]-a[0]), y1 = a[1]+v*(d[1]-a[1]);
@@ -54,6 +54,44 @@ export class Card {
 
   box(ink: number, shade: number, x: number, y: number, w: number, h: number): void {
     this.quad(ink,shade,[x,y],[x+w,y],[x+w,y+h],[x,y+h]);
+  }
+
+  line(ink: number, shade: number, x: number, y: number, u: number, v: number, w: number, end = w*.82): void {
+    const scale = .5/(Math.hypot(u-x,v-y)||1);
+    const a = (y-v)*scale, b = (u-x)*scale;
+    this.quad(ink,shade,[x+a*w,y+b*w],[u+a*end,v+b*end],[u-a*end,v-b*end],[x-a*w,y-b*w]);
+  }
+
+  /** Small convex scissor cuts, in order around the outside. */
+  cut(ink: number, shade: number, ...xy: number[]): void {
+    this.order++;
+    const start = this.vertices.length/STRIDE;
+    for (let i=0; i<xy.length; i+=2) {
+      this.vertex(xy[i]!,xy[i+1]!,ink,shade);
+      if (i>=4) this.indices.push(start,start+i/2-1,start+i/2);
+    }
+  }
+
+  oval(ink: number, shade: number, x: number, y: number, rx: number, ry: number, n = 10): void {
+    this.order++;
+    const start = this.vertices.length/STRIDE;
+    for (let i=0; i<n; i++) {
+      const a = (i+.26)*Math.PI*2/n;
+      this.vertex(x+rx*Math.cos(a),y+ry*Math.sin(a),ink,shade);
+      if (i>=2) this.indices.push(start,start+i-1,start+i);
+    }
+  }
+
+  /** Exposed core along a long strip. Rough cuts alternate with clean pulls. */
+  fray(x: number, end: number, at: (x: number) => number, width: number, ink = 0xb5aa99): void {
+    let h = at(x), w = .004;
+    const steps = Math.ceil(Math.abs(end-x)*8), stride = (end-x)/steps;
+    for (let i=1; i<=steps; i++) {
+      const u = x+stride, y = at(u)+width*(this.roll()-.5)*1.4;
+      const t = width*(.13+this.roll()**2*1.7);
+      this.quad(ink,.1,[x,h],[u,y],[u,y+t],[x,h+w]);
+      x = u; h = y; w = t;
+    }
   }
 
   finish(): BufferGeometry {
