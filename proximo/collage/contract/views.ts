@@ -130,7 +130,20 @@ export interface Stage {
   dispose(): void;
 }
 
+/** Something that happened on the stage, for tests. Never a name, an id, a rank or anything else about a player. */
+export interface StageBeat {
+  beat: string;
+  /** `performance.now()` of the first drawn frame that shows it. */
+  at: number;
+}
+/** A box in window pixels. */
+export interface StageSpot { x: number; y: number; width: number; height: number }
+
 export interface StageProbe {
+  /** The last two hundred or so, oldest first. */
+  beats?: readonly StageBeat[];
+  /** Null when it is not on the stage. */
+  spots?: { hoop: StageSpot | null; mystery: StageSpot | null; newest: StageSpot | null };
   drawCalls: number;
   triangles: number;
   textures: number;
