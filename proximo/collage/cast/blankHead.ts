@@ -1,5 +1,5 @@
-import { CanvasTexture, LinearFilter, LinearMipmapLinearFilter, type Texture } from "three";
 import type { Point } from "../contract";
+import { drawn } from "./cut/board";
 import type { Head } from "./heads";
 
 /**
@@ -85,23 +85,17 @@ function draw(pen: CanvasRenderingContext2D): void {
   for (const side of [-1, 1]) { curve(pen, [[MIDDLE + side * 88, 136], [MIDDLE + side * 96, 146], [MIDDLE + side * 90, 166]], false); pen.lineWidth = 3.5; pen.stroke(); }
 }
 
-function plate(): Texture | null {
-  if (typeof document === "undefined") return null;
-  const board = document.createElement("canvas");
-  [board.width, board.height] = [WIDTH, HEIGHT];
-  const pen = board.getContext("2d");
-  if (!pen) return null;
-  draw(pen);
-  const texture = new CanvasTexture(board);
-  texture.minFilter = LinearMipmapLinearFilter;
-  texture.magFilter = LinearFilter;
-  texture.name = "blank head";
-  return texture;
+/** The head of the player nobody knows yet: only where black paper goes, and the cream border around it. The same one in every round. */
+export function createDarkHead(face: number): Head {
+  const mask = drawn(WIDTH, HEIGHT, "dark head", (pen) => { pen.fillStyle = "#000"; curve(pen, whole(HALF), true); pen.fill(); });
+  return { ...shapeOf(face), ink: null, mask };
 }
 
 /** `face` is eyes to chin on the court, the same measure the photos are scaled by. */
-export function createBlankHead(face: number): Head {
+export const createBlankHead = (face: number): Head => ({ ...shapeOf(face), ink: drawn(WIDTH, HEIGHT, "blank head", draw) });
+
+function shapeOf(face: number): Head {
   const unit = face / FACE_PIXELS;
   const outline = grown(whole(HALF), PAPER_EDGE).map(([x, y]): Point => [Math.min(Math.max(x / WIDTH, 0), 1), Math.min(Math.max(y / HEIGHT, 0), 1)]);
-  return { photo: null, ink: plate(), shape: { aspect: WIDTH / HEIGHT, outline }, height: HEIGHT * unit, pin: [0.5, 318 / HEIGHT], reach: 40 * unit, neck: 100 * unit, tilt: 0, skin: null, grey: false };
+  return { photo: null, ink: null, shape: { aspect: WIDTH / HEIGHT, outline }, height: HEIGHT * unit, pin: [0.5, 318 / HEIGHT], reach: 40 * unit, neck: 100 * unit, tilt: 0, skin: null, grey: false };
 }

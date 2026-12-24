@@ -1,5 +1,6 @@
 import type { LabStage } from "@/collage/engine/lab";
 import { faces } from "./faces";
+import { game } from "./game";
 import { poses } from "./poses";
 import { row } from "./row";
 
@@ -7,4 +8,4 @@ import { row } from "./row";
 export type Actions = Record<string, () => void>;
 export type LabScene = (stage: LabStage, query: URLSearchParams) => Promise<Actions>;
 
-export const SCENES: Record<string, LabScene> = { poses, faces, row };
+export const SCENES: Record<string, LabScene> = { poses, faces, row, game };

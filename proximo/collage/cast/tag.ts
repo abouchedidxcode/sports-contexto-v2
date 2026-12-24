@@ -37,6 +37,14 @@ export class Tag {
     this.object.position.set(side * (0.3 + this.#paper.width * 0.34), tall * 0.5 + 0.16, TUNING.tagDepth);
   }
 
+  /** Stuck flat on somebody's chest, for the picture that becomes a floor sticker. The place is the middle of the scrap. */
+  badge(x: number, y: number, turn: number): void {
+    this.#tape.object.visible = false;
+    const half = TUNING.tag.height * 0.52;
+    this.object.position.set(x - Math.sin(turn) * half, y + Math.cos(turn) * half, TUNING.tagDepth);
+    this.object.rotation.z = turn;
+  }
+
   knock(speed: number): void { this.#swing.kick(speed * this.#side); }
 
   step(seconds: number): boolean {

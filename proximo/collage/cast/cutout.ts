@@ -1,7 +1,9 @@
 import { Group, Quaternion, Vector3 } from "three";
 import type { Figure, FigurePicture, Piece, Point, Print, Rig, StageContext } from "../contract";
+import { BALL_RING, ballsOf, spinOf } from "./ball";
 import type { Ring } from "./cut/sides";
 import { curled, type Place } from "./curl";
+import { faced } from "./facing";
 import type { Head } from "./heads";
 import type { Person } from "./people";
 import { skinFor } from "./skin";
@@ -43,9 +45,15 @@ export class Cutout {
   #glance = 0;
   #pose = { roll: 0, nod: 0, yaw: 0 };
   readonly #curl = { across: 0, along: 0, width: 1, height: 1, originX: 0.5 };
-  readonly #throat = { x: 0, y: 0 };
+  readonly #throat = { x: 0, y: 0, turn: 0 };
   readonly #place: Place = { x: 0, y: 0, z: 0, lean: 0 };
+  readonly #ballAt = { x: 0, y: 0, z: 0 };
+  #ball: Piece | null = null;
+  #faced: Rig | undefined;
+  #shown: Rig | undefined;
   #gone = false;
+  /** Which way the chest points, radians, plus is the right side of the picture. Counts from the next drawing on. The face always looks at us. */
+  facing = 0;
 
   constructor(readonly stage: StageContext, readonly person: Person, options: CutoutOptions = {}) {
     const paint = { ...person.paint, skin: skinFor(person.paint.skin, options.colour ? "colour" : "news") };
@@ -56,8 +64,15 @@ export class Cutout {
   }
 
   get picture(): FigurePicture | null { return this.#picture; }
+  /** The pose as it was printed, turned the way the body faces. */
+  get shown(): Rig | undefined { return this.#shown; }
   get head(): Head | null { return this.#headIs; }
   get gone(): boolean { return this.#gone; }
+  /** The chin on the card, in court units. */
+  get chin(): Point {
+    const reach = (this.#headIs?.reach ?? 0.1) * TUNING.headSize;
+    return [this.#throat.x + Math.sin(this.#throat.turn) * reach, this.#throat.y + Math.cos(this.#throat.turn) * reach];
+  }
   /** The lowest edge of the cut below the floor point (or above it, for somebody in the air), so a cut-out can be stood on its own edge. */
   get sole(): number {
     if (!this.#picture) return 0;
@@ -83,29 +98,35 @@ export class Cutout {
         return [this.#neck.position.x + across * cos - along * sin, this.#neck.position.y + across * sin + along * cos];
       }));
     }
+    if (this.#ball) rings.push(BALL_RING.map(([x, y]): Point => [this.#ballAt.x + x, this.#ballAt.y + y]));
     return rings;
   }
 
   /** Draws the body in this pose, cuts it out and puts the head where the neck now is. */
-  show(rig: Rig): void {
+  show(pose: Rig): void {
     if (this.#gone) return;
+    const rig = this.facing ? (this.#faced = faced(pose, this.facing, this.#faced)) : pose;
     const picture = this.#figure.print(rig);
+    this.#shown = rig;
     this.#picture = picture;
     if (this.#body) this.#body.recut(picture.shape, { height: picture.height, origin: picture.origin });
     else {
       this.#body = this.stage.paper.piece({ shape: picture.shape, height: picture.height, origin: picture.origin, flex: 5, dots: TUNING.bodyDots, print: { ...this.#print, flats: picture.flats, plate: picture.ink } });
       this.card.add(this.#body.object);
     }
+    this.#hold(rig);
     this.#follow(rig, picture);
   }
 
   /** The photo can come later than the body, so the head is put on whenever it is there. */
   wear(head: Head): void {
     if (this.#gone || this.#headIs === head) return;
+    /* The same scissor cut, only the photo was missing. */
+    if (this.#head && this.#headIs?.shape === head.shape) { this.#head.print({ photo: head.photo, ink: head.ink }); this.#headIs = head; return; }
     this.#head?.dispose();
     this.#headIs = head;
     const height = head.height * TUNING.headSize;
-    this.#head = this.stage.paper.piece({ shape: head.shape, height, origin: head.pin, thickness: 0.03, dots: TUNING.faceDots, print: { ...this.#print, photo: head.photo, ink: head.ink } });
+    this.#head = this.stage.paper.piece({ shape: head.shape, height, origin: head.pin, thickness: 0.03, dots: TUNING.faceDots, print: { ...this.#print, photo: head.photo, ink: head.ink, ...(head.mask ? { flats: head.mask, plate: head.mask } : {}) } });
     this.#neck.add(this.#head.object);
     this.#turnHead();
   }
@@ -114,6 +135,7 @@ export class Cutout {
     Object.assign(this.#print, next);
     this.#body?.print(next);
     this.#head?.print(next);
+    this.#printBall();
   }
 
   /** Curls the whole cut-out, as a slap or a gust does. The head stays flat, faces are never bent out of shape. */
@@ -128,6 +150,8 @@ export class Cutout {
   jolt(roll: number, nod: number): void { this.#roll.kick(roll); this.#nod.kick(nod); }
   /** Curls the card and lets it spring back. */
   spring(power: number): void { this.#spring.kick(power); }
+  /** Everything that swings stops where it belongs. */
+  calm(): void { this.#roll.still(); this.#nod.still(); this.#spring.still(); this.#glance = 0; this.bend(0, 0); }
   /** Look to one side, -1 left to 1 right. */
   glance(side: number): void { this.#glance = side; }
 
@@ -146,9 +170,22 @@ export class Cutout {
     this.#gone = true;
     this.#body?.dispose();
     this.#head?.dispose();
+    if (this.#ball) ballsOf(this.stage).give(this.#ball);
+    this.#ball = null;
     this.#figure.dispose();
     this.object.removeFromParent();
   }
+
+  /** The ball is a cut-out of its own. In one hand it lies behind the fingers, in two hands in front of the shirt. */
+  #hold({ ball, at }: Rig): void {
+    if (!ball) { if (this.#ball) ballsOf(this.stage).give(this.#ball); this.#ball = null; return; }
+    if (!this.#ball) { this.#ball = ballsOf(this.stage).take(); this.card.add(this.#ball.object); this.#printBall(); }
+    const wrist = ball.held === "L" ? at.wristL : at.wristR;
+    const behind = ball.held !== null && ball.held !== "both" && Math.hypot(ball.at[0], ball.at[1] - at.hips[1]) > 0.42 && ball.at[2] < wrist[2] + 0.16;
+    Object.assign(this.#ballAt, { x: ball.at[0], y: ball.at[1], z: behind ? -0.055 : 0.075 });
+    this.#ball.object.rotation.z = spinOf(ball.turn);
+  }
+  #printBall(): void { const { blackout = 0, loud = 0, lift = 0 } = this.#print; this.#ball?.print({ blackout, loud, lift }); }
 
   #follow(rig: Rig, picture: FigurePicture): void {
     const { neck } = picture.anchors;
@@ -162,6 +199,7 @@ export class Cutout {
     const [side, tall] = [Math.sin(neck.angle), Math.cos(neck.angle)];
     this.#throat.x = rig.at.neck[0] + side * TUNING.throat;
     this.#throat.y = rig.at.neck[1] + tall * TUNING.throat;
+    this.#throat.turn = neck.angle;
     Object.assign(this.#curl, { width: picture.width, height: picture.height, originX: picture.origin[0] });
     this.#seat();
   }
@@ -171,11 +209,17 @@ export class Cutout {
     curled(this.#curl, this.#throat.x, this.#throat.y, this.#place);
     this.#neck.position.set(this.#place.x, this.#place.y, this.#place.z);
     this.#turnHead();
+    if (!this.#ball) return;
+    curled(this.#curl, this.#ballAt.x, this.#ballAt.y, this.#place);
+    this.#ball.object.position.set(this.#place.x, this.#place.y, this.#place.z + this.#ballAt.z);
   }
 
   #turnHead(): void {
     const tilt = this.#headIs?.tilt ?? 0;
+    const yaw = this.#pose.yaw * 0.45 + this.#glance * 0.3;
+    /* A head that looks aside would cut into the card with one cheek, so it comes forward by as much. */
+    this.#neck.position.z = this.#place.z + Math.abs(Math.sin(yaw)) * TUNING.cheek;
     /* The throat goes through the card like a paper doll's, so the head has to lean out of it: then no edge and no shadow shows where they meet. */
-    this.#neck.rotation.set(TUNING.headOut + this.#place.lean - this.#pose.nod * 0.35 + this.#nod.at, this.#pose.yaw * 0.45 + this.#glance * 0.3, tilt - this.#pose.roll + this.#roll.at, "ZYX");
+    this.#neck.rotation.set(TUNING.headOut + this.#place.lean - this.#pose.nod * 0.35 + this.#nod.at, yaw, tilt - this.#pose.roll + this.#roll.at, "ZYX");
   }
 }

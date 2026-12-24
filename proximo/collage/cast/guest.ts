@@ -3,13 +3,10 @@ import { randomOf } from "../engine/random";
 import { Actor } from "./actor";
 import type { Person } from "./people";
 import type { PrintQueue, Turn } from "./queue";
-import { stillOf } from "./repertoire";
+import { AIMED, stillOf } from "./repertoire";
 import type { Seat } from "./seats/seats";
 import { Tag } from "./tag";
 import { TUNING } from "./tuning";
-
-/** Moves that look where the hoop really is. The others are written for a hoop right behind them. */
-const AIMED: ReadonlySet<MoveName> = new Set(["point", "jumper", "setShot", "hook", "layup", "fingerRoll"]);
 
 /** A guess that stands on the court: a cut-out with a tag and something to do. */
 export class Guest {
@@ -31,7 +28,15 @@ export class Guest {
     const aim = AIMED.has(name) ? { rim: [-this.seat.x, RIM_HEIGHT, -this.seat.z] as const } : {};
     this.role = this.actor.learn(name, { ...aim, seed: randomOf(this.id, 21) });
     this.still = stillOf(this.role);
+    if (aim.rim) this.actor.facing = 0;
     return this.role;
+  }
+
+  /** Chest and shoulders toward somebody at this place, so two people next to each other are a pair and not two passport photos. */
+  turnTo(x: number): void {
+    if (this.role && AIMED.has(this.role.name)) return;
+    const side = Math.abs(x - this.seat.x) < 0.3 ? (randomOf(this.id, 22) < 0.5 ? -1 : 1) : Math.sign(x - this.seat.x);
+    this.actor.facing = side * (0.3 + randomOf(this.id, 23) * 0.32);
   }
 
   /** Nobody faces the camera quite straight. People at the side turn a little towards the middle. */

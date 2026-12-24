@@ -1,5 +1,5 @@
 import { Group, Quaternion, Vector3 } from "three";
-import type { Motion, Piece, StageContext } from "../../contract";
+import { FIGURE_HEIGHT, type Motion, type Piece, type StageContext } from "../../contract";
 import { clamp01, drop, snap } from "../../engine/ease";
 import { randomOf } from "../../engine/random";
 import { perform, signal, type Act, type Performance } from "../act";
@@ -48,6 +48,7 @@ export class Cutting {
   readonly #seed: number;
   readonly #play: Performance;
   readonly #free = signal();
+  #away = 0;
   #loose = false;
   #taken = false;
   #swept = false;
@@ -78,12 +79,15 @@ export class Cutting {
     const { frame, camera } = rig;
     const free = Math.max(frame.height - frame.top - frame.bottom, 160);
     const pixels = Math.min(Math.max(free * SIZE.share, SIZE.least), SIZE.most);
-    const tall = 2.35;
+    const tall = FIGURE_HEIGHT;
     const depth = ((frame.height / (2 * Math.tan((camera.fov * Math.PI) / 360))) * tall) / pixels;
     const x = frame.left + (frame.width - frame.left - frame.right) / 2 + (PLACES[this.#place % PLACES.length] as number) * pixels * 0.62;
-    rig.worldAt(x, frame.height - frame.bottom - pixels * 0.09, depth, this.root.position);
+    rig.worldAt(x, frame.height - frame.bottom - pixels * 0.09 + this.#away * pixels * 1.9, depth, this.root.position);
     this.root.quaternion.copy(camera.quaternion).multiply(tilt.setFromAxisAngle(axis, this.#lean));
   }
+
+  /** Slides out of the window at the lower edge, 0 here to 1 gone. For a guess that did not go through. */
+  slip(share: number): void { this.#away = share; this.actor.object.rotation.z = share * -0.35; this.follow(); }
 
   /** The cut-out leaves. What is left of the page falls away behind it. */
   take(): void {

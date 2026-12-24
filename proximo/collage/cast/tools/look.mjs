@@ -27,6 +27,8 @@ try {
     const faces = process.env.COLLAGE_TEST_FACES;
     if (faces) await page.route("**/collage/faces/faces.json", (route) => route.fulfill({ path: faces, contentType: "application/json" }));
     const path = option("path", "/collage/lab/cast");
+    /* An error tells where it came from. */
+    await page.addInitScript(() => { const tell = console.error; console.error = (...words) => tell(...words, String(new Error().stack).split("\n").slice(2, 12).map((line) => line.trim().replace(/\(?https?:.*\/(.*)\)?$/, "$1")).join(" < ")); });
     await page.goto(`${base}${path}?bare=1&${query}${strip ? "&clock=manual" : ""}`, { waitUntil: "load" });
     await page.waitForFunction(() => document.body.dataset.ready === "1", null, { timeout: 45_000 }).catch(() => note("never ready"));
     if (strip) await page.evaluate((ms) => window.__stage.advance(ms), Number(option("wait", "600"))); else await page.waitForTimeout(Number(option("wait", "600")));
@@ -40,7 +42,7 @@ try {
     }
     const facts = await page.evaluate(() => { const { drawCalls, triangles, textures, programs, fps, worstFrameMs, troubles } = window.__stage?.facts() ?? {}; return { drawCalls, triangles, textures, programs, fps, worstFrameMs, troubles }; });
     process.stdout.write(`${name}: ${JSON.stringify(facts)}\n`);
-    for (const [text, count] of trouble) { failed = true; process.stdout.write(`${name}: ${count}x ${text.slice(0, 600)}\n`); }
+    for (const [text, count] of trouble) { failed = true; process.stdout.write(`${name}: ${count}x ${text.slice(0, 1400)}\n`); }
     await page.close();
   }
 } finally { await browser.close(); }
